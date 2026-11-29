@@ -191,6 +191,8 @@ async function vuelta(opciones) {
         await A.etiquetar(c.id, ['nut-fin'], ['nut-on']); res.terminados++; res.detalle.push({ id: c.id, accion: 'fin' }); continue;
       }
       if (s.saltar) { await A.etiquetar(c.id, ['nut-' + s.n]); res.saltados++; res.detalle.push({ id: c.id, accion: 'salta ' + s.n }); continue; }
+      // 28-nov-2026 (Maikel): los correos de seguimiento no salen en fin de semana ni festivo (el 0, la bienvenida, sí).
+      if (s.n > 0 && !require('./_horario.js').esLaborable(Date.now())) { res.detalle.push({ id: c.id, accion: 'espera al laborable ' + s.n }); continue; }
       if (opciones.seco) { res.detalle.push({ id: c.id, accion: 'enviaría ' + s.vertical + '-' + s.n }); continue; }
       // Candado corto: dos vueltas a la vez no mandan el mismo correo.
       const candado = await A.tomarCandado(c.id, 'qv-nut');

@@ -13,6 +13,8 @@ const S = require('./_secuencias');
 
 const TOPE = 40;          // contactos procesados por ejecución
 const PARADAS = ['act-agendado', 'act-respondio', 'act-baja', 'act-fin', 'act-wa1-cancelado'];
+// Solo para pruebas: CADENCIA_FINDE=1 deja correr los seguimientos en fin de semana.
+const FINDE_OK = process.env.CADENCIA_FINDE === '1';
 
 // 24-sep-2026: Maikel pidió parar los correos de la cadencia de activación
 // (act-email1/2/3, van desde RADIOGRAFIA_FROM). WhatsApp y llamadas siguen igual.
@@ -113,6 +115,10 @@ function siguientePaso(contacto, minutos) {
   // Si una puerta (landing, formulario de Meta) está mandando el primer WhatsApp, se espera.
   if (!hay('act-wa1') && minutosDesdeEtiqueta(contacto, 'act-wa1-enviando-') < 15) return null;
   if (!hay('act-wa1')) return minutos >= 0 ? { tipo: 'wa1' } : null;
+  // 28-nov-2026 (Maikel): en fin de semana solo sale el primer WhatsApp. Los seguimientos
+  // (paso 2 con la llamada, wa2, wa3, cierre) esperan al lunes. Si el lead contesta, le
+  // responde el agente, que no pasa por aquí. Caso: el wa2 del sábado 28 a un lead de nivel A.
+  if (!require('./_horario.js').esLaborable(Date.now()) && !FINDE_OK) return null;
   let desdeWa1 = minutosDesdeEtiqueta(contacto, 'act-wa1-h-');
   // Sin la hora del primer WhatsApp se cuenta desde que entró, nunca «hace mucho»:
   // el 28-sep a Antonio le salieron D+0, D+1 y D+3 en cincuenta minutos por esto.
