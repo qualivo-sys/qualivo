@@ -14,7 +14,9 @@ Dos avisos antes de leer los resultados:
 1. Las «reuniones» de noviembre son un dato dudoso. Maikel cuenta una sola reunión con un contacto en noviembre y el CRM marca cinco. Ningún contacto lleva la etiqueta de reunión cualificada.
 2. Entre el 24 y el 28-nov la cuenta tuvo diez cambios de estructura. Los resultados de esos días no comparan anuncios en igualdad de condiciones.
 
-Qué falta en este documento: la tabla de resultados por creatividad (punto 6), que la tiene Paid, y las citas de conversaciones reales (punto 3), que las tiene Growth. Van marcadas donde tocan.
+El punto 6 es la auditoría de Paid del 30-nov, copiada tal cual. Qué falta: las citas de conversaciones reales (punto 3), que las tiene Growth.
+
+3. Los dos documentos de resultados no coinciden en de dónde salieron los clientes. El análisis del 16-oct anota un piloto salido de reformas. La auditoría del 30-nov cuenta dos clientes, uno de formación y uno de clínicas, y ninguno de reformas. No sé cuál de las dos lecturas es la buena: hay que confirmarlo con Maikel.
 
 
 ## 1. Posicionamiento, oferta y propuesta de valor
@@ -43,7 +45,7 @@ Qué falta en este documento: la tabla de resultados por creatividad (punto 6), 
 
 [HECHO] Segmento inicial hoy: escuelas de formación online, híbrida o especializada, con negocio en marcha y capacidad económica. Mejor si ya invierten en publicidad, pero Maikel pidió no usarlo como filtro obligatorio.
 
-[HECHO] Otros sectores probados en septiembre y octubre: clínicas (dentales y estéticas), reformas y asesorías. El único cliente de pago salió de reformas. Clínicas llegó a dos propuestas. Asesorías se pausó el 20-sep.
+[HECHO] Otros sectores probados en septiembre y octubre: clínicas (dentales y estéticas), reformas y asesorías. Sobre de qué sector salieron los clientes hay dos versiones que no coinciden (ver el aviso 3). Asesorías se pausó el 20-sep.
 
 [HECHO] A quién se habla dentro de la escuela: al dueño o director. En las escuelas pequeñas es también quien paga la publicidad y quien atiende las solicitudes.
 
@@ -126,69 +128,134 @@ Este punto lo completa Growth con las conversaciones reales. Lo que sigue es lo 
 
 ## 6. Resultados por creatividad
 
-La tabla completa (inversión, CTR, CPM, retención, aperturas, contactos, calidad y reuniones por anuncio) la tiene Paid y llega aparte. No la reconstruyo. Aquí va solo lo que consta en documentos ya cerrados.
+[HECHO] Auditoría de Paid del 1-sep al 30-nov, copiada sin recalcular. Fuentes: Meta (datos por anuncio, leídos el 30-nov hacia las 12:50) cruzado con el CRM. Solo anuncios con 10 € o más de inversión. Excluye los contactos marcados como falsos o de prueba.
 
-[HECHO] Del 1-sep al 16-oct (Meta cruzado con el CRM): 1.394,32 € invertidos, 57 contactos en Meta y 53 en el CRM. De esos 53: 31 respondieron, 29 agendaron cita, 10 reuniones celebradas, 5 propuestas y 1 piloto.
+Cómo leer las columnas:
+- «Apert.» = clics en el enlace; en los anuncios con formulario equivale a abrirlo.
+- «3 s %» = porcentaje de impresiones que ven al menos 3 segundos. «Media s» = segundos medios de visionado.
+- «A/B» = contactos clasificados como buenos (nivel A o B).
+- «Opp» = oportunidades abiertas en el CRM.
+- «Agend.» = reunión agendada o más. «Celeb.» = oferta, segunda reunión, negociación, piloto o cliente. «Prop.» = oferta, negociación, piloto o cliente.
 
-| Anuncio | Inversión | Contactos | Reuniones | Propuestas | Piloto | € por contacto | € por reunión |
-|---|---|---|---|---|---|---|---|
-| Formación, vídeo original | 338,74 € | 19 | 5 | 3 | 0 | 18 € | 68 € |
-| Reformas, vídeo | 186,38 € | 15 | 2 | 0 | 1 | 12 € | 93 € |
-| Clínicas, vídeo | 405,23 € | 11 | 3 | 2 | 0 | 37 € | 135 € |
-| Formación, segunda versión con formulario | 110,16 € | 4 | 0 | 0 | 0 | 28 € | — |
-| Clínicas, conjunto nuevo | 47,45 € | 2 | 0 | 0 | 0 | 24 € | — |
-| Resto de pruebas y página de destino | 306,36 € | 0 en el CRM | | | | | |
+| Anuncio | Formulario | Periodo activo | Inv. € | Impr. | CPM € | CTR % | 3 s % | Media s | Apert. | €/apert. | Leads | CPL € | A/B | Opp | Agend. | Celeb. | Prop. | Clientes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **AD · VERT · formacion (original sep.)** | sep2026 (…184083) | 18-sep→30-nov, con pausas | 533 | 21.432 | 24,9 | 0,98 | 36 | 6 | 209 | 2,55 | 28 | 19,0 | 11 | 26 | 6 | 3 | 3 | 0 |
+| **AD · VERT · formacion · FORM CUALIF** | CUALIF (…591278) | 20-oct→24-nov | 696 | 32.778 | 21,2 | 0,48 | 31 | 4 | 157 | 4,43 | 15 | 46,4 | 6 | 11 | 5 | 4 | 3 | **1** |
+| ANTIGUO FORM CUALIF (copia del 26-nov) | CUALIF | 26→28-nov | 34 | 1.050 | 32,0 | 0,86 | 31 | 4 | 9 | 3,73 | 1 | 33,6 | 1 | 1 | 0 | 0 | 0 | 0 |
+| **AD · VERT · clinicas** | clínicas (…674260) | 18-sep→16-oct | 406 | 10.628 | 38,2 | 0,88 | 37 | 6 | 94 | 4,32 | 11 | 36,9 | 8 | 11 | 3 | 3 | 2 | **1** |
+| Clínicas (copia del 26-nov) | clínicas | 26-nov | 21 | 497 | 42,2 | 0,20 | 28 | 5 | 1 | 20,98 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| **AD · 3V · reformas** | reformas (…906346) | 17→30-sep | 186 | 7.731 | 24,1 | 1,37 | 23 | 4 | 106 | 1,76 | 15 | 12,4 | 5 | 15 | 5 | 1 | 1 | 0 |
+| **AD · 3V2 · formacion · demo-caso** | V2b (…128365) | 8→18-oct | 134 | 3.080 | 43,6 | 1,14 | 33 | 6 | 35 | 3,84 | 5 | 26,9 | 3 | 7 | 1 | 1 | 0 | 0 |
+| 3V2 formación (copia del 26-nov) | V2b | 26→28-nov | 24 | 444 | 54,8 | 1,13 | 24 | 4 | 5 | 4,86 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3V2 → landing | landing | 13→15-oct | 23 | 565 | 41,3 | 9,73 | 37 | 8 | 55 | 0,42 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| 3V2 · clínicas | (…732644) | 8→11-oct | 34 | 565 | 59,5 | 0,53 | 35 | 6 | 3 | 11,21 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| E05 · corte14 | V3b (…362865) | 17→18-nov | 43 | 1.486 | 29,2 | 0,20 | 14 | 2 | 3 | 14,49 | 1 | 43,5 | 1 | 1 | 1 | 0 | 0 | 0 |
+| E05b · híbrido V2 | V3b | 18→19-nov | 22 | 890 | 24,3 | 0,56 | 18 | 3 | 5 | 4,32 | 1 | 21,6 | 1 | 1 | 1 | 1 | 1 | 0 |
+| E05c · DEFINITIVO | CUALIF | 19→22-nov | 77 | 2.067 | 37,1 | 0,68 | 16 | 3 | 14 | 5,48 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| V7 | CUALIF | 23→24-nov | 33 | 857 | 38,7 | 0,47 | 15 | 3 | 4 | 8,29 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| V3 · Demo corta | V3 3 preg. (…789799) | 24→28-nov | 54 | 1.661 | 32,2 | 0,30 | 21 | 3 | 5 | 10,70 | 1 | 53,5 | 0 | 1 | 0 | 0 | 0 | 0 |
+| V3 · Sistema completo (estático) | V3 3 preg. | 24→26-nov | 37 | 800 | 45,9 | 0,62 | n/a | n/a | 5 | 7,34 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| FORM V2 (vídeo antiguo) | V2 (…991323) | 13→16-nov | 65 | 2.489 | 26,2 | 0,64 | 30 | 5 | 16 | 4,07 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| QV_11_formacion | CUALIF | 27→30-oct | 44 | 1.730 | 25,4 | 0,69 | 22 | 4 | 12 | 3,66 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| Javier a cámara (7 anuncios: E01, E03×3, E03b, E03e, E04 reformas) | varios | 30-oct→5-nov | 180 | 6.976 | 25,8 | 1,64 | 12 | 2 | 114 | 1,58 | 5 | 36,0 | 1 | 4 | 0 | 0 | 0 | 0 |
+| RT · Javier | CUALIF | 10→13-nov | 34 | 685 | 49,3 | 0,44 | 16 | 3 | 3 | 11,27 | 1 | 33,8 | 0 | 0 | 0 | 0 | 0 | 0 |
+| HZ · ya inviertes | HZ (…501786) | 16→18-oct | 49 | 991 | 49,9 | 1,61 | 16 | 3 | 16 | 3,09 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
+| NUEVOS (4 anuncios, octubre) | propios | 1→5-oct | 112 | 3.006 | 37,3 | 0,77 | 25 | 4 | 23 | 4,87 | 2 | 56,0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| Pruebas de sep. (HERO 06, DIN, CRM v9, asesorías, precio+cuando) | varios | 10→28-sep | 148 | 5.756 | 25,7 | 1,68 | — | — | 97 | 1,53 | 4 | 37,0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **TOTAL (≥10 €)** | | | **2.990** | 108.164 | 27,6 | 0,92 | | | 991 | 3,02 | 90 | 33,2 | 36 | ~80 | ~22 | ~13 | ~10 | **2** |
 
-[HECHO] Noviembre, datos que me pasó Paid el 30-nov y que no he comprobado en Meta:
-- 1.092,84 € invertidos, 22 anuncios, 0 ventas.
-- Vídeo original de formación: de 13 a 23 € por contacto, 17,9 € por oportunidad y 37 % de retención a los 3 segundos.
-- Ganchos de filtro: 423 € y 0 oportunidades.
-- Reels: 124 € por contacto.
-- El vídeo original generó 8 de las 9 oportunidades con avance comercial desde octubre.
+Dos oportunidades más, atribuidas solo por formulario, no se pueden asignar a ningún anuncio («desconocido»).
 
-[HECHO] Otros datos sueltos: a 12-nov solo entre el 3 y el 4 % de quienes veían el vídeo original llegaba al 25 % de su duración. Tras el cambio a Reels del 10-nov, el coste por mil impresiones subió de unos 18 € a unos 53 €.
+Dos oportunidades más no se pueden asignar a ningún anuncio.
 
-[DESCONOCIDO] CTR, CPM, retención y aperturas de formulario por anuncio en noviembre; resultados de la Demo corta, del estático «Sistema completo» y del experto a cámara por separado; y el número real de reuniones de noviembre (dato dudoso, ver avisos).
+Fiabilidad de la tabla, según Paid:
+- [HIPÓTESIS] Las columnas «Agend.», «Celeb.» y «Prop.» son estimaciones: las etapas del CRM no son fiables (ver el aviso 1).
+- [HIPÓTESIS] Antes del 10-oct las oportunidades se atribuyen por formulario. Si dos anuncios compartían formulario, la atribución es una estimación.
+- [HECHO] Los resultados del 24 al 28-nov no son comparables (ver el aviso 2). Las «copias del 26-nov» empezaron como anuncios nuevos, con coste por mil impresiones más alto.
+- [HECHO] La clasificación A/B depende de unas reglas de puntuación que cambiaron varias veces.
+
+[HECHO] Otros datos de Paid: el CTR del vídeo original de formación bajó del 1,28 % en septiembre al 0,31 % en noviembre. Tras el cambio a Reels del 10-nov, el coste por mil impresiones subió de unos 18 € a unos 53 €; en Reels se gastaron unos 122 € para un contacto.
+
+[DESCONOCIDO] El número real de reuniones celebradas y cuántas fueron con escuelas que encajan.
 
 
 ## 7. Diferencias entre lo que funcionó y lo que no
 
-[HECHO] Funcionó, en términos relativos, un solo anuncio: el vídeo original de formación. Abre con una pregunta sobre una situación diaria de la escuela, cuenta la historia desde la persona que pide información y dura 70 segundos.
+[HECHO] Funcionaron los tres vídeos de septiembre (formación, clínicas y reformas). Los tres comparten:
+- Un gancho de situación: «¿Qué pasa cuando un alumno pide información?» y sus equivalentes por sector.
+- El recorrido de una solicitud contado en tiempo real, con una persona concreta.
+- Un formulario corto.
+- Retención a 3 segundos del 36-37 % en formación y clínicas (23 % en reformas) y coste por mil impresiones de 24 a 38 €.
+Trajeron la mayoría de las oportunidades y los dos clientes de la auditoría.
 
-[HECHO] No funcionaron: los ganchos que filtran a la audiencia («si ya inviertes…»), una persona hablando a cámara, los estáticos que enumeran el sistema, las versiones cortas que explican el mecanismo y la ubicación en Reels.
+[HECHO] No funcionaron:
+- Los ganchos que filtran («ya inviertes…»): cinco anuncios, unos 240 € y ninguna oportunidad. Retención a 3 segundos del 15-22 %.
+- Una persona hablando a cámara: siete anuncios, 180 €, muchos clics baratos (CTR del 1,64 %), retención a 3 segundos del 12 % y ninguna oportunidad con avance.
+- Los estáticos.
+- Las versiones cortas y recortadas del original (retención del 14-18 %).
+- La Demo corta del 24-nov: 54 €, retención del 21 %, un contacto.
 
-[HIPÓTESIS] El que funcionó empieza por una escena que el director reconoce y deja una pregunta abierta. Los que fallaron empiezan hablando de Qualivo o pidiéndole al espectador que se identifique.
+[HECHO] El mismo vídeo original con el formulario largo de cualificación costó 46 € por contacto, frente a 19 € con el formulario corto. Con el largo salió un cliente y con el corto ninguno.
 
-[HIPÓTESIS] El vídeo original lleva meses acumulando historial en Meta y los nuevos no. Parte de la diferencia puede venir de ahí y no del mensaje.
+[HIPÓTESIS] El clic barato no dice nada sobre la calidad: la pieza a cámara y el vídeo que llevaba a la página web tuvieron los mejores CTR y ninguna oportunidad.
 
-[HIPÓTESIS] El vídeo original atrae curiosos por la tecnología que enseña («siete agentes», «una voz te llama»), no solo a dueños con intención de compra. Lo apuntó Paid el 12-nov.
+[HIPÓTESIS] El vídeo original lleva meses acumulando historial en Meta y los nuevos no. Parte de la diferencia puede venir de ahí y no del mensaje. Las copias del 26-nov del propio original rindieron peor que el original.
 
-[HECHO] Ninguna comparación de noviembre es limpia: se cambiaron a la vez creatividad, formulario, presupuesto y ubicaciones, en periodos cortos.
+[HIPÓTESIS] El original puede estar agotándose: su CTR ha caído a la cuarta parte entre septiembre y noviembre. No se puede separar ese desgaste del efecto del cambio de formulario.
+
+### ¿Contradicen los datos la hipótesis de Maikel?
+
+La hipótesis de Maikel: comunicamos demasiado «cómo funciona» y poco «por qué lo necesitas». Los datos: lo que mejor rindió fue una demostración del recorrido.
+
+Mi opinión: no es una contradicción, es una pista, pero solo a medias probada.
+
+[HECHO] Lo que sí dicen los datos:
+- Los anuncios ganadores y varios perdedores enseñan el mismo sistema. La Demo corta enseña casi las mismas pantallas que el original y retuvo un 21 % frente a un 36 %.
+- Lo que cambia entre unos y otros son los tres primeros segundos. Los ganadores abren con una situación del día a día y una pregunta sin responder. Los perdedores abren con un filtro («si ya inviertes…»), con la marca o con una lista de piezas.
+- La retención a 3 segundos separa los dos grupos con claridad: 31-37 % en los de situación, 12-22 % en el resto.
+
+[HIPÓTESIS] Lo que yo leo:
+- La demostración funciona cuando es la respuesta a una pregunta que el espectador ya se ha hecho. Sin esa pregunta, la misma demostración es un catálogo.
+- El original no enseña «cómo funciona Qualivo». Enseña «qué le pasa a tu alumno cuando te escribe». El protagonista es el alumno, no el sistema. Eso es «por qué lo necesitas» contado con una demostración.
+- Por tanto, la hipótesis de Maikel es correcta para el arranque del anuncio y demasiado amplia para el cuerpo. No hace falta quitar la demostración. Hace falta que el problema abra y que la demostración llegue como prueba.
+
+Lo que falta para saberlo:
+1. No se ha probado nunca un anuncio de puro resultado, sin enseñar el sistema. Sin ese anuncio no sabemos si la demostración suma o solo acompaña.
+2. No se ha probado el mismo cuerpo con dos ganchos distintos en igualdad de condiciones (mismo formulario, mismo presupuesto, mismos días). Las comparaciones de noviembre mezclan gancho, duración, formulario y ubicación.
+3. La retención a 3 segundos mide el gancho, no la venta. Para saber qué cuerpo vende hacen falta reuniones fiables, y hoy las etapas del CRM no lo son.
+4. El original tiene tres ventajas que no son el mensaje: historial en Meta, formulario corto y haber salido en septiembre. Una copia nueva del original con otro gancho, lanzada a la vez que una copia nueva sin cambios, aislaría el efecto.
+5. La muestra es pequeña: los ganadores suman unas decenas de contactos y dos clientes.
 
 
 ## 8. Hipótesis validadas, descartadas y pendientes
 
-Con el volumen de datos que hay, nada está validado con rigor estadístico. «Validada» aquí significa «con señal a favor».
+Con el volumen de datos que hay, nada está validado con rigor estadístico. «Con señal a favor» significa eso y nada más.
 
-Con señal a favor:
-- Contar la historia desde la persona que pide información funciona mejor que explicar el sistema.
+Con señal a favor (Paid las da por validadas con muestra pequeña):
+- El gancho de situación supera al gancho de filtro.
+- El formulario corto da de 2 a 3 veces más contactos por euro.
 - Instagram (feed e historias) trae más oportunidades que Reels.
-- La inversión declarada en el formulario no sirve para predecir quién compra.
+- La inversión que declara el contacto en el formulario no predice quién compra (análisis del 16-oct).
 
-Con señal en contra:
-- «Filtrar en el gancho a quien ya invierte trae mejores contactos»: 423 € y ninguna oportunidad.
+Descartadas por Paid:
+- «La caída se explicaba por la falta de prueba social»: las publicaciones tenían entre 0 y 18 «me gusta».
+- «Quitar Facebook causó la caída».
+
+Con señal en contra, probadas pocos días y con cambios de estructura por medio (debilitadas, no cerradas):
+- «Filtrar en el gancho a quien ya invierte trae mejores contactos».
 - «Enumerar todo lo que incluye el servicio aumenta el valor percibido» (estático Sistema completo).
 - «Una persona a cámara trae mejores oportunidades que la demo».
 - «Una demo corta recupera la atención del original».
-Las cuatro se probaron pocos días y con cambios de estructura por medio: están debilitadas, no cerradas.
 
 Pendientes:
-- Vender el resultado (matrículas, plazas llenas) en lugar del mecanismo.
+- Si el formulario largo de cualificación convierte mejor en clientes (un cliente frente a ninguno, muestra insuficiente).
+- Cuánto de la caída del original es desgaste y cuánto es efecto del formulario.
+- Cuánto pesó la competencia del Black Friday en los costes de finales de noviembre.
+- Vender el resultado (matrículas, plazas llenas) sin enseñar el mecanismo.
 - Si el atasco real está después de la propuesta y no en el anuncio.
 - Si una oferta distinta del «diagnóstico gratuito» mejora la calidad de los contactos.
-- Si un formulario corto de tres preguntas rinde mejor que el largo.
 - Si los formatos con escena generada (historia de un alumno, cuenta atrás de una convocatoria) retienen más que las pantallas.
-- Si reformas o clínicas merecen volver: de ahí salió el único cliente.
+- Si reformas o clínicas merecen volver: uno de los dos clientes de la auditoría salió de clínicas.
 
 
 ## 9. Argumentos comerciales sin explorar
@@ -295,7 +362,7 @@ Reglas de método, fijadas por Maikel el 24-nov [HECHO]:
 
 ## Lo que falta
 
-1. Tabla de resultados por creatividad de noviembre (Paid).
+1. De qué sector salieron los clientes: los dos documentos de resultados no coinciden.
 2. Citas anonimizadas de conversaciones reales, con dolores, deseos y objeciones (Growth).
 3. Transcripción literal del vídeo original que está activo.
 4. Precio y condiciones del servicio.
