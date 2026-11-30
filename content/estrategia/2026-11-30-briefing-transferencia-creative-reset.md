@@ -3,9 +3,10 @@
 Fecha: 30-nov-2026. Autor: agente Creative Performance de Qualivo.
 Para: Dirección Creativa. Sirve para no repetir investigación que ya está hecha.
 
-Cómo leerlo: cada dato lleva una marca.
+Tiene dos partes. La Parte A son hechos y materiales, sin valoraciones mías. La Parte B, al final, es mi opinión y va etiquetada como tal.
+
+Cada dato de la Parte A lleva una marca.
 - [HECHO] = está en nuestros documentos, en Meta o en el CRM.
-- [HIPÓTESIS] = lectura nuestra, sin prueba suficiente.
 - [DESCONOCIDO] = no lo tenemos.
 
 No contiene nombres, teléfonos ni correos de contactos o clientes, ni claves.
@@ -18,6 +19,8 @@ El punto 6 es la auditoría de Paid del 30-nov, copiada tal cual. Qué falta: la
 
 3. Los dos documentos de resultados no coinciden en de dónde salieron los clientes. El análisis del 16-oct anota un piloto salido de reformas. La auditoría del 30-nov cuenta dos clientes, uno de formación y uno de clínicas, y ninguno de reformas. No sé cuál de las dos lecturas es la buena: hay que confirmarlo con Maikel.
 
+
+# PARTE A · Hechos y materiales
 
 ## 1. Posicionamiento, oferta y propuesta de valor
 
@@ -38,7 +41,6 @@ El punto 6 es la auditoría de Paid del 30-nov, copiada tal cual. Qué falta: la
 
 [DESCONOCIDO] Precio y condiciones comerciales del servicio: no los tengo. En septiembre un anuncio decía «Si no mejora, no pagas el piloto»; no sé si esa garantía sigue en vigor.
 
-
 ## 2. Público objetivo y segmentos
 
 [HECHO] Público de marca (corregido por Maikel el 8-sep): empresas de 2 a 20 empleados que ya venden y ya invierten en captar, donde el dueño sigue metido en todo. No hay departamento de marketing.
@@ -49,10 +51,7 @@ El punto 6 es la auditoría de Paid del 30-nov, copiada tal cual. Qué falta: la
 
 [HECHO] A quién se habla dentro de la escuela: al dueño o director. En las escuelas pequeñas es también quien paga la publicidad y quien atiende las solicitudes.
 
-[HIPÓTESIS] El tamaño que mejor encaja es la escuela con convocatorias con fecha (oposiciones, formación profesional, idiomas, másteres), porque nota las plazas vacías.
-
 [DESCONOCIDO] Tamaño de mercado, número de escuelas objetivo en España y precio medio de sus cursos.
-
 
 ## 3. Dolores, deseos y objeciones
 
@@ -68,12 +67,7 @@ Este punto lo completa Growth con las conversaciones reales. Lo que sigue es lo 
 
 [HECHO] Hay contactos falsos. En noviembre uno clasificado como bueno declaró invertir más de 3.000 € al mes y era falso.
 
-[HIPÓTESIS] El atasco está después de la propuesta (oferta, precio o momento), no solo en la captación.
-
-[HIPÓTESIS] Dolores que usan nuestros anuncios y los de la competencia, sin confirmar con citas: solicitudes que nadie contesta a tiempo, contactos que no encajan, falta de seguimiento, no saber qué anuncio trae matrículas, depender de septiembre y del boca a boca.
-
 [DESCONOCIDO] Citas literales de conversaciones, deseos expresados con sus palabras y objeciones de precio concretas: pendiente de Growth.
-
 
 ## 4. Histórico de anuncios, de septiembre a hoy
 
@@ -98,10 +92,33 @@ Este punto lo completa Growth con las conversaciones reales. Lo que sigue es lo 
 - 27-nov, vídeo de Black Friday para el perfil de Instagram (contenido, no anuncio): Maikel a cámara sobre no competir bajando precios, con portada «Black Friday: ¿quién da menos?». No sé si se publicó.
 - 30-nov: propuesta de territorios y formatos para diciembre (cuatro territorios, cinco formatos con guion). Es una propuesta sin validar.
 
-
 ## 5. Guiones, textos y conceptos utilizados
 
-[HECHO] Vídeo original de formación (septiembre, 69,8 s). Gancho: «¿Qué pasa cuando un alumno pide información?». Cuenta la historia de una alumna que pide información y enseña el sistema contestando, cualificando y dando seguimiento. Cierres usados en la serie: «Te enseñamos cuántos alumnos se te enfrían por el camino» y «Te enseñamos cuánto te cuesta de verdad cada alumno». [DESCONOCIDO] No tengo aquí la transcripción palabra por palabra de la versión que está activa.
+[HECHO] Vídeo original de formación (septiembre, 69,8 s). Texto que abre en pantalla: «¿Qué pasa con un alumno cuando pide información?», con la línea «Lo que montamos dentro de una academia. Paso a paso, con los siete agentes.»
+
+Locución, transcrita automáticamente del archivo de voz (no puedo oír el audio; puede tener algún error menor). La alumna y la escuela son ficticias:
+- 00.0 s · Mira lo que pasa con un alumno desde que pide información.
+- 03.2 s · Ejemplo, una academia.
+- 05.6 s · Laura responde a un anuncio.
+- 07.9 s · El sistema ya sabe qué curso quiere, en qué turno y para cuándo.
+- 13.4 s · Entra en el CRM ordenada.
+- 15.6 s · Nadie ha copiado un dato.
+- 17.7 s · Dos minutos después tiene un mensaje con sus palabras.
+- 21.4 s · No una plantilla.
+- 23.2 s · Si no contesta, la llama una voz que sabe qué curso le interesa
+- 26.9 s · y le da hora.
+- 29.0 s · Hola, Laura, soy Raquel de Escuela Norte.
+- 31.2 s · Nos has escrito por el curso de...
+- 33.2 s · Después de la llamada, la plaza reservada tiene fecha y siguiente paso.
+- 37.6 s · Nadie tiene que acordarse.
+- 41.6 s · Si dice, la próxima convocatoria, el sistema vuelve un mes antes.
+- 46.9 s · Con un motivo, no con una oferta.
+- 51.4 s · Y por la mañana el director abre el informe.
+- 54.2 s · Qué atender hoy y qué canal trae matrículas.
+- 59.2 s · No son siete automatizaciones, es un sistema conectado.
+- 64.2 s · Cuálivo, pide ahora el diagnóstico gratuito de tu sistema.
+
+Texto del anuncio en Meta que consta en el repositorio (el inventario de Meta dirá cuál está activo): «Te piden información del curso. ¿Y después qué? El alumno compara tres academias, pregunta por WhatsApp y decide en dos días. Mira lo que pasa con una solicitud cuando montamos esto dentro de una academia: entra en tu CRM con curso y turno, recibe respuesta en dos minutos, le llama una voz si no contesta y coge hora para la llamada de admisión. Y si dice "la próxima convocatoria", el sistema vuelve un mes antes. Diagnóstico gratuito de 15 minutos.» Titular: «Te piden información del curso. ¿Y después qué?»
 
 [HECHO] Aviso sobre ese vídeo: prometía cosas que hoy no se pueden sostener (respuesta en segundos, llamada de un agente de voz). El agente de voz no está operativo.
 
@@ -124,7 +141,6 @@ Este punto lo completa Growth con las conversaciones reales. Lo que sigue es lo 
 - Demo corta (vídeo, 30 s): una solicitud entra en el sistema y se ve con pantallas reales la respuesta, la cualificación, el seguimiento, la reserva y el panel de campañas.
 
 [HECHO] «El embudo agujereado», versión 2 (no publicada): «Tu escuela paga por cada lead. ¿Cuántos acaba perdiendo? Solicitudes sin responder, contactos sin cualificar y oportunidades sin seguimiento. En Qualivo gestionamos tus campañas, automatizamos el seguimiento y conectamos marketing y ventas para saber qué anuncios generan matrículas. No se trata solo de captar más. Se trata de perder menos. Descubre dónde está perdiendo oportunidades tu escuela.»
-
 
 ## 6. Resultados por creatividad
 
@@ -169,8 +185,8 @@ Dos oportunidades más, atribuidas solo por formulario, no se pueden asignar a n
 Dos oportunidades más no se pueden asignar a ningún anuncio.
 
 Fiabilidad de la tabla, según Paid:
-- [HIPÓTESIS] Las columnas «Agend.», «Celeb.» y «Prop.» son estimaciones: las etapas del CRM no son fiables (ver el aviso 1).
-- [HIPÓTESIS] Antes del 10-oct las oportunidades se atribuyen por formulario. Si dos anuncios compartían formulario, la atribución es una estimación.
+- Las columnas «Agend.», «Celeb.» y «Prop.» son estimaciones: las etapas del CRM no son fiables (ver el aviso 1).
+- Antes del 10-oct las oportunidades se atribuyen por formulario. Si dos anuncios compartían formulario, la atribución es una estimación.
 - [HECHO] Los resultados del 24 al 28-nov no son comparables (ver el aviso 2). Las «copias del 26-nov» empezaron como anuncios nuevos, con coste por mil impresiones más alto.
 - [HECHO] La clasificación A/B depende de unas reglas de puntuación que cambiaron varias veces.
 
@@ -178,17 +194,94 @@ Fiabilidad de la tabla, según Paid:
 
 [DESCONOCIDO] El número real de reuniones celebradas y cuántas fueron con escuelas que encajan.
 
+## 7. Materiales originales: dónde está cada archivo
 
-## 7. Diferencias entre lo que funcionó y lo que no
+Dónde viven hoy:
+- **Repositorio de GitHub** (`qualivo-sys/qualivo`, rama `claude/qualivo-creative-performance`): casi todos los vídeos e imágenes finales, con sus guiones. Es un repositorio público, así que los enlaces de abajo se abren y se descargan sin iniciar sesión (botón «Download raw file»).
+- **Google Drive**, carpeta «Qualivo Creative Lab · diciembre (propuesta y tanda 1)»: el Creative Lab del 26-nov (propuesta, referencias, pruebas y las dos versiones de «El embudo agujereado»). https://drive.google.com/drive/folders/1FZMIcySKWL3ASHdmGBmUl7mh7DO4H6gs
+- **Notion**, página de la bandeja de vídeos: los vídeos de contenido para el perfil (Black Friday, «Coleccionando herramientas»), que no están en el repositorio porque llevan grabaciones de Maikel.
+- **Higgsfield**: los planos generados sueltos (embudo, clínica, apoyo del Black Friday). Están en el historial de la cuenta; no hay copia ordenada fuera.
+- **Cuenta de Meta**: los textos, titulares, botones, formularios y el estado de cada anuncio. Ese inventario lo saca el Chief of Staff de Meta y llega aparte.
 
-[HECHO] Funcionaron los tres vídeos de septiembre (formación, clínicas y reformas). Los tres comparten:
+Avisos sobre esta lista:
+- La correspondencia entre el nombre del anuncio en Meta y el archivo está hecha por nombre, fecha y duración. Donde pone «probable» no he podido confirmar qué versión exacta se subió; lo confirma el inventario de Meta.
+- El estado (activa, pausada) es el de la auditoría de Paid del 30-nov. Según esa auditoría, el único anuncio con actividad hasta el 30-nov es el vídeo original de formación.
+- La carpeta del vídeo original contiene un archivo de textos con nombres de clientes reales en variantes que no he confirmado que se publicaran. No conviene pegarlo en una herramienta externa.
+- Los primeros fotogramas van en una hoja aparte (`primeros-fotogramas-anuncios.jpg`), entregada a Maikel en el chat. No la he subido al repositorio.
+
+### Vídeos publicados como anuncio
+
+| Anuncio (nombre en la auditoría) | Archivo original | Guion y textos | Texto que abre en pantalla | Estado y motivo |
+|---|---|---|---|---|
+| Formación original (sep.), 69,8 s | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/video/qualivo-sistema-formacion-v.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/video/qualivo-sistema-formacion-45.mp4) | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-09-17-sistema) · [textos de Meta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-09-17-sistema/guion-y-copys.md) | «¿Qué pasa con un alumno cuando pide información?» | Activo, según la auditoría. Es el control. |
+| Clínicas original (sep.), 69,3 s | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/video/qualivo-sistema-clinicas-v.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/video/qualivo-sistema-clinicas-45.mp4) | misma carpeta | «¿Qué pasa con un paciente cuando pide precio?» | Activo del 18-sep al 16-oct. Motivo de la pausa: no lo tengo. |
+| Reformas 3V (sep.), 66,6 s | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/reformas-3v/QV_3V_reformas_916.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/reformas-3v/QV_3V_reformas_45.mp4) | [revisión](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/reformas-3v/REVISION-Y-VARIANTE.md) | «¿Qué pasa con un cliente cuando pide presupuesto?» | Activo del 17 al 30-sep. Motivo de la pausa: no lo tengo. |
+| 3V2 formación «demo-caso» (oct.) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/demo-caso-v2/QV_3V2_formacion_916.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/demo-caso-v2/QV_3V2_formacion_45.mp4) | [entrega](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/paid/devoluciones/2026-10-08-entrega-creative-demo-caso-v2.md) | «Tu comercial: "Los leads de Meta no se matriculan"» | Pausado el 18-oct. |
+| 3V2 clínicas (oct.) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/demo-caso-v2/QV_3V2_clinicas_916.mp4) | misma entrega | «Tu recepción: "Los pacientes de Instagram solo preguntan precio"» | Pausado el 11-oct. |
+| HZ «ya inviertes» (oct.) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/horizontal-ya-inviertes/QV_HZ_ya-inviertes_916.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/horizontal-ya-inviertes/QV_HZ_ya-inviertes_45.mp4) | [entrega](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/horizontal-ya-inviertes/ENTREGA.md) | «Inviertes +1.000 € al mes en anuncios.» | Pausado el 18-oct. Sin oportunidades. |
+| QV_11 formación (oct.) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/fugas-formacion-11/QV_11_formacion_916.mp4) · [variante «no lo sé»](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/fugas-formacion-11/QV_11nolose_formacion_916.mp4) | [textos](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/fugas-formacion-11/TEXTOS.md) | «Inviertes en anuncios para vender formación» | Pausado el 30-oct. Sin oportunidades. |
+| NUEVOS, 4 anuncios (oct.) | Probable: [serie S1](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/s1-octubre) y [serie clínicas](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/finales/clinicas-octubre) | [encargo](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/paid/devoluciones/2026-09-30-encargo-creative-s1-test-dolor.md) | Rótulo de hora («Martes · 12:10») sobre un móvil | Pausados el 5-oct. |
+| «Javier a cámara» E01 (30-oct) | Probable: [carpetas e01](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video) (`2026-10-30-e01-*`), p. ej. [conciso](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-10-30-e01-conciso/e01-conciso-javier-916.mp4) | `guion.json` en cada carpeta | «¿Vendes formación? Te llegan contactos… pero muchos no terminan comprando.» | Pausado el 5-nov. Retención del 12 %. |
+| «Javier a cámara» E03 (31-oct) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-10-31-e03-arranque/e03-arranque-javier-916.mp4) | [guion](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-10-31-e03-arranque/guion.json) | «¿Vendes formación?» | Pausado el 5-nov. |
+| E04 reformas (2-nov) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-02-reformas/qualivo-reformas-916.mp4) | [guion](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-02-reformas/guion.json) | «¿Empresa de reformas?» | Pausado el 5-nov. |
+| Retargeting «Javier» (10-nov) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-17-retargeting/pieza-a/retargeting-a-916.mp4) | [guion](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-17-retargeting/guion-y-estructura-v2.md) | «Conseguir solicitudes es solo una parte.» | Pausado el 13-nov. Las fechas de la carpeta y de la auditoría no cuadran: correspondencia probable. |
+| E05 «corte14» (17-nov) | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-13-formacion-v2/corte14) | [guion](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-13-formacion-v2/guion.md) | «Entra una solicitud» | Pausado el 18-nov. |
+| E05b «híbrido» (18-nov) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-18-formacion-hibrido/formacion-v2-hibrido-916.mp4) | [guion y storyboard](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-18-formacion-hibrido/guion-y-storyboard.md) | «Solicitudes sin responder» | Pausado el 19-nov. |
+| E05c «DEFINITIVO» (19-nov) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-18-formacion-hibrido/formacion-v2-DEFINITIVO-916.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-18-formacion-hibrido/formacion-v2-DEFINITIVO-45.mp4) | misma carpeta | «¿Ya inviertes en publicidad?» | Pausado el 22-nov. Sin contactos. |
+| V7 (23-nov) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-24-formacion-v7/formacion-v7-FINAL-916.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-24-formacion-v7/formacion-v7-FINAL-45.mp4) | [guion](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-24-formacion-v7/guion.json) | «¿Tu escuela online ya invierte en publicidad?» | Pausado el 24-nov. Sin contactos. |
+| V3 Demo corta (24-nov), 29,7 s | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-24-formacion-ad03-demo/formacion-demo-corta-FINAL-916.mp4) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-24-formacion-ad03-demo/formacion-demo-corta-FINAL-45.mp4) | [guion](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-24-formacion-ad03-demo/guion-v2.json) | «¿Tienes una escuela de…?» | Pausado el 28-nov. |
+
+### Imágenes publicadas como anuncio
+
+| Anuncio | Archivo original | Textos | Estado |
+|---|---|---|---|
+| V3 Sistema completo (24-nov) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-11-24-bateria-formacion/png/sistema-completo-FINAL-916.png) · [4:5](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-11-24-bateria-formacion/png/sistema-completo-FINAL-45.png) | [entrega](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-11-24-bateria-formacion/entrega-final.md) | Pausado el 26-nov. Sin contactos. |
+| Campaña de diagnóstico de septiembre (9 imágenes combinadas) | Probable: [tanda «wow»](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-09-11-wow) y [tanda v2](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-09-11-v2) | [inventario](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/paid/devoluciones/2026-09-14-inventario-creatividades.md) | Pausada en septiembre. Sin contactos en el CRM. |
+
+### Producido y no publicado, o sin confirmar que se publicara
+
+| Pieza | Archivo | Nota |
+|---|---|---|
+| Estáticos de formación del 10-nov, tres rondas | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-11-10-estaticos-formacion) · [textos](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-11-10-estaticos-formacion/textos.md) | No sé cuáles se llegaron a subir. |
+| Resto de la batería del 24-nov (fugas, formularios, variantes) | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios/2026-11-24-bateria-formacion/png) | En reserva. |
+| Vídeo original con seis ganchos nuevos (6-nov) | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-06-viejo-ganchos/salida) · [ganchos](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-06-viejo-ganchos/ganchos.md) | No sé si se publicó alguno. |
+| Cortes 1 a 13 de «formación v2» (13-nov) | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-13-formacion-v2) | Versiones de trabajo. |
+| Formación v3 a v6 (23-nov) | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video) (`2026-11-23-formacion-v3` a `v6`) | Pruebas descartadas antes de publicar. |
+| Demo AD05 (24-nov) | [9:16](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/video/2026-11-24-formacion-ad05/formacion-ad05-demo-916.mp4) | Sustituida por la Demo corta. |
+| Imágenes de septiembre: humor, simples, recorrido, sistema | [carpeta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/anuncios) | Pruebas de estilo. |
+| «El embudo agujereado», versiones 1 y 2 | Drive (carpeta del Creative Lab) y [fuentes](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/creative-lab/2026-12-tanda-1) | No publicado. Frenado por Maikel. |
+| Creative Lab, seis conceptos | [propuesta](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/creative-lab/2026-12-propuesta/README.md) y Drive | No publicado. |
+| Vídeo de Black Friday y «Coleccionando herramientas» | Notion (bandeja de vídeos) | Contenido del perfil, no anuncios. |
+
+### Marca
+
+| Recurso | Archivo |
+|---|---|
+| Logotipo en color | [qualivo-logo.png](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/img/qualivo-logo.png) |
+| Logotipo en blanco | [qualivo-logo-blanco.png](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/img/qualivo-logo-blanco.png) |
+| Tipografía Montserrat (web) | [assets/fonts](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/fonts) |
+| Tipografía Montserrat (vídeo, 600/700/800) | [produccion/video-anuncios/fonts](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/produccion/video-anuncios/fonts) |
+| Colores y estilos de la web | [styles.css](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/styles.css) |
+| Estándar visual | [estandar-visual.md](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/estandar-visual.md) |
+| Guía de voz | [guia-de-voz.md](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/guia-de-voz.md) |
+| Documento madre y contrabrief | [documento madre](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/documento-madre-qualivo.md) · [contrabrief](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/contrabrief-qualivo.md) |
+| Tarjetas para redes | [assets/social](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/assets/social) |
+| Portada del perfil | [content/marca](https://github.com/qualivo-sys/qualivo/blob/claude/qualivo-creative-performance/content/marca/portada-perfil) |
+
+No he encontrado en el repositorio el logotipo en formato vectorial ni un manual de marca cerrado. La tipografía Anton de los titulares se carga desde Google Fonts; no hay archivo propio.
+
+## 8. Qué tienen en común los anuncios que funcionaron y los que no
+
+Solo lo que se ve en los datos y en las piezas.
+
+[HECHO] Con mejores resultados: los tres vídeos de septiembre (formación, clínicas y reformas). Los tres comparten:
 - Un gancho de situación: «¿Qué pasa cuando un alumno pide información?» y sus equivalentes por sector.
 - El recorrido de una solicitud contado en tiempo real, con una persona concreta.
 - Un formulario corto.
 - Retención a 3 segundos del 36-37 % en formación y clínicas (23 % en reformas) y coste por mil impresiones de 24 a 38 €.
 Trajeron la mayoría de las oportunidades y los dos clientes de la auditoría.
 
-[HECHO] No funcionaron:
+[HECHO] Con peores resultados:
 - Los ganchos que filtran («ya inviertes…»): cinco anuncios, unos 240 € y ninguna oportunidad. Retención a 3 segundos del 15-22 %.
 - Una persona hablando a cámara: siete anuncios, 180 €, muchos clics baratos (CTR del 1,64 %), retención a 3 segundos del 12 % y ninguna oportunidad con avance.
 - Los estáticos.
@@ -197,24 +290,116 @@ Trajeron la mayoría de las oportunidades y los dos clientes de la auditoría.
 
 [HECHO] El mismo vídeo original con el formulario largo de cualificación costó 46 € por contacto, frente a 19 € con el formulario corto. Con el largo salió un cliente y con el corto ninguno.
 
-[HIPÓTESIS] El clic barato no dice nada sobre la calidad: la pieza a cámara y el vídeo que llevaba a la página web tuvieron los mejores CTR y ninguna oportunidad.
+## 9. Identidad visual
 
-[HIPÓTESIS] El vídeo original lleva meses acumulando historial en Meta y los nuevos no. Parte de la diferencia puede venir de ahí y no del mensaje. Las copias del 26-nov del propio original rindieron peor que el original.
+[HECHO] Colores de las piezas: negro tinta #0A0A0B, crema #F2EEE6 y naranja #E8590C como único color de acento, gastado en una sola cosa por pieza. En las pantallas del sistema aparecen además un turquesa (#1FA396) y un amarillo (#F4CC38), que son colores del producto, no de la marca.
 
-[HIPÓTESIS] El original puede estar agotándose: su CTR ha caído a la cuarta parte entre septiembre y noviembre. No se puede separar ese desgaste del efecto del cambio de formulario.
+[HECHO] Tipografías: Anton en mayúsculas para titulares grandes; Montserrat (600, 700 y 800) en rótulos y subtítulos de vídeo; una grotesca para texto en las piezas recientes.
 
-### ¿Contradicen los datos la hipótesis de Maikel?
+[HECHO] Estándar visual (26-ago), sacado de referencias que eligió Maikel:
+1. La tipografía es el diseño: texto muy grande, de 2 a 6 palabras, una sola idea.
+2. Lo gráfico vive dentro de la fotografía: las metáforas se construyen como objetos físicos fotografiados, nunca como iconos planos.
+3. Un solo color de acento sobre neutros.
+4. Textos pequeños de tono editorial («expediente»): etiquetas, notas al margen, flechas.
+5. La portada da un motivo para seguir mirando.
+6. Un concepto con humor o tensión vale más que la decoración.
+
+[HECHO] Lo que Maikel ha rechazado:
+- Diseños «muy cargados, se nota que son diseños de IA».
+- «Metáforas fotográficas sin sentido».
+- Etiquetas de «Datos ilustrativos» y cifras inventadas.
+- Pantallas ficticias o recreadas: se usan capturas reales.
+- Caras generadas con IA en portadas.
+- En vídeos a cámara: más de una capa de texto a la vez, música, y más de dos o tres acercamientos.
+
+[HECHO] Voz: frases cortas, sin tecnicismos ni anglicismos («contacto» en vez de «lead», «panel» en vez de «dashboard»). Prueba del bar: si no se lo dirías a alguien tomando una cerveza, se cambia. Prohibidos los lemas que suenan a máquina («sin humo», «la verdad incómoda») y la fórmula «no se trata de X, sino de Y».
+
+[HECHO] Voz en off de los anuncios: una voz masculina sintética en español de España. En locución se escribe «Cuálivo» para que lo pronuncie bien.
+
+[HECHO] La web usa una paleta algo distinta: negro #08090C, tinta #101319, naranja #E8590C, turquesa #0E7C74 y #27BDB1, y lila claro #EFECFB, con Montserrat.
+
+## 10. Competidores y referencias ya investigadas
+
+[HECHO] Dos búsquedas en la Biblioteca de anuncios de Meta, España, solo activos: 26-oct (120 anuncios) y 24-nov (602 anuncios, 25 elegidos con captura). No sé si siguen activos hoy. La Biblioteca no publica inversión ni resultados; solo cuánto tiempo lleva un anuncio en circulación.
+
+Anunciantes y qué dicen:
+- Scire Marketing Online: «Tu agencia te da leads. Nosotros te damos matrículas.» Estático con foto de oficina.
+- UnderAds Agency: «¡300 solicitudes esta semana! Genial. ¿Cuántas matrículas?» Carrusel con metáforas.
+- Grupo Gestyde (programa de gestión): «Muchos alumnos preguntan, pero… ¿cuántos se matricularán este mes?»
+- Asecas Marketing: «¿Tus campañas te traen alumnos… o solo clics?» Oferta de análisis gratuito.
+- marketinhouse: «Comercial dice que los leads no sirven y marketing que no se cierran.» Logotipos de clientes conocidos.
+- Impulser: «Tu academia factura, pero solo crece en septiembre.» Vídeo con una escena.
+- Mayora: «Las familias llaman por la tarde, justo cuando estás dando clase.» Atención telefónica con IA.
+- Cliender: «¿Tu programa cuesta más de 2.000 €? No necesitas más leads. Necesitas los correctos.»
+- Ai4growth: «Deja de pagar por leads que nadie llama.»
+- Marc Graell: testimonio en vídeo de un cliente con nombre.
+- Ventas.io: «Si no llega a la tasa de cierre que firmamos, no pagas.»
+- Los que más tiempo llevan activos en educación: LangLion (272 días, persona real y curso gratis) y TipTop Learning (89 días, guía descargable).
+
+[HECHO] Patrones:
+- «Muchos leads, pocas matrículas» lo dicen al menos seis anunciantes.
+- El formato dominante es el estático de plantilla (foto de archivo, titular, tres iconos y botón dibujado). Solo 5 de 25 son vídeo.
+- Las ofertas son análisis gratis, demo gratis o «hablemos».
+
+[HECHO] Otras referencias analizadas:
+- 60 vídeos de un creador español de contenido de negocio (25-nov): palabra clave en comentarios para pedir un recurso, noticia seguida de consecuencia, ganchos de aviso, y mejor rendimiento entre 100 y 140 segundos. Es contenido orgánico, no anuncios.
+- Un anuncio de 75 segundos de un fundador a cámara con capa gráfica: se propuso un guion parecido de unos 55 segundos para Maikel, sin decidir.
+- Referencias de estilo que fijaron el estándar visual: tres piezas de una agencia española y dos cuentas de diseño editorial.
+
+## 11. Restricciones, presupuesto y prioridades
+
+Restricciones [HECHO]:
+- Meta no se toca hasta el jueves 3-dic a las 9:00. Nada se lanza sin el visto bueno de Maikel en el chat de Paid.
+- Ningún anuncio se modifica, activa ni pausa sin autorización expresa de Maikel.
+- Sin casos de clientes, sin cifras inventadas y sin etiquetas de «datos ilustrativos».
+- No se presentan escenas generadas como casos reales.
+- No se anuncian funciones que hoy no se prestan: el agente de voz no está operativo y no se promete respuesta de noche ni 24 horas.
+- «Ya inviertes en publicidad» no se usa como filtro obligatorio.
+- Imagen y vídeo generados: Maikel pidió guion y moodboard aprobados antes de gastar más créditos.
+
+Presupuesto [HECHO]:
+- Meta: 30 € al día en un único conjunto, Instagram feed e historias, sin Reels ni Facebook. Tope mensual de referencia de 1.450 € (noviembre).
+- Generación de imagen y vídeo: quedan unos 2.400 créditos en el plan actual.
+- [DESCONOCIDO] Presupuesto de Meta para diciembre.
+
+Prioridades [HECHO]:
+- El objetivo son reuniones con escuelas que puedan ser clientes, no contactos baratos.
+- Objetivo de noviembre: seis reuniones cualificadas celebradas. No se alcanzó.
+- Encargo en curso: estrategia conjunta de captación de diciembre, coordinada por Paid.
+
+Reglas de método, fijadas por Maikel el 24-nov [HECHO]:
+- No pausar por un día sin contactos.
+- No tocar creatividades activas por sensaciones.
+- No cambiar el formulario durante una prueba.
+- No declarar perdedora una creatividad con poca entrega.
+- No hacer versiones sin hipótesis.
+
+## 12. Lo que falta
+
+1. De qué sector salieron los clientes: los dos documentos de resultados no coinciden.
+2. Citas anonimizadas de conversaciones reales, con dolores, deseos y objeciones (Growth).
+3. Confirmar qué versión exacta de cada archivo se subió a Meta (lo dará el inventario del Chief of Staff).
+4. Precio y condiciones del servicio.
+5. Número real de reuniones de noviembre.
+6. Presupuesto de diciembre.
+
+
+# PARTE B · Hipótesis de Creative Performance (opinión)
+
+Todo lo que sigue es lectura mía o de Paid. No está probado. Dirección Creativa puede ignorarlo para hacer su auditoría.
+
+## B1. Mecanismo frente a resultado
 
 La hipótesis de Maikel: comunicamos demasiado «cómo funciona» y poco «por qué lo necesitas». Los datos: lo que mejor rindió fue una demostración del recorrido.
 
 Mi opinión: no es una contradicción, es una pista, pero solo a medias probada.
 
-[HECHO] Lo que sí dicen los datos:
+Lo que dicen los datos:
 - Los anuncios ganadores y varios perdedores enseñan el mismo sistema. La Demo corta enseña casi las mismas pantallas que el original y retuvo un 21 % frente a un 36 %.
 - Lo que cambia entre unos y otros son los tres primeros segundos. Los ganadores abren con una situación del día a día y una pregunta sin responder. Los perdedores abren con un filtro («si ya inviertes…»), con la marca o con una lista de piezas.
 - La retención a 3 segundos separa los dos grupos con claridad: 31-37 % en los de situación, 12-22 % en el resto.
 
-[HIPÓTESIS] Lo que yo leo:
+Lo que yo leo:
 - La demostración funciona cuando es la respuesta a una pregunta que el espectador ya se ha hecho. Sin esa pregunta, la misma demostración es un catálogo.
 - El original no enseña «cómo funciona Qualivo». Enseña «qué le pasa a tu alumno cuando te escribe». El protagonista es el alumno, no el sistema. Eso es «por qué lo necesitas» contado con una demostración.
 - Por tanto, la hipótesis de Maikel es correcta para el arranque del anuncio y demasiado amplia para el cuerpo. No hace falta quitar la demostración. Hace falta que el problema abra y que la demostración llegue como prueba.
@@ -226,8 +411,7 @@ Lo que falta para saberlo:
 4. El original tiene tres ventajas que no son el mensaje: historial en Meta, formulario corto y haber salido en septiembre. Una copia nueva del original con otro gancho, lanzada a la vez que una copia nueva sin cambios, aislaría el efecto.
 5. La muestra es pequeña: los ganadores suman unas decenas de contactos y dos clientes.
 
-
-## 8. Hipótesis validadas, descartadas y pendientes
+## B2. Hipótesis con señal a favor, en contra y pendientes
 
 Con el volumen de datos que hay, nada está validado con rigor estadístico. «Con señal a favor» significa eso y nada más.
 
@@ -257,8 +441,17 @@ Pendientes:
 - Si los formatos con escena generada (historia de un alumno, cuenta atrás de una convocatoria) retienen más que las pantallas.
 - Si reformas o clínicas merecen volver: uno de los dos clientes de la auditoría salió de clínicas.
 
+## B3. Otras lecturas sueltas
 
-## 9. Argumentos comerciales sin explorar
+- El tamaño que mejor encaja es la escuela con convocatorias con fecha (oposiciones, formación profesional, idiomas, másteres), porque nota las plazas vacías.
+- El atasco está después de la propuesta (oferta, precio o momento), no solo en la captación.
+- Dolores que usan nuestros anuncios y los de la competencia, sin confirmar con citas: solicitudes que nadie contesta a tiempo, contactos que no encajan, falta de seguimiento, no saber qué anuncio trae matrículas, depender de septiembre y del boca a boca.
+- Huecos: nadie cuenta la historia desde el alumno, casi nadie usa vídeo con escena, ninguna agencia enseña su sistema con pantallas reales y nadie ofrece hacer la prueba como alumno.
+- El clic barato no dice nada sobre la calidad: la pieza a cámara y el vídeo que llevaba a la página web tuvieron los mejores CTR y ninguna oportunidad.
+- El vídeo original lleva meses acumulando historial en Meta y los nuevos no. Parte de la diferencia puede venir de ahí y no del mensaje. Las copias del 26-nov del propio original rindieron peor que el original.
+- El original puede estar agotándose: su CTR ha caído a la cuarta parte entre septiembre y noviembre. No se puede separar ese desgaste del efecto del cambio de formulario.
+
+## B4. Argumentos comerciales sin explorar
 
 Son ideas sin probar, no conclusiones.
 - El coste de una matrícula, en lugar del coste de un contacto. Nadie de la competencia que hemos visto lo usa.
@@ -271,100 +464,3 @@ Son ideas sin probar, no conclusiones.
 - Un cliente real con permiso por escrito. Es la prueba que nos falta.
 
 [HECHO] No tenemos ningún caso de cliente con permiso para publicarse ni ninguna cifra de resultado publicable.
-
-
-## 10. Identidad visual
-
-[HECHO] Colores: negro tinta #0A0A0B, crema #F2EEE6 y naranja #E8590C como único color de acento, gastado en una sola cosa por pieza. En las pantallas del sistema aparecen además un turquesa (#1FA396) y un amarillo (#F4CC38), que son colores del producto, no de la marca.
-
-[HECHO] Tipografías: Anton en mayúsculas para titulares grandes; Montserrat (600, 700 y 800) en rótulos y subtítulos de vídeo; una grotesca para texto en las piezas recientes.
-
-[HECHO] Estándar visual (26-ago), sacado de referencias que eligió Maikel:
-1. La tipografía es el diseño: texto muy grande, de 2 a 6 palabras, una sola idea.
-2. Lo gráfico vive dentro de la fotografía: las metáforas se construyen como objetos físicos fotografiados, nunca como iconos planos.
-3. Un solo color de acento sobre neutros.
-4. Textos pequeños de tono editorial («expediente»): etiquetas, notas al margen, flechas.
-5. La portada da un motivo para seguir mirando.
-6. Un concepto con humor o tensión vale más que la decoración.
-
-[HECHO] Lo que Maikel ha rechazado:
-- Diseños «muy cargados, se nota que son diseños de IA».
-- «Metáforas fotográficas sin sentido».
-- Etiquetas de «Datos ilustrativos» y cifras inventadas.
-- Pantallas ficticias o recreadas: se usan capturas reales.
-- Caras generadas con IA en portadas.
-- En vídeos a cámara: más de una capa de texto a la vez, música, y más de dos o tres acercamientos.
-
-[HECHO] Voz: frases cortas, sin tecnicismos ni anglicismos («contacto» en vez de «lead», «panel» en vez de «dashboard»). Prueba del bar: si no se lo dirías a alguien tomando una cerveza, se cambia. Prohibidos los lemas que suenan a máquina («sin humo», «la verdad incómoda») y la fórmula «no se trata de X, sino de Y».
-
-[HECHO] Voz en off de los anuncios: una voz masculina sintética en español de España. En locución se escribe «Cuálivo» para que lo pronuncie bien.
-
-
-## 11. Competidores y referencias ya investigadas
-
-[HECHO] Dos búsquedas en la Biblioteca de anuncios de Meta, España, solo activos: 26-oct (120 anuncios) y 24-nov (602 anuncios, 25 elegidos con captura). No sé si siguen activos hoy. La Biblioteca no publica inversión ni resultados; solo cuánto tiempo lleva un anuncio en circulación.
-
-Anunciantes y qué dicen:
-- Scire Marketing Online: «Tu agencia te da leads. Nosotros te damos matrículas.» Estático con foto de oficina.
-- UnderAds Agency: «¡300 solicitudes esta semana! Genial. ¿Cuántas matrículas?» Carrusel con metáforas.
-- Grupo Gestyde (programa de gestión): «Muchos alumnos preguntan, pero… ¿cuántos se matricularán este mes?»
-- Asecas Marketing: «¿Tus campañas te traen alumnos… o solo clics?» Oferta de análisis gratuito.
-- marketinhouse: «Comercial dice que los leads no sirven y marketing que no se cierran.» Logotipos de clientes conocidos.
-- Impulser: «Tu academia factura, pero solo crece en septiembre.» Vídeo con una escena.
-- Mayora: «Las familias llaman por la tarde, justo cuando estás dando clase.» Atención telefónica con IA.
-- Cliender: «¿Tu programa cuesta más de 2.000 €? No necesitas más leads. Necesitas los correctos.»
-- Ai4growth: «Deja de pagar por leads que nadie llama.»
-- Marc Graell: testimonio en vídeo de un cliente con nombre.
-- Ventas.io: «Si no llega a la tasa de cierre que firmamos, no pagas.»
-- Los que más tiempo llevan activos en educación: LangLion (272 días, persona real y curso gratis) y TipTop Learning (89 días, guía descargable).
-
-[HECHO] Patrones:
-- «Muchos leads, pocas matrículas» lo dicen al menos seis anunciantes.
-- El formato dominante es el estático de plantilla (foto de archivo, titular, tres iconos y botón dibujado). Solo 5 de 25 son vídeo.
-- Las ofertas son análisis gratis, demo gratis o «hablemos».
-
-[HIPÓTESIS] Huecos: nadie cuenta la historia desde el alumno, casi nadie usa vídeo con escena, ninguna agencia enseña su sistema con pantallas reales y nadie ofrece hacer la prueba como alumno.
-
-[HECHO] Otras referencias analizadas:
-- 60 vídeos de un creador español de contenido de negocio (25-nov): palabra clave en comentarios para pedir un recurso, noticia seguida de consecuencia, ganchos de aviso, y mejor rendimiento entre 100 y 140 segundos. Es contenido orgánico, no anuncios.
-- Un anuncio de 75 segundos de un fundador a cámara con capa gráfica: se propuso un guion parecido de unos 55 segundos para Maikel, sin decidir.
-- Referencias de estilo que fijaron el estándar visual: tres piezas de una agencia española y dos cuentas de diseño editorial.
-
-
-## 12. Restricciones, presupuesto y prioridades
-
-Restricciones [HECHO]:
-- Meta no se toca hasta el jueves 3-dic a las 9:00. Nada se lanza sin el visto bueno de Maikel en el chat de Paid.
-- Ningún anuncio se modifica, activa ni pausa sin autorización expresa de Maikel.
-- Sin casos de clientes, sin cifras inventadas y sin etiquetas de «datos ilustrativos».
-- No se presentan escenas generadas como casos reales.
-- No se anuncian funciones que hoy no se prestan: el agente de voz no está operativo y no se promete respuesta de noche ni 24 horas.
-- «Ya inviertes en publicidad» no se usa como filtro obligatorio.
-- Imagen y vídeo generados: Maikel pidió guion y moodboard aprobados antes de gastar más créditos.
-
-Presupuesto [HECHO]:
-- Meta: 30 € al día en un único conjunto, Instagram feed e historias, sin Reels ni Facebook. Tope mensual de referencia de 1.450 € (noviembre).
-- Generación de imagen y vídeo: quedan unos 2.400 créditos en el plan actual.
-- [DESCONOCIDO] Presupuesto de Meta para diciembre.
-
-Prioridades [HECHO]:
-- El objetivo son reuniones con escuelas que puedan ser clientes, no contactos baratos.
-- Objetivo de noviembre: seis reuniones cualificadas celebradas. No se alcanzó.
-- Encargo en curso: estrategia conjunta de captación de diciembre, coordinada por Paid.
-
-Reglas de método, fijadas por Maikel el 24-nov [HECHO]:
-- No pausar por un día sin contactos.
-- No tocar creatividades activas por sensaciones.
-- No cambiar el formulario durante una prueba.
-- No declarar perdedora una creatividad con poca entrega.
-- No hacer versiones sin hipótesis.
-
-
-## Lo que falta
-
-1. De qué sector salieron los clientes: los dos documentos de resultados no coinciden.
-2. Citas anonimizadas de conversaciones reales, con dolores, deseos y objeciones (Growth).
-3. Transcripción literal del vídeo original que está activo.
-4. Precio y condiciones del servicio.
-5. Número real de reuniones de noviembre.
-6. Presupuesto de diciembre.
