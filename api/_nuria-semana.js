@@ -177,7 +177,7 @@ async function ventasHoja(desde) {
   return filas.map(function (f) {
     const dia = fechaHoja(f[0]);
     const fuente = String(f[2] || '').trim();
-    return { dia: dia, closer: String(f[1] || '').trim().replace(/^Goria\b/, 'Gloria'), puerta: FUENTE_VENTA[fuente.toLowerCase()] || (fuente || 'Sin fuente'), fuente: fuente, email: String(f[4] || '').trim().toLowerCase(), importe: Number(f[13]) || 0, cobrado: Number(f[14]) || 0 };
+    return { dia: dia, closer: String(f[1] || '').trim().replace(/^Goria\b/, 'Gloria'), puerta: FUENTE_VENTA[fuente.toLowerCase()] || (fuente || 'Sin fuente'), fuente: fuente, email: String(f[4] || '').trim().toLowerCase(), producto: String(f[6] || '').trim(), importe: Number(f[13]) || 0, cobrado: Number(f[14]) || 0 };
   }).filter(function (v) { return v.dia && v.dia >= desde; });
 }
 
@@ -371,5 +371,5 @@ async function recorridos(desde, hasta) {
 module.exports = {
   recoger: recoger, recorridos: recorridos, MESES: MESES,
   // piezas que reutiliza _nuria-embudo.js
-  ghl: ghl, enParalelo: enParalelo, ventasHoja: ventasHoja, inicioUTC: inicioUTC, sumaDias: sumaDias, diaMadrid: diaMadrid, PUERTAS: PUERTAS
+  ghl: ghl, enParalelo: enParalelo, ventasHoja: ventasHoja, inicioUTC: inicioUTC, sumaDias: sumaDias, diaMadrid: diaMadrid, PUERTAS: PUERTAS, CALENDARIO: CALENDARIO, gastoGoogle: gastoGoogle
 };
