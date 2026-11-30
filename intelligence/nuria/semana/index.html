@@ -340,14 +340,27 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
 
   // ---------- VENTAS ----------
   function vVentas() {
-    var r = rango(); cargando('Ventas');
-    pedir('ventas', '&desde=' + r[0] + '&hasta=' + r[1]).then(function (d) {
-      var h = cabecera('Ventas', rangoTxt(r) + ' · hoja de ventas, por fecha de compra', ctrlRango());
-      h += kpis([['Facturación', eur(d.total.facturacion), ''], ['Cobrado', eur(d.total.cobrado), pc(d.total.cobrado, d.total.facturacion, 0) + ' de la facturación'], ['Ventas', num(d.total.ventas), ''], ['Ticket medio', eur(d.total.ventas ? d.total.facturacion / d.total.ventas : null), '']]);
+    var r = rango(), q = '&desde=' + r[0] + '&hasta=' + r[1]; cargando('Ventas');
+    Promise.all([pedir('ventas', q), pedir('comercial', q)]).then(function (D) {
+      var d = D[0], co = D[1];
+      var cl = co.closers, citas = suma(cl, 'citas'), hechas = suma(cl, 'hechas'), ns = suma(cl, 'noShow'), canc = suma(cl, 'canceladas'), v = d.total.ventas;
+      var h = cabecera('Ventas', rangoTxt(r) + ' · ventas por fecha de compra · llamadas por fecha de la llamada', ctrlRango());
+      h += kpis([['Facturación', eur(d.total.facturacion), 'cobrado ' + eur(d.total.cobrado)], ['Ventas', num(v), 'ticket medio ' + eur(v ? d.total.facturacion / v : null)],
+        ['% de cierre', pc(v, hechas, 0), num(v) + ' ventas ÷ ' + num(hechas) + ' llamadas hechas'], ['Conversión', pc(v, citas, 0), 'ventas ÷ citas agendadas']]);
+      h += '<div style="margin-top:10px">' + kpis([['Citas agendadas', num(citas), ''], ['Asistentes', num(hechas), pc(hechas, citas, 0) + ' de asistencia'], ['No se presentan', num(ns), pc(ns, citas, 0) + ' de las citas'], ['Cancelan', num(canc), pc(canc, citas, 0) + ' de las citas'], ['Pendientes', num(citas - hechas - ns - canc), 'futuras o sin marcar']]) + '</div>';
+      // Asistencia en barras (de cada 100 citas)
+      h += '<div class="grid2" style="margin-top:12px">' + tarjeta('Qué pasa con las citas', 'de ' + num(citas) + ' citas agendadas', hbarras([{ l: 'Asisten', v: hechas, s: pc(hechas, citas, 0) }, { l: 'No se presentan', v: ns, s: pc(ns, citas, 0) }, { l: 'Cancelan', v: canc, s: pc(canc, citas, 0) }, { l: 'Pendientes o sin marcar', v: citas - hechas - ns - canc, s: pc(citas - hechas - ns - canc, citas, 0) }, { l: 'Compran', v: v, s: pc(v, hechas, 0) + ' de las asistentes' }]));
       var m = porDia(d.diario);
-      h += '<div class="card" style="margin-top:12px"><h3>Facturación por día</h3>' + barras(serieDias(r[0], r[1], m, 'facturacion').map(function (x) { var dd = m[x.d]; x.tip = x.l + ': ' + eur(x.v) + (dd ? ' · ' + dd.ventas + ' ventas' : ''); return x; }), { fmtEje: function (v) { return v >= 1000 ? (v / 1000) + 'k' : v; } }) + '</div>';
+      h += tarjeta('Facturación por día', '', barras(serieDias(r[0], r[1], m, 'facturacion').map(function (x) { var dd = m[x.d]; x.tip = x.l + ': ' + eur(x.v) + (dd ? ' · ' + dd.ventas + ' ventas' : ''); return x; }), { fmtEje: function (v) { return v >= 1000 ? (v / 1000) + 'k' : v; } })) + '</div>';
+      // Por embudo: citas, asistencia, no-show, cancelan, ventas y cierre
+      var ve = {}; d.porEmbudo.forEach(function (x) { ve[x.nombre] = x; });
+      var noms = {}; co.embudos.forEach(function (x) { noms[x.nombre] = 1; }); d.porEmbudo.forEach(function (x) { noms[x.nombre] = 1; });
+      h += '<h2>Por embudo</h2><div class="card tabla"><table><tr><th>Embudo</th><th>Citas</th><th>Asistentes</th><th>% asistencia</th><th>No se presentan</th><th>Cancelan</th><th>Ventas</th><th>% cierre</th><th>Conversión</th><th>Facturación</th></tr>' + Object.keys(noms).map(function (k) { var c = co.embudos.find(function (x) { return x.nombre === k; }) || { citas: 0, hechas: 0, noShow: 0, canceladas: 0 }, vv = ve[k] || { ventas: 0, facturacion: 0 }; return { k: k, c: c, v: vv }; }).sort(function (a, b) { return b.v.facturacion - a.v.facturacion || b.c.citas - a.c.citas; }).map(function (x) { return '<tr><td>' + esc(x.k) + '</td><td>' + num(x.c.citas) + '</td><td>' + num(x.c.hechas) + '</td><td>' + pc(x.c.hechas, x.c.citas, 0) + '</td><td>' + num(x.c.noShow) + ' <small>(' + pc(x.c.noShow, x.c.citas, 0) + ')</small></td><td>' + num(x.c.canceladas) + ' <small>(' + pc(x.c.canceladas, x.c.citas, 0) + ')</small></td><td>' + num(x.v.ventas) + '</td><td>' + pc(x.v.ventas, x.c.hechas, 0) + '</td><td>' + pc(x.v.ventas, x.c.citas, 0) + '</td><td>' + eur(x.v.facturacion) + '</td></tr>'; }).join('') + '</table></div>';
+      // Por closer
+      h += '<h2>Por closer</h2><div class="card tabla"><table><tr><th>Closer</th><th>Citas</th><th>Asistentes</th><th>% asistencia</th><th>No se presentan</th><th>Cancelan</th><th>Ventas</th><th>% cierre</th><th>Facturación</th></tr>' + cl.filter(function (x) { return x.citas || x.ventas; }).map(function (x) { return '<tr><td>' + esc(x.nombre) + '</td><td>' + num(x.citas) + '</td><td>' + num(x.hechas) + '</td><td>' + pc(x.hechas, x.citas, 0) + '</td><td>' + num(x.noShow) + '</td><td>' + num(x.canceladas) + '</td><td>' + num(x.ventas || 0) + '</td><td>' + pc(x.ventas || 0, x.hechas, 0) + '</td><td>' + eur(x.facturacion || 0) + '</td></tr>'; }).join('') + '</table></div>';
       var f = { fmt: function (v) { return eur(v); } };
-      h += '<div class="grid2">' + tarjeta('Por embudo', '', hbarras(d.porEmbudo.map(function (x) { return { l: x.nombre, v: x.facturacion, s: num(x.ventas) + ' ventas' }; }), f)) + tarjeta('Por producto', '', hbarras(d.porProducto.map(function (x) { return { l: x.nombre, v: x.facturacion, s: num(x.ventas) + ' ventas' }; }), f)) + tarjeta('Por closer', '', hbarras(d.porCloser.map(function (x) { return { l: x.nombre, v: x.facturacion, s: num(x.ventas) + ' ventas' }; }), f)) + '</div>';
+      h += '<div class="grid2">' + tarjeta('Facturación por producto', '', hbarras(d.porProducto.map(function (x) { return { l: x.nombre, v: x.facturacion, s: num(x.ventas) + ' ventas' }; }), f)) + tarjeta('Facturación por embudo', '', hbarras(d.porEmbudo.map(function (x) { return { l: x.nombre, v: x.facturacion, s: num(x.ventas) + ' ventas' }; }), f)) + '</div>';
+      h += '<p class="nota"><b>% de cierre:</b> ventas ÷ llamadas hechas (asistentes). <b>Conversión:</b> ventas ÷ citas agendadas. <b>Asistencia, no-show y cancelaciones:</b> sobre las citas con fecha dentro del periodo, en todas las agendas de Kliking. Las ventas son las de la hoja con fecha de compra en el periodo (pueden venir de llamadas de días anteriores).</p>';
       app.innerHTML = h; enlazar();
     }).catch(fallo);
   }
