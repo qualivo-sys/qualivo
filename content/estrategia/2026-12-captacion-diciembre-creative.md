@@ -19,7 +19,7 @@ Me los pasó Paid el 30-nov; no los he vuelto a comprobar en Meta.
 
 - Noviembre: 1.092,84 € invertidos, 22 anuncios y 0 ventas.
 - Único ganador: el original de septiembre `QV_3V_formacion`, con el gancho «¿Qué pasa cuando un alumno pide información?». Coste por lead de 13 a 23 €, 17,9 € por oportunidad y 37 % de retención a los 3 segundos.
-- Lo que falló: los ganchos de filtro (423 € y 0 oportunidades), Javier hablando a cámara, los estáticos de «sistema completo», el V7 y el «definitivo», y los Reels (124 € por lead).
+- Lo que falló: los ganchos de filtro (423 € y 0 oportunidades), los anuncios «Javier» (gráficos animados con voz en off; no sale ninguna persona, aunque la auditoría los llama «a cámara»), los estáticos de «sistema completo», el V7 y el «definitivo», y los Reels (124 € por lead).
 
 **Lectura [E].** Los anuncios que fallaron empiezan hablando de nosotros o filtrando a la audiencia. El que funcionó empieza con una situación del día a día de la escuela y deja la pregunta abierta. Por eso los ganchos de abajo son todos preguntas o escenas que el director puede contestar con sus propios datos.
 
@@ -69,7 +69,7 @@ Regla común: la prueba es algo que existe y se puede enseñar. No hay casos de 
 
 ## 2. Formatos nuevos con Higgsfield
 
-Ninguno repite los de noviembre (demo de pantallas, Javier a cámara, estáticos del sistema). Todos llevan voz en off, subtítulos y versión para Stories (9:16) y Feed (4:5). Los personajes son ficticios y se presentan como una escena, no como un cliente.
+Ninguno repite los de noviembre (demo de pantallas, gráficos con voz en off, estáticos del sistema). Todos llevan voz en off, subtítulos y versión para Stories (9:16) y Feed (4:5). Los personajes son ficticios y se presentan como una escena, no como un cliente.
 
 **Sobre las pruebas de 5 a 10 segundos.** No he generado ninguna nueva. Maikel me pidió el 26-nov cerrar guion y moodboard antes de gastar más créditos, y esa orden sigue en pie. Hay dos planos ya generados que sirven de referencia de estilo para «La cuenta atrás»: la sala vacía y el móvil de «La clínica fantasma». Una prueba de 5 segundos por formato cuesta 35 créditos; las tres que recomiendo serían 105.
 
