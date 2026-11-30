@@ -97,9 +97,9 @@ tr.sec td{font-weight:650;color:var(--mut);font-size:11.5px;text-transform:upper
     var m = e.meta || {}, a = e.agenda || {}, v = e.ventas || {}, gi = inv(e);
     return {
       inv: gi, imp: m.impresiones, clics: m.clics, landing: m.landing, regMeta: m.registros,
-      cpm: gi && m.impresiones ? gi / m.impresiones * 1000 : null,
+      cpm: m.gasto && m.impresiones ? m.gasto / m.impresiones * 1000 : null,
       ctr: m.impresiones ? m.clics / m.impresiones : null,
-      cpc: gi && m.clics ? gi / m.clics : null,
+      cpc: m.gasto && m.clics ? m.gasto / m.clics : null,
       convLanding: m.landing ? m.registros / m.landing : null,
       reg: e.registros.total, ads: e.registros.ads, org: e.registros.org,
       cpl: gi && e.registros.ads ? gi / e.registros.ads : null,
@@ -111,6 +111,8 @@ tr.sec td{font-weight:650;color:var(--mut);font-size:11.5px;text-transform:upper
       vCirc: e.ventasVentana ? e.ventasVentana.circulo.compras : null, fCirc: e.ventasVentana ? e.ventasVentana.circulo.facturacion : null,
       vTot: e.ventasVentana ? e.ventasVentana.todas.compras : null, fTot: e.ventasVentana ? e.ventasVentana.todas.facturacion : null,
       roasCirc: gi && e.ventasVentana ? e.ventasVentana.circulo.facturacion / gi : null,
+      vLanz: e.ventasVentana ? e.ventasVentana.lanzamiento.compras : null, fLanz: e.ventasVentana ? e.ventasVentana.lanzamiento.facturacion : null,
+      roasLanz: gi && e.ventasVentana ? e.ventasVentana.lanzamiento.facturacion / gi : null,
       roas: gi && v.facturacion != null ? v.facturacion / gi : null,
       cpv: gi && v.compras ? gi / v.compras : null
     };
@@ -130,9 +132,9 @@ tr.sec td{font-weight:650;color:var(--mut);font-size:11.5px;text-transform:upper
       ['Registros', num(c.reg), num(c.ads) + ' anuncios · ' + num(c.org) + ' orgánico'],
       ['Coste por registro', eur(c.cpl, 2), 'inversión ÷ registros de anuncios'],
       ['Llamadas hechas', num(c.hechas), num(c.agendadas) + ' agendadas'],
-      ['Ventas El Círculo', num(c.vCirc), 'por fecha de compra · ' + num(c.compras) + ' de esta edición'],
-      ['Facturación El Círculo', eur(c.fCirc), 'en la ventana de venta'],
-      ['ROAS', c.roasCirc == null ? '—' : c.roasCirc.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '×', 'facturación El Círculo ÷ inversión'],
+      ['Ventas del lanzamiento', num(c.vLanz), 'por fecha de compra, sin VSL · ' + num(c.compras) + ' de esta edición'],
+      ['Facturación', eur(c.fLanz), 'en la ventana de venta'],
+      ['ROAS total', c.roasLanz == null ? '—' : c.roasLanz.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '×', 'facturación ÷ inversión' + (iva ? ' con IVA' : '')],
       ['Coste por venta', eur(c.cpv), 'inversión ÷ ventas']
     ].map(function (k) { return '<div class="k"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div><div class="s">' + k[2] + '</div></div>'; }).join('') + '</div>';
 
@@ -153,7 +155,8 @@ tr.sec td{font-weight:650;color:var(--mut);font-size:11.5px;text-transform:upper
       ['Agendan', num(c.agendadas), pc(c.agendadas, c.reg) + ' de los registros'], ['Llamadas hechas', num(c.hechas), pc(c.hechas, c.agendadas, 0) + ' de las agendadas'],
       ['No se presentan', num(c.noShow)], ['Cancelan', num(c.canceladas)], ['Pendientes', num(c.pendientes), 'sin marcar o futuras']]);
     h += fase(6, 'Venta (carrito abierto)', rango(V.venta), [
-      ['Ventas El Círculo', num(c.vCirc), 'por fecha de compra, de cualquier edición'], ['Facturación El Círculo', eur(c.fCirc)],
+      ['Ventas del lanzamiento', num(c.vLanz), 'por fecha de compra, todos los canales menos VSL'], ['Facturación del lanzamiento', eur(c.fLanz)], ['ROAS total', c.roasLanz == null ? '—' : c.roasLanz.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '×'],
+      ['Ventas El Círculo (hoja)', num(c.vCirc), 'las que la hoja marca como El Círculo'],
       ['Ventas de todos los canales', num(c.vTot), eur(c.fTot)],
       ['Ventas de esta edición', num(c.compras), 'registradas en esta edición · ' + pc(c.compras, c.hechas, 0) + ' de las llamadas hechas'], ['Facturación de esta edición', eur(c.fact)],
       ['ROAS (El Círculo, fecha de compra)', c.roasCirc == null ? '—' : c.roasCirc.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '×'], ['Conversión de la edición', pc(c.compras, c.reg, 2), 'ventas de la edición ÷ registros']]);
@@ -180,14 +183,17 @@ tr.sec td{font-weight:650;color:var(--mut);font-size:11.5px;text-transform:upper
     h += fila('Agendan', function (x) { return num(x.agendadas) + ' <small>(' + pc(x.agendadas, x.reg) + ')</small>'; });
     h += fila('Llamadas hechas', function (x) { return num(x.hechas); });
     h += fila('No-show / cancelan', function (x) { return num(x.noShow) + ' / ' + num(x.canceladas); });
-    h += fila('Ventas El Círculo (fecha de compra)', function (x) { return num(x.vCirc); });
+    h += fila('Ventas del lanzamiento (fecha de compra)', function (x) { return num(x.vLanz); });
+    h += fila('Facturación del lanzamiento', function (x) { return eur(x.fLanz); });
+    h += fila('ROAS total', function (x) { return x.roasLanz == null ? '—' : x.roasLanz.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '×'; });
+    h += fila('Ventas El Círculo según la hoja', function (x) { return num(x.vCirc); });
     h += fila('Facturación El Círculo (fecha de compra)', function (x) { return eur(x.fCirc); });
     h += fila('Ventas de esta edición', function (x) { return num(x.compras); });
     h += fila('Ventas de todos los canales', function (x) { return num(x.vTot); });
     h += fila('ROAS (El Círculo)', function (x) { return x.roasCirc == null ? '—' : x.roasCirc.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + '×'; });
     h += fila('Coste por venta', function (x) { return eur(x.cpv); });
     h += '</table></div>';
-    h += '<p class="nota"><b>Ventanas:</b> captación de viernes a jueves (12 a 6 días antes del directo); grupo desde el inicio de la captación hasta el directo; clases de domingo a martes; agenda, llamadas y ventas desde el miércoles del directo ' + (dias === 6 ? 'hasta el martes siguiente (una semana: así cada venta cuenta en una sola edición)' : 'durante ' + (dias + 1) + ' días; ojo: con más de 7 días las ventanas de dos ediciones se solapan y una misma venta puede salir en las dos') + ' (se puede cambiar arriba). <b>Registros:</b> etiquetas «registro ads/org» de la edición en Kliking. <b>Meta:</b> campañas de El Círculo en la captación; impresiones, clics al enlace, visitas a la landing y registros según Meta. <b>IVA:</b> la inversión se muestra ' + (iva ? 'con IVA (× 1,21)' : 'sin IVA, como la da Meta') + '; afecta al coste por registro, CPM, CPC, ROAS y coste por venta. <b>Ventas:</b> hoja de ventas. «Por fecha de compra»: todo lo vendido de El Círculo dentro de la ventana de venta, venga la persona de la edición que venga (como lo cuenta Nuria); «de esta edición»: solo las personas registradas en ella. El coste por venta usa las ventas de la edición. <b>Grupo:</b> Funnelchat, completo desde la edición del 18-nov. <b>Clases:</b> reproducciones en Presto (no personas). <b>Directo:</b> las etiquetas de asistencia empiezan a contar cuando estén los enlaces con seguimiento en los mensajes del día. Datos de hace ' + Math.round((Date.now() - datos.generado) / 60000) + ' min.</p>';
+    h += '<p class="nota"><b>Ventanas:</b> captación de viernes a jueves (12 a 6 días antes del directo); grupo desde el inicio de la captación hasta el directo; clases de domingo a martes; agenda, llamadas y ventas desde el miércoles del directo ' + (dias === 6 ? 'hasta el martes siguiente (una semana: así cada venta cuenta en una sola edición)' : 'durante ' + (dias + 1) + ' días; ojo: con más de 7 días las ventanas de dos ediciones se solapan y una misma venta puede salir en las dos') + ' (se puede cambiar arriba). <b>Registros:</b> etiquetas «registro ads/org» de la edición en Kliking. <b>Meta:</b> campañas de El Círculo en la captación; impresiones, clics al enlace, visitas a la landing y registros según Meta. <b>IVA:</b> la inversión se muestra ' + (iva ? 'con IVA (× 1,21)' : 'sin IVA, como la da Meta') + '; afecta al coste por registro, ROAS y coste por venta. CPM y CPC van siempre sin IVA, como en el Excel de métricas. <b>Ventas del lanzamiento:</b> todas las ventas de la hoja en la ventana de venta menos las del VSL y del webinar (como el Excel de métricas). <b>Ventas:</b> hoja de ventas. «Por fecha de compra»: todo lo vendido de El Círculo dentro de la ventana de venta, venga la persona de la edición que venga (como lo cuenta Nuria); «de esta edición»: solo las personas registradas en ella. El coste por venta usa las ventas de la edición. <b>Grupo:</b> Funnelchat, completo desde la edición del 18-nov. <b>Clases:</b> reproducciones en Presto (no personas). <b>Directo:</b> las etiquetas de asistencia empiezan a contar cuando estén los enlaces con seguimiento en los mensajes del día. Datos de hace ' + Math.round((Date.now() - datos.generado) / 60000) + ' min.</p>';
     app.innerHTML = h;
 
     Array.prototype.forEach.call(app.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { sel = b.getAttribute('data-ed'); pintar(); }; });
