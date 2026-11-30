@@ -75,7 +75,8 @@ async function ediciones(directos, diasVenta) {
     citas(directos[0], N.sumaDias(finReal, 30)).catch(function () { return null; })
   ]);
   const out = [];
-  for (const d of directos) {
+  // Las ediciones se calculan en paralelo (de 3 en 3) para no pasar del tiempo máximo de Vercel
+  const res = await N.enParalelo(directos, 3, async function (d) {
     const v = {
       captacion: [N.sumaDias(d, -12), N.sumaDias(d, -6)],
       grupo: [N.sumaDias(d, -12), d],
@@ -118,7 +119,7 @@ async function ediciones(directos, diasVenta) {
     const lanz = function (x) { return x.puerta !== 'VSL' && x.puerta !== 'Webinar'; };
     const suma = function (L) { return { compras: L.length, facturacion: L.reduce(function (s, x) { return s + (x.importe || 0); }, 0) }; };
     const g = grupos && grupos.ediciones ? grupos.ediciones[d] : null;
-    out.push({
+    return ({
       directo: d, ventanas: v,
       estado: hoy < v.captacion[0] ? 'sin empezar' : hoy <= v.captacion[1] ? 'captando' : hoy < d ? 'clases' : hoy <= v.venta[1] ? 'venta abierta' : 'cerrada',
       meta: m ? { gasto: sm('gasto'), impresiones: sm('impresiones'), clics: sm('clics'), landing: sm('landing'), registros: sm('registros') } : null,
@@ -130,8 +131,8 @@ async function ediciones(directos, diasVenta) {
       ventasVentana: enVentana ? { circulo: suma(enVentana.filter(function (x) { return x.puerta === 'El Círculo'; })), lanzamiento: suma(enVentana.filter(function (x) { return lanz(x) && !/11 pasos|joven/i.test(x.producto || ''); })), downsell: suma(enVentana.filter(function (x) { return lanz(x) && /11 pasos/i.test(x.producto || ''); })), todas: suma(enVentana) } : null,
       ventas: vs ? { compras: new Set(vs.map(function (x) { return x.email; })).size, facturacion: vs.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: vs.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) } : null
     });
-  }
-  return { generado: Date.now(), hoy: hoy, diasVenta: diasVenta, ediciones: out };
+  });
+  return { generado: Date.now(), hoy: hoy, diasVenta: diasVenta, ediciones: res };
 }
 
 module.exports = { ediciones: ediciones };
