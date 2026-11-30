@@ -53,6 +53,8 @@ const ENVIOS = require('./_nuria-envios.js');
 const GRUPOS = require('./_nuria-grupos.js');
 const EMBC = require('./_nuria-embudo-circulo.js');
 const EDIC = require('./_nuria-edicion.js');
+const PANEL = require('./_nuria-panel.js');
+const cachePanel = {};   // secciones del panel: { [seccion|desde|hasta]: { t, datos } }, 30 min
 const RING = require('./_nuria-ringover.js');
 const cacheRing = new Map();   // llamadas de Ringover: 'desde|hasta' → { t, datos }, 15 min
 const cacheEdic = {};   // panel por edición: { [diasVenta]: { t, datos } }, 1 h
@@ -486,6 +488,21 @@ module.exports = async function (req, res) {
     }
   }
 
+  if (['captacion', 'ventas', 'comercial', 'vsl'].indexOf(accion) >= 0) {
+    // Secciones del panel para un rango de fechas (máximo 120 días)
+    const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || desde > hasta || (Date.parse(hasta) - Date.parse(desde)) / 86400000 > 120) return res.status(400).json({ error: 'Rango de fechas no válido (máximo 120 días).' });
+    const k = accion + '|' + desde + '|' + hasta;
+    try {
+      if (!cachePanel[k] || Date.now() - cachePanel[k].t > 1800000 || String((req.query && req.query.fresco) || '') === '1') {
+        if (Object.keys(cachePanel).length > 60) Object.keys(cachePanel).forEach(function (x) { delete cachePanel[x]; });
+        cachePanel[k] = { t: Date.now(), datos: Object.assign({ generado: Date.now(), desde: desde, hasta: hasta }, await PANEL[accion](desde, hasta)) };
+      }
+      return res.status(200).json(cachePanel[k].datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer los datos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
   if (accion === 'ediciones') {
     // Panel de El Círculo por edición: cada fase con su ventana de fechas; ventas y llamadas de D a D+dias
     try {
