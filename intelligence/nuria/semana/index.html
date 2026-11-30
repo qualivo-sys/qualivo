@@ -175,12 +175,18 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     if (cache[k]) return Promise.resolve(cache[k]);
     return fetch(API + '?accion=' + accion + (extra || ''), { credentials: 'same-origin' }).then(function (r) {
       if (r.status === 401) { login(); throw new Error('login'); }
-      return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Error'); cache[k] = d; return d; });
+      return r.json().catch(function () { throw new Error(r.status >= 500 ? 'Los datos han tardado demasiado en cargar. Vuelve a intentarlo en un minuto (la segunda vez va mucho más rápido).' : 'Error ' + r.status); })
+        .then(function (d) { if (!r.ok) throw new Error(d.error || 'Error'); cache[k] = d; return d; });
     });
   }
   function cabecera(t, sub, ctrl) { return '<div class="barra"><div><h1>' + t + '</h1><p class="sub">' + sub + '</p></div>' + ctrl + '</div>'; }
   function cargando(t) { app.innerHTML = cabecera(t, 'Cargando…', ''); app.innerHTML += '<p class="cargando">Leyendo Kliking, Meta, Google y la hoja de ventas… puede tardar hasta un minuto la primera vez.</p>'; }
-  function fallo(e) { if (e && e.message === 'login') return; app.innerHTML += '<p class="err">' + esc(e.message || e) + '</p>'; }
+  function fallo(e) {
+    if (e && e.message === 'login') return;
+    var c = app.querySelector('.cargando'); if (c) c.remove();
+    app.insertAdjacentHTML('beforeend', '<div class="card"><p class="err">' + esc(e.message || e) + '</p><button class="btn" type="button" id="reint">Volver a intentarlo</button></div>');
+    document.getElementById('reint').onclick = function () { ruta(); };
+  }
   function serieDias(desde, hasta, mapa, k) { var out = []; for (var d = desde; d <= hasta; d = iso(new Date(new Date(d + 'T12:00:00').getTime() + 86400000))) out.push({ l: dia(d), d: d, v: mapa[d] ? mapa[d][k] || 0 : 0 }); return out; }
   function porDia(L) { var m = {}; (L || []).forEach(function (x) { m[x.dia] = x; }); return m; }
 
