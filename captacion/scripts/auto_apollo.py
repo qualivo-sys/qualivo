@@ -28,6 +28,13 @@ FAMILIAS = [
     ["consultoria", "asesoria", "asesoria fiscal", "gestoria", "financial advisory", "business consulting"],
     ["coaching", "idiomas", "language school", "escuela de negocios", "business school", "formacion para empresas"],
     ["consultoria de recursos humanos", "franquicias", "mentoring", "consultoria estrategica", "marketing training"],
+    # 30-nov: Apollo agotado con las 4 familias anteriores. Más servicios de venta consultiva que invierten en anuncios.
+    ["reformas integrales", "reformas", "interiorismo", "arquitectura", "diseño de interiores", "cocinas a medida"],
+    ["energia solar", "placas solares", "instalaciones fotovoltaicas", "aerotermia", "climatizacion", "eficiencia energetica"],
+    ["correduria de seguros", "seguros", "planificacion financiera", "gestion patrimonial", "hipotecas", "intermediacion financiera"],
+    ["piscinas", "carpinteria", "cerramientos", "toldos", "ventanas", "domotica"],
+    ["organizacion de eventos", "bodas", "viajes a medida", "catering", "team building", "incentivos"],
+    ["prevencion de riesgos", "proteccion de datos", "ciberseguridad", "consultoria it", "traducciones", "certificaciones iso"],
 ]
 # Modo --edu (Maikel 19-nov: «atacar a todas las escuelas de formación online de España»):
 # solo formación/educación, todo a Meta formación v2, más páginas por búsqueda.
