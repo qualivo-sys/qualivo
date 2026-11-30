@@ -243,6 +243,19 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     ks.forEach(function (k) { var v = L.map(function (x) { return x[k]; }).filter(function (x) { return x != null; }); o[k] = v.length ? v.reduce(function (s, x) { return s + x; }, 0) : null; });
     return derivar(o);
   }
+  function kpisCierre(c) {
+    var pend = c.agendadas == null ? null : (c.agendadas - (c.hechas || 0) - (c.noShow || 0) - (c.canceladas || 0));
+    return '<h2>Llamadas y cierre</h2>' + kpis([
+      ['Agendan', num(c.agendadas), pc(c.agendadas, c.reg) + ' de los registros'],
+      ['Asisten', num(c.hechas), pc(c.hechas, c.agendadas, 0) + ' de asistencia'],
+      ['No se presentan', num(c.noShow), pc(c.noShow, c.agendadas, 0) + ' de las agendadas'],
+      ['Cancelan', num(c.canceladas), pc(c.canceladas, c.agendadas, 0) + ' de las agendadas'],
+      ['Pendientes', num(pend), 'futuras o sin marcar'],
+      ['% de cierre', pc(c.vLanz, c.hechas, 0), num(c.vLanz) + ' ventas ÷ ' + num(c.hechas) + ' realizadas'],
+      ['Conversión de agendas', pc(c.vLanz, c.agendadas, 0), 'ventas ÷ agendadas'],
+      ['Conversión de registros', pc(c.vLanz, c.reg, 2), 'ventas ÷ registros']
+    ]);
+  }
   function embudoHtml(c, V) {
     var max = c.reg || 1;
     var paso = function (l, sub, n, base, txt) { return '<div class="lab">' + l + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="bar"><i style="width:' + (n ? Math.max(0.4, n / max * 100) : 0) + '%"></i></div><div class="val">' + (n == null ? '—' : num(n)) + '<small>' + (txt || (n != null && base ? pc(n, base, 0) + ' del paso anterior' : '')) + '</small></div>'; };
@@ -274,6 +287,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         h += '<div class="eds" role="group" aria-label="Mes">' + MK.slice().reverse().map(function (m) { return '<button class="btn" type="button" data-mes="' + m + '" aria-pressed="' + (m === st.mes) + '">' + MESL[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4) + '<small>' + meses[m].length + ' ediciones</small></button>'; }).join('') + '</div>';
         var Lm = meses[st.mes].map(function (i) { return C[i]; }), cm = sumaCalc(Lm);
         h += kpis([['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(cm.inv), meses[st.mes].length + ' ediciones'], ['Registros', num(cm.reg), eur(cm.cpl, 2) + ' por registro'], ['Llamadas hechas', num(cm.hechas), num(cm.agendadas) + ' agendadas'], ['Ventas del lanzamiento', num(cm.vLanz), 'Por Fin Duermo · + ' + num(cm.vDown) + ' de 11 Pasos'], ['Facturación', eur(cm.fLanz), ''], ['ROAS total', x2(cm.roas), 'facturación ÷ inversión'], ['Coste por venta', eur(cm.cpv), '']]);
+        h += kpisCierre(cm);
         h += '<div class="grid2" style="margin-top:12px">';
         h += tarjeta('Recorrido del mes', 'suma de las ediciones de ' + MESL[Number(st.mes.slice(5)) - 1], embudoHtml(cm, null));
         h += tarjeta('Ediciones del mes · facturación', 'ventas del lanzamiento por fecha de compra', hbarras(meses[st.mes].map(function (i) { return { l: 'Directo ' + dia(E[i].directo), v: C[i].fLanz || 0, s: num(C[i].vLanz) + ' ventas · ROAS ' + x2(C[i].roas) }; }), { fmt: function (v) { return eur(v); } }));
@@ -285,11 +299,13 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         var e = E.find(function (x) { return x.directo === st.ed; }), ci = E.indexOf(e), c = C[ci];
         h += '<div class="eds" role="group" aria-label="Edición">' + E.slice().reverse().map(function (x) { return '<button class="btn" type="button" data-ed="' + x.directo + '" aria-pressed="' + (x.directo === e.directo) + '">Directo ' + dia(x.directo) + '<small>' + esc(x.estado) + '</small></button>'; }).join('') + '</div>';
         h += kpis([['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(c.inv), 'captación ' + dia(e.ventanas.captacion[0]) + '–' + dia(e.ventanas.captacion[1])], ['Registros', num(c.reg), eur(c.cpl, 2) + ' por registro'], ['Llamadas hechas', num(c.hechas), num(c.agendadas) + ' agendadas'], ['Ventas del lanzamiento', num(c.vLanz), 'Por Fin Duermo · + ' + num(c.vDown) + ' de 11 Pasos'], ['Facturación', eur(c.fLanz), rangoTxt(e.ventanas.venta)], ['ROAS total', x2(c.roas), 'facturación ÷ inversión'], ['Coste por venta', eur(c.cpv), '']]);
+        h += kpisCierre(c);
         h += '<div class="grid2" style="margin-top:12px">';
         h += tarjeta('El recorrido de la edición', 'cada barra, sobre los registros', embudoHtml(c, e.ventanas));
         h += tarjeta('Captación (Meta)', rangoTxt(e.ventanas.captacion), hbarras([
           { l: 'Impresiones', v: c.imp, s: 'CPM ' + eur(c.cpm, 2) }, { l: 'Clics al enlace', v: c.clics, s: 'CTR ' + pc(c.clics, c.imp, 2) + ' · CPC ' + eur(c.cpc, 2) },
           { l: 'Visitas a la landing', v: c.landing, s: '' }, { l: 'Registros (Meta)', v: c.regMeta, s: pc(c.regMeta, c.landing) + ' de las visitas' }]) +
+          '<h3 style="margin-top:16px">% de cierre por edición</h3>' + barras(E.map(function (x, i) { var v = C[i].hechas ? (C[i].vLanz || 0) / C[i].hechas * 100 : 0; return { l: dia(x.directo), v: v, c: x.directo === e.directo ? 'b2' : 'b', tip: 'Directo ' + dia(x.directo) + ': ' + Math.round(v) + ' % de cierre (' + num(C[i].vLanz) + ' de ' + num(C[i].hechas) + ' realizadas) · asistencia ' + pc(C[i].hechas, C[i].agendadas, 0) }; }), { alto: 140, fmtEje: function (v) { return v + ' %'; } }) +
           '<h3 style="margin-top:16px">Ventas y ROAS por edición</h3>' + barras(E.map(function (x, i) { return { l: dia(x.directo), v: C[i].fLanz || 0, c: x.directo === e.directo ? 'b2' : 'b', tip: 'Directo ' + dia(x.directo) + ': ' + eur(C[i].fLanz) + ' · ' + num(C[i].vLanz) + ' ventas · ROAS ' + x2(C[i].roas) }; }), { alto: 150, fmtEje: function (v) { return v >= 1000 ? (v / 1000) + 'k' : v; } }));
         h += '</div>';
         h += '<h2>Comparativa de ediciones</h2>' + tablaComp(E.map(function (x) { return { t: dia(x.directo), s: x.estado, sel: x.directo === e.directo }; }), C);
@@ -308,7 +324,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     var h = '<div class="card tabla"><table><tr><th></th>' + cols.map(function (c) { return '<th class="' + (c.sel ? 'sel' : '') + '">' + esc(c.t) + '<br><small>' + esc(c.s || '') + '</small></th>'; }).join('') + '</tr>';
     h += sec('Captación') + fila('Inversión' + (st.iva ? ' (con IVA)' : ''), function (x) { return eur(x.inv); }) + fila('CPM', function (x) { return eur(x.cpm, 2); }) + fila('CTR', function (x) { return pc(x.clics, x.imp, 2); }) + fila('CPC', function (x) { return eur(x.cpc, 2); }) + fila('Conversión landing', function (x) { return pc(x.regMeta, x.landing); }) + fila('Registros', function (x) { return num(x.reg); }) + fila('Coste por registro', function (x) { return eur(x.cpl, 2); });
     h += sec('Grupo y clases') + fila('Entran al grupo', function (x) { return num(x.entran); }) + fila('Salen del grupo', function (x) { return num(x.salen); }) + fila('Clase 1 / clase 2', function (x) { return x.c1 == null ? '—' : num(x.c1) + ' / ' + num(x.c2); });
-    h += sec('Agenda, llamadas y venta') + fila('Agendan', function (x) { return num(x.agendadas) + ' <small>(' + pc(x.agendadas, x.reg) + ')</small>'; }) + fila('Llamadas hechas', function (x) { return num(x.hechas); }) + fila('No-show / cancelan', function (x) { return num(x.noShow) + ' / ' + num(x.canceladas); }) + fila('Ventas del lanzamiento (Por Fin Duermo)', function (x) { return num(x.vLanz); }) + fila('Ventas de 11 Pasos (down sell)', function (x) { return num(x.vDown); }) + fila('Facturación', function (x) { return eur(x.fLanz); }) + fila('ROAS total', function (x) { return x2(x.roas); }) + fila('Coste por venta', function (x) { return eur(x.cpv); });
+    h += sec('Agenda, llamadas y venta') + fila('Agendan', function (x) { return num(x.agendadas) + ' <small>(' + pc(x.agendadas, x.reg) + ')</small>'; }) + fila('Asisten (llamadas hechas)', function (x) { return num(x.hechas) + ' <small>(' + pc(x.hechas, x.agendadas, 0) + ')</small>'; }) + fila('No se presentan', function (x) { return num(x.noShow) + ' <small>(' + pc(x.noShow, x.agendadas, 0) + ')</small>'; }) + fila('Cancelan', function (x) { return num(x.canceladas) + ' <small>(' + pc(x.canceladas, x.agendadas, 0) + ')</small>'; }) + fila('Ventas del lanzamiento (Por Fin Duermo)', function (x) { return num(x.vLanz); }) + fila('Ventas de 11 Pasos (down sell)', function (x) { return num(x.vDown); }) + fila('Facturación', function (x) { return eur(x.fLanz); }) + fila('% de cierre (ventas ÷ realizadas)', function (x) { return pc(x.vLanz, x.hechas, 0); }) + fila('Conversión de agendas', function (x) { return pc(x.vLanz, x.agendadas, 0); }) + fila('Conversión de registros', function (x) { return pc(x.vLanz, x.reg, 2); }) + fila('ROAS total', function (x) { return x2(x.roas); }) + fila('Coste por venta', function (x) { return eur(x.cpv); });
     return h + '</table></div>';
   }
 
