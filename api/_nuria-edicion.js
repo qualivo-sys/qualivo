@@ -121,7 +121,7 @@ async function ediciones(directos, diasVenta) {
       vistas: vistas,
       directoAsistencia: { clicZoom: clicZoom, checkin: checkin },
       agenda: agenda,
-      ventasVentana: enVentana ? { circulo: suma(enVentana.filter(function (x) { return x.puerta === 'El Círculo'; })), todas: suma(enVentana) } : null,
+      ventasVentana: enVentana ? { circulo: suma(enVentana.filter(function (x) { return x.puerta === 'El Círculo'; })), lanzamiento: suma(enVentana.filter(function (x) { return x.puerta !== 'VSL' && x.puerta !== 'Webinar'; })), todas: suma(enVentana) } : null,
       ventas: vs ? { compras: new Set(vs.map(function (x) { return x.email; })).size, facturacion: vs.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: vs.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) } : null
     });
   }
