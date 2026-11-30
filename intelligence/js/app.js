@@ -44,7 +44,10 @@
     { id: 'gestalt', txt: 'Institut Gestalt', desc: 'Formación en terapia: presentación, entrevista y reserva', ico: 'formacion', oculto: true },
     { id: 'cancomar', txt: 'CANCOMAR', desc: 'Formación marítima en Avilés: renovaciones a 5 años, listas de espera y convocatorias', ico: 'formacion', oculto: true },
     { id: 'igma', txt: 'IGMA', desc: 'Producción musical y DJ en Vigo: petición, clase de prueba, familia y matrícula', ico: 'formacion', oculto: true },
-    { id: 'dentalmarin', txt: 'Clínica Dental Marín', desc: 'Clínica dental con dos sedes, Patraix y Torrent: primera visita y presupuesto', ico: 'clinica', oculto: true }
+    { id: 'dentalmarin', txt: 'Clínica Dental Marín', desc: 'Clínica dental con dos sedes, Patraix y Torrent: primera visita y presupuesto', ico: 'clinica', oculto: true },
+    { id: 'hiagora', txt: 'Hiágora', desc: 'Escuela de ventas y consultoría comercial en Málaga: dossier, visita sin compromiso y contrato', ico: 'formacion', oculto: true },
+    { id: 'leanfinance', txt: 'Lean Finance', desc: 'Consultora financiera para pymes y startups: test de ENISA, llamada de diagnóstico y encargo', ico: 'b2b', oculto: true },
+    { id: 'escac', txt: 'ESCAC', desc: 'Escuela de cine en Terrassa: solicitud de información, entrevista o prueba de acceso, presupuesto y matrícula', ico: 'formacion', oculto: true }
   ];
   const OBJETIVOS = [
     { id: 'captacion', txt: 'Captación' }, { id: 'conversion', txt: 'Conversión' }, { id: 'seguimiento', txt: 'Seguimiento' },
@@ -80,6 +83,13 @@
 
   function completarCfg(cfg) {
     if (cfg._ok) return cfg;
+    // Campañas que solo existen dentro de una historia concreta (soloHistoria): fuera de
+    // ella no se enseñan, para no cambiar los totales del resto de la demo (18-nov).
+    if (cfg.campanas) {
+      let hUrl = '';
+      try { hUrl = new URLSearchParams(location.search).get('historia') || ''; } catch (e) {}
+      cfg.campanas = cfg.campanas.filter(function (c) { return !c.soloHistoria || c.soloHistoria === hUrl; });
+    }
     cfg.campanaNombre = function (id) { const c = cfg.campanas.filter(function (x) { return x.id === id; })[0]; return c ? c.nombre : ''; };
     cfg.campana = function (id) { return cfg.campanas.filter(function (x) { return x.id === id; })[0] || null; };
     cfg.etapaTxt = function (i) { return (cfg.recorrido[i] || {}).txt || ''; };
@@ -274,7 +284,7 @@
         if (m.de === 'c' || estado.ahora - m.t > ventana || m.t > estado.ahora) return;
         const canal = m.canal === 'email' ? 'Correo' : m.canal === 'voz' ? 'Llamada' : m.canal === 'ig' ? 'Mensaje de Instagram' : 'WhatsApp';
         const quien = m.de === 'a' ? 'agente' : m.de === 'v' ? 'agente de voz' : 'equipo';
-        items.push({ t: m.t, ico: m.canal === 'email' ? 'correo' : m.canal === 'voz' ? 'voz' : m.canal === 'ig' ? 'instagram' : 'whatsapp', tono: m.de === 'h' ? 't-lila' : 't-teal', titulo: estado.sinTecno && m.de === 'a' ? canal + ' enviado automáticamente' : canal + ' enviado por el ' + quien, quien: c.n, id: c.id, detalle: m.texto.length > 90 ? m.texto.slice(0, 88) + '…' : m.texto });
+        items.push({ t: m.t, ico: m.canal === 'email' ? 'correo' : m.canal === 'voz' ? 'voz' : m.canal === 'ig' ? 'instagram' : 'whatsapp', tono: m.de === 'h' ? 't-lila' : 't-teal', titulo: m.quien ? canal + ' de ' + m.quien : estado.sinTecno && m.de === 'a' ? canal + ' enviado automáticamente' : canal + ' enviado por el ' + quien, quien: c.n, id: c.id, detalle: m.texto.length > 90 ? m.texto.slice(0, 88) + '…' : m.texto });
       });
       (c.llamadas || []).forEach(function (l) {
         if (estado.ahora - l.t > ventana || l.t > estado.ahora) return;
@@ -325,7 +335,7 @@
       if (ver) { /* veredicto propio del sector */ }
       else if (!c.inversion) ver = { id: 'organico', txt: 'Orgánico', tono: 't-gris', por: 'No tiene inversión. Sirve de referencia de calidad: ' + (fitMedio != null ? 'encaje medio ' + fitMedio + '.' : '') };
       else if (roas >= R * 1.3) ver = { id: 'escalar', txt: 'Escalar', tono: 't-teal', por: 'Devuelve ' + M_.num(roas, 1) + '× (la media es ' + M_.num(R, 1) + '×). Aquí hay margen para subir presupuesto.' };
-      else if (roas < R * 0.6 && fitMedio != null && fitMedio < 45) ver = { id: 'publico', txt: 'Revisar público', tono: 't-coral', por: 'Trae ' + T.contactos + ' baratos que no encajan (encaje medio ' + fitMedio + ', ' + bajo + ' de ' + cs.length + ' por debajo de 40). El anuncio funciona; el público no.' };
+      else if (roas < R * 0.6 && fitMedio != null && fitMedio < 45) ver = { id: 'publico', txt: 'Revisar público', tono: 't-coral', por: 'Trae ' + T.contactos + (T.nuevos === 'nuevas' ? ' baratas' : ' baratos') + ' que no encajan (encaje medio ' + fitMedio + ', ' + bajo + ' de ' + cs.length + ' por debajo de 40). El anuncio funciona; el público no.' };
       else if (roas < R * 0.6) ver = { id: 'despues', txt: 'No es el anuncio', tono: 't-amber', por: 'Lo que trae encaja (encaje medio ' + (fitMedio != null ? fitMedio : '—') + '), pero solo el ' + M_.pct(post) + ' de los contactados acaba en ' + T.venta + ' (media ' + M_.pct(postTotal) + '). Se pierde después: es seguimiento, no campaña.' };
       else ver = { id: 'mantener', txt: 'Mantener', tono: 't-lila', por: 'Retorno de ' + M_.num(roas, 1) + '×, en línea con la media. Sin cambios.' };
       return { c: c, entra: e, ventas: v, ingresos: ingC, roas: roas, cpl: c.inversion ? c.inversion / Math.max(1, e) : null, cpv: c.inversion ? c.inversion / Math.max(1, v) : null, fitMedio: fitMedio, n: cs.length, post: post, ver: ver };
@@ -642,14 +652,14 @@
       const sel = contacto(estado.convSel);
       const lado = con.map(function (c) {
         const u = c.conv[c.conv.length - 1];
-        const qui = u.de === 'c' ? '' : u.de === 'h' ? (cfg.persona || 'Equipo') + ': ' : estado.sinTecno ? 'Automático: ' : 'Agente: ';
+        const qui = u.quien ? u.quien + ': ' : u.de === 'c' ? '' : u.de === 'h' ? (cfg.persona || 'Equipo') + ': ' : estado.sinTecno ? 'Automático: ' : 'Agente: ';
         return '<div class="conv-el" data-conv="' + c.id + '" aria-current="' + (c.id === estado.convSel) + '"><div class="l1"><b>' + esc(c.n) + '</b><time>' + M.fechaCorta(u.t, estado.ahora) + '</time></div><p>' + esc(qui + u.texto) + '</p><div class="l3">' + pillPrio(c.x.prio) + '<span class="pill t-gris">' + esc(M.ESTADOS[c.x.nba.estado]) + '</span></div></div>';
       }).join('');
       let hilo = '<p class="vacio">Sin conversaciones.</p>';
       if (sel) {
         hilo = '<div class="hilo-conv"><div class="hilo-cab"><div class="quien-fila">' + avatar(sel) + '<div><div class="nombre">' + esc(sel.n) + '</div><div class="meta">' + esc(metaContacto(sel)) + '</div></div></div><button class="btn btn-mini" data-abrir="' + sel.id + '">Ver ficha</button></div>' + '<div class="hilo-contacto">' + contactoRealHtml(sel) + '</div>' +
           '<div class="burbujas">' + sel.conv.filter(function (m) { return m.t <= estado.ahora; }).map(function (m) {
-            const quien = m.de === 'c' ? sel.n.split(' ')[0] : m.de === 'a' ? (estado.cfg.cuenta || estado.sinTecno ? 'Envío automático' : 'Agente de WhatsApp') : m.de === 'v' ? 'Agente de voz' : (estado.cfg.persona || 'Equipo');
+            const quien = m.quien ? m.quien : m.de === 'c' ? sel.n.split(' ')[0] : m.de === 'a' ? (estado.cfg.cuenta || estado.sinTecno ? 'Envío automático' : 'Agente de WhatsApp') : m.de === 'v' ? 'Agente de voz' : (estado.cfg.persona || 'Equipo');
             const ic = m.canal === 'email' ? 'correo' : m.canal === 'voz' ? 'voz' : m.canal === 'ig' ? 'instagram' : 'whatsapp';
             return '<div class="burbuja ' + m.de + '"><small>' + ico(ic) + esc(quien) + ' · ' + M.fechaCorta(m.t, estado.ahora) + '</small>' + esc(m.texto) + '</div>';
           }).join('') + '</div>' +
@@ -685,7 +695,7 @@
           return '<div class="chipc" draggable="true" data-mover-demo="' + c.id + '" data-abrir="' + c.id + '"><b>' + esc(c.n) + '</b><span>' + pillPrio(c.x.prio) + '<em style="font-style:normal">' + M.euros(c.valor) + '</em></span></div>';
         }).join('') + '</div>';
       }).join('');
-      return cabecera('Recorrido', '¿Dónde se pierde el negocio?', 'Del anuncio a ' + T.laVenta + '. Cada salto compara lo que pasa hoy con lo que pasa cuando el seguimiento está bien hecho.') +
+      return cabecera('Recorrido', '¿Dónde se pierde el negocio?', 'Del anuncio ' + (/^el /.test(T.laVenta) ? 'al ' + T.laVenta.slice(3) : 'a ' + T.laVenta) + '. Cada salto compara lo que pasa hoy con lo que pasa cuando el seguimiento está bien hecho.') +
         '<div class="rejilla r-2"><div class="tarjeta"><h3>Últimos 30 días <span class="sub">% que pasa de la etapa anterior</span></h3><div class="embudo" style="margin-top:12px">' + filas + '</div></div>' +
         '<div class="tarjeta"><h3>Fugas, de mayor a menor</h3><div class="tabla-caja" style="margin-top:10px;border:0"><table class="tabla"><thead><tr><th>Fuga</th><th class="num">Hoy</th><th class="num">Bien hecho</th><th class="num">Al mes</th></tr></thead><tbody>' + tablaFugas + '</tbody></table></div>' +
         (peor ? '<p class="gris" style="font-size:12.5px;margin-top:10px">La mayor: <b style="color:var(--tinta)">' + esc((nombres[peor.a.id] || {}).exp || '') + '</b>.</p>' : '') + '</div></div>' +
@@ -725,7 +735,7 @@
           '<td><span class="pill ' + f.ver.tono + '">' + esc(f.ver.txt) + '</span><div class="meta" style="white-space:normal;max-width:none;margin-top:4px">' + esc(f.ver.por) + '</div></td></tr>';
       }).join('');
       const maxEv = Math.max.apply(null, a.eventos.map(function (e) { return e.n; }));
-      return cabecera('Anuncios', '¿Qué anuncio trae clientes de verdad?', T.anunciosIntro || 'Vuestra agencia sigue llevando las campañas. El sistema une cada anuncio con lo que pasa después (quién encaja, quién se pierde en el seguimiento, quién compra) y se lo devuelve, para que optimice a ' + T.laVenta + ' y no al formulario.') +
+      return cabecera('Anuncios', '¿Qué anuncio trae clientes de verdad?', T.anunciosIntro || 'Vuestra agencia sigue llevando las campañas. El sistema une cada anuncio con lo que pasa después (quién encaja, quién se pierde en el seguimiento, quién compra) y se lo devuelve, para que optimice ' + (/^el /.test(T.laVenta) ? 'al ' + T.laVenta.slice(3) : 'a ' + T.laVenta) + ' y no al formulario.') +
         (masEntra && peor && cfg.bannerAnuncios !== false ? '<div class="tarjeta" style="margin-bottom:14px;display:flex;gap:14px;align-items:flex-start"><span class="feed-ico t-coral" style="width:34px;height:34px;border-radius:10px;flex:none">' + ico('anuncio') + '</span><p style="font-size:14px"><b>' + esc(masEntra.c.nombre) + '</b> trae más ' + T.contactos + ' que ninguna (' + M.num(masEntra.entra) + ' a ' + M.euros(masEntra.cpl) + ') y ' + M.pl(masEntra.ventas, T.venta, T.ventas) + '. El anuncio más barato no es el que más vende: sin esta capa, la plataforma sigue premiando lo barato.</p></div>' : '') +
         '<div class="tabla-caja"><table class="tabla"><thead><tr><th>Campaña</th><th class="num">' + esc(T.Contactos) + '</th><th class="num ocultar-movil">Encaje medio</th><th class="num">' + esc(T.Ventas) + '</th><th class="num">Retorno</th><th>Lo que dice el sistema</th></tr></thead><tbody>' + filas + '</tbody></table></div>' +
         '<div class="rejilla r-2" style="margin-top:14px">' +

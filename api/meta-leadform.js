@@ -167,6 +167,8 @@ const FORMULARIOS_SECTOR = {
   // 19-oct-2026: test de cualificación de formación (21-31 oct). La copia es la que lleva el anuncio.
   // Sin estas entradas el rescate no los miraba y el primer lead apto (22-oct) no llegó al CRM.
   '2063720777591278': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'cualif-oct' },
+  // 24-nov-2026 (Maikel): Formación V3, 3 preguntas (inversión, precio medio de la formación, qué mejorar). Mismas claves que FORM CUALIF.
+  '3577457215789799': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'v3-3preg-24nov' },
   '1419526843110847': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'cualif-oct' },
   // 1-nov-2026: formulario corto de formación (2 preguntas: ticket del alumno e inversión), para el anuncio de Javier (E-03).
   '1426444132403939': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'form-corto' },
@@ -180,7 +182,16 @@ const FORMULARIOS_SECTOR = {
   '1448120514052614': { sector: 'Reformas, construcción o instalaciones', etiqueta: 'sector-reformas', angulo: 'form-4preg' },
   // 13-nov-2026 (Maikel): formulario V2 de formación. Web obligatoria, email de trabajo y «no invertimos»
   // sin descartar (caso Cancomar). La clave sin_publi no casa con el filtro de «nada», a propósito.
-  '2252569821991323': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'form-v2-13nov' }
+  '2252569821991323': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'form-v2-13nov' },
+  // 17-nov-2026 (Maikel): formulario V3 de formación, 4 preguntas (web, solicitudes, inversión, qué mejorar).
+  // Prioridad A/B/C por coherencia en api/_form-v3.js. «No invertimos» no se filtra (caso Cancomar).
+  '1183570324226136': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'form-v3-17nov' },
+  // Misma versión con la página de gracias en /formacion/agenda/ (17-nov, Maikel).
+  '1024313877362865': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'form-v3b-17nov' },
+  // 19-nov-2026 (Maikel): V3c, mismas 4 preguntas; portada para escuelas de formación online y especializada.
+  '1435491215415333': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'form-v3c-19nov-escuelas-online' },
+  // 20-nov-2026 (Maikel): V3e = V3b con email estándar de Meta (autocompleta) en lugar del de trabajo.
+  '1826741068609740': { sector: 'Formación o academia', etiqueta: 'sector-formacion', angulo: 'form-v3e-20nov-email-std' }
 };
 
 async function nombreFormulario(formId) {
@@ -244,7 +255,10 @@ async function guardar(lead, opts) {
   const hz = require('./_funnel-hz.js').desdeCampos(campos);
   const sector = (hz && hz.sector) || (conocido ? conocido.sector : '');
   // En el horizontal el tramo de volumen lo traduce _funnel-hz.js a las etiquetas vol-* de siempre.
-  const volumen = hz ? '' : valor(campos, ['volumen']);
+  // Claves de volumen de los formularios V2/V3: se traducen a textos que la puntuación reconoce.
+  const CLAVES_VOL = { menos20: 'Menos de 20 al mes', '20_49': '20-50 al mes', '50_99': '50-100 al mes', '100mas': 'Más de 100 al mes' };
+  const volumenCrudo = hz ? '' : valor(campos, ['volumen']);
+  const volumen = CLAVES_VOL[volumenCrudo] || volumenCrudo;
   const web = valor(campos, ['website', 'web', 'sitio_web']);
   // Meta devuelve la CLAVE de la opción elegida, no el texto que ve el usuario.
   const CLAVES_INV = {
@@ -255,7 +269,9 @@ async function guardar(lead, opts) {
     '500_999': 'Entre 500 y 999 €', '1000_2999': 'Entre 1.000 y 2.999 €', '3000mas': 'Más de 3.000 €',
     otros_nose: 'Otros canales o no lo sé',
     // Formulario V2 (13-nov). «Sin publicidad» no es «nada»: no se filtra.
-    sin_publi: 'Sin publicidad actualmente', '500_1999': 'Entre 500 y 1.999 €', '2000mas': 'Más de 2.000 €'
+    sin_publi: 'Sin publicidad actualmente', '500_1999': 'Entre 500 y 1.999 €', '2000mas': 'Más de 2.000 €',
+    // Formulario V3 (17-nov). «No invertimos» se guarda como «sin publicidad»: no se filtra.
+    no_invertimos: 'Sin publicidad actualmente', menos1000: 'Menos de 1.000 €'
   };
   const CLAVES_FUGA = {
     anuncios: 'En los anuncios y la captación', web: 'En la web y los formularios',
@@ -327,9 +343,15 @@ async function guardar(lead, opts) {
   // respuesta explícita (nada / no invertimos todavía): un formulario sin pregunta de inversión no
   // filtra a nadie. Ticket bajo = tramo 1 (menos de 300 €; en reformas, obra de menos de 3.000 €).
   const declaraNada = String(inversionCruda || '').toLowerCase() === 'nada' || /^(nada|no invertimos|todav[ií]a no)/i.test(String(inversion || ''));
-  const filtrado = deEstaCampana && !v2 && !hz && (declaraNada || tramoTic === 1);
-  if (filtrado) {
-    etiquetas.push('diagnostico-landing', 'paid', 'sin-inversion', 'filtro-sin-inversion-ticket-bajo', 'nut-stop');
+  // 21-nov-2026 (Maikel): «todo el que entre en nuestro GHL debe recibir un WhatsApp, sea
+  // cualificado o no. Si no es cualificado, le hacemos preguntas para cualificarlo». Se acaba el
+  // filtro silencioso del 4-nov: estos leads se activan como los demás, marcados para que el
+  // primer WhatsApp y el agente PRECUALIFIQUEN (preguntas, sin empujar la reunión).
+  const filtrado = false;
+  const bajoPerfil = deEstaCampana && !v2 && !hz && (declaraNada || tramoTic === 1);
+  if (bajoPerfil) {
+    etiquetas.push('diagnostico-landing', 'paid', 'activacion', 'act-ini-' + sello, 'precualificar-forzado',
+      declaraNada ? 'sin-inversion' : 'ticket-bajo');
   } else if (deEstaCampana && !invierte && !llamarSinInversion) {
     etiquetas.push('diagnostico-landing', 'paid', 'act-fuera');
   } else if (deEstaCampana) {
@@ -359,6 +381,16 @@ async function guardar(lead, opts) {
   if (v2) v2.etiquetas.forEach(function (t) { etiquetas.push(t); });
   if (hz) hz.etiquetas.forEach(function (t) { etiquetas.push(t); });
   if (sueltas) sueltas.forEach(function (t) { if (etiquetas.indexOf(t) === -1) etiquetas.push(t); });
+  // Formulario V3: prioridad operativa A/B/C (autenticidad, volumen, capacidad, necesidad).
+  let v3 = null;
+  if (require('./_form-v3.js').FORMS.indexOf(String(lead.form_id || '')) !== -1) {
+    try {
+      v3 = await require('./_form-v3.js').clasificar({ web: web, volumen: volumenCrudo, inversion: inversionCruda,
+        mejora: valor(campos, ['mejora']), email: email });
+      v3.etiquetas.forEach(function (t) { if (etiquetas.indexOf(t) === -1) etiquetas.push(t); });
+      if (!fuga && v3.mejora) fuga = CLAVES_FUGA[v3.mejora.fuga] || '';
+    } catch (e) { console.error('[leadform] v3:', e && e.message); }
+  }
 
   // Completar un contacto que ya existía (lo creó la landing porque el webhook
   // no procesó el aviso de Meta): se añaden los datos del formulario, pero no
@@ -453,6 +485,9 @@ async function guardar(lead, opts) {
           volumen ? 'Volumen que declara: ' + volumen : '',
           inversion ? 'Inversión mensual en captación: ' + inversion : '',
           fuga ? 'Dónde cree que se le escapa: ' + fuga : '',
+          web ? 'Web: ' + web : '',
+          v3 && v3.mejora ? 'Quiere mejorar: ' + v3.mejora.texto : '',
+          v3 ? 'Prioridad V3: ' + v3.prioridad + ' · ' + v3.motivos.join('; ') : '',
           lead.form_id ? 'Formulario: ' + lead.form_id + (porNombre ? ' (' + porNombre + ', reconocido por el nombre)' : '') : '',
           '', new Date().toISOString()].filter(Boolean).join('\n')
       })
@@ -461,12 +496,17 @@ async function guardar(lead, opts) {
 
   // Aviso a Maikel. Mismo agujero que en la landing: de estos leads no avisa
   // nadie (ver api/_aviso.js). Los de otra campaña no se avisan, que son ruido.
-  if (deEstaCampana && !completar && !filtrado) {
+  // 21-nov-2026 (Maikel): un lead filtrado al entrar estuvo una noche sin que
+  // nadie le contestara ni le avisara. «Esto no puede volver a pasar». Ya no hay
+  // filtro (todos reciben WhatsApp) y Maikel recibe el aviso de TODO lead nuevo,
+  // también de formularios fuera de la lista, que llegan marcados como tales.
+  if (!completar) {
     try {
       await require('./_aviso.js').leadNuevo({
         nombre: nombre, email: EMAIL_RE.test(email) ? email : '', telefono: telefono,
         inversion: inversion, fuga: fuga, cualificado: invierte || process.env.LLAMAR_SIN_INVERSION !== '0',
-        origen: 'Formulario instantáneo de Meta', contactId: contactId
+        origen: deEstaCampana ? 'Formulario instantáneo de Meta' : 'Formulario de Meta FUERA DE LA LISTA (' + (lead.form_id || '?') + '): no se le ha escrito, revisa', contactId: contactId,
+        filtrado: ''
       });
     } catch (err) {
       console.error('[leadform] aviso interno no salió:', err && err.message);
