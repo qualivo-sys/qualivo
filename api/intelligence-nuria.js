@@ -52,8 +52,10 @@ const CLASES = require('./_nuria-clases.js');
 const ENVIOS = require('./_nuria-envios.js');
 const GRUPOS = require('./_nuria-grupos.js');
 const EMBC = require('./_nuria-embudo-circulo.js');
+const EDIC = require('./_nuria-edicion.js');
 const RING = require('./_nuria-ringover.js');
 const cacheRing = new Map();   // llamadas de Ringover: 'desde|hasta' → { t, datos }, 15 min
+const cacheEdic = {};   // panel por edición: { [diasVenta]: { t, datos } }, 1 h
 let cacheEmbC = null;   // embudo completo de El Círculo por edición: { t, datos }, 1 h
 const BF = require('./_nuria-blackfriday.js');
 const CPER = require('./_nuria-clases-personas.js');
@@ -484,6 +486,23 @@ module.exports = async function (req, res) {
     }
   }
 
+  if (accion === 'ediciones') {
+    // Panel de El Círculo por edición: cada fase con su ventana de fechas; ventas y llamadas de D a D+dias
+    try {
+      const dias = Math.min(30, Math.max(3, parseInt((req.query && req.query.dias) || '', 10) || 10));
+      const c = cacheEdic[dias];
+      if (!c || Date.now() - c.t > 3600000 || String((req.query && req.query.fresco) || '') === '1') {
+        const hoy = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
+        const d = new Date(hoy); d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7));   // próximo miércoles (o hoy)
+        const iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        const directos = [-35, -28, -21, -14, -7, 0, 7].map(function (k) { const x = new Date(d); x.setDate(x.getDate() + k); return iso(x); });
+        cacheEdic[dias] = { t: Date.now(), datos: await EDIC.ediciones(directos, dias) };
+      }
+      return res.status(200).json(cacheEdic[dias].datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido montar el panel por edición: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
   if (accion === 'embudocirculo') {
     // Embudo completo de El Círculo: las 3 últimas ediciones con directo hecho, la que está en clases y la que capta
     try {
