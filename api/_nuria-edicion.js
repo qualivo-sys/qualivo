@@ -108,6 +108,9 @@ async function ediciones(directos, diasVenta) {
       };
     }
     const vs = ventas ? ventas.filter(function (x) { return x.email && mails.has(x.email) && x.dia >= v.venta[0] && x.dia <= v.venta[1]; }) : null;
+    // Ventas por momento de compra (como las cuenta Nuria): todo lo vendido en la ventana, venga de la edición que venga
+    const enVentana = ventas ? ventas.filter(function (x) { return x.dia >= v.venta[0] && x.dia <= v.venta[1]; }) : null;
+    const suma = function (L) { return { compras: L.length, facturacion: L.reduce(function (s, x) { return s + (x.importe || 0); }, 0) }; };
     const g = grupos && grupos.ediciones ? grupos.ediciones[d] : null;
     out.push({
       directo: d, ventanas: v,
@@ -118,6 +121,7 @@ async function ediciones(directos, diasVenta) {
       vistas: vistas,
       directoAsistencia: { clicZoom: clicZoom, checkin: checkin },
       agenda: agenda,
+      ventasVentana: enVentana ? { circulo: suma(enVentana.filter(function (x) { return x.puerta === 'El Círculo'; })), todas: suma(enVentana) } : null,
       ventas: vs ? { compras: new Set(vs.map(function (x) { return x.email; })).size, facturacion: vs.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: vs.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) } : null
     });
   }

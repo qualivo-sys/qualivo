@@ -489,7 +489,7 @@ module.exports = async function (req, res) {
   if (accion === 'ediciones') {
     // Panel de El Círculo por edición: cada fase con su ventana de fechas; ventas y llamadas de D a D+dias
     try {
-      const dias = Math.min(30, Math.max(3, parseInt((req.query && req.query.dias) || '', 10) || 10));
+      const dias = Math.min(30, Math.max(3, parseInt((req.query && req.query.dias) || '', 10) || 6));
       const c = cacheEdic[dias];
       if (!c || Date.now() - c.t > 3600000 || String((req.query && req.query.fresco) || '') === '1') {
         const hoy = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
