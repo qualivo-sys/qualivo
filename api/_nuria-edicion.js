@@ -5,7 +5,8 @@
 //   - Grupo de WhatsApp: entradas y salidas de Funnelchat asignadas a la edición (n8n).
 //   - Clases: reproducciones en Presto del domingo al sábado (D-3 a D+3).
 //   - Directo: etiquetas «asiste directo D» y «check-in directo D».
-//   - Agenda y llamadas: citas de personas de la edición con fecha entre D y D+diasVenta.
+//   - Agenda y llamadas: citas AGENDADAS entre D y D+diasVenta (por el día en que se agenda, como Nuria), de la
+//     agenda de El Círculo o de personas de la edición; «hechas» = de esas, las que se han hecho.
 //   - Ventas: compras de la hoja de ventas de personas de la edición entre D y D+diasVenta (carrito abierto).
 // El IVA lo aplica la página (la inversión de Meta llega sin IVA). Solo lectura y solo recuentos.
 
@@ -55,7 +56,8 @@ async function citas(desde, hasta) {
   const out = [];
   await N.enParalelo(cals, 2, async function (c) {
     const ev = (await N.ghl('/calendars/events?locationId=' + LOC() + '&calendarId=' + c.id + '&startTime=' + a + '&endTime=' + b, { version: '2021-04-15' })).events || [];
-    ev.forEach(function (e) { out.push({ contacto: e.contactId, estado: e.appointmentStatus || '', dia: N.diaMadrid(new Date(e.startTime)) }); });
+    const circulo = N.CALENDARIO[c.widgetSlug || c.slug] === 'El Círculo';
+    ev.forEach(function (e) { out.push({ contacto: e.contactId, estado: e.appointmentStatus || '', dia: N.diaMadrid(new Date(e.startTime)), creada: N.diaMadrid(new Date(e.dateAdded || e.startTime)), circulo: circulo }); });
   });
   return out;
 }
@@ -70,7 +72,7 @@ async function ediciones(directos, diasVenta) {
     metaDiario(ini, finReal).catch(function () { return null; }),
     N.ventasHoja(ini).catch(function () { return null; }),
     GRUPOS.grupos().catch(function () { return null; }),
-    citas(directos[0], finReal).catch(function () { return null; })
+    citas(directos[0], N.sumaDias(finReal, 30)).catch(function () { return null; })
   ]);
   const out = [];
   for (const d of directos) {
@@ -97,7 +99,9 @@ async function ediciones(directos, diasVenta) {
     } catch (e) { vistas = null; }
     let agenda = null;
     if (todas) {
-      const mias = todas.filter(function (c) { return ids.has(c.contacto) && c.estado !== 'invalid' && c.dia >= v.venta[0] && c.dia <= v.venta[1]; });
+      // Como las cuenta Nuria: por el día en que se agenda la cita (no el de la llamada), dentro de la ventana de venta.
+      // Cuentan las citas de la agenda de El Círculo y las de personas de la edición en cualquier agenda.
+      const mias = todas.filter(function (c) { return (c.circulo || ids.has(c.contacto)) && c.estado !== 'invalid' && c.creada >= v.venta[0] && c.creada <= v.venta[1]; });
       const pers = function (f) { return new Set(mias.filter(f).map(function (c) { return c.contacto; })).size; };
       agenda = {
         agendadas: pers(function () { return true; }),
@@ -110,6 +114,8 @@ async function ediciones(directos, diasVenta) {
     const vs = ventas ? ventas.filter(function (x) { return x.email && mails.has(x.email) && x.dia >= v.venta[0] && x.dia <= v.venta[1]; }) : null;
     // Ventas por momento de compra (como las cuenta Nuria): todo lo vendido en la ventana, venga de la edición que venga
     const enVentana = ventas ? ventas.filter(function (x) { return x.dia >= v.venta[0] && x.dia <= v.venta[1]; }) : null;
+    // Como el Excel de métricas: ventas del lanzamiento = todo menos VSL y webinar; producto principal aparte del down sell (11 Pasos); sin Programa Joven
+    const lanz = function (x) { return x.puerta !== 'VSL' && x.puerta !== 'Webinar'; };
     const suma = function (L) { return { compras: L.length, facturacion: L.reduce(function (s, x) { return s + (x.importe || 0); }, 0) }; };
     const g = grupos && grupos.ediciones ? grupos.ediciones[d] : null;
     out.push({
@@ -121,7 +127,7 @@ async function ediciones(directos, diasVenta) {
       vistas: vistas,
       directoAsistencia: { clicZoom: clicZoom, checkin: checkin },
       agenda: agenda,
-      ventasVentana: enVentana ? { circulo: suma(enVentana.filter(function (x) { return x.puerta === 'El Círculo'; })), lanzamiento: suma(enVentana.filter(function (x) { return x.puerta !== 'VSL' && x.puerta !== 'Webinar'; })), todas: suma(enVentana) } : null,
+      ventasVentana: enVentana ? { circulo: suma(enVentana.filter(function (x) { return x.puerta === 'El Círculo'; })), lanzamiento: suma(enVentana.filter(function (x) { return lanz(x) && !/11 pasos|joven/i.test(x.producto || ''); })), downsell: suma(enVentana.filter(function (x) { return lanz(x) && /11 pasos/i.test(x.producto || ''); })), todas: suma(enVentana) } : null,
       ventas: vs ? { compras: new Set(vs.map(function (x) { return x.email; })).size, facturacion: vs.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: vs.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) } : null
     });
   }

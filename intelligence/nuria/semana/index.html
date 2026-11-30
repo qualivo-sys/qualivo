@@ -224,7 +224,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       zoom: e.directoAsistencia.clicZoom || null, checkin: e.directoAsistencia.checkin || null,
       agendadas: a.agendadas, hechas: a.hechas, noShow: a.noShow, canceladas: a.canceladas, pendientes: a.pendientes,
       compras: v.compras, fact: v.facturacion,
-      vLanz: vv ? vv.lanzamiento.compras : null, fLanz: vv ? vv.lanzamiento.facturacion : null, vCirc: vv ? vv.circulo.compras : null
+      vLanz: vv ? vv.lanzamiento.compras : null, fLanz: vv ? vv.lanzamiento.facturacion + (vv.downsell ? vv.downsell.facturacion : 0) : null, vDown: vv && vv.downsell ? vv.downsell.compras : null, vCirc: vv ? vv.circulo.compras : null
     };
   }
   function derivar(c) {
@@ -233,7 +233,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     return c;
   }
   function sumaCalc(L) {
-    var o = {}, ks = ['inv', 'gasto', 'imp', 'clics', 'landing', 'regMeta', 'reg', 'ads', 'org', 'entran', 'salen', 'c1', 'c2', 'agendadas', 'hechas', 'noShow', 'canceladas', 'pendientes', 'compras', 'fact', 'vLanz', 'fLanz', 'vCirc'];
+    var o = {}, ks = ['inv', 'gasto', 'imp', 'clics', 'landing', 'regMeta', 'reg', 'ads', 'org', 'entran', 'salen', 'c1', 'c2', 'agendadas', 'hechas', 'noShow', 'canceladas', 'pendientes', 'compras', 'fact', 'vLanz', 'fLanz', 'vCirc', 'vDown'];
     ks.forEach(function (k) { var v = L.map(function (x) { return x[k]; }).filter(function (x) { return x != null; }); o[k] = v.length ? v.reduce(function (s, x) { return s + x; }, 0) : null; });
     return derivar(o);
   }
@@ -247,7 +247,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     h += '<div class="fase">Clases' + (V ? ' · ' + rangoTxt(V.clases) : '') + '</div>' + paso('Clase 1', 'reproducciones', c.c1, null, c.c1 ? Math.round(c.c1 / max * 100) + ' por 100 registros' : 'sin dato') + paso('Clase 2', 'reproducciones', c.c2, null, c.c1 && c.c2 ? pc(c.c2, c.c1, 0) + ' de la clase 1' : 'sin dato');
     h += '<div class="fase">Directo' + (V ? ' · ' + diaL(V.directo[0]) : '') + '</div>' + paso('Van al directo', c.zoom ? 'pulsan el enlace del Zoom' : 'aún sin medir · 80–90 según el equipo', c.zoom, null, c.zoom ? '' : '—');
     h += '<div class="fase">Agenda y venta' + (V ? ' · ' + rangoTxt(V.venta) : '') + '</div>';
-    h += paso('Reservan llamada', '', c.agendadas, null, pc(c.agendadas, c.reg) + ' de los registros');
+    h += paso('Reservan llamada', 'por el día en que se agenda', c.agendadas, null, pc(c.agendadas, c.reg) + ' de los registros');
     h += paso('Hacen la llamada', 'no-show ' + num(c.noShow) + ' · cancelan ' + num(c.canceladas), c.hechas, c.agendadas);
     h += paso('Compran (de la edición)', 'registradas en esta edición', c.compras, c.hechas);
     h += '</div>';
@@ -267,7 +267,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         if (!st.mes || !meses[st.mes]) { var cerrM = MK.filter(function (m) { return meses[m].some(function (i) { return E[i].estado === 'cerrada'; }); }); st.mes = cerrM.length ? cerrM[cerrM.length - 1] : MK[MK.length - 1]; }
         h += '<div class="eds" role="group" aria-label="Mes">' + MK.slice().reverse().map(function (m) { return '<button class="btn" type="button" data-mes="' + m + '" aria-pressed="' + (m === st.mes) + '">' + MESL[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4) + '<small>' + meses[m].length + ' ediciones</small></button>'; }).join('') + '</div>';
         var Lm = meses[st.mes].map(function (i) { return C[i]; }), cm = sumaCalc(Lm);
-        h += kpis([['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(cm.inv), meses[st.mes].length + ' ediciones'], ['Registros', num(cm.reg), eur(cm.cpl, 2) + ' por registro'], ['Llamadas hechas', num(cm.hechas), num(cm.agendadas) + ' agendadas'], ['Ventas del lanzamiento', num(cm.vLanz), 'por fecha de compra'], ['Facturación', eur(cm.fLanz), ''], ['ROAS total', x2(cm.roas), 'facturación ÷ inversión'], ['Coste por venta', eur(cm.cpv), '']]);
+        h += kpis([['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(cm.inv), meses[st.mes].length + ' ediciones'], ['Registros', num(cm.reg), eur(cm.cpl, 2) + ' por registro'], ['Llamadas hechas', num(cm.hechas), num(cm.agendadas) + ' agendadas'], ['Ventas del lanzamiento', num(cm.vLanz), 'Por Fin Duermo · + ' + num(cm.vDown) + ' de 11 Pasos'], ['Facturación', eur(cm.fLanz), ''], ['ROAS total', x2(cm.roas), 'facturación ÷ inversión'], ['Coste por venta', eur(cm.cpv), '']]);
         h += '<div class="grid2" style="margin-top:12px">';
         h += tarjeta('Recorrido del mes', 'suma de las ediciones de ' + MESL[Number(st.mes.slice(5)) - 1], embudoHtml(cm, null));
         h += tarjeta('Ediciones del mes · facturación', 'ventas del lanzamiento por fecha de compra', hbarras(meses[st.mes].map(function (i) { return { l: 'Directo ' + dia(E[i].directo), v: C[i].fLanz || 0, s: num(C[i].vLanz) + ' ventas · ROAS ' + x2(C[i].roas) }; }), { fmt: function (v) { return eur(v); } }));
@@ -278,7 +278,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       } else {
         var e = E.find(function (x) { return x.directo === st.ed; }), ci = E.indexOf(e), c = C[ci];
         h += '<div class="eds" role="group" aria-label="Edición">' + E.slice().reverse().map(function (x) { return '<button class="btn" type="button" data-ed="' + x.directo + '" aria-pressed="' + (x.directo === e.directo) + '">Directo ' + dia(x.directo) + '<small>' + esc(x.estado) + '</small></button>'; }).join('') + '</div>';
-        h += kpis([['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(c.inv), 'captación ' + dia(e.ventanas.captacion[0]) + '–' + dia(e.ventanas.captacion[1])], ['Registros', num(c.reg), eur(c.cpl, 2) + ' por registro'], ['Llamadas hechas', num(c.hechas), num(c.agendadas) + ' agendadas'], ['Ventas del lanzamiento', num(c.vLanz), 'por fecha de compra · ' + num(c.compras) + ' de la edición'], ['Facturación', eur(c.fLanz), rangoTxt(e.ventanas.venta)], ['ROAS total', x2(c.roas), 'facturación ÷ inversión'], ['Coste por venta', eur(c.cpv), '']]);
+        h += kpis([['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(c.inv), 'captación ' + dia(e.ventanas.captacion[0]) + '–' + dia(e.ventanas.captacion[1])], ['Registros', num(c.reg), eur(c.cpl, 2) + ' por registro'], ['Llamadas hechas', num(c.hechas), num(c.agendadas) + ' agendadas'], ['Ventas del lanzamiento', num(c.vLanz), 'Por Fin Duermo · + ' + num(c.vDown) + ' de 11 Pasos'], ['Facturación', eur(c.fLanz), rangoTxt(e.ventanas.venta)], ['ROAS total', x2(c.roas), 'facturación ÷ inversión'], ['Coste por venta', eur(c.cpv), '']]);
         h += '<div class="grid2" style="margin-top:12px">';
         h += tarjeta('El recorrido de la edición', 'cada barra, sobre los registros', embudoHtml(c, e.ventanas));
         h += tarjeta('Captación (Meta)', rangoTxt(e.ventanas.captacion), hbarras([
@@ -288,7 +288,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         h += '</div>';
         h += '<h2>Comparativa de ediciones</h2>' + tablaComp(E.map(function (x) { return { t: dia(x.directo), s: x.estado, sel: x.directo === e.directo }; }), C);
       }
-      h += '<p class="nota"><b>Ventanas:</b> captación de viernes a jueves; clases de domingo a martes; agenda, llamadas y ventas desde el miércoles del directo ' + (st.dias === 6 ? 'hasta el martes siguiente' : 'durante ' + (st.dias + 1) + ' días (las ventanas de dos ediciones se solapan)') + '. <b>Ventas del lanzamiento:</b> todas las ventas de la hoja en la ventana menos VSL y webinar, por fecha de compra (como el Excel de métricas). <b>IVA:</b> la inversión va ' + (st.iva ? 'con IVA (× 1,21)' : 'sin IVA') + '; CPM y CPC siempre sin IVA. <b>Grupo:</b> Funnelchat, completo desde la edición del 18-nov. <b>Clases:</b> reproducciones en Presto.</p>';
+      h += '<p class="nota"><b>Ventanas:</b> captación de viernes a jueves; clases de domingo a martes; agenda, llamadas y ventas desde el miércoles del directo ' + (st.dias === 6 ? 'hasta el martes siguiente' : 'durante ' + (st.dias + 1) + ' días (las ventanas de dos ediciones se solapan)') + '. <b>Ventas del lanzamiento:</b> ventas de la hoja en la ventana, por fecha de compra, menos VSL y webinar; producto principal aparte de 11 Pasos (down sell) y sin Programa Joven, como el Excel de métricas. La facturación suma las dos. <b>Agendan:</b> citas por el día en que se agendan dentro de la ventana (agenda de El Círculo o personas de la edición); «hechas», de esas, las que se han hecho. <b>IVA:</b> la inversión va ' + (st.iva ? 'con IVA (× 1,21)' : 'sin IVA') + '; CPM y CPC siempre sin IVA. <b>Grupo:</b> Funnelchat, completo desde la edición del 18-nov. <b>Clases:</b> reproducciones en Presto.</p>';
       app.innerHTML = h; enlazar();
       Array.prototype.forEach.call(app.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { st.ed = b.getAttribute('data-ed'); vEdicion(); }; });
       Array.prototype.forEach.call(app.querySelectorAll('[data-mes]'), function (b) { b.onclick = function () { st.mes = b.getAttribute('data-mes'); vEdicion(); }; });
@@ -302,7 +302,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     var h = '<div class="card tabla"><table><tr><th></th>' + cols.map(function (c) { return '<th class="' + (c.sel ? 'sel' : '') + '">' + esc(c.t) + '<br><small>' + esc(c.s || '') + '</small></th>'; }).join('') + '</tr>';
     h += sec('Captación') + fila('Inversión' + (st.iva ? ' (con IVA)' : ''), function (x) { return eur(x.inv); }) + fila('CPM', function (x) { return eur(x.cpm, 2); }) + fila('CTR', function (x) { return pc(x.clics, x.imp, 2); }) + fila('CPC', function (x) { return eur(x.cpc, 2); }) + fila('Conversión landing', function (x) { return pc(x.regMeta, x.landing); }) + fila('Registros', function (x) { return num(x.reg); }) + fila('Coste por registro', function (x) { return eur(x.cpl, 2); });
     h += sec('Grupo y clases') + fila('Entran al grupo', function (x) { return num(x.entran); }) + fila('Salen del grupo', function (x) { return num(x.salen); }) + fila('Clase 1 / clase 2', function (x) { return x.c1 == null ? '—' : num(x.c1) + ' / ' + num(x.c2); });
-    h += sec('Agenda, llamadas y venta') + fila('Agendan', function (x) { return num(x.agendadas) + ' <small>(' + pc(x.agendadas, x.reg) + ')</small>'; }) + fila('Llamadas hechas', function (x) { return num(x.hechas); }) + fila('No-show / cancelan', function (x) { return num(x.noShow) + ' / ' + num(x.canceladas); }) + fila('Ventas del lanzamiento', function (x) { return num(x.vLanz); }) + fila('Facturación', function (x) { return eur(x.fLanz); }) + fila('ROAS total', function (x) { return x2(x.roas); }) + fila('Coste por venta', function (x) { return eur(x.cpv); });
+    h += sec('Agenda, llamadas y venta') + fila('Agendan', function (x) { return num(x.agendadas) + ' <small>(' + pc(x.agendadas, x.reg) + ')</small>'; }) + fila('Llamadas hechas', function (x) { return num(x.hechas); }) + fila('No-show / cancelan', function (x) { return num(x.noShow) + ' / ' + num(x.canceladas); }) + fila('Ventas del lanzamiento (Por Fin Duermo)', function (x) { return num(x.vLanz); }) + fila('Ventas de 11 Pasos (down sell)', function (x) { return num(x.vDown); }) + fila('Facturación', function (x) { return eur(x.fLanz); }) + fila('ROAS total', function (x) { return x2(x.roas); }) + fila('Coste por venta', function (x) { return eur(x.cpv); });
     return h + '</table></div>';
   }
 
