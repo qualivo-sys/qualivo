@@ -6,7 +6,7 @@
 //   GET  /api/intelligence-nuria/                            → resumen (401 sin sesión)
 //   GET  /api/intelligence-nuria/?accion=tablero             → fichas y conversaciones
 //   GET  /api/intelligence-nuria/?accion=semana              → «Esta semana» y «La persona»
-//                                                              (pantalla /intelligence/nuria/semana/, ver _nuria-semana.js)
+//                                                              (pantalla /intelligence/nuria/completo/; el panel nuevo está en /intelligence/nuria/semana/)
 //                                                              (pantallas de Intelligence, ?cuenta=nuria)
 //
 // Variables en Vercel (las pone Maikel):
