@@ -14,7 +14,8 @@ SEG = [
  ('esc-f1-comercial-v3-tono.mp4', 0, 7.0, [(0.0, 1.6, 'Hola, te llamo porque solicitaste'), (1.6, 3.3, 'información sobre nuestros cursos.'), (3.55, 4.3, '¿Hola?'), (5.5, 6.8, 'Joder, otro que me cuelga.')], None),
  ('esc-r2b.mp4', 0.7, 3.1, [(1.1, 3.0, '¡Hostia! Ese es mi comercial.')], (1.14, .85, .3, 'entra')),
  ('esc-r2b.mp4', 3.85, 6.0, [(4.05, 5.95, 'Y cuando consigues agendar una reunión...')], (1.2, .5, .22, 'entra')),
- ('esc-f2-reunion-eterna-rotulo.mp4', 0, 8.0, [], None)]
+ ('esc-f2-reunion-eterna-rotulo.mp4', 0, 8.0, [], None),
+ ('esc-r3.mp4', 0.0, 11.98, [(0.05, 1.3, 'No me jodas.'), (1.35, 2.95, '¿También trabajáis en mi oficina?'), (3.2, 4.9, 'Por eso automatizamos el seguimiento.'), (4.95, 7.3, 'Para que tus comerciales se dediquen a vender, no a perseguir gente.'), (7.76, 9.4, '¿Y cómo sé qué anuncios están funcionando?'), (9.86, 11.95, 'Bueno... puedes hacerlo como tu agencia.')], (1.08, .6, .25, 'entra'))]
 P = 'fps=24,scale=1080:1920:flags=lanczos,setsar=1'; AF = 'aformat=sample_rates=44100:channel_layouts=stereo'
 ins = []; fc = []; lab = ''; t = 0; subs = []
 for i, (f, a, b, ss, z) in enumerate(SEG):
