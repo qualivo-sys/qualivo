@@ -64,7 +64,10 @@ TOMAS = {
       (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.55, 'Yo subiría el presupuesto.'),
       (22.8, 24.6, '¡Pero qué presupuesto ni qué presupuesto!'), (24.9, 27.4, '¡Si no sabes ni qué anuncios están generando matrículas!'),
       (28.2, 30.6, 'Anda, ven, que te voy a enseñar cómo lo hacemos en Qualivo.'),
-      (54.85, 56.45, '¿Y nosotros por qué no tenemos esto?'), (57.15, 58.85, 'Bueno... yo tengo otra reunión.')])}
+      (54.85, 56.45, '¿Y nosotros por qué no tenemos esto?'), (57.15, 58.85, 'Bueno... yo tengo otra reunión.')]),
+ # J = versión humorística ampliada, montaje de avance: los tiempos y subtítulos se leen de <carpeta>/toma9.json (lo genera el ensamblado por escenas)
+ 'J': dict(f='toma9.mp4', fin=None, cx=.36, cy=.40, z=[(6.1, 7.8), (11.5, 13.0)], s=None)}
+if V == 'J': _j = json.load(open(f'{W}/toma9.json')); TOMAS['J']['fin'] = _j['fin']; TOMAS['J']['s'] = [tuple(x) for x in _j['s']]
 T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 4.6
 def f(t): return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 ass = ("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"
