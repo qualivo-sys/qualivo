@@ -10,12 +10,8 @@ SEG = [
    (8.24, 8.9, 'Vale...'), (8.9, 10.95, '¿Y qué anuncio ha vendido más cursos?'), (11.68, 12.9, 'Eso tampoco lo tenemos.'), (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.55, 'Yo subiría el presupuesto.')], None),
  ('cont2.mp4', 0.1, 4.9, [], (1.05, .5, .35, 'entra')),                                   # entrada caminando y guantazo
  ('cont2.mp4', 6.75, 11.75, [(7.18, 8.95, '¡Pero qué presupuesto ni qué presupuesto!'), (9.26, 11.7, '¡Si no sabes ni qué anuncios están generando matrículas!')], (1.14, .5, .2, 'entra')),
- ('esc-r1b.mp4', 0.15, 7.0, [(1.1, 3.8, 'Mira, el problema es que os estáis centrando'), (3.85, 5.9, 'únicamente en conseguir contactos.'), (6.15, 6.95, '¿Y luego qué pasa?')], (1.06, .5, .25, 'entra')),
- ('esc-f1-comercial-v3-tono.mp4', 0, 7.0, [(0.0, 1.6, 'Hola, te llamo porque solicitaste'), (1.6, 3.3, 'información sobre nuestros cursos.'), (3.55, 4.3, '¿Hola?'), (5.5, 6.8, 'Joder, otro que me cuelga.')], None),
- ('esc-r2b.mp4', 0.7, 3.1, [(1.1, 3.0, '¡Hostia! Ese es mi comercial.')], (1.14, .85, .3, 'entra')),
- ('esc-r2b.mp4', 3.85, 6.0, [(4.05, 5.95, 'Y cuando consigues agendar una reunión...')], (1.2, .5, .22, 'entra')),
- ('esc-f2-reunion-eterna-rotulo.mp4', 0, 8.0, [], None),
- ('esc-r3.mp4', 0.0, 11.98, [(0.05, 1.3, 'No me jodas.'), (1.35, 2.95, '¿También trabajáis en mi oficina?'), (3.2, 4.9, 'Por eso automatizamos el seguimiento.'), (4.95, 7.3, 'Para que tus comerciales se dediquen a vender, no a perseguir gente.'), (7.76, 9.4, '¿Y cómo sé qué anuncios están funcionando?'), (9.86, 11.95, 'Bueno... puedes hacerlo como tu agencia.')], (1.08, .6, .25, 'entra'))]
+ # Acto 2: la voz de Maikel sigue de un tirón; los dos gags entran como planos de apoyo (acto2-mix.mp4 se compone aparte, ver README)
+ ('acto2-mix.mp4', 0, 13.6, [(0.35, 2.9, 'Mira, conseguir contactos está muy bien.'), (3.05, 4.75, 'Pero ¿de qué te sirve si luego no te responden,'), (4.85, 5.9, 'no te cogen el teléfono'), (5.92, 7.6, 'o ni siquiera se presentan a las reuniones?'), (8.25, 10.85, 'Al final, tienes a tus comerciales perdiendo el tiempo'), (10.9, 13.5, 'y tú no sabes si la publicidad está funcionando realmente.')], None)]
 P = 'fps=24,scale=1080:1920:flags=lanczos,setsar=1'; AF = 'aformat=sample_rates=44100:channel_layouts=stereo'
 ins = []; fc = []; lab = ''; t = 0; subs = []
 for i, (f, a, b, ss, z) in enumerate(SEG):
