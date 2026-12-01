@@ -56,7 +56,15 @@ TOMAS = {
       (28.2, 30.6, 'Anda, ven, que te voy a enseñar cómo lo hacemos en Qualivo.'),
       (30.75, 32.25, 'Gestionamos tus campañas,'), (32.25, 34.8, 'automatizamos el seguimiento de los interesados'), (34.8, 36.6, 'y ayudamos a tu equipo comercial'),
       (36.6, 38.7, 'a priorizar las oportunidades.'), (39.0, 41.1, 'Así sabes qué anuncios generan matrículas'), (41.1, 42.2, 'y dónde invertir.'),
-      (45.3, 46.9, '¿Y nosotros por qué no tenemos esto?'), (47.6, 49.3, 'Bueno... yo tengo otra reunión.')])}
+      (45.3, 46.9, '¿Y nosotros por qué no tenemos esto?'), (47.6, 49.3, 'Bueno... yo tengo otra reunión.')]),
+ # I = tras «…cómo lo hacemos en Qualivo» entra el anuncio «Demo corta» de noviembre (del segundo 2,2 al 23,55, con sus rótulos y su locución) y se vuelve con la salida (toma8.mp4)
+ 'I': dict(f='toma8.mp4', fin=58.95, cx=.36, cy=.40, z=[(6.1, 7.8), (11.5, 13.0)],
+   s=[(0.0, 1.3, '¡Tenemos buenas noticias!'), (1.3, 3.1, 'Hemos batido récord de contactos.'), (3.3, 4.3, 'Hostia, qué bien.'), (4.3, 5.9, '¿Cuántos alumnos hemos conseguido?'),
+      (6.28, 7.7, 'Eso no te lo sabría decir.'), (8.24, 8.9, 'Vale...'), (8.9, 10.95, '¿Y qué anuncio ha vendido más cursos?'), (11.68, 12.9, 'Eso tampoco lo tenemos.'),
+      (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.55, 'Yo subiría el presupuesto.'),
+      (22.8, 24.6, '¡Pero qué presupuesto ni qué presupuesto!'), (24.9, 27.4, '¡Si no sabes ni qué anuncios están generando matrículas!'),
+      (28.2, 30.6, 'Anda, ven, que te voy a enseñar cómo lo hacemos en Qualivo.'),
+      (54.85, 56.45, '¿Y nosotros por qué no tenemos esto?'), (57.15, 58.85, 'Bueno... yo tengo otra reunión.')])}
 T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 4.6
 def f(t): return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 ass = ("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"
