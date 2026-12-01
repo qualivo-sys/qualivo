@@ -86,7 +86,7 @@ for i in range(len(cortes) - 1):
     a, b = cortes[i], cortes[i + 1]; z = i % 2 == 1
     rec = f"crop={cw}:{ch}:(iw-iw/{ZOOM})*{T['cx'] / (1 - 1 / ZOOM) * (1 - 1 / ZOOM):.3f}:(ih-ih/{ZOOM})*{T['cy']:.3f}," if z else ''
     fc.append(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,{rec}scale=1080:1920:flags=lanczos,setsar=1[s{i}]"); et.append(f'[s{i}]')
-fc.append(''.join(et) + f"concat=n={len(et)}:v=1:a=0,fps=25,unsharp=5:5:0.6,ass={W}/sub{V}.ass:fontsdir={A}[a]")
+fc.append(''.join(et) + f"concat=n={len(et)}:v=1:a=0,fps=25,unsharp=5:5:0.2,ass={W}/sub{V}.ass:fontsdir={A}[a]")
 fc.append(f"[1:v]fps=25,format=yuv420p,setsar=1,fade=t=in:st=0:d=0.2[b];[a][b]concat=n=2:v=1:a=0[v]")
 ws = json.load(open(f'{A}/voz/cierre.json')); fv = [w['e'] for w in ws if w['w'].endswith('.')][1] + .15     # cierre sin voz (pedido por Maikel): la pista de locución se silencia
 fc.append(f"[0:a]atrim=0:{FIN},aformat=sample_rates=44100:channel_layouts=stereo,loudnorm=I=-15:TP=-2,apad=whole_dur={FIN},atrim=0:{FIN}[x]")

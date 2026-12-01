@@ -6,11 +6,11 @@ import subprocess, json, sys, os
 W = sys.argv[1]; os.chdir(W)
 # (archivo, entrada, salida, subtítulos [(inicio, fin, texto)] en tiempos del clip, acercamiento opcional (zoom, cx, cy))
 SEG = [
- ('toma2.mp4', 0, 17.6, [(0.0, 1.3, '¡Tenemos buenas noticias!'), (1.3, 3.1, 'Hemos batido récord de contactos.'), (3.3, 4.3, 'Hostia, qué bien.'), (4.3, 5.9, '¿Cuántos alumnos hemos conseguido?'), (6.28, 7.7, 'Eso no te lo sabría decir.'),
+ ('toma2-hd.mp4', 0, 17.6, [(0.0, 1.3, '¡Tenemos buenas noticias!'), (1.3, 3.1, 'Hemos batido récord de contactos.'), (3.3, 4.3, 'Hostia, qué bien.'), (4.3, 5.9, '¿Cuántos alumnos hemos conseguido?'), (6.28, 7.7, 'Eso no te lo sabría decir.'),
    (8.24, 8.9, 'Vale...'), (8.9, 10.95, '¿Y qué anuncio ha vendido más cursos?'), (11.68, 12.9, 'Eso tampoco lo tenemos.'), (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.55, 'Yo subiría el presupuesto.')], None),
  # Prolongación de la toma buena (modo video_extension): entrada, guantazo, explicación y remate en una sola generación, mismas voces.
  # Los dos gags entran sin sonido como planos de apoyo bajo la voz (ext-mix.mp4, ver README).
- ('ext-mix.mp4', 0, 28.4, [(3.78, 5.6, '¡Pero qué presupuesto ni qué presupuesto!'), (5.65, 8.7, '¡Si no sabes ni qué anuncios están generando matrículas!'), (9.34, 11.3, 'Mira, conseguir contactos está muy bien.'), (11.5, 13.66, 'Pero ¿de qué te sirve si luego no te responden,'), (13.72, 14.9, 'no te cogen el teléfono'), (14.95, 16.3, 'o ni siquiera se presentan a las reuniones?'), (16.78, 19.5, 'Al final, tienes a tu equipo comercial perdiendo el tiempo'), (19.6, 21.7, 'y tú no sabes si la publicidad está funcionando realmente.'), (25.56, 28.1, 'Bueno... yo tengo otra reunión.')], None),
+ ('ext-mix-hd.mp4', 0, 28.4, [(3.78, 5.6, '¡Pero qué presupuesto ni qué presupuesto!'), (5.65, 8.7, '¡Si no sabes ni qué anuncios están generando matrículas!'), (9.34, 11.3, 'Mira, conseguir contactos está muy bien.'), (11.5, 13.66, 'Pero ¿de qué te sirve si luego no te responden,'), (13.72, 14.9, 'no te cogen el teléfono'), (14.95, 16.3, 'o ni siquiera se presentan a las reuniones?'), (16.78, 19.5, 'Al final, tienes a tu equipo comercial perdiendo el tiempo'), (19.6, 21.7, 'y tú no sabes si la publicidad está funcionando realmente.'), (25.56, 28.1, 'Bueno... yo tengo otra reunión.')], None),
  # Cierre: dos diapositivas de texto sin voz, y logo (el logo lo añade montar.py). Las escenas de la cuota y de las telarañas se probaron y Maikel las descartó
  ('diapo1.mp4', 0, 2.8, [], None),
  ('diapo2.mp4', 0, 2.8, [], None)]
