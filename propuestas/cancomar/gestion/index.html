@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>CANCOMAR · Gestión académica</title>
+<meta name="description" content="Demo navegable: cursos, grupos, profesores, matrícula, documentación por lotes, renovaciones y facturación. Datos de ejemplo.">
+<link rel="icon" href="../assets/brand/isotipo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+.dhero{--hero-img:url("/propuestas/cancomar/assets/brand/practicas.jpg")}
+@media (max-width:900px){.side{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content}}
+.side .fase{margin-left:auto;font:800 9px var(--head);letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.16);border-radius:6px;padding:2px 6px}
+.side .sep{font:700 10px var(--head);letter-spacing:.12em;text-transform:uppercase;opacity:.55;padding:14px 10px 4px}
+@media (max-width:900px){.side .sep{display:none}}
+.sync{display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--head);border-radius:99px;padding:4px 10px;background:var(--good-soft);color:var(--good);white-space:nowrap}
+.sync::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.sync.ag{background:var(--accent-soft);color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn2{font:700 13.5px var(--head);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn2:hover{border-color:var(--brand);color:var(--accent)}
+.btn2.pri{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 22px -12px rgba(0,71,107,.7)}
+.btn2.pri:hover{color:#fff;filter:brightness(1.08)}
+.btn2.amb{background:var(--amb);color:#3A2B00;border-color:transparent}
+.btn2[disabled]{opacity:.5;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--surface);display:grid;gap:6px;align-content:start;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.cc:hover{border-color:var(--brand);box-shadow:var(--shadow)}
+.cc[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
+.cc b{font:800 15px/1.3 var(--head)}
+.cc small{color:var(--muted);font-size:12.5px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font:800 13px var(--head);flex:none}
+.pr{display:flex;gap:10px;align-items:center}
+/* calendario semanal */
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cal .d{background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;padding:8px;display:grid;gap:6px;align-content:start;min-height:120px}
+.cal .d > span{font:700 11px var(--head);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ev{border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;color:#fff;background:var(--c,#00719F)}
+.ev b{display:block;font:700 11.5px var(--head)}
+@media (max-width:700px){.cal{grid-template-columns:1fr}.cal .d{min-height:0}}
+/* firma */
+.padc{border:2px dashed var(--line);border-radius:14px;background:#fff;touch-action:none;width:100%;height:170px;display:block;cursor:crosshair}
+.tablet{background:#1b2a36;border-radius:26px;padding:16px;max-width:520px;box-shadow:var(--shadow-lg)}
+.tablet .scr{background:#fff;color:#0D2233;border-radius:14px;padding:14px;display:grid;gap:10px;font-size:13px}
+.tablet .scr h4{font:800 14px var(--head)}
+.tablet .scr .rgpd{font-size:11.5px;color:#4F6476;border:1px solid #D5E8F3;border-radius:8px;padding:8px;max-height:82px;overflow:auto}
+.docs{display:grid;gap:8px}
+.doc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.doc .ic{width:34px;height:40px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:800 10px var(--head)}
+.doc small{display:block;color:var(--muted);font-size:12px}
+.doc.off{opacity:.45}
+@media (max-width:560px){.doc{grid-template-columns:auto minmax(0,1fr)}.doc > :last-child{grid-column:1/-1;justify-self:start}}
+.prog{height:8px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--grad);width:0;transition:width .3s}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--deep);color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;z-index:80;transition:all .3s;max-width:calc(100% - 32px);box-shadow:var(--shadow-lg)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.flow > div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2);font-size:12.5px;display:grid;gap:3px}
+.flow > div b{font:800 12.5px var(--head)}
+.flow > div.ok{border-color:var(--good);background:var(--good-soft)}
+@media (max-width:700px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.later{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;background:var(--warn-soft);color:var(--warn);font-size:13.5px;line-height:1.5}
+.later b{font-family:var(--head)}
+dialog.fd .in{padding:20px;display:grid;gap:14px}
+dialog.fd label{display:grid;gap:4px;font:600 13px var(--head)}
+dialog.fd select,dialog.fd input{font:15px var(--sans);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:9px 11px}
+.xc{all:unset;cursor:pointer;justify-self:end;font:800 20px var(--head);padding:0 6px;color:var(--muted)}
+td .btn2{padding:6px 11px;font-size:12.5px}
+.mini{font-size:12.5px;color:var(--muted)}
+.intro2{font-size:14.5px;background:var(--accent-soft);border-radius:12px;padding:10px 14px}
+.alu2{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:start}
+@media (max-width:900px){.alu2{grid-template-columns:1fr}}
+.plz{display:grid;gap:8px}
+.plz .cc{grid-template-columns:minmax(0,1fr) auto;align-items:center;display:grid}
+.bub{background:var(--wa-out);color:var(--ink);border-radius:12px 12px 12px 4px;padding:10px 12px;display:grid;gap:6px;font-size:14px;max-width:520px}
+.bub .chip{justify-self:start}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:4px 0;font-size:14px}
+.dl dt{font:700 12px var(--head);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.dl dd{margin:0}
+.btn2.big{font-size:15px;padding:12px 18px;justify-self:start}
+.done{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14.5px}
+.done li{position:relative;padding-left:24px}
+.done li::before{content:"✓";color:var(--good);font-weight:800;position:absolute;left:2px;top:0}
+.done li.later2{color:var(--muted)}
+.done li.later2::before{content:"…";color:var(--warn)}
+.vs{font-size:13.5px;background:var(--surface-2);border-radius:10px;padding:8px 12px}
+.vs span{font:800 11px var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--bad);margin-right:4px}
+.vs span.now{color:var(--good);margin-left:4px}
+tr.nw td{background:var(--good-soft)}
+.nextv{display:flex;justify-content:flex-end}
+.ev.btn3{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;color:#fff;background:var(--c,#00719F)}
+.ev.btn3:hover{filter:brightness(1.1)}.ev.btn3:focus-visible{outline:3px solid var(--brand)}
+.ev.btn3 small{display:block;opacity:.85;font-size:11px}
+.lnk{all:unset;cursor:pointer;font-weight:700;color:var(--accent)}.lnk:hover{text-decoration:underline}
+.tg{font:700 12px var(--head);border-radius:99px;padding:5px 11px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.tg.si{background:var(--good-soft);color:var(--good);border-color:var(--good)}.tg.no{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.pbar{height:8px;border-radius:99px;background:var(--line-2);overflow:hidden;min-width:80px}.pbar i{display:block;height:100%;background:var(--good)}
+.sesl{display:grid;gap:6px}.sesl div{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
+@media (max-width:560px){.sesl div{grid-template-columns:1fr}}
+.ajg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media (max-width:900px){.ajg{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipx{font:700 12.5px var(--head);border-radius:99px;padding:6px 12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.chipx[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--brand)}
+dialog.fd .two3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pan > .chip{justify-self:start}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px}.kv dt{font:700 12px var(--head);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}.kv dd{margin:0}
+.view > *,.two > *,.pan > *{min-width:0}
+#dg{max-width:100%;min-width:0;flex:1 1 220px;text-overflow:ellipsis}
+.doc b{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-prof" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="i-al" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.5 5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-ren" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+  <symbol id="i-eur" viewBox="0 0 24 24"><path d="M18 6.5A7 7 0 1 0 18 17.5M4 10h10M4 14h10"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
+</svg>
+
+<nav class="topnav" aria-label="Paquete CANCOMAR">
+  <div class="in">
+    <div class="brand"><span class="qv">Qualivo</span><span class="x">×</span><img class="lgo" src="../assets/brand/logo-blanco.png" alt="CANCOMAR" width="137" height="20"><span class="by">19-nov-2026</span></div>
+    <div class="links"><a href="../">Plan</a><a href="../anuncios/">Anuncios</a><a href="../landing-a/">Landings</a><a href="../recorrido/">Recorrido</a><a href="../demo/">CRM</a><a href="./" aria-current="page">Gestión</a><a href="recorrido/">Demo guiada</a><a href="plan/">Arranque</a><a href="https://qualivo.io/intelligence/?sector=cancomar&amp;empresa=CANCOMAR&amp;objetivo=seguimiento">Intelligence</a><a href="../presentacion/">Presentación</a></div>
+  </div>
+</nav>
+
+<header class="dhero">
+<div class="wrap">
+  <p class="eyebrow">Demo · gestión académica</p>
+  <h1>Del WhatsApp a la ficha firmada, <em>sin teclear dos veces</em></h1>
+  <p class="lead">Captación, gestión académica y gestión económica conectadas: grupos que se crean con sus sesiones ya puestas, la matrícula que llega del CRM, todas las fichas de un grupo en un clic, los listados para Pesca, Capitanía y Marina Mercante y el estado económico de cada alumno.</p>
+  <div class="legend">
+    <div><span class="real">Real</span><br><b>De cancomar.es y de la reunión del 19-nov:</b> nombres de los cursos y los pasos que hacéis hoy en Ágora.</div>
+    <div><span class="ej">Datos de ejemplo</span><br><b>Inventado para la demo:</b> profesores, alumnos, fechas, horas, aulas, importes y el contenido de los impresos. Las plantillas oficiales serán las vuestras.</div>
+  </div>
+</div>
+</header>
+
+<main class="wrap main">
+<div class="ejband" style="margin-top:6px"><span class="ej">Datos de ejemplo</span><span>Todo funciona en tu navegador y se borra al recargar. No hay datos de personas reales.</span></div>
+
+<div class="app">
+  <aside class="side" role="tablist" aria-label="Secciones">
+    <div class="logo"><img src="../assets/brand/logo-blanco.png" alt="CANCOMAR" width="123" height="18"><b>GESTIÓN</b></div>
+    <button role="tab" data-v="gru" aria-selected="true"><svg class="i"><use href="#i-cal"/></svg>Cursos y grupos</button>
+    <button role="tab" data-v="pro" aria-selected="false"><svg class="i"><use href="#i-prof"/></svg>Profesores</button>
+    <button role="tab" data-v="alu" aria-selected="false"><svg class="i"><use href="#i-al"/></svg>Alumnos y matrícula<em id="nmat">3</em></button>
+    <button role="tab" data-v="doc" aria-selected="false"><svg class="i"><use href="#i-doc"/></svg>Documentación</button>
+    <button role="tab" data-v="ren" aria-selected="false"><svg class="i"><use href="#i-ren"/></svg>Renovaciones</button>
+    <button role="tab" data-v="aj" aria-selected="false"><svg class="i"><use href="#i-gear"/></svg>Ajustes</button>
+    <p class="sep">Fase posterior</p>
+    <button role="tab" data-v="fac" aria-selected="false"><svg class="i"><use href="#i-eur"/></svg>Estado económico<span class="fase">Opcional</span></button>
+    <div class="who"><i>SI</i><div><b>Académico</b><br><span style="opacity:.7">Viernes, 27 de noviembre</span></div></div>
+  </aside>
+  <div class="main2">
+    <div class="tbar"><h3 id="vt">Cursos y grupos</h3><span class="sync">Google Calendar</span><span class="sync ag" title="Exportación e importación con Ágora mientras convivan">Ágora</span><span class="tag">Datos de ejemplo</span></div>
+
+    <!-- CURSOS Y GRUPOS -->
+    <section class="view on" id="v-gru">
+      <div class="row"><button class="btn2 pri" id="ng"><svg class="i"><use href="#i-plus"/></svg>Nuevo grupo desde plantilla</button><span class="mini">Eliges curso y fecha de inicio: sesiones, profesores, aulas y horarios salen solos.</span></div>
+      <div class="pan"><h4>Grupos abiertos</h4><div class="cards" id="glist"></div></div>
+      <div class="pan" id="gdet"></div>
+      <div class="pan"><h4>Catálogo de cursos · plantillas</h4>
+        <div class="tw stack"><table><thead><tr><th>Curso</th><th>Tipo</th><th>Horas (demo)</th><th>Plantilla de sesiones</th><th>Documentación oficial</th></tr></thead><tbody id="ctab"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- PROFESORES -->
+    <section class="view" id="v-pro">
+      <div class="cards" id="plist"></div>
+      <div class="pan" id="pdet"></div>
+      <p class="note">Los datos fiscales y de nómina del profesor viven en su ficha, no en cada curso. Cada sesión y cada comunicación oficial queda asignada a un profesor, como pide FUNDAE. Los docentes no necesitan usuario: ven sus clases en su Google Calendar.</p>
+    </section>
+
+    <!-- ALUMNOS Y MATRÍCULA -->
+    <section class="view" id="v-alu">
+      <div class="intro2"><b>De la plaza reservada a la matrícula, sin teclear.</b> Elige una persona que ya ha reservado plaza en el CRM y pulsa «Matricular».</div>
+      <div class="alu2">
+        <div class="pan"><h4>Plazas reservadas en el CRM</h4><div class="plz" id="plz" role="listbox" aria-label="Plazas reservadas"></div>
+          <p class="mini">Vienen del pipeline del CRM, etapa «Plaza reservada».</p></div>
+        <div class="pan" id="afich" aria-live="polite"></div>
+      </div>
+      <div class="pan"><h4 id="mt">Alumnos del grupo</h4>
+        <div class="tw stack"><table><thead><tr><th>Alumno</th><th>Ficha y protección de datos</th><th>Pago</th></tr></thead><tbody id="mtab"></tbody></table></div>
+      </div>
+      <div class="pan"><h4>Todos los alumnos</h4>
+        <div class="row"><input id="dq" class="btn2" style="flex:1 1 200px;min-width:0;font-weight:400" type="search" placeholder="Buscar por nombre…" aria-label="Buscar alumno"><select id="df" class="btn2" aria-label="Filtrar"><option value="">Todos</option><option value="pen">Con pagos pendientes</option><option value="fir">Ficha sin firmar</option><option value="fal">Con faltas</option></select></div>
+        <div class="tw stack"><table><thead><tr><th>Alumno</th><th>Grupo</th><th>Asistencia</th><th>Ficha</th><th>Pagos</th></tr></thead><tbody id="dirtab"></tbody></table></div>
+        <p class="mini">Pulsa un alumno para ver su ficha: su calendario, su asistencia, lo que ha pagado y lo que le queda.</p>
+      </div>
+    </section>
+
+    <!-- DOCUMENTACIÓN -->
+    <section class="view" id="v-doc">
+      <div class="row"><label class="mini" for="dg">Grupo</label><select id="dg" class="btn2" style="padding:8px 12px"></select><span class="mini" id="dinfo"></span></div>
+      <div class="two">
+        <div class="pan"><h4>Todo el grupo, de una vez</h4>
+          <div class="prog" aria-hidden="true"><i id="dprog"></i></div>
+          <p class="mini" id="dsig"></p>
+          <div class="docs" id="dlist"></div>
+        </div>
+        <div class="pan"><h4>Firma en tablet</h4>
+          <div class="tablet"><div class="scr">
+            <h4 id="tname">Ficha del alumno</h4>
+            <div class="rgpd">Aquí irá vuestro texto de protección de datos. El alumno lo lee, marca las casillas y firma con el dedo. La firma queda guardada con fecha y hora en su matrícula.</div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:12.5px"><input type="checkbox" id="ck" checked> He leído y acepto el tratamiento de mis datos</label>
+            <canvas class="padc" id="pad" width="480" height="170" aria-label="Zona de firma"></canvas>
+            <div class="row"><button class="btn2" id="clr">Borrar</button><button class="btn2 pri" id="sign">Firmar y siguiente</button></div>
+          </div></div>
+          <p class="mini">Cada firma cae en su grupo y no hay que descargarla de una en una.</p>
+        </div>
+      </div>
+      <div class="pan"><h4>Teoría o prácticas: cada curso saca sus listados</h4>
+        <div class="two" style="gap:12px">
+          <div class="cc" style="cursor:default"><b>Solo teoría</b><small>Ej.: Operador General del SMSSM, Sanitaria Específica Inicial</small><span>Fichas · asistencia · comunicación de inicio y de fin a Capitanía o Pesca.</span></div>
+          <div class="cc" style="cursor:default"><b>Teoría + prácticas</b><small>Ej.: Formación Básica, Marinero en la Pesca, Patrón Local de Pesca</small><span>Lo anterior + listado de prácticas y plantilla para Marina Mercante, con sus sesiones y su lugar de prácticas.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RENOVACIONES -->
+    <section class="view" id="v-ren">
+      <div class="kpis">
+        <div class="kpi"><b id="rk1">0</b><span>certificados emitidos en la demo</span></div>
+        <div class="kpi"><b>5 años</b><span>validez que vigilamos</span></div>
+        <div class="kpi"><b id="rk2">0</b><span>caducan en 6 meses</span></div>
+        <div class="kpi"><b id="rk3">0</b><span>ya enviados al CRM</span></div>
+      </div>
+      <div class="tw stack"><table><thead><tr><th>Alumno</th><th>Certificado</th><th>Emitido</th><th>Caduca</th><th></th></tr></thead><tbody id="rtab"></tbody></table></div>
+      <div class="row"><button class="btn2 amb" id="rall">Enviar los de los próximos 6 meses al CRM</button><a class="btn2" href="../demo/#renovaciones">Ver los avisos en el CRM →</a></div>
+      <p class="note">Esto conecta con lo ya contratado: al cerrar un grupo, cada certificado queda con su fecha de caducidad y el CRM prepara el aviso de renovación por WhatsApp para que admisiones lo apruebe.</p>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="view" id="v-aj">
+      <div class="intro2"><b>Todo se adapta a vuestra forma de trabajar.</b> Lo configuramos juntos al principio y lo podéis cambiar cuando queráis, sin llamar a nadie.</div>
+      <div id="ajbox" class="ajg"></div>
+    </section>
+
+    <!-- ESTADO ECONÓMICO -->
+    <section class="view" id="v-fac">
+      <div class="later"><span>🔗</span><span><b>Fase posterior · opcional.</b> La factura la emite un programa de facturación especializado (lo elegimos con vosotros y vuestra gestoría; cubre la factura electrónica). Esta pantalla está conectada con él: nadie teclea dos veces.</span></div>
+      <div class="flow">
+        <div class="ok"><b>1 · Matrícula</b>Alumno o empresa, curso y precio ya están.</div>
+        <div class="ok"><b>2 · Programa de facturación</b>Se crea el cliente y la factura, o el adeudo.</div>
+        <div class="ok"><b>3 · Cobro</b>Remesas y cobros se gestionan allí.</div>
+        <div><b>4 · De vuelta aquí</b>El estado aparece en la ficha del alumno, el grupo y la empresa.</div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b id="fk1">0</b><span>matrículas facturadas este mes</span></div>
+        <div class="kpi"><b id="fk2">0</b><span>cobradas</span></div>
+        <div class="kpi"><b id="fk3">0</b><span>pendientes de cobro</span></div>
+        <div class="kpi"><b id="fk4">0</b><span>con adeudo domiciliado</span></div>
+      </div>
+      <div class="pan" id="pagpan"></div>
+      <div class="row"><span class="sync" id="fsync">Programa de facturación · sincronizado hace 2 min</span><button class="btn2" id="rem">Sincronizar ahora</button></div>
+      <div class="tw stack"><table><thead><tr><th>Alumno o empresa</th><th>Curso</th><th>Factura</th><th>Importe</th><th>Estado</th><th></th></tr></thead><tbody id="ftab"></tbody></table></div>
+      <div class="row"><button class="btn2 pri" id="csv"><svg class="i"><use href="#i-dl"/></svg>Resumen del mes para dirección</button></div>
+      <p class="note">Las facturas, remesas y el cierre contable viven en el programa especializado. Aquí solo se consulta su estado, para no duplicar información ni trabajo.</p>
+    </section>
+  </div>
+</div>
+
+<div class="links3">
+  <a href="recorrido/"><span class="k">Demo guiada</span><b>Un alumno de principio a fin</b><small>Captación, gestión académica y económica, conectadas.</small></a>
+  <a href="../demo/"><span class="k">CRM</span><b>Admisiones por dentro</b><small>Pipeline, WhatsApp aprobado, renovaciones y listas de espera.</small></a>
+  <a href="../recorrido/"><span class="k">Recorrido</span><b>El recorrido del alumno</b><small>De la petición a la renovación a 5 años.</small></a>
+</div>
+</main>
+
+<dialog class="fd" id="dlg" aria-labelledby="dlg-t"><div class="in" id="dlgi"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="sig"><b>Qualivo</b><img src="../assets/brand/logo-blanco.png" alt="CANCOMAR" width="123" height="18"><span>Demo preparada para CANCOMAR · 19-nov-2026</span></div>
+    <p>No es una aplicación en producción ni contiene datos de CANCOMAR. Los nombres de los cursos son de cancomar.es; profesores, alumnos, horas, fechas, importes e impresos son datos de ejemplo.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on')},2600)}
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+function f(d){return d.getDate()+' '+MES[d.getMonth()]}
+function fy(d){return d.getDate()+' '+MES[d.getMonth()]+' '+d.getFullYear()}
+
+/* ---- Datos de ejemplo ---- */
+var PROF=[
+ {id:'p1',n:'Marta R.',a:'Seguridad y supervivencia',c:'#0097DA'},
+ {id:'p2',n:'Javier L.',a:'Navegación y pesca',c:'#00476B'},
+ {id:'p3',n:'Elena P.',a:'Sanitaria',c:'#12805A'},
+ {id:'p4',n:'Carlos V.',a:'Lucha contra incendios',c:'#B3261E'},
+ {id:'p5',n:'Nuria S.',a:'Radiocomunicaciones',c:'#6B4FD8'}
+];
+var AULA={a1:'Aula 1',a2:'Aula 2',pr:'Zona de prácticas',pi:'Piscina'};
+/* plantilla: lista de días; cada día [[profesor, aula, inicio, fin, contenido]...] */
+var CUR=[
+ {id:'FB',n:'Formación Básica en Seguridad Marítima',t:'P',h:'Datos de ejemplo',org:['Capitanía','Marina Mercante'],
+  pl:[[['p1','a1','09:00','13:00','Teoría'],['p1','a1','14:00','18:00','Teoría']],[['p4','a1','09:00','13:00','Incendios · teoría'],['p4','pr','14:00','18:00','Incendios · prácticas']],[['p1','pi','09:00','13:00','Supervivencia · prácticas'],['p3','a1','14:00','18:00','Primeros auxilios']],[['p3','a2','09:00','13:00','Primeros auxilios'],['p1','a1','14:00','18:00','Protección y evaluación']]]},
+ {id:'MP',n:'Marinero en la Pesca',t:'P',h:'Datos de ejemplo',org:['Pesca','Marina Mercante'],
+  pl:[[['p2','a1','09:00','13:00','Teoría'],['p2','a1','14:00','18:00','Teoría']],[['p2','a1','09:00','13:00','Teoría'],['p1','a1','14:00','18:00','Seguridad']],[['p2','pr','09:00','13:00','Prácticas'],['p2','pr','14:00','18:00','Prácticas']],[['p2','a1','09:00','13:00','Repaso y evaluación']]]},
+ {id:'PLP',n:'Patrón Local de Pesca',t:'P',h:'Datos de ejemplo',org:['Pesca','Capitanía'],
+  pl:[[['p2','a2','16:00','21:00','Navegación']],[['p2','a2','16:00','21:00','Navegación']],[['p5','a2','16:00','21:00','Radiocomunicaciones']],[['p2','a2','16:00','21:00','Pesca y legislación']],[['p2','pr','16:00','21:00','Prácticas de navegación']]]},
+ {id:'OG',n:'Operador General del SMSSM',t:'T',h:'Datos de ejemplo',org:['Capitanía'],
+  pl:[[['p5','a2','09:00','14:00','Teoría']],[['p5','a2','09:00','14:00','Teoría']],[['p5','a2','09:00','14:00','Simulador']],[['p5','a2','09:00','14:00','Simulador y evaluación']]]},
+ {id:'SEI',n:'Sanitaria Específica Inicial',t:'T',h:'Datos de ejemplo',org:['Capitanía'],
+  pl:[[['p3','a1','09:00','14:00','Teoría']],[['p3','a1','09:00','14:00','Teoría']],[['p3','a1','09:00','14:00','Casos y evaluación']]]},
+ {id:'ALCI',n:'Avanzado Lucha Contra Incendios',t:'P',h:'Datos de ejemplo',org:['Capitanía','Marina Mercante'],
+  pl:[[['p4','a1','09:00','13:00','Teoría'],['p4','pr','14:00','18:00','Prácticas']],[['p4','pr','09:00','13:00','Prácticas'],['p4','a1','14:00','18:00','Evaluación']]]}
+];
+CUR.forEach(function(c){var t=0;c.pl.forEach(function(d){d.forEach(function(s){t+=(+s[3].slice(0,2))-(+s[2].slice(0,2))})});c.h=t+' h (ejemplo)'});
+function cur(id){return CUR.filter(function(c){return c.id===id})[0]}
+function prof(id){return PROF.filter(function(p){return p.id===id})[0]}
+var NOM=['Andrés G.','Lucía F.','Rubén A.','Iván M.','Sara T.','Diego C.','Pablo R.','Noelia B.','Hugo D.','Álex P.','Marcos V.','Irene L.','Jorge S.','Óscar N.','Raúl H.','Celia O.','Adrián E.','Tomás Q.','Laura I.','Mario U.','Sergio K.','Paula J.'];
+var NOMG=NOM.filter(function(n){return ['Andrés G.','Lucía F.'].indexOf(n)<0});
+function gen(c,start){var s=[],d=new Date(start);c.pl.forEach(function(day){while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);day.forEach(function(x){s.push({d:new Date(d),p:x[0],a:x[1],i:x[2],f:x[3],c:x[4]})});d.setDate(d.getDate()+1)});return s}
+var G=[];
+function addG(cid,start,n,signed){var c=cur(cid),g={id:cid+'-'+(G.filter(function(x){return x.c===cid}).length+1)+'/26',c:cid,s:gen(c,start),al:[]};for(var i=0;i<n;i++)g.al.push({n:NOMG[(i*7+G.length*3)%NOMG.length],f:i<signed,pay:i%5!==3});G.push(g);return g}
+addG('FB','2026-11-30',20,17);addG('MP','2026-11-23',18,18);addG('OG','2026-12-14',12,0);
+var IN=[
+ {n:'Andrés G.',c:'FB',o:'WhatsApp',msg:'Hola, me caduca la Formación Básica en marzo y embarco en primavera. ¿Hay plaza en la convocatoria del 30 de noviembre?',d:[['Curso','Formación Básica · renovación'],['Convocatoria','30 nov – 3 dic'],['Titulaciones','Formación Básica (caduca mar-2027)'],['Quién paga','Él mismo'],['Móvil','[oculto en la demo]'],['DNI','Lo trae el primer día']]},
+ {n:'Lucía F.',c:'SEI',o:'Web',msg:'Formulario web: quiero hacer la Sanitaria Específica Inicial. Tengo la Formación Básica en vigor.',d:[['Curso','Sanitaria Específica Inicial'],['Convocatoria','14 – 17 dic'],['Titulaciones','Formación Básica en vigor'],['Quién paga','Ella misma'],['Email','[oculto en la demo]'],['DNI','Pendiente']]},
+ {n:'Marta V.',c:'MP',o:'WhatsApp',msg:'Buenas, quiero empezar en la pesca. ¿Cuándo es el próximo Marinero en la Pesca?',d:[['Curso','Marinero en la Pesca'],['Convocatoria','23 – 26 nov'],['Titulaciones','Ninguna todavía'],['Quién paga','Ayuda de su cofradía'],['Móvil','[oculto en la demo]'],['DNI','Pendiente']]}
+];
+var DONE=null,selI=0;
+var CERT=[];var sel={g:G[0].id,p:'p1'};
+
+/* ---- Navegación ---- */
+var TIT={gru:'Cursos y grupos',pro:'Profesores',alu:'Alumnos y matrícula',doc:'Documentación',ren:'Renovaciones',fac:'Estado económico',aj:'Ajustes'};
+function go(v){$$('.side button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.v===v)});$$('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});$('#vt').textContent=TIT[v];R[v]&&R[v]();if(history.replaceState)history.replaceState(null,'','#'+v)}
+$$('.side button').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.v)})});
+
+var R={};
+/* ---- Grupos ---- */
+R.gru=function(){
+ $('#glist').innerHTML=G.map(function(g){var c=cur(g.c),a=g.s[0].d,b=g.s[g.s.length-1].d;return '<button class="cc" data-g="'+g.id+'" aria-pressed="'+(g.id===sel.g)+'"><span class="chip '+(c.t==='P'?'urg':'web')+'">'+(c.t==='P'?'Teoría + prácticas':'Teoría')+'</span><b>'+esc(c.n)+'</b><small>Grupo '+g.id+' · '+f(a)+' – '+f(b)+' · '+g.al.length+' alumnos</small></button>'}).join('');
+ $$('#glist .cc').forEach(function(b){b.onclick=function(){sel.g=b.dataset.g;R.gru()}});
+ var g=G.filter(function(x){return x.id===sel.g})[0],c=cur(g.c);
+ var wk={};g.s.forEach(function(s){var k=s.d.toDateString();(wk[k]=wk[k]||[]).push(s)});
+ var days=Object.keys(wk).slice(0,5);
+ $('#gdet').innerHTML='<div class="row"><h4 style="margin-right:auto">'+esc(c.n)+' · grupo '+g.id+'</h4><span class="sync">'+g.s.length+' sesiones en el calendario de los docentes</span></div>'+
+ '<div class="cal">'+days.map(function(k){var d=new Date(k);return '<div class="d"><span>'+DIA[d.getDay()]+' '+f(d)+'</span>'+wk[k].map(function(s){var p=prof(s.p);return '<div class="ev" style="--c:'+p.c+'"><b>'+s.i+'–'+s.f+' · '+esc(p.n)+'</b>'+esc(s.c)+' · '+AULA[s.a]+'</div>'}).join('')+'</div>'}).join('')+'</div>'+
+ '<p class="mini">Cada sesión se puede cambiar (profesor, aula u hora) y el cambio llega al Google Calendar del docente. Si alguien coincide en dos aulas a la vez, avisa.</p>';
+ $('#ctab').innerHTML=CUR.map(function(c){var n=0;c.pl.forEach(function(d){n+=d.length});return '<tr><td data-label="Curso"><b>'+esc(c.n)+'</b></td><td data-label="Tipo">'+(c.t==='P'?'<span class="chip urg">Teoría + prácticas</span>':'<span class="chip web">Teoría</span>')+'</td><td data-label="Horas" class="num">'+c.h+'</td><td data-label="Plantilla">'+c.pl.length+' días · '+n+' sesiones</td><td data-label="Documentación">'+c.org.join(' · ')+'</td></tr>'}).join('');
+};
+$('#ng').onclick=function(){
+ var d=new Date(2027,0,11);
+ $('#dlgi').innerHTML='<button class="xc" data-close aria-label="Cerrar">×</button><h3 id="dlg-t">Nuevo grupo desde plantilla</h3><label>Curso<select id="nc">'+CUR.map(function(c){return '<option value="'+c.id+'">'+esc(c.n)+'</option>'}).join('')+'</select></label><label>Primer día<input type="date" id="nd" value="2027-01-11"></label><label>Plazas<input type="number" id="nn" value="20" min="1" max="22"></label><p class="mini">Se crean las sesiones con su profesor, aula y horario según la plantilla del curso. Luego se puede retocar todo.</p><div class="row"><button class="btn2 pri" id="nok">Crear grupo</button><button class="btn2" data-close>Cancelar</button></div>';
+ var dl=$('#dlg');dl.showModal();
+ $$('[data-close]',dl).forEach(function(b){b.onclick=function(){dl.close()}});
+ $('#nok').onclick=function(){var v=$('#nd').value||'2027-01-11';var g=addG($('#nc').value,v,Math.min(22,Math.max(1,+$('#nn').value||20)),0);sel.g=g.id;dl.close();R.gru();fillDg();toast('Grupo '+g.id+' creado con '+g.s.length+' sesiones y enviado a Google Calendar');setTimeout(function(){$('#gdet').scrollIntoView({behavior:'smooth',block:'start'})},50)};
+};
+$('#dlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+
+/* ---- Profesores ---- */
+R.pro=function(){
+ function stats(p){var gs={},h=0;G.forEach(function(g){g.s.forEach(function(s){if(s.p===p.id){gs[g.id]=g;h+=(+s.f.slice(0,2))-(+s.i.slice(0,2))}})});return {g:Object.keys(gs).map(function(k){return gs[k]}),h:h}}
+ $('#plist').innerHTML=PROF.map(function(p){var s=stats(p);return '<button class="cc" data-p="'+p.id+'" aria-pressed="'+(p.id===sel.p)+'"><span class="pr"><span class="av" style="background:'+p.c+'">'+p.n.slice(0,2).toUpperCase()+'</span><span><b>'+esc(p.n)+'</b><br><small>'+esc(p.a)+'</small></span></span><small>'+s.g.length+' grupos · '+s.h+' h programadas</small></button>'}).join('');
+ $$('#plist .cc').forEach(function(b){b.onclick=function(){sel.p=b.dataset.p;R.pro()}});
+ var p=prof(sel.p),s=stats(p);
+ $('#pdet').innerHTML='<div class="row"><h4 style="margin-right:auto">'+esc(p.n)+' · '+esc(p.a)+'</h4><span class="sync">Ve sus clases en Google Calendar</span></div>'+
+ '<div class="two" style="gap:12px"><div><p class="k">Ficha</p><p class="mini">DNI, titulación, datos para factura o nómina y documentos acreditativos. <span class="ej">Ocultos en la demo</span></p></div><div><p class="k">Grupos vinculados</p>'+(s.g.length?s.g.map(function(g){var n=0,h=0;g.s.forEach(function(x){if(x.p===p.id){n++;h+=(+x.f.slice(0,2))-(+x.i.slice(0,2))}});return '<p>'+esc(cur(g.c).n)+' · '+g.id+' <span class="mini">· '+n+' sesiones · '+h+' h</span></p>'}).join(''):'<p class="mini">Sin grupos ahora.</p>')+'</div></div>'+
+ '<p class="mini">Horas del mes por profesor: el dato que hoy sacáis a mano para facturas y nóminas.</p>';
+};
+
+/* ---- Alumnos ---- */
+R.alu=function(){
+ $('#nmat').textContent=IN.length;$('#nmat').style.display=IN.length?'':'none';
+ if(selI>=IN.length)selI=0;
+ $('#plz').innerHTML=IN.length?IN.map(function(x,i){var c=cur(x.c);return '<button class="cc" role="option" data-i="'+i+'" aria-pressed="'+(!DONE&&i===selI)+'"><span class="pr"><span class="av">'+x.n.slice(0,2).toUpperCase()+'</span><span><b>'+esc(x.n)+'</b><br><small>'+esc(c.n)+'</small></span></span><span class="chip '+(x.o==='WhatsApp'?'wa':'web')+'">'+x.o+'</span></button>'}).join(''):'<p class="mini">Al día: no quedan plazas reservadas por matricular.</p>';
+ $$('#plz [data-i]').forEach(function(b){b.onclick=function(){selI=+b.dataset.i;DONE=null;R.alu()}});
+ var box=$('#afich'),g;
+ if(DONE){
+  g=DONE.g;var c=cur(g.c);
+  box.innerHTML='<h4>'+esc(DONE.x.n)+' ya es alumno <span class="chip ok">Matriculado</span></h4><ul class="done">'+
+   '<li>Alumno creado con los datos de la conversación</li>'+
+   '<li>Matrícula en <b>'+esc(c.n)+'</b> · grupo '+g.id+' ('+f(g.s[0].d)+' – '+f(g.s[g.s.length-1].d)+')</li>'+
+   '<li>Su ficha y la protección de datos, listas para firmar en tablet el primer día</li>'+
+   '<li>Mensaje con fechas, horario y qué traer, preparado en el CRM para que admisiones lo apruebe</li>'+
+   '<li class="later2">Factura o adeudo: cuando se conecte la parte económica</li></ul>'+
+   '<p class="vs"><span>Hoy</span> volver a escribir sus datos en Ágora · <span class="now">Aquí</span> 0 campos tecleados</p>'+
+   '<div class="row"><button class="btn2 pri" data-go="doc">Firmar su ficha →</button><button class="btn2" data-go="gru">Ver su grupo →</button></div>';
+ } else if(IN.length){
+  var x=IN[selI];g=G.filter(function(g){return g.c===x.c})[0];var c=cur(x.c);
+  box.innerHTML='<h4>'+esc(x.n)+' · lo que ya sabemos</h4>'+
+   '<div class="bub"><span class="chip '+(x.o==='WhatsApp'?'wa':'web')+'">'+x.o+'</span><p>«'+esc(x.msg)+'»</p></div>'+
+   '<dl class="dl">'+x.d.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl>'+
+   '<button class="btn2 pri big" id="domat">Matricular en '+esc(c.n)+(g?' · grupo '+g.id:'')+'</button>'+
+   '<p class="mini">Un clic: crea el alumno, lo mete en el grupo y prepara su ficha y el mensaje de bienvenida.</p>';
+  $('#domat').onclick=function(){var x=IN.splice(selI,1)[0];var g=G.filter(function(g){return g.c===x.c})[0]||addG(x.c,'2027-01-18',0,0);g.al.unshift({n:x.n,f:false,pay:false,nw:1});sel.g=g.id;DONE={x:x,g:g};R.alu();toast(x.n+' matriculado en '+g.id+'. 0 campos tecleados.')};
+ } else box.innerHTML='<p class="mini">No hay más plazas reservadas. Prueba a firmar las fichas en Documentación.</p>';
+ $$('#afich [data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+ g=G.filter(function(x){return x.id===sel.g})[0]||G[0];
+ $('#mt').textContent='Alumnos del grupo '+g.id+' · '+cur(g.c).n;
+ $('#mtab').innerHTML=g.al.slice(0,8).map(function(a){return '<tr'+(a.nw?' class="nw"':'')+'><td data-label="Alumno"><b>'+esc(a.n)+'</b>'+(a.nw?' <span class="chip ok">Nuevo</span>':'')+'</td><td data-label="Ficha">'+(a.f?'<span class="chip ok">Firmada en tablet</span>':'<span class="chip cad">Pendiente de firma</span>')+'</td><td data-label="Pago">'+(a.pay?'<span class="chip ok">Pagado</span>':'<span class="chip cad">Pendiente</span>')+'</td></tr>'}).join('')+(g.al.length>8?'<tr><td colspan="3" class="mini">y '+(g.al.length-8)+' alumnos más</td></tr>':'');
+};
+
+/* ---- Documentación ---- */
+var cg=null,curA=0;
+function fillDg(){$('#dg').innerHTML=G.map(function(g){return '<option value="'+g.id+'">'+esc(cur(g.c).n)+' · '+g.id+'</option>'}).join('');$('#dg').value=sel.g}
+$('#dg').onchange=function(){sel.g=this.value;R.doc()};
+R.doc=function(){
+ cg=G.filter(function(x){return x.id===sel.g})[0];var c=cur(cg.c);$('#dg').value=cg.id;
+ var fi=cg.al.filter(function(a){return a.f}).length,P=c.t==='P';
+ $('#dinfo').textContent=cg.al.length+' alumnos · '+cg.s.length+' sesiones';
+ $('#dprog').style.width=(cg.al.length?fi/cg.al.length*100:0)+'%';
+ $('#dsig').textContent=fi+' de '+cg.al.length+' fichas firmadas';
+ var D=[
+  ['fichas','PDF','Todas las fichas del grupo + protección de datos','1 PDF con '+cg.al.length+' páginas, ya firmadas',true],
+  ['asis','PDF','Listado de asistencia','Sale del horario del grupo: '+cg.s.length+' sesiones con su profesor',true],
+  ['ini','DOC','Comunicación de inicio · '+c.org[0],'Plantilla oficial con alumnos, fechas y profesor',true],
+  ['prac','DOC','Listado de prácticas · Marina Mercante',P?'Sesiones prácticas, lugar y profesor':'No aplica: curso solo de teoría',P],
+  ['fin','DOC','Comunicación de fin y actas · '+c.org.join(' / '),'Cuando se cierre el grupo',true]
+ ];
+ $('#dlist').innerHTML=D.map(function(d,i){return '<div class="doc'+(d[4]?'':' off')+'"><span class="ic">'+d[1]+'</span><span><b>'+esc(d[2])+'</b><small>'+esc(d[3])+'</small></span>'+(d[4]?'<button class="btn2'+(i===0?' pri':'')+'" data-d="'+d[0]+'"><svg class="i"><use href="#i-dl"/></svg>'+(i===0?'Descargar todas las fichas':'Generar')+'</button>':'<span class="chip">No aplica</span>')+'</div>'}).join('');
+ $$('#dlist [data-d]').forEach(function(b){b.onclick=function(){pdf(b.dataset.d)}});
+ curA=cg.al.findIndex(function(a){return a.nw&&!a.f});if(curA<0)curA=cg.al.findIndex(function(a){return !a.f});if(curA<0)curA=0;
+ $('#tname').textContent=cg.al.length?('Ficha de '+cg.al[curA].n+(cg.al[curA].f?' · ya firmada':'')):'Grupo sin alumnos';
+ clearPad();
+};
+function pdf(kind){
+ var J=window.jspdf&&window.jspdf.jsPDF;var c=cur(cg.c);
+ if(!J){toast('Simulación: se descargaría el PDF ('+cg.al.length+' fichas).');return}
+ var doc=new J({unit:'mm',format:'a4'}),W=210;
+ function head(t){doc.setFillColor(0,71,107);doc.rect(0,0,W,24,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('CANCOMAR · '+t,14,15);doc.setFontSize(8);doc.text('DATOS DE EJEMPLO · DEMO QUALIVO',W-14,15,{align:'right'});doc.setTextColor(13,34,51)}
+ function mark(){doc.setTextColor(230,200,150);doc.setFontSize(40);doc.text('DATOS DE EJEMPLO',W/2,170,{align:'center',angle:30});doc.setTextColor(13,34,51)}
+ var a0=cg.s[0].d,a1=cg.s[cg.s.length-1].d,name;
+ if(kind==='fichas'){
+  cg.al.forEach(function(a,i){if(i)doc.addPage();mark();head('Ficha del alumno');doc.setFont('helvetica','normal');doc.setFontSize(11);
+   var y=40;[['Curso',c.n],['Grupo',cg.id],['Fechas',fy(a0)+' – '+fy(a1)],['Alumno',a.n+' (ejemplo)'],['DNI','[oculto en la demo]'],['Teléfono / email','[oculto en la demo]'],['Titulaciones previas','[según CRM]']].forEach(function(r){doc.setFont('helvetica','bold');doc.text(r[0]+':',14,y);doc.setFont('helvetica','normal');doc.text(String(r[1]),62,y);y+=9});
+   y+=6;doc.setFont('helvetica','bold');doc.text('Protección de datos',14,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+   doc.text(doc.splitTextToSize('Aquí irá el texto de protección de datos de CANCOMAR. En la versión real se usa vuestro documento, con el consentimiento marcado por el alumno y la fecha y hora de la firma en tablet.',W-28),14,y);
+   y+=30;doc.rect(14,y,90,32);doc.setFontSize(9);doc.text(a.f?'Firmado en tablet · '+fy(a0)+' 08:52':'Pendiente de firma',16,y+38);
+   if(a.f){doc.setDrawColor(0,113,159);doc.setLineWidth(.7);doc.lines([[8,-6],[6,8],[10,-10],[8,6],[12,-4]],24,y+20)}doc.setDrawColor(0);doc.setLineWidth(.2);
+   doc.setFontSize(8);doc.text('Página '+(i+1)+' de '+cg.al.length,W-14,287,{align:'right'})});
+  name='fichas-'+cg.id.replace('/','-')+'.pdf';
+ } else if(kind==='asis'){
+  var days=[];cg.s.forEach(function(s){var k=f(s.d);if(days.indexOf(k)<0)days.push(k)});
+  head('Listado de asistencia');mark();doc.setFontSize(10);doc.text(c.n+' · grupo '+cg.id+' · '+fy(a0)+' – '+fy(a1),14,34);
+  var x0=14,cw=Math.min(28,(W-28-56)/days.length),y=44;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('Alumno',x0,y);days.forEach(function(d,i){doc.text(d,x0+56+i*cw,y)});doc.setFont('helvetica','normal');
+  cg.al.forEach(function(a,i){y+=9;doc.text(a.n,x0,y);days.forEach(function(d,j){doc.rect(x0+56+j*cw,y-5,cw-3,7)})});
+  y+=14;doc.text('Profesores: '+cg.s.map(function(s){return prof(s.p).n}).filter(function(v,i,s){return s.indexOf(v)===i}).join(', ')+' (ejemplo)',14,y);
+  name='asistencia-'+cg.id.replace('/','-')+'.pdf';
+ } else {
+  var T={ini:'Comunicación de inicio · '+c.org[0],prac:'Listado de prácticas · Marina Mercante',fin:'Comunicación de fin · '+c.org.join(' / ')}[kind];
+  head(T);mark();doc.setFontSize(10);var y=38;
+  doc.text(doc.splitTextToSize('Ejemplo de cómo se rellena una plantilla. La versión real usará el impreso oficial vigente que nos facilitéis, con sus mismos campos.',W-28),14,y);y+=16;
+  [['Curso',c.n],['Grupo',cg.id],['Fechas',fy(a0)+' – '+fy(a1)],['Alumnos',cg.al.length],['Profesor responsable',prof(cg.s[0].p).n+' (ejemplo)']].forEach(function(r){doc.setFont('helvetica','bold');doc.text(r[0]+':',14,y);doc.setFont('helvetica','normal');doc.text(String(r[1]),64,y);y+=8});
+  if(kind==='prac'){y+=4;doc.setFont('helvetica','bold');doc.text('Sesiones prácticas',14,y);doc.setFont('helvetica','normal');cg.s.filter(function(s){return /[Pp]ráctic/.test(s.c)}).forEach(function(s){y+=7;doc.text(fy(s.d)+' · '+s.i+'–'+s.f+' · '+AULA[s.a]+' · '+prof(s.p).n,18,y)})}
+  y+=10;doc.setFont('helvetica','bold');doc.text('Relación de alumnos',14,y);doc.setFont('helvetica','normal');cg.al.forEach(function(a,i){y+=6;if(y>280){doc.addPage();y=20}doc.text((i+1)+'. '+a.n+' · DNI [oculto]',18,y)});
+  name=kind+'-'+cg.id.replace('/','-')+'.pdf';
+ }
+ doc.save(name);toast('Descargado '+name+' (datos de ejemplo)');
+}
+/* firma */
+var pad=$('#pad'),ctx=pad.getContext('2d'),dr=false,ink=false;
+function clearPad(){ctx.clearRect(0,0,pad.width,pad.height);ctx.strokeStyle='#D5E8F3';ctx.beginPath();ctx.moveTo(20,130);ctx.lineTo(460,130);ctx.stroke();ctx.fillStyle='#9DB6C7';ctx.font='12px sans-serif';ctx.fillText('Firma aquí con el dedo o el ratón',20,150);ink=false}
+function pt(e){var r=pad.getBoundingClientRect();return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]}
+pad.addEventListener('pointerdown',function(e){dr=true;pad.setPointerCapture(e.pointerId);var p=pt(e);ctx.strokeStyle='#00476B';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[0],p[1])});
+pad.addEventListener('pointermove',function(e){if(!dr)return;var p=pt(e);ctx.lineTo(p[0],p[1]);ctx.stroke();ink=true});
+pad.addEventListener('pointerup',function(){dr=false});
+$('#clr').onclick=clearPad;
+$('#sign').onclick=function(){if(!cg||!cg.al.length)return;if(!ink){toast('Falta la firma');return}if(!$('#ck').checked){toast('Falta aceptar la protección de datos');return}cg.al[curA].f=true;toast('Ficha de '+cg.al[curA].n+' firmada y guardada en el grupo');R.doc()};
+
+/* ---- Renovaciones ---- */
+var sent={};
+R.ren=function(){
+ if(!CERT.length){var base=[['Formación Básica en Seguridad Marítima','2022-03-14'],['Sanitaria Específica Inicial','2021-12-09'],['Avanzado Lucha Contra Incendios','2022-05-20'],['Operador General del SMSSM','2022-01-27'],['Formación Básica en Seguridad Marítima','2022-08-02'],['Marinero en la Pesca','2023-02-10'],['Avanzado Lucha Contra Incendios','2021-12-18']];
+  base.forEach(function(b,i){var e=new Date(b[1]),x=new Date(e);x.setFullYear(x.getFullYear()+5);CERT.push({n:NOM[(i*5+2)%NOM.length],c:b[0],e:e,x:x})})}
+ var now=new Date(2026,10,19),lim=new Date(2027,4,19);
+ $('#rk1').textContent=CERT.length;$('#rk2').textContent=CERT.filter(function(c){return c.x<=lim}).length;$('#rk3').textContent=Object.keys(sent).length;
+ $('#rtab').innerHTML=CERT.slice().sort(function(a,b){return a.x-b.x}).map(function(c){var i=CERT.indexOf(c),soon=c.x<=lim;return '<tr><td data-label="Alumno"><b>'+esc(c.n)+'</b></td><td data-label="Certificado">'+esc(c.c)+'</td><td data-label="Emitido">'+fy(c.e)+'</td><td data-label="Caduca">'+(soon?'<span class="chip cad">'+fy(c.x)+'</span>':fy(c.x))+'</td><td>'+(sent[i]?'<span class="chip ok">En el CRM</span>':'<button class="btn2" data-r="'+i+'">Enviar al CRM</button>')+'</td></tr>'}).join('');
+ $$('#rtab [data-r]').forEach(function(b){b.onclick=function(){sent[b.dataset.r]=1;R.ren();toast('Aviso de renovación preparado en el CRM para aprobar')}});
+ $('#rall').onclick=function(){var n=0;CERT.forEach(function(c,i){if(c.x<=lim&&!sent[i]){sent[i]=1;n++}});R.ren();toast(n?n+' avisos preparados en el CRM':'Ya estaban todos enviados')};
+};
+
+/* ---- Estado económico (conectado al programa de facturación) ---- */
+var FAC=null;
+var L={cob:['ok','Cobrada'],pen:['cad','Pendiente de cobro'],ade:['web','Adeudo domiciliado'],ven:['tel','Vencida']};
+R.fac=function(){
+ if(!FAC){FAC=[];var cl=NOM.slice(0,7).concat(['Empresa pesquera (ej.)','Naviera de pasaje (ej.)']);cl.forEach(function(n,i){var c=CUR[i%CUR.length],emp=/Empresa|Naviera/.test(n);FAC.push({id:'F26-'+(312+i),n:n,emp:emp,c:c.n,imp:[180,240,420,260,150,310,280][i%7]*(emp?3:1),st:['cob','cob','pen','ade','cob','ven','ade','cob','pen'][i]})})}
+ $('#fk1').textContent=FAC.length;$('#fk2').textContent=FAC.filter(function(x){return x.st==='cob'}).length;$('#fk3').textContent=FAC.filter(function(x){return x.st==='pen'||x.st==='ven'}).length;$('#fk4').textContent=FAC.filter(function(x){return x.st==='ade'}).length;
+ $('#ftab').innerHTML=FAC.map(function(x,i){return '<tr><td data-label="Alumno o empresa"><b>'+esc(x.n)+'</b>'+(x.emp?' <span class="chip emp">Empresa</span>':'')+'</td><td data-label="Curso">'+esc(x.c)+'</td><td data-label="Factura" class="num">'+x.id+'</td><td data-label="Importe" class="num">'+x.imp.toLocaleString('es-ES')+' € <span class="mini">ej.</span></td><td data-label="Estado"><span class="chip '+L[x.st][0]+'">'+L[x.st][1]+'</span></td><td><button class="btn2" data-f="'+i+'">Ficha económica</button></td></tr>'}).join('');
+ $$('#ftab [data-f]').forEach(function(b){b.onclick=function(){ficha(FAC[+b.dataset.f])}});
+};
+function ficha(x){
+ var hist=[['Matrícula',x.c,'Origen: CRM · WhatsApp'],['Factura '+x.id,x.imp.toLocaleString('es-ES')+' € (ej.)','Emitida en el programa de facturación'],['Cobro',L[x.st][1],x.st==='ade'?'Entra en la próxima remesa':x.st==='cob'?'Conciliado':'Aviso de cobro preparado para aprobar']];
+ $('#dlgi').innerHTML='<button class="xc" data-close aria-label="Cerrar">×</button><h3 id="dlg-t">'+esc(x.n)+' · ficha económica</h3><p class="mini"><span class="ej">Datos de ejemplo</span> Lo que hoy veis en Ágora, aquí, leído del programa de facturación.</p><div class="docs">'+hist.map(function(h){return '<div class="doc" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+esc(h[0])+'</b><small>'+esc(h[2])+'</small></span><span class="chip">'+esc(h[1])+'</span></div>'}).join('')+'</div><div class="row"><span class="mini">Saldo pendiente: <b>'+((x.st==='pen'||x.st==='ven')?x.imp.toLocaleString('es-ES')+' €':'0 €')+'</b></span><button class="btn2" data-close style="margin-left:auto">Cerrar</button></div>';
+ var dl=$('#dlg');dl.showModal();$$('[data-close]',dl).forEach(function(b){b.onclick=function(){dl.close()}});
+}
+$('#rem').onclick=function(){if(!FAC)R.fac();FAC.forEach(function(x){if(x.st==='pen'&&Math.random()<.5)x.st='cob'});R.fac();$('#fsync').textContent='Programa de facturación · sincronizado ahora';toast('Estados de cobro actualizados desde el programa de facturación (simulación)')};
+$('#csv').onclick=function(){if(!FAC)R.fac();var rows=[['factura','cliente','curso','importe','estado','nota']];FAC.forEach(function(x){rows.push([x.id,x.n,x.c,x.imp,L[x.st][1],'DATOS DE EJEMPLO'])});
+ var b=new Blob(['﻿'+rows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(';')}).join('\n')],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='estado-economico-2026-11-EJEMPLO.csv';document.body.appendChild(a);a.click();a.remove();toast('Descargado el resumen del mes (datos de ejemplo)')};
+
+/* ===== Ampliación 27-nov: clases, asistencia, alumnos, profesores, pagos y ajustes ===== */
+var PRE={FB:420,MP:520,PLP:1200,OG:260,SEI:210,ALCI:240};
+var HOY=new Date();HOY.setHours(23,59,0,0);
+var AID=0;
+function prep(g,a,i){if(a.id)return a;a.id='a'+(++AID);a.tot=PRE[g.c]||300;a.pag=a.pay?a.tot:(i%3===0?Math.round(a.tot/2):0);a.plan=a.pay?'Pago único':(i%3===0?'Dos plazos':'Un pago, pendiente');a.asis={};g.s.forEach(function(s,k){if(s.d<=HOY)a.asis[k]=((i*7+k*3)%11)!==0});return a}
+function prepAll(){G.forEach(function(g){g.al.forEach(function(a,i){prep(g,a,i)})})}
+function gById(id){return G.filter(function(x){return x.id===id})[0]}
+function findA(id){var r=null;G.forEach(function(g){g.al.forEach(function(a,i){if(a.id===id)r={g:g,a:a,i:i}})});return r}
+function pasadas(g){var r=[];g.s.forEach(function(s,k){if(s.d<=HOY)r.push(k)});return r}
+function pctAs(g,a){var p=pasadas(g);if(!p.length)return null;var n=p.filter(function(k){return a.asis[k]}).length;return Math.round(n/p.length*100)}
+function eur(n){return n.toLocaleString('es-ES')+' €'}
+function money(a){var pen=a.tot-a.pag;return pen<=0?'<span class="chip ok">Pagado '+eur(a.tot)+'</span>':'<span class="chip cad">Le quedan '+eur(pen)+'</span>'}
+function asTxt(g,a){var p=pctAs(g,a);return p==null?'<span class="mini">Aún no empieza</span>':'<span class="chip '+(p>=90?'ok':p>=75?'cad':'tel')+'">'+p+' %</span>'}
+function openDlg(html){$('#dlgi').innerHTML='<button class="xc" data-close aria-label="Cerrar">×</button>'+html;var dl=$('#dlg');if(!dl.open)dl.showModal();$$('[data-close]',dl).forEach(function(b){b.onclick=function(){dl.close()}});return dl}
+function refresh(){var v=($$('.side button[aria-selected="true"]')[0]||{}).dataset;v=v&&v.v;R[v]&&R[v]()}
+
+/* Cambiar una sesión: profesor, aula, hora y contenido, con aviso de coincidencias */
+function editSes(gid,k){
+ var g=gById(gid),s=g.s[k];
+ var dl=openDlg('<h3 id="dlg-t">Cambiar la clase del '+DIA[s.d.getDay()]+' '+f(s.d)+'</h3><p class="mini">'+esc(cur(g.c).n)+' · grupo '+g.id+'</p>'+
+  '<label>Profesor<select id="es-p">'+PROF.map(function(p){return '<option value="'+p.id+'"'+(p.id===s.p?' selected':'')+'>'+esc(p.n)+' · '+esc(p.a)+'</option>'}).join('')+'</select></label>'+
+  '<label>Aula<select id="es-a">'+Object.keys(AULA).map(function(a){return '<option value="'+a+'"'+(a===s.a?' selected':'')+'>'+esc(AULA[a])+'</option>'}).join('')+'</select></label>'+
+  '<div class="two3"><label>Empieza<input type="time" id="es-i" value="'+s.i+'"></label><label>Termina<input type="time" id="es-f" value="'+s.f+'"></label></div>'+
+  '<label>Qué se da<input id="es-c" value="'+esc(s.c)+'"></label><p class="mini" id="es-w"></p>'+
+  '<div class="row"><button class="btn2 pri" id="es-ok">Guardar el cambio</button><button class="btn2" data-close>Cancelar</button></div>');
+ function check(){var p=$('#es-p').value,a=$('#es-a').value,i=$('#es-i').value,fn=$('#es-f').value,w=[];
+  G.forEach(function(x){x.s.forEach(function(o,j){if(x===g&&j===k)return;if(o.d.toDateString()!==s.d.toDateString())return;if(o.i<fn&&i<o.f){if(o.p===p)w.push(prof(p).n+' ya tiene clase de '+o.i+' a '+o.f+' en '+cur(x.c).n);if(o.a===a)w.push(AULA[a]+' está ocupada de '+o.i+' a '+o.f)}})});
+  $('#es-w').innerHTML=w.length?'<span class="chip tel">Ojo</span> '+esc(w[0]):'<span class="chip ok">Sin coincidencias</span> Ese profesor y esa aula están libres.'}
+ ['es-p','es-a','es-i','es-f'].forEach(function(id){$('#'+id).onchange=check});check();
+ $('#es-ok').onclick=function(){s.p=$('#es-p').value;s.a=$('#es-a').value;s.i=$('#es-i').value||s.i;s.f=$('#es-f').value||s.f;s.c=$('#es-c').value||s.c;dl.close();refresh();toast('Clase cambiada. A '+prof(s.p).n+' le llega el cambio a su Google Calendar.')};
+}
+
+/* Ficha del alumno: datos, su calendario, asistencia, pagos, ficha y cambio de grupo */
+function openAl(id){
+ var r=findA(id);if(!r)return;var g=r.g,a=r.a,c=cur(g.c),pen=a.tot-a.pag,pa=pctAs(g,a);
+ var otros=G.filter(function(x){return x!==g});
+ var dl=openDlg('<h3 id="dlg-t">'+esc(a.n)+'</h3><p class="mini"><span class="ej">Datos de ejemplo</span> '+esc(c.n)+' · grupo '+g.id+'</p>'+
+  '<div class="two3" style="align-items:start"><div class="pan" style="gap:6px"><h4>Datos</h4><dl class="kv"><dt>Curso</dt><dd>'+esc(c.n)+'</dd><dt>Fechas</dt><dd>'+f(g.s[0].d)+' – '+f(g.s[g.s.length-1].d)+'</dd><dt>DNI y contacto</dt><dd>[ocultos en la demo]</dd><dt>Viene de</dt><dd>WhatsApp · CRM</dd></dl></div>'+
+  '<div class="pan" style="gap:6px"><h4>Pagos</h4><p style="font:800 22px var(--head)">'+eur(a.pag)+' <span class="mini">de '+eur(a.tot)+'</span></p><div class="pbar"><i style="width:'+Math.round(a.pag/a.tot*100)+'%"></i></div><p class="mini">'+esc(a.plan)+(pen>0?' · le quedan '+eur(pen):' · todo pagado')+'</p>'+
+   (pen>0?'<div class="row"><input type="number" id="ap-v" class="btn2" style="width:110px;font-weight:400" value="'+pen+'" min="1" max="'+pen+'" aria-label="Importe"><button class="btn2 pri" id="ap-ok">Registrar pago</button><button class="btn2" id="ap-rec">Enviar recordatorio</button></div>':'')+'</div></div>'+
+  '<div class="pan" style="gap:8px"><h4>Su calendario y asistencia '+(pa==null?'':'· '+pa+' %')+'</h4><div class="sesl">'+g.s.map(function(s,k){var p=prof(s.p),past=s.d<=HOY;return '<div><b>'+DIA[s.d.getDay()]+' '+f(s.d)+'</b><span>'+s.i+'–'+s.f+' · '+esc(s.c)+' · '+esc(p.n)+' · '+AULA[s.a]+'</span>'+(past?'<button class="tg '+(a.asis[k]?'si':'no')+'" data-as="'+a.id+':'+k+'">'+(a.asis[k]?'Vino':'Faltó')+'</button>':'<span class="mini">Próxima</span>')+'</div>'}).join('')+'</div><p class="mini">Si lo queréis, el alumno recibe este calendario en su móvil y un recordatorio el día antes.</p></div>'+
+  '<div class="two3" style="align-items:start"><div class="pan" style="gap:6px"><h4>Ficha y protección de datos</h4>'+(a.f?'<span class="chip ok">Firmada en tablet</span>':'<span class="chip cad">Sin firmar</span> <button class="btn2" id="ap-fir">Firmar ahora</button>')+'</div>'+
+  '<div class="pan" style="gap:6px"><h4>Cambiar de grupo</h4><select id="ap-g" class="btn2">'+otros.map(function(x){return '<option value="'+x.id+'">'+esc(cur(x.c).n)+' · '+x.id+' · '+f(x.s[0].d)+'</option>'}).join('')+'</select><button class="btn2" id="ap-mv">Mover a este grupo</button></div></div>');
+ $$('[data-as]',dl).forEach(function(b){b.onclick=function(){var q=b.dataset.as.split(':');a.asis[+q[1]]=!a.asis[+q[1]];openAl(a.id);refresh()}});
+ if($('#ap-ok'))$('#ap-ok').onclick=function(){var v=Math.max(0,Math.min(pen,+$('#ap-v').value||0));if(!v)return;a.pag+=v;if(a.pag>=a.tot){a.pay=true;a.plan='Pagado'}openAl(a.id);refresh();toast('Pago de '+eur(v)+' registrado. En la versión real se apunta también en la facturación.')};
+ if($('#ap-rec'))$('#ap-rec').onclick=function(){toast('Recordatorio de pago preparado en el CRM para que admisiones lo apruebe.')};
+ if($('#ap-fir'))$('#ap-fir').onclick=function(){dl.close();sel.g=g.id;go('doc')};
+ $('#ap-mv').onclick=function(){var ng=gById($('#ap-g').value);g.al.splice(g.al.indexOf(a),1);a.asis={};ng.al.push(a);dl.close();sel.g=ng.id;refresh();toast(a.n+' movido a '+cur(ng.c).n+' · '+ng.id+'. Sus clases se actualizan solas.')};
+}
+
+/* Añadir alumno a mano (para quien no viene por WhatsApp) */
+function addAl(gid){var g=gById(gid);
+ var dl=openDlg('<h3 id="dlg-t">Añadir alumno a '+esc(cur(g.c).n)+'</h3><label>Nombre y apellido<input id="na-n" placeholder="Por ejemplo, Carmen V."></label><label>Forma de pago<select id="na-p"><option>Pago único</option><option>Dos plazos</option><option>Paga la empresa</option><option>Adeudo en cuenta</option></select></label><p class="mini">Si viene por WhatsApp no hace falta: entra solo desde el CRM.</p><div class="row"><button class="btn2 pri" id="na-ok">Añadir</button><button class="btn2" data-close>Cancelar</button></div>');
+ $('#na-ok').onclick=function(){var n=($('#na-n').value||'').trim();if(!n){toast('Falta el nombre');return}var a={n:n,f:false,pay:false,nw:1};g.al.push(a);prep(g,a,g.al.length);a.pag=0;a.plan=$('#na-p').value;dl.close();refresh();toast(n+' añadido al grupo '+g.id)};
+}
+
+/* Grupos: clases que se pueden cambiar, pasar lista y alumnos de la clase */
+var gruBase=R.gru;
+R.gru=function(){
+ prepAll();gruBase();
+ var g=gById(sel.g),c=cur(g.c),byDay={};g.s.forEach(function(s,k){var key=s.d.toDateString();(byDay[key]=byDay[key]||[]).push(k)});
+ var keys=Object.keys(byDay),past=pasadas(g);
+ if(sel.lista==null||sel.lg!==g.id){sel.lista=past.length?past[past.length-1]:0;sel.lg=g.id}
+ var L0=g.s[sel.lista];
+ $('#gdet').innerHTML='<div class="row"><h4 style="margin-right:auto">'+esc(c.n)+' · grupo '+g.id+'</h4><span class="sync">Cada docente lo ve en su Google Calendar</span></div>'+
+  '<p class="mini"><b>Toca una clase para cambiar el profesor, el aula o la hora.</b></p>'+
+  '<div class="cal">'+keys.slice(0,5).map(function(key){var d=new Date(key);return '<div class="d"><span>'+DIA[d.getDay()]+' '+f(d)+'</span>'+byDay[key].map(function(k){var s=g.s[k],p=prof(s.p);return '<button type="button" class="ev btn3" style="--c:'+p.c+'" data-es="'+g.id+':'+k+'"><b>'+s.i+'–'+s.f+' · '+esc(p.n)+'</b><small>'+esc(s.c)+' · '+AULA[s.a]+'</small></button>'}).join('')+'</div>'}).join('')+'</div>'+
+  (keys.length>5?'<p class="mini">Y '+(keys.length-5)+' días más.</p>':'')+
+  '<div class="row" style="margin-top:6px"><h4 style="margin-right:auto">Alumnos de esta clase · '+g.al.length+'</h4><label class="mini" for="pl">Pasar lista del</label><select id="pl" class="btn2">'+g.s.map(function(s,k){return '<option value="'+k+'"'+(k===sel.lista?' selected':'')+'>'+DIA[s.d.getDay()]+' '+f(s.d)+' · '+s.i+'</option>'}).join('')+'</select><button class="btn2 pri" id="addal"><svg class="i"><use href="#i-plus"/></svg>Añadir alumno</button></div>'+
+  '<div class="tw stack"><table><thead><tr><th>Alumno</th><th>¿Vino a esta clase?</th><th>Asistencia total</th><th>Ficha</th><th>Pagos</th></tr></thead><tbody>'+
+  g.al.map(function(a){return '<tr><td data-label="Alumno"><button class="lnk" data-oal="'+a.id+'">'+esc(a.n)+'</button>'+(a.nw?' <span class="chip ok">Nuevo</span>':'')+'</td><td data-label="¿Vino?">'+(L0.d<=HOY||true?'<button class="tg '+(a.asis[sel.lista]?'si':(sel.lista in a.asis?'no':''))+'" data-as2="'+a.id+'">'+(a.asis[sel.lista]?'Vino':(sel.lista in a.asis?'Faltó':'Marcar'))+'</button>':'')+'</td><td data-label="Asistencia">'+asTxt(g,a)+'</td><td data-label="Ficha">'+(a.f?'<span class="chip ok">Firmada</span>':'<span class="chip cad">Sin firmar</span>')+'</td><td data-label="Pagos">'+money(a)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+  '<p class="mini">Toca «Marcar» para pasar lista: una vez vino, otra vez faltó. Con eso sale el listado de asistencia para Capitanía o Pesca.</p>';
+ $('#pl').onchange=function(){sel.lista=+this.value;R.gru()};
+ $('#addal').onclick=function(){addAl(g.id)};
+ $$('#gdet [data-as2]').forEach(function(b){b.onclick=function(){var a=findA(b.dataset.as2).a,k=sel.lista;a.asis[k]=!(a.asis[k]);R.gru()}});
+};
+
+/* Profesores: su calendario y alta de profesores */
+var proBase=R.pro;
+R.pro=function(){
+ proBase();var p=prof(sel.p),ses=[];
+ G.forEach(function(g){g.s.forEach(function(s,k){if(s.p===p.id)ses.push({g:g,s:s,k:k})})});
+ ses.sort(function(x,y){return x.s.d-y.s.d||(x.s.i<y.s.i?-1:1)});
+ $('#pdet').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:6px"><h4 style="margin-right:auto">Calendario de '+esc(p.n)+'</h4><button class="btn2" id="addpr"><svg class="i"><use href="#i-plus"/></svg>Añadir profesor</button></div>'+
+  (ses.length?'<div class="sesl">'+ses.slice(0,12).map(function(x){return '<div><b>'+DIA[x.s.d.getDay()]+' '+f(x.s.d)+'</b><span>'+x.s.i+'–'+x.s.f+' · '+esc(cur(x.g.c).n)+' · '+AULA[x.s.a]+'</span><button class="btn2" data-es="'+x.g.id+':'+x.k+'" style="padding:6px 11px;font-size:12.5px">Cambiar</button></div>'}).join('')+'</div>'+(ses.length>12?'<p class="mini">Y '+(ses.length-12)+' clases más.</p>':''):'<p class="mini">Sin clases asignadas ahora. Asígnale una desde cualquier grupo tocando la clase.</p>')+
+  '<p class="mini">Lo mismo que ve en su Google Calendar del móvil. Si cambia una clase, se le actualiza sola.</p>');
+ $('#addpr').onclick=function(){var dl=openDlg('<h3 id="dlg-t">Añadir profesor</h3><label>Nombre<input id="pr-n" placeholder="Por ejemplo, Luis M."></label><label>Qué imparte<input id="pr-a" placeholder="Por ejemplo, Navegación"></label><p class="mini">Sus datos de nómina o factura se guardan en su ficha. No necesita usuario: ve sus clases en su calendario.</p><div class="row"><button class="btn2 pri" id="pr-ok">Añadir</button><button class="btn2" data-close>Cancelar</button></div>');
+  $('#pr-ok').onclick=function(){var n=($('#pr-n').value||'').trim();if(!n){toast('Falta el nombre');return}var id='p'+(PROF.length+1);PROF.push({id:id,n:n,a:$('#pr-a').value||'Profesor',c:['#0F766E','#9A3412','#1D4ED8','#7C3AED'][PROF.length%4]});sel.p=id;dl.close();R.pro();toast(n+' añadido. Ya se le pueden asignar clases.')}};
+};
+
+/* Alumnos: directorio con búsqueda y filtros */
+var aluBase=R.alu;
+function dir(){prepAll();var q=($('#dq').value||'').toLowerCase(),fl=$('#df').value,rows=[];
+ G.forEach(function(g){g.al.forEach(function(a){var p=pctAs(g,a);if(q&&a.n.toLowerCase().indexOf(q)<0)return;if(fl==='pen'&&a.tot-a.pag<=0)return;if(fl==='fir'&&a.f)return;if(fl==='fal'&&(p==null||p>=100))return;rows.push([g,a])})});
+ $('#dirtab').innerHTML=rows.length?rows.slice(0,40).map(function(r){var g=r[0],a=r[1];return '<tr><td data-label="Alumno"><button class="lnk" data-oal="'+a.id+'">'+esc(a.n)+'</button></td><td data-label="Grupo">'+esc(cur(g.c).n)+' · '+g.id+'</td><td data-label="Asistencia">'+asTxt(g,a)+'</td><td data-label="Ficha">'+(a.f?'<span class="chip ok">Firmada</span>':'<span class="chip cad">Sin firmar</span>')+'</td><td data-label="Pagos">'+money(a)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="mini">Nadie con ese filtro.</td></tr>'}
+R.alu=function(){aluBase();dir()};
+$('#dq').oninput=dir;$('#df').onchange=dir;
+
+/* Estado económico: cuánto ha pagado cada alumno */
+var facBase=R.fac;
+R.fac=function(){facBase();prepAll();var rows=[];G.forEach(function(g){g.al.forEach(function(a){rows.push([g,a])})});
+ var tot=0,pag=0;rows.forEach(function(r){tot+=r[1].tot;pag+=r[1].pag});
+ var pend=rows.filter(function(r){return r[1].tot-r[1].pag>0});
+ $('#pagpan').innerHTML='<h4>Cuánto ha pagado cada alumno</h4><p class="mini">Cobrado '+eur(pag)+' de '+eur(tot)+' · '+pend.length+' alumnos con algo pendiente <span class="ej">Ejemplo</span></p><div class="pbar"><i style="width:'+Math.round(pag/tot*100)+'%"></i></div>'+
+  '<div class="tw stack"><table><thead><tr><th>Alumno</th><th>Curso</th><th>Pagado</th><th>Le queda</th><th></th></tr></thead><tbody>'+pend.slice(0,8).map(function(r){var g=r[0],a=r[1];return '<tr><td data-label="Alumno"><button class="lnk" data-oal="'+a.id+'">'+esc(a.n)+'</button></td><td data-label="Curso">'+esc(cur(g.c).n)+'</td><td data-label="Pagado">'+eur(a.pag)+' de '+eur(a.tot)+'</td><td data-label="Le queda"><span class="chip cad">'+eur(a.tot-a.pag)+'</span></td><td><button class="btn2" data-oal="'+a.id+'" style="padding:6px 11px;font-size:12.5px">Registrar pago</button></td></tr>'}).join('')+'</tbody></table></div>'+(pend.length>8?'<p class="mini">Y '+(pend.length-8)+' más. Usa el buscador de «Alumnos».</p>':'');
+};
+
+/* Ajustes: todo personalizable */
+var AJ={campos:{'DNI':1,'Libreta marítima':1,'Titulaciones previas':1,'Empresa que paga':1,'Talla de ropa de prácticas':0,'Foto':0,'Certificado médico':1},
+ pagos:{'Pago único':1,'Dos plazos':1,'Tres plazos':0,'Paga la empresa':1,'Adeudo en cuenta':1,'Bonificado por FUNDAE':0},
+ avisos:{'Recordatorio de clase el día antes':1,'Aviso si un alumno falta':1,'Recordatorio de pago 3 días antes':1,'Aviso de renovación 6 meses antes':1,'Resumen semanal para dirección':1},
+ estados:{'Petición nueva':1,'Contactado':1,'Esperando fecha':1,'Plaza reservada':1,'Matriculado':1,'Renovación':1,'Perdido':1}};
+R.aj=function(){
+ function grupo(t,k,desc){return '<div class="pan"><h4>'+t+'</h4><p class="mini">'+desc+'</p><div class="chips">'+Object.keys(AJ[k]).map(function(x){return '<button type="button" class="chipx" data-aj="'+k+'|'+esc(x)+'" aria-pressed="'+(AJ[k][x]?'true':'false')+'">'+esc(x)+'</button>'}).join('')+'</div><div class="row"><input class="btn2" style="flex:1 1 160px;min-width:0;font-weight:400" id="aj-'+k+'" placeholder="Añadir otro…"><button class="btn2" data-ajadd="'+k+'">Añadir</button></div></div>'}
+ $('#ajbox').innerHTML=
+  '<div class="pan"><h4>Aulas</h4><p class="mini">Las que se eligen al montar cada clase.</p><div class="chips">'+Object.keys(AULA).map(function(a){return '<span class="chipx" aria-pressed="true">'+esc(AULA[a])+'</span>'}).join('')+'</div><div class="row"><input class="btn2" style="flex:1 1 160px;min-width:0;font-weight:400" id="aj-aula" placeholder="Por ejemplo, Aula 3"><button class="btn2" id="aj-aula-ok">Añadir aula</button></div></div>'+
+  grupo('Qué pedimos en la ficha del alumno','campos','Marca lo que necesitáis. Lo demás no se pide.')+
+  grupo('Formas de pago','pagos','Las que ofrecéis a los alumnos y a las empresas.')+
+  grupo('Avisos automáticos','avisos','Los prepara el sistema y una persona los aprueba.')+
+  grupo('Etapas de las peticiones','estados','Las columnas del tablero de admisiones.')+
+  '<div class="pan"><h4>Cursos y documentos oficiales</h4><p class="mini">Qué impresos lleva cada curso. Toca para quitar o poner.</p>'+CUR.map(function(c,i){return '<div style="display:grid;gap:4px"><b style="font-size:13.5px">'+esc(c.n)+'</b><div class="chips">'+['Capitanía','Pesca','Marina Mercante'].map(function(o){return '<button type="button" class="chipx" data-org="'+i+'|'+o+'" aria-pressed="'+(c.org.indexOf(o)>=0)+'">'+o+'</button>'}).join('')+'</div></div>'}).join('')+'<button class="btn2" data-go2="gru">Ver las plantillas de cada curso →</button></div>';
+ $$('#ajbox [data-aj]').forEach(function(b){b.onclick=function(){var q=b.dataset.aj.split('|');AJ[q[0]][q[1]]=AJ[q[0]][q[1]]?0:1;R.aj()}});
+ $$('#ajbox [data-ajadd]').forEach(function(b){b.onclick=function(){var k=b.dataset.ajadd,v=($('#aj-'+k).value||'').trim();if(!v)return;AJ[k][v]=1;R.aj();toast('Añadido: '+v)}});
+ $('#aj-aula-ok').onclick=function(){var v=($('#aj-aula').value||'').trim();if(!v)return;AULA['x'+Object.keys(AULA).length]=v;R.aj();toast(v+' ya se puede elegir al montar las clases')};
+ $$('#ajbox [data-org]').forEach(function(b){b.onclick=function(){var q=b.dataset.org.split('|'),c=CUR[+q[0]],i=c.org.indexOf(q[1]);if(i>=0)c.org.splice(i,1);else c.org.push(q[1]);R.aj()}});
+ $$('#ajbox [data-go2]').forEach(function(b){b.onclick=function(){go(b.dataset.go2)}});
+};
+
+/* Acciones comunes */
+document.addEventListener('click',function(e){
+ var t=e.target.closest&&e.target.closest('[data-es],[data-oal]');if(!t)return;
+ if(t.dataset.es){var q=t.dataset.es.split(':');editSes(q[0],+q[1])}
+ else if(t.dataset.oal){openAl(t.dataset.oal)}
+});
+
+fillDg();
+var h=(location.hash||'').slice(1);go(TIT[h]?h:'gru');
+})();
+</script>
+</body>
+</html>

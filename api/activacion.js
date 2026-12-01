@@ -13,6 +13,8 @@ const S = require('./_secuencias');
 
 const TOPE = 40;          // contactos procesados por ejecución
 const PARADAS = ['act-agendado', 'act-respondio', 'act-baja', 'act-fin', 'act-wa1-cancelado'];
+// Solo para pruebas: CADENCIA_FINDE=1 deja correr los seguimientos en fin de semana.
+const FINDE_OK = process.env.CADENCIA_FINDE === '1';
 
 // 24-sep-2026: Maikel pidió parar los correos de la cadencia de activación
 // (act-email1/2/3, van desde RADIOGRAFIA_FROM). WhatsApp y llamadas siguen igual.
@@ -29,10 +31,10 @@ const WA_CADENCIA_PAUSADA = false;
 
 // Cadencia del 28-sep-2026 (Maikel, tras el debate con Paid):
 //   1. WhatsApp personalizado con IA en cuanto entra (en horario).
-//   2. Si a las 2 h 30 no ha contestado, según el nivel (api/_scoring.js), que
+//   2. Si a las 2 h (18-nov; antes 2 h 30) no ha contestado, según el nivel (api/_scoring.js), que
 //      se recalcula en cada vuelta:
-//        A   → aviso al móvil de Maikel para que llame él (ruta-maikel)
-//        B/C → una sola llamada de Raquel, en horario de voz (ruta-raquel)
+//        A   → aviso al móvil de Maikel y, desde el 18-nov, también llamada del agente
+//        B/C → una sola llamada del agente, en horario de voz (ruta-raquel)
 //        D   → sin llamada, solo WhatsApp (ruta-solo-wa)
 //   3. D+1: WhatsApp de conversación, sin enlace.
 //   4. D+3: WhatsApp con la agenda.
@@ -60,9 +62,14 @@ const SECUENCIAS_PAUSADAS = true;
 // consentimiento específico antes de volver. B/C siguen solo por WhatsApp y
 // las llamadas programadas se descartan sin llamar. Quitar cuando Maikel
 // apruebe la vuelta de la voz tras reparación y pruebas.
-const VOZ_PAUSADA = true;
+// 18-nov-2026 (Maikel): seguimiento obligatorio. Si el primer WhatsApp no
+// tiene respuesta en 2 horas, llama el agente de voz (también a los nivel A,
+// además del aviso a Maikel). Vuelve la voz por el número saliente de Vapi
+// (NUMERO_SALIENTE en _activacion.js). OJO: desde el 13-nov esa línea da
+// error SIP 480 del proveedor; si falla, queda nota y sigue solo WhatsApp.
+const VOZ_PAUSADA = false;
 const REENGANCHE_PAUSADO = true;
-const ESPERA_PASO2_MIN = 150;
+const ESPERA_PASO2_MIN = 120;
 
 // Nombre de pila limpio: en el formulario la gente escribe «Arq.Ziad» o «Dr. Pérez»
 // y el agente de voz lo leía tal cual. Se quita el título y se deja la primera palabra.
@@ -108,6 +115,10 @@ function siguientePaso(contacto, minutos) {
   // Si una puerta (landing, formulario de Meta) está mandando el primer WhatsApp, se espera.
   if (!hay('act-wa1') && minutosDesdeEtiqueta(contacto, 'act-wa1-enviando-') < 15) return null;
   if (!hay('act-wa1')) return minutos >= 0 ? { tipo: 'wa1' } : null;
+  // 28-nov-2026 (Maikel): en fin de semana solo sale el primer WhatsApp. Los seguimientos
+  // (paso 2 con la llamada, wa2, wa3, cierre) esperan al lunes. Si el lead contesta, le
+  // responde el agente, que no pasa por aquí. Caso: el wa2 del sábado 28 a un lead de nivel A.
+  if (!require('./_horario.js').esLaborable(Date.now()) && !FINDE_OK) return null;
   let desdeWa1 = minutosDesdeEtiqueta(contacto, 'act-wa1-h-');
   // Sin la hora del primer WhatsApp se cuenta desde que entró, nunca «hace mucho»:
   // el 28-sep a Antonio le salieron D+0, D+1 y D+3 en cincuenta minutos por esto.
@@ -413,9 +424,13 @@ async function handler(req, res) {
           // El lead entró de noche y el móvil no sonó (api/_aviso.js): se avisa ahora.
           try {
             const entro = c.dateAdded ? new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(c.dateAdded)) : '';
-            await require('./_aviso.js').movil('LEAD NUEVO (entró ' + (entro || 'de noche') + ') · ' + (c.firstName || c.contactName || '?') + (c.companyName ? ' · ' + c.companyName : '') +
-              (datos.fuga ? '\n«' + datos.fuga + '»' : '') + (c.phone ? '\nTel ' + c.phone : '') +
-              '\nLe acaba de salir el primer WhatsApp' + (env.canal === 'whatsapp_fallido' ? ' (ha fallado, revisa el CRM)' : '') + '.');
+            const AV = require('./_aviso.js');
+            const ficha = await AV.fichaMovil(c.id, { fuga: datos.fuga });
+            await AV.movil('LEAD NUEVO (entró ' + (entro || 'de noche') + ') · ' + (c.firstName || c.contactName || '?') + (c.companyName ? ' · ' + c.companyName : '') +
+              (c.phone ? '\nTel ' + c.phone : '') + ficha +
+              '\nLe acaba de salir el primer WhatsApp' + (env.canal === 'whatsapp_fallido' ? ' (ha fallado, revisa el CRM)' : '') + '.' +
+              (env.texto ? '\nLe hemos escrito: «' + String(env.texto).replace(/\s+/g, ' ').slice(0, 260) + '»' : '') +
+              '\nSi contesta, le responde el agente y te aviso.');
           } catch (e) { console.error('[activacion] aviso pendiente no salió:', e && e.message); }
         }
         if (env.canal === 'whatsapp_fallido') resumen.wa_fallidos = (resumen.wa_fallidos || 0) + 1; else resumen.wa++;
@@ -454,13 +469,13 @@ async function handler(req, res) {
           // siguiente acción con fecha para el siguiente tramo (1-oct).
           const tel = c.phone || '';
           const texto = 'LLÁMALE · nivel A · ' + (c.firstName || c.contactName || '?') + (c.companyName ? ' · ' + c.companyName : '') +
-            '\nNo ha contestado al WhatsApp en 2 h 30.' + (datos.fuga ? '\nDónde se le escapa: ' + datos.fuga : '') + (tel ? '\nTel ' + tel : '');
+            '\nNo ha contestado al WhatsApp en 2 h. Le llama también el agente.' + (datos.fuga ? '\nDónde se le escapa: ' + datos.fuga : '') + (tel ? '\nTel ' + tel : '');
           if (HH.supervision(Date.now())) await require('./_aviso.js').movil(texto, { forzar: true });
           else await A.siguienteAccion(c, 'Llamar · nivel A sin respuesta', texto);
-          await A.etiquetar(c.id, ['act-paso2', 'ruta-maikel']);
-          await A.nota(c.id, 'CADENCIA · nivel A sin respuesta a las 2 h 30: le llama Maikel (no Raquel)' + (HH.supervision(Date.now()) ? ', aviso al móvil.' : ', tarea para el siguiente tramo de supervisión.'));
-          resumen.aviso_a = (resumen.aviso_a || 0) + 1; hechos++;
-          continue;
+          await A.etiquetar(c.id, ['ruta-maikel']);
+          await A.nota(c.id, 'CADENCIA · nivel A sin respuesta a las 2 h: aviso a Maikel' + (HH.supervision(Date.now()) ? ' al móvil' : ' para el siguiente tramo de supervisión') + ' y, además, llamada del agente (18-nov).');
+          resumen.aviso_a = (resumen.aviso_a || 0) + 1;
+          // 18-nov (Maikel): el agente llama igual; sigue al bloque de B y C.
         }
         if (VOZ_PAUSADA || nivel === 'D' || !c.phone || A.tiene(c, 'sin-canal')) {
           await A.etiquetar(c.id, ['act-paso2', 'ruta-solo-wa']);

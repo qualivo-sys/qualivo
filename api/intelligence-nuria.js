@@ -5,6 +5,8 @@
 //   POST /api/intelligence-nuria/?accion=salir               → borra la cookie
 //   GET  /api/intelligence-nuria/                            → resumen (401 sin sesión)
 //   GET  /api/intelligence-nuria/?accion=tablero             → fichas y conversaciones
+//   GET  /api/intelligence-nuria/?accion=semana              → «Esta semana» y «La persona»
+//                                                              (pantalla /intelligence/nuria/completo/; el panel nuevo está en /intelligence/nuria/semana/)
 //                                                              (pantallas de Intelligence, ?cuenta=nuria)
 //
 // Variables en Vercel (las pone Maikel):
@@ -42,6 +44,35 @@ const PASOS = [
 ];
 
 let cache = null, enCurso = null;
+
+const SEMANA = require('./_nuria-semana.js');
+const COHORTE = require('./_nuria-embudo.js');
+const COMPARA = require('./_nuria-comparativa.js');
+const CLASES = require('./_nuria-clases.js');
+const ENVIOS = require('./_nuria-envios.js');
+const GRUPOS = require('./_nuria-grupos.js');
+const EMBC = require('./_nuria-embudo-circulo.js');
+const EDIC = require('./_nuria-edicion.js');
+const PANEL = require('./_nuria-panel.js');
+const cachePanel = {};   // secciones del panel: { [seccion|desde|hasta]: { t, datos } }, 30 min
+const RING = require('./_nuria-ringover.js');
+const cacheRing = new Map();   // llamadas de Ringover: 'desde|hasta' → { t, datos }, 15 min
+const cacheEdic = {};   // panel por edición: { [diasVenta]: { t, datos } }, 1 h
+let cacheEmbC = null;   // embudo completo de El Círculo por edición: { t, datos }, 1 h
+const BF = require('./_nuria-blackfriday.js');
+const CPER = require('./_nuria-clases-personas.js');
+let cacheCPer = null;
+let cacheSal = null;
+let cacheCV = null;
+let cacheBF = null;
+let cacheGrupos = null;   // entradas y salidas de los grupos de WhatsApp: { t, datos }, 20 min
+const cacheEnv = new Map();   // envíos masivos: 'desde|hasta' → { t, datos }, 1 h
+const cacheCla = new Map();   // visualizaciones de clases: 'desde|hasta' → { t, datos }, 6 h
+const cacheComp = new Map();   // comparativas: 'desde|hasta' → { t, datos }, 20 min
+const cacheEmb = new Map();   // embudos: 'puerta|desde|hasta' → { t, datos }, 6 h
+const CACHE_SEMANA_MS = 20 * 60000;
+let cacheSem = null, semEnCurso = null;
+const cachePer = new Map();   // recorridos por periodo: 'desde|hasta' → { t, datos }
 
 function cab(version) {
   return {
@@ -379,6 +410,234 @@ module.exports = async function (req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Método no permitido.' });
   if (!S.valida(req)) return res.status(401).json({ error: 'Sin sesión.' });
   if (!process.env.NURIA_GHL_API_KEY || !process.env.NURIA_GHL_LOCATION_ID) return res.status(503).json({ error: 'Faltan las claves de GHL de Nuria en Vercel.' });
+
+  if (accion === 'semana') {
+    try {
+      const fresco = String((req.query && req.query.fresco) || '') === '1';
+      const edad = cacheSem ? Date.now() - cacheSem.t : Infinity;
+      if (!cacheSem || edad > CACHE_SEMANA_MS || (fresco && edad > 120000)) {
+        if (!semEnCurso) semEnCurso = SEMANA.recoger().then(function (d) { cacheSem = { t: Date.now(), datos: d }; return d; }).finally(function () { semEnCurso = null; });
+        await semEnCurso;
+      }
+      return res.status(200).json(Object.assign({ cacheSegundos: Math.round((Date.now() - cacheSem.t) / 1000) }, cacheSem.datos));
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer los datos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'mensajes') {
+    // Métricas por email automático y por WhatsApp: análisis de una muestra amplia, generado aparte
+    // (sin datos personales) y guardado en _nuria-mensajes.json.
+    try { return res.status(200).json(require('./_nuria-mensajes.json')); }
+    catch (e) { return res.status(404).json({ error: 'Todavía no hay análisis de mensajes.' }); }
+  }
+
+  if (accion === 'clasespersonas') {
+    try {
+      if (!cacheCPer || Date.now() - cacheCPer.t > 600000) cacheCPer = { t: Date.now(), datos: await CPER.clasesPersonas() };
+      return res.status(200).json(cacheCPer.datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido leer quién ve las clases: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'blackfriday') {
+    try {
+      const fresco = String((req.query && req.query.fresco) || '') === '1';
+      if (!cacheBF || Date.now() - cacheBF.t > 600000 || (fresco && Date.now() - cacheBF.t > 60000)) cacheBF = { t: Date.now(), datos: await BF.blackfriday() };
+      return res.status(200).json(cacheBF.datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido leer el Black Friday: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'clasesvideo') {
+    // Reproducciones por vídeo de las 3 últimas ediciones (domingo antes del directo a sábado después)
+    try {
+      if (!cacheCV || Date.now() - cacheCV.t > 6 * 3600000) {
+        const hoy = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
+        const d = new Date(hoy); const w = d.getDay(); d.setDate(d.getDate() + (w >= 4 ? -(w - 3) : (3 - w)));
+        const iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        const eds = [0, 7, 14].map(function (k) { const x = new Date(d); x.setDate(x.getDate() - k); return x; });
+        const out = [];
+        for (const e of eds) {
+          const de = new Date(e); de.setDate(de.getDate() - 3); const a = new Date(e); a.setDate(a.getDate() + 3);
+          out.push({ edicion: iso(e), desde: iso(de), hasta: iso(a), videos: await CLASES.porVideo(iso(de), iso(a)) });
+        }
+        cacheCV = { t: Date.now(), datos: { ediciones: out } };
+      }
+      return res.status(200).json(cacheCV.datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido leer Presto Player: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'llamadas') {
+    // Llamadas de Ringover por embudo y por comercial en un periodo (máximo 62 días)
+    try {
+      const dd = String(req.query.desde || ''), hh = String(req.query.hasta || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dd) || !/^\d{4}-\d{2}-\d{2}$/.test(hh) || dd > hh || (Date.parse(hh) - Date.parse(dd)) > 62 * 86400000) return res.status(400).json({ error: 'Periodo no válido' });
+      const k = dd + '|' + hh, c = cacheRing.get(k);
+      if (!c || Date.now() - c.t > 900000) {
+        if (cacheRing.size > 20) cacheRing.clear();
+        cacheRing.set(k, { t: Date.now(), datos: await RING.llamadas(dd, hh) });
+      }
+      return res.status(200).json(cacheRing.get(k).datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer las llamadas de Ringover: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (['captacion', 'ventas', 'comercial', 'vsl'].indexOf(accion) >= 0) {
+    // Secciones del panel para un rango de fechas (máximo 120 días)
+    const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || desde > hasta || (Date.parse(hasta) - Date.parse(desde)) / 86400000 > 120) return res.status(400).json({ error: 'Rango de fechas no válido (máximo 120 días).' });
+    const k = accion + '|' + desde + '|' + hasta;
+    try {
+      if (!cachePanel[k] || Date.now() - cachePanel[k].t > 1800000 || String((req.query && req.query.fresco) || '') === '1') {
+        if (Object.keys(cachePanel).length > 60) Object.keys(cachePanel).forEach(function (x) { delete cachePanel[x]; });
+        cachePanel[k] = { t: Date.now(), datos: Object.assign({ generado: Date.now(), desde: desde, hasta: hasta }, await PANEL[accion](desde, hasta)) };
+      }
+      return res.status(200).json(cachePanel[k].datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer los datos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+  if (accion === 'ediciones') {
+    // Panel de El Círculo por edición: cada fase con su ventana de fechas; ventas y llamadas de D a D+dias
+    try {
+      const dias = Math.min(30, Math.max(3, parseInt((req.query && req.query.dias) || '', 10) || 6));
+      const c = cacheEdic[dias];
+      if (!c || Date.now() - c.t > 3600000 || String((req.query && req.query.fresco) || '') === '1') {
+        const hoy = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
+        const d = new Date(hoy); d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7));   // próximo miércoles (o hoy)
+        const iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        const directos = [-35, -28, -21, -14, -7, 0, 7].map(function (k) { const x = new Date(d); x.setDate(x.getDate() + k); return iso(x); });
+        cacheEdic[dias] = { t: Date.now(), datos: await EDIC.ediciones(directos, dias) };
+      }
+      return res.status(200).json(cacheEdic[dias].datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido montar el panel por edición: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+  if (accion === 'embudocirculo') {
+    // Embudo completo de El Círculo: las 3 últimas ediciones con directo hecho, la que está en clases y la que capta
+    try {
+      if (!cacheEmbC || Date.now() - cacheEmbC.t > 3600000) {
+        const hoy = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
+        const d = new Date(hoy); d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7));   // próximo miércoles (o hoy)
+        const iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        const directos = [-21, -14, -7, 0, 7].map(function (k) { const x = new Date(d); x.setDate(x.getDate() + k); return iso(x); });
+        cacheEmbC = { t: Date.now(), datos: await EMBC.embudoCirculo(directos) };
+      }
+      return res.status(200).json(cacheEmbC.datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido montar el embudo de El Círculo: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'salidas') {
+    try {
+      if (!cacheSal || Date.now() - cacheSal.t > 1200000) cacheSal = { t: Date.now(), datos: await GRUPOS.salidasPorMomento() };
+      return res.status(200).json(cacheSal.datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer las salidas del grupo: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'grupos') {
+    try {
+      if (!cacheGrupos || Date.now() - cacheGrupos.t > 1200000) cacheGrupos = { t: Date.now(), datos: await GRUPOS.grupos() };
+      return res.status(200).json(cacheGrupos.datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer los grupos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'envios') {
+    const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta <= desde) return res.status(400).json({ error: 'Periodo no válido.' });
+    try {
+      const k = desde + '|' + hasta, c = cacheEnv.get(k);
+      if (!c || Date.now() - c.t > 3600000) {
+        const datos = await ENVIOS.envios(desde, hasta);
+        if (cacheEnv.size > 30) cacheEnv.clear();
+        cacheEnv.set(k, { t: Date.now(), datos: datos });
+      }
+      return res.status(200).json(cacheEnv.get(k).datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer los envíos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'clases') {
+    const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta < desde) return res.status(400).json({ error: 'Periodo no válido.' });
+    try {
+      const k = desde + '|' + hasta, c = cacheCla.get(k);
+      if (!c || Date.now() - c.t > 6 * 3600000) {
+        const datos = await CLASES.clases(desde, hasta);
+        if (!datos) return res.status(503).json({ error: 'Faltan las claves de WordPress en Vercel.' });
+        if (cacheCla.size > 20) cacheCla.clear();
+        cacheCla.set(k, { t: Date.now(), datos: datos });
+      }
+      return res.status(200).json(cacheCla.get(k).datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido leer Presto Player: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'comparativa') {
+    const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta <= desde) return res.status(400).json({ error: 'Periodo no válido.' });
+    try {
+      const k = desde + '|' + hasta, fresco = String((req.query && req.query.fresco) || '') === '1';
+      const c = cacheComp.get(k);
+      if (!c || Date.now() - c.t > CACHE_SEMANA_MS || (fresco && Date.now() - c.t > 120000)) {
+        const datos = await COMPARA.comparativa(desde, hasta);
+        if (cacheComp.size > 30) cacheComp.clear();
+        cacheComp.set(k, { t: Date.now(), datos: datos });
+      }
+      return res.status(200).json(cacheComp.get(k).datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido leer la comparativa: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'embudo') {
+    const puerta = String((req.query && req.query.puerta) || '');
+    const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
+    if (COHORTE.PUERTAS_EMBUDO.indexOf(puerta) < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta <= desde) return res.status(400).json({ error: 'Puerta o periodo no válidos.' });
+    try {
+      const k = puerta + '|' + desde + '|' + hasta, fresco = String((req.query && req.query.fresco) || '') === '1';
+      const c = cacheEmb.get(k);
+      if (!c || Date.now() - c.t > 6 * 3600000 || (fresco && Date.now() - c.t > 600000)) {
+        const datos = await COHORTE.embudo(puerta, desde, hasta);
+        if (cacheEmb.size > 40) cacheEmb.clear();
+        cacheEmb.set(k, { t: Date.now(), datos: datos });
+      }
+      return res.status(200).json(cacheEmb.get(k).datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido leer el embudo: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
+  if (accion === 'personas') {
+    const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta <= desde) return res.status(400).json({ error: 'Periodo no válido.' });
+    try {
+      const k = desde + '|' + hasta, fresco = String((req.query && req.query.fresco) || '') === '1';
+      const c = cachePer.get(k);
+      if (!c || Date.now() - c.t > CACHE_SEMANA_MS || (fresco && Date.now() - c.t > 120000)) {
+        const datos = await SEMANA.recorridos(desde, hasta);
+        if (cachePer.size > 30) cachePer.clear();
+        cachePer.set(k, { t: Date.now(), datos: datos });
+      }
+      return res.status(200).json({ personas: cachePer.get(k).datos });
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido leer los recorridos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
 
   if (accion === 'tablero') {
     try {
