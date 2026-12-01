@@ -88,7 +88,7 @@ for i in range(len(cortes) - 1):
     fc.append(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,{rec}scale=1080:1920:flags=lanczos,setsar=1[s{i}]"); et.append(f'[s{i}]')
 fc.append(''.join(et) + f"concat=n={len(et)}:v=1:a=0,fps=25,unsharp=5:5:0.6,ass={W}/sub{V}.ass:fontsdir={A}[a]")
 fc.append(f"[1:v]fps=25,format=yuv420p,setsar=1,fade=t=in:st=0:d=0.2[b];[a][b]concat=n=2:v=1:a=0[v]")
-ws = json.load(open(f'{A}/voz/cierre.json')); fv = next(w['e'] for w in ws if w['w'].endswith('.')) + .15     # solo la primera frase de la locución
+ws = json.load(open(f'{A}/voz/cierre.json')); fv = [w['e'] for w in ws if w['w'].endswith('.')][1] + .15     # las dos primeras frases de la locución («No solo captamos. Te ayudamos a vender.»)
 fc.append(f"[0:a]atrim=0:{FIN},aformat=sample_rates=44100:channel_layouts=stereo,loudnorm=I=-15:TP=-2,apad=whole_dur={FIN},atrim=0:{FIN}[x]")
 fc.append(f"[2:a]atrim=0:{fv:.2f},aformat=sample_rates=44100:channel_layouts=stereo,loudnorm=I=-15:TP=-2,afade=t=out:st={fv-.08:.2f}:d=0.08,adelay=350|350,apad=whole_dur={CIERRE},atrim=0:{CIERRE}[y];[x][y]concat=n=2:v=0:a=1[au]")
 for nom, extra in (('916', ''), ('45', ',crop=1080:1350:0:285')):
