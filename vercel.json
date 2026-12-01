@@ -130,6 +130,30 @@
   ],
   "redirects": [
     {
+      "source": "/diagnostico/",
+      "has": [
+        {
+          "type": "query",
+          "key": "paso",
+          "value": "agenda"
+        },
+        {
+          "type": "query",
+          "key": "utm_medium",
+          "value": "leadform"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "utm_content",
+          "value": "(CLI_.*|reformas.*)"
+        }
+      ],
+      "destination": "/formacion/agenda/",
+      "permanent": false
+    },
+    {
       "source": "/inicio/v2",
       "destination": "/",
       "permanent": true
