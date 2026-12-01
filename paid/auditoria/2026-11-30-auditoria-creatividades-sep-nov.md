@@ -29,7 +29,7 @@ Fuentes: Meta Marketing API (insights por anuncio, 30-nov ~12:50 Madrid) [C], cr
 | V3 · Sistema completo (estático) | V3 3 preg. | 24→26-nov | 37 | 800 | 45,9 | 0,62 | n/a | n/a | 5 | 7,34 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
 | FORM V2 (vídeo antiguo) | V2 (…991323) | 13→16-nov | 65 | 2.489 | 26,2 | 0,64 | 30 | 5 | 16 | 4,07 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
 | QV_11_formacion | CUALIF | 27→30-oct | 44 | 1.730 | 25,4 | 0,69 | 22 | 4 | 12 | 3,66 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
-| Javier a cámara (7 anuncios: E01, E03×3, E03b, E03e, E04 reformas) | varios | 30-oct→5-nov | 180 | 6.976 | 25,8 | 1,64 | 12 | 2 | 114 | 1,58 | 5 | 36,0 | 1 | 4 | 0 | 0 | 0 | 0 |
+| «Javier» · gráficos animados con voz sintética, sin persona a cámara (7 anuncios: E01, E03×3, E03b, E03e, E04 reformas) | varios | 30-oct→5-nov | 180 | 6.976 | 25,8 | 1,64 | 12 | 2 | 114 | 1,58 | 5 | 36,0 | 1 | 4 | 0 | 0 | 0 | 0 |
 | RT · Javier | CUALIF | 10→13-nov | 34 | 685 | 49,3 | 0,44 | 16 | 3 | 3 | 11,27 | 1 | 33,8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | HZ · ya inviertes | HZ (…501786) | 16→18-oct | 49 | 991 | 49,9 | 1,61 | 16 | 3 | 16 | 3,09 | 0 | — | 0 | 0 | 0 | 0 | 0 | 0 |
 | NUEVOS (4 anuncios, octubre) | propios | 1→5-oct | 112 | 3.006 | 37,3 | 0,77 | 25 | 4 | 23 | 4,87 | 2 | 56,0 | 0 | 1 | 0 | 0 | 0 | 0 |
@@ -42,7 +42,7 @@ Dos oportunidades más, atribuidas solo por formulario, no se pueden asignar a n
 1. **Funcionaron** los tres vídeos «3V» de septiembre (formación, clínicas y reformas): recorrido de una solicitud en tiempo real, gancho de situación («¿Qué pasa cuando…?»), formulario corto, CPM de 24-38 € y retención a 3 s del 36-37 % [C]. Trajeron la mayoría de las oportunidades y los 2 únicos clientes (formación vía FORM CUALIF y clínicas) [C].
 2. **No funcionaron**:
    - los ganchos que filtran («ya inviertes…»: HZ, QV_11, E05c, V7 y V3 Sistema: ~240 €, 0 oportunidades);
-   - Javier a cámara: muchos clics baratos y una retención del 12 %, sin oportunidades con avance;
+   - los 7 anuncios «Javier» (gráficos animados con voz sintética; no hay persona a cámara): muchos clics baratos y una retención del 12 %, sin oportunidades con avance. El formato «persona real a cámara» está sin probar, no descartado (corrección del 30-nov);
    - los estáticos;
    - las copias del 26-nov, que tuvieron CPM más altos al empezar como anuncios nuevos [C].
 3. **Hipótesis**:
