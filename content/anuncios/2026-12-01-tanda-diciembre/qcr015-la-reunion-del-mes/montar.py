@@ -68,7 +68,7 @@ TOMAS = {
  # J = versión humorística ampliada, montaje de avance: los tiempos y subtítulos se leen de <carpeta>/toma9.json (lo genera el ensamblado por escenas)
  'J': dict(f='toma9.mp4', fin=None, cx=.36, cy=.40, z=[(6.1, 7.8), (11.5, 13.0)], s=None)}
 if V == 'J': _j = json.load(open(f'{W}/toma9.json')); TOMAS['J']['fin'] = _j['fin']; TOMAS['J']['s'] = [tuple(x) for x in _j['s']]
-T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 5.0
+T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 2.6
 def f(t): return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 ass = ("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"
   "Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\n"
@@ -93,5 +93,5 @@ fc.append(f"[0:a]atrim=0:{FIN},aformat=sample_rates=44100:channel_layouts=stereo
 fc.append(f"[2:a]atrim=0:{fv:.2f},aformat=sample_rates=44100:channel_layouts=stereo,loudnorm=I=-15:TP=-2,afade=t=out:st={fv-.08:.2f}:d=0.08,adelay=350|350,apad=whole_dur={CIERRE},atrim=0:{CIERRE},volume=0[y];[x][y]concat=n=2:v=0:a=1[au]")
 for nom, extra in (('916', ''), ('45', ',crop=1080:1350:0:285')):
     sal = f'{W}/la-reunion-del-mes-{V}-{nom}.mp4'; g = ';'.join(fc) + (f';[v]null{extra}[vo]' if extra else ';[v]null[vo]')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f"{W}/{T['f']}", '-loop', '1', '-t', str(CIERRE), '-i', f'{A}/cierre.png', '-i', f'{A}/voz/cierre.mp3', '-filter_complex', g,
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f"{W}/{T['f']}", '-loop', '1', '-t', str(CIERRE), '-i', f'{A}/logo-final.png', '-i', f'{A}/voz/cierre.mp3', '-filter_complex', g,
         '-map', '[vo]', '-map', '[au]', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', sal], check=True); print('ok', sal)
