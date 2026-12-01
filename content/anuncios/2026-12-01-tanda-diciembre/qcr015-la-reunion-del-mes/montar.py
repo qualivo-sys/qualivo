@@ -73,8 +73,8 @@ def f(t): return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 ass = ("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"
   "Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\n"
   "Style: S,Montserrat ExtraBold,70,&H00E6EEF2,&H000B0A0A,&H000B0A0A,1,3,14,0,2,80,80,360\n"
-  "Style: R,Montserrat ExtraBold,40,&H000B0A0A,&H00E6EEF2,&H00E6EEF2,1,3,14,0,7,80,80,330\n\n[Events]\nFormat: Layer,Start,End,Style,Text\n"
-  f"Dialogue: 1,{f(0.15)},{f(3.0)},R,{{\\fad(150,250)}}REUNIÓN MENSUAL CON LA AGENCIA\n"
+  "Style: R,Montserrat ExtraBold,46,&H000B0A0A,&H00E6EEF2,&H00E6EEF2,1,3,14,0,7,80,80,330\n\n[Events]\nFormat: Layer,Start,End,Style,Text\n"
+  f"Dialogue: 1,{f(0.0)},{f(6.0)},R,{{\\fad(0,250)}}REUNIÓN MENSUAL CON LA AGENCIA\n"
   + ''.join(f"Dialogue: 0,{f(a)},{f(b)},S,{t}\n" for a, b, t in T['s']))
 open(f'{W}/sub{V}.ass', 'w').write(ass)
 # Vídeo: tramos normales y tramos con acercamiento (recorte centrado en la cara que habla)
