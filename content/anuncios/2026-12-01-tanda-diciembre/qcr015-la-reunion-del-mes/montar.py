@@ -12,7 +12,14 @@ TOMAS = {
  'B': dict(f='toma2.mp4', fin=24.6, cx=.36, cy=.40, z=[(6.1, 7.8), (11.5, 13.0)],
    s=[(0.0, 1.3, '¡Tenemos buenas noticias!'), (1.3, 3.1, 'Hemos batido récord de contactos.'), (3.3, 4.3, 'Hostia, qué bien.'), (4.3, 5.9, '¿Cuántos alumnos hemos conseguido?'),
       (6.28, 7.7, 'Eso no te lo sabría decir.'), (8.24, 8.9, 'Vale...'), (8.9, 10.95, '¿Y qué anuncio ha vendido más cursos?'), (11.68, 12.9, 'Eso tampoco lo tenemos.'),
-      (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.6, 'Yo subiría el presupuesto.')])}
+      (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.6, 'Yo subiría el presupuesto.')]),
+ # C = toma B hasta «Yo subiría el presupuesto» + continuación del guantazo (toma3.mp4, ya unida y con los silencios recortados)
+ 'C': dict(f='toma3.mp4', fin=28.4, cx=.36, cy=.40, z=[(6.1, 7.8), (11.5, 13.0)],
+   s=[(0.0, 1.3, '¡Tenemos buenas noticias!'), (1.3, 3.1, 'Hemos batido récord de contactos.'), (3.3, 4.3, 'Hostia, qué bien.'), (4.3, 5.9, '¿Cuántos alumnos hemos conseguido?'),
+      (6.28, 7.7, 'Eso no te lo sabría decir.'), (8.24, 8.9, 'Vale...'), (8.9, 10.95, '¿Y qué anuncio ha vendido más cursos?'), (11.68, 12.9, 'Eso tampoco lo tenemos.'),
+      (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.55, 'Yo subiría el presupuesto.'),
+      (20.9, 22.55, '¡Pero qué presupuesto ni qué presupuesto!'), (22.7, 25.0, '¡Si no sabes ni qué anuncios están generando matrículas!'),
+      (26.3, 28.2, 'Anda, ven, que te voy a enseñar cómo lo hacemos en Qualivo.')])}
 T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 4.6
 def f(t): return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 ass = ("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"

@@ -75,3 +75,27 @@ No background music, only room tone and their voices. No subtitles, no on-screen
 - La instrucción de silencio y mirada a cámara con acercamiento se cumple en las tres generaciones en que se pidió.
 - La transcripción automática no detecta fallos de pronunciación como «mez»: eso solo se comprueba escuchando.
 - El modo borrador (480p) cuesta unos 3 créditos por segundo; a 720p, 7 por segundo.
+
+## Versión C · continuación con guantazo (1-dic, tarde)
+
+Giro pedido por Maikel: tras «Yo subiría el presupuesto» entra él en plano, le da un guantazo cómico al de la agencia, dice «¡Pero qué presupuesto ni qué presupuesto! ¡Si no sabes ni qué anuncios están generando matrículas!» y se lleva al director: «Anda, ven, que te voy a enseñar cómo lo hacemos en Qualivo». Sustituye a la mirada a cámara. Duración: 33 s.
+
+- Base: toma B hasta el segundo 17,6. Continuación generada con `mode: omni_reference`, 15 s, borrador (45 créditos), identificador `8789b2ef-b539-4f18-8d4e-92b89f0cf87a`.
+- Referencias pasadas: `start_image` = fotograma de la toma B en el segundo 17,6; `image_references` = imagen del Element «Maikel» de la cuenta.
+- En montaje se recortó el silencio tras el guantazo de 1,8 s a unos 0,5 s y la pausa antes de la última frase.
+- Sin versión sin contacto físico: Maikel indicó que no hace falta.
+- Falta el plano final de Maikel a cámara («Si tienes una escuela de formación y quieres conseguir más alumnos, hablemos»): pendiente de que lo grabe él.
+- La voz de Maikel es la que inventa el modelo; no hay voz suya clonada en la cuenta. La transcripción automática lee «Coalibo» donde debería sonar «Qualivo»: hay que escucharlo.
+
+Prompt de la continuación:
+
+```
+Continue this exact shot: same two men, same wardrobe, same open-plan office, same light, same vertical medium two-shot, slight handheld mockumentary camera. Absurd Spanish sketch comedy, exaggerated slapstick, clearly staged and harmless, nobody is hurt.
+
+The young man in the beige cardigan (left) keeps smiling proudly. Suddenly a THIRD MAN steps into frame from the left side, standing behind the table: he is the man from the reference image (short dark hair, short stubble beard, about 35), wearing a light grey quarter-zip sweater. With a big theatrical swing he gives the young man a cartoonish comedy slap on the cheek, like a classic slapstick sketch, with a loud exaggerated slap sound. The young man's head turns, he freezes with wide eyes, completely bewildered, a hand on his cheek, unhurt. The older man in the navy sweater (right) presses his lips together trying hard not to laugh.
+
+Half a second of total silence after the slap. Then the third man says, indignant, in natural European Spanish from Spain (Castilian accent), with accurate lip sync: "¡Pero qué presupuesto ni qué presupuesto! ¡Si no sabes ni qué anuncios están generando matrículas!"
+The older man lets out a small suppressed laugh. The third man turns to the older man, friendly, and says: "Anda, ven, que te voy a enseñar cómo lo hacemos en Qualivo." He gestures for him to come along.
+
+No background music, only room tone, the slap sound and voices. No subtitles, no on-screen text, no logos, no voice-over.
+```
