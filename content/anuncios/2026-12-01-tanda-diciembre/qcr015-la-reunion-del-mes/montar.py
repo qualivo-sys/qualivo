@@ -68,7 +68,7 @@ TOMAS = {
  # J = versión humorística ampliada, montaje de avance: los tiempos y subtítulos se leen de <carpeta>/toma9.json (lo genera el ensamblado por escenas)
  'J': dict(f='toma9.mp4', fin=None, cx=.36, cy=.40, z=[(6.1, 7.8), (11.5, 13.0)], s=None)}
 if V == 'J': _j = json.load(open(f'{W}/toma9.json')); TOMAS['J']['fin'] = _j['fin']; TOMAS['J']['s'] = [tuple(x) for x in _j['s']]
-T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 2.6
+T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 4.0
 def f(t): return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 ass = ("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"
   "Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\n"
