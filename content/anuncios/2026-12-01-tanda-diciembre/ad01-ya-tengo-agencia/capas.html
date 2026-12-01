@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><script src="t.js"></script>
+<style>
+@font-face{font-family:A;src:url(Anton.ttf)}@font-face{font-family:M;src:url(Montserrat-700.ttf);font-weight:700}@font-face{font-family:M;src:url(Montserrat-800.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden;font-family:M;color:#F2EEE6}
+.l{position:absolute;inset:0;opacity:0}
+#hook .sh{position:absolute;left:0;right:0;top:880px;height:1040px;background:linear-gradient(180deg,rgba(10,10,11,0),rgba(10,10,11,.86) 38%,rgba(10,10,11,.92))}
+#hook h1{position:absolute;left:80px;right:80px;top:1130px;font-family:A;font-weight:400;font-size:128px;line-height:1.04;text-transform:uppercase}
+#hook h1 em{font-style:normal;color:#E8590C}#hook p{position:absolute;left:84px;top:1430px;font-weight:700;font-size:46px}
+#sub{position:absolute;left:0;right:0;top:1440px;text-align:center;opacity:0}
+#sub span{display:inline-block;background:rgba(10,10,11,.82);padding:18px 34px;border-radius:18px;font-weight:800;font-size:52px;line-height:1.2;max-width:960px}
+#chips .v{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.62),rgba(10,10,11,.15) 55%,rgba(10,10,11,0))}
+.chip{position:absolute;left:90px;font-family:A;font-size:86px;text-transform:uppercase;background:#F2EEE6;color:#0A0A0B;padding:14px 34px 10px;border-radius:14px;opacity:0;white-space:nowrap}
+#fondo{background:#0A0A0B}
+.box{position:absolute;left:110px;width:860px;height:190px;border-radius:22px;border:4px solid rgba(242,238,230,.28);display:flex;align-items:center;padding:0 46px;font-family:A;font-size:84px;text-transform:uppercase;letter-spacing:1px;color:rgba(242,238,230,.5)}
+.box b{margin-left:auto;font-family:A;font-weight:400;font-size:100px;color:#E8590C;opacity:0;position:relative}.box i{position:absolute;inset:-4px;border-radius:22px;background:#E8590C;opacity:0}.box s{position:relative;text-decoration:none}
+.fl{position:absolute;left:520px;width:40px;height:44px;opacity:.5}
+#cap{position:absolute;left:110px;width:860px;top:1070px;opacity:0}#cap img{width:100%;border-radius:18px;display:block;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#cap small{display:block;font-weight:700;font-size:30px;color:rgba(242,238,230,.7);margin-bottom:14px;letter-spacing:2px;text-transform:uppercase}
+#fin{background:#F2EEE6;color:#0A0A0B}#fin .k{position:absolute;left:90px;top:560px;font-weight:800;font-size:34px;letter-spacing:4px;color:#6b6862}
+#fin h2{position:absolute;left:90px;right:90px;top:630px;font-family:A;font-weight:400;font-size:168px;line-height:1.03;text-transform:uppercase}#fin h2 em{font-style:normal;color:#E8590C}
+#fin p{position:absolute;left:90px;right:90px;top:1040px;font-weight:700;font-size:50px;line-height:1.3}
+#fin .lg{position:absolute;left:90px;top:1380px;font-weight:800;font-size:92px}#fin .lg i{color:#E8590C;font-style:normal}
+</style>
+<div class="l" id="hook"><div class="sh"></div><h1>«Ya tengo<br>una <em>agencia</em>»</h1><p>que me lleva la publicidad.</p></div>
+<div class="l" id="chips"><div class="v"></div><div class="chip" style="top:400px">¿Más anuncios?</div><div class="chip" style="top:560px">¿Otra web?</div><div class="chip" style="top:720px">¿Mejor seguimiento?</div></div>
+<div class="l" id="fondo">
+ <div class="box" style="top:420px"><i></i><s>Captación</s><b>?</b></div><svg class="fl" style="top:622px" viewBox="0 0 40 44"><path d="M20 0v34M6 22l14 16 14-16" fill="none" stroke="#F2EEE6" stroke-width="5"/></svg>
+ <div class="box" style="top:680px"><i></i><s>Seguimiento</s><b>?</b></div><svg class="fl" style="top:882px" viewBox="0 0 40 44"><path d="M20 0v34M6 22l14 16 14-16" fill="none" stroke="#F2EEE6" stroke-width="5"/></svg>
+ <div class="box" style="top:940px"><i></i><s>Matrícula</s><b>?</b></div>
+ <div id="cap"><small>Qué campaña acaba en matrícula</small><img src="intel-campanas.png"></div></div>
+<div class="l" id="fin"><div class="k">PARA ESCUELAS DE FORMACIÓN</div><h2>Diagnóstico<br><em>gratuito</em></h2><p>Vemos juntos qué necesita mejorar primero tu escuela.</p><div class="lg">qualivo<i>.</i></div></div>
+<div id="sub"><span></span></div>
+<script>
+const J=window.J,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];window.DUR=J.DUR;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3),P=Object.fromEntries(J.P.map(p=>[p.tipo,p]));
+const win=(t,a,b,f=.25)=>cl((t-a)/f)*cl((b-t)/f);
+window.setT=t=>{
+  const pa=P.dir,pc=P.cartas,pd=P.duda,pe=P.sol,pf=P.fin,B=J.B;
+  $('#hook').style.opacity=win(t,pa.t0-1,pa.t0+pa.d,.2); const h=$('#hook h1'),k=1;h.style.transform="none";h.style.opacity=1;$("#hook p").style.opacity=1;
+  $('#chips').style.opacity=win(t,pc.t0,pc.t0+pc.d,.2); $$('.chip').forEach((c,i)=>{const k=ease((t-[B.c1,B.c2,B.c3][i]+.1)/.3);c.style.opacity=k;c.style.transform=`translateX(${(1-k)*-60}px) rotate(${[-2,1.5,-1][i]}deg)`});
+  $('#fondo').style.opacity=cl((t-pd.t0)/.25);
+  const bx=$$('.box'),enE=t>=pe.t0,sh=enE?ease((t-B.e4+.15)/.5):0;
+  bx.forEach((b,i)=>{const q=b.querySelector('b'),f=b.querySelector('i');
+    if(!enE){const ph=((t-pd.t0-.5)/1.5)%3;const on=t>pd.t0+.5&&Math.floor(ph)===i;q.style.opacity=on?1:0;f.style.opacity=0;b.style.color=on?'#F2EEE6':'rgba(242,238,230,.5)';b.style.borderColor=on?'#E8590C':'rgba(242,238,230,.28)'}
+    else{const k=ease((t-[B.e1,B.e2,B.e3][i]+.1)/.35);q.style.opacity=0;f.style.opacity=k;b.style.color=k>.5?'#0A0A0B':'rgba(242,238,230,.5)';b.style.borderColor='rgba(242,238,230,.28)'}
+    b.style.transform=`translateY(${-sh*100}px)`});
+  $$('.fl').forEach(f=>{f.style.transform=`translateY(${-sh*100}px)`});
+  const kc=enE?ease((t-B.e4)/.5):0;$('#cap').style.opacity=kc;$('#cap').style.transform=`translateY(${(1-kc)*60}px)`;
+  $('#fin').style.opacity=cl((t-pf.t0)/.3); const kf=ease((t-pf.t0-.1)/.5);$('#fin h2').style.transform=`translateY(${(1-kf)*40}px)`;
+  const s=J.SUB.find(x=>t>=x.s&&t<x.e),oc=(t>=pc.t0&&t<pc.t0+pc.d)||t>=pf.t0||(enE&&t>=B.e4-.1);
+  $('#sub').style.opacity=s&&!oc?1:0; if(s)$('#sub span').textContent=s.t; $('#sub').style.top=(t>=pd.t0?1290:1440)+'px';
+};
+window.listo=1;
+</script>
