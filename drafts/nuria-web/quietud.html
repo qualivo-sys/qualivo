@@ -390,7 +390,20 @@
   }
 </style>
 <style>
-  .qt-hero{padding:80px 0 80px}
+  .qt-top{background:var(--navy-deep);border-bottom:1px solid rgba(255,255,255,.08)}
+  .qt-top .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .qt-marca{font-family:'Oswald',sans-serif;font-weight:500;font-size:22px;letter-spacing:.04em;color:#fff;text-decoration:none}
+  .qt-marca span{color:var(--coral)}
+  .qt-top-btn{height:42px;font-size:13.5px;padding:0 18px;box-shadow:none}
+  .qt-hero{padding:80px 0 90px;background:linear-gradient(160deg,#1F2840 0%,#283249 60%,#2d3a55 100%);color:#fff;position:relative;overflow:hidden}
+  .qt-hero::before{content:"";position:absolute;top:-160px;right:-120px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,187,50,.18),rgba(255,187,50,0) 65%);pointer-events:none}
+  .qt-hero .eyebrow{color:var(--coral)}
+  .qt-hero h1{color:#fff!important}
+  .qt-hero h1 em{color:var(--coral)!important}
+  .qt-hero .lead{color:rgba(255,255,255,.8)!important}
+  .qt-hero .nota{color:rgba(255,255,255,.6)!important}
+  .qt-hero .qt-badge{background:var(--coral);color:var(--navy)}
+  .qt-hero .qt-badge b{color:var(--navy)}
   .qt-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;max-width:1180px;margin:0 auto}
   .qt-hero h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(38px,5.5vw,64px);line-height:1.04;color:var(--navy);margin:0 0 20px;letter-spacing:-.008em;text-wrap:balance}
   .qt-hero h1 em{font-style:normal;color:var(--coral-dark)}
@@ -427,6 +440,7 @@
   .qt-fijo.on{transform:none}
   .qt-fijo .btn{width:100%;justify-content:center}
   @media (max-width:880px){
+    .qt-top .wrap{height:60px}.qt-marca{font-size:18px}.qt-top-btn{display:none}
     .qt-hero{padding:40px 0 50px}
     .qt-grid{grid-template-columns:1fr;gap:34px}
     .qt-foto{max-width:420px;margin:0 auto}.qt-badge{left:12px;bottom:14px}
@@ -442,61 +456,11 @@
 <body>
 
 <div class="nr">
+  <header class="qt-top"><div class="wrap">
+    <a class="qt-marca" href="https://nuriaroure.com/">Nuria Roure <span>· Quietud</span></a>
+    <a class="btn qt-top-btn" href="https://dranuriaroure.thrivecart.com/quietud/">Quiero Quietud <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div></header>
 
-  <!-- STICKY TOP STACK: bar + nav scroll together -->
-  <div class="sticky-top">
-
-  <!-- BLOQUE 0 — STICKY TOP BAR -->
-  <div class="nr-bar" id="nrBar" role="region" aria-label="Test de patrones de sueño">
-    <span class="nr-bar__star s1">✦</span>
-    <span class="nr-bar__star s2">✦</span>
-    <span class="nr-bar__star s3">✦</span>
-    <div class="nr-bar__inner">
-      <div class="nr-bar__left">
-        <span class="nr-bar__icon" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFBB32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </span>
-        <div>
-          <p class="nr-bar__eyebrow">Test gratuito · 3 minutos</p>
-          <p class="nr-bar__title">¿Qué te quita el sueño? <span>Descubre tu patrón.</span></p>
-          <p class="nr-bar__sub">Tu resultado al momento y una guía en tu correo — por la Dra. Nuria Roure.</p>
-        </div>
-      </div>
-      <div class="nr-bar__right">
-        <a class="nr-bar__cta" href="https://nr.nuriaroure.com/test-patrones?utm_source=home&utm_medium=organic&utm_campaign=test" target="_blank" rel="noopener">
-          Hacer el test gratis
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <p class="nr-bar__micro">100% gratuito</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- NAV -->
-  <nav class="nav">
-    <div class="wrap nav-inner">
-      <a href="https://nuriaroure.com/" class="nav-brand">Nuria Roure</a>
-      <ul class="nav-links" id="nrMenu">
-        <li><a href="https://nr.nuriaroure.com/test-patrones?utm_source=web&utm_medium=nav&utm_campaign=test" target="_blank" rel="noopener" class="is-cta">Test de sueño</a></li>
-        <li><a href="https://nr.nuriaroure.com/3-claves-para-dormir-mejor-a?utm_source=web&utm_medium=nav&utm_campaign=programa" target="_blank" rel="noopener">El programa</a></li>
-        <li><a href="https://nuriaroure.com/meditacion-gratuita/">Meditación</a></li>
-        <li><a href="https://nuriaroure.com/sobre-mi/">Sobre mí</a></li>
-        <li><a href="https://nuriaroure.com/sala-de-prensa/">Prensa</a></li>
-        <li><a href="https://nuriaroure.com/blog/">Blog</a></li>
-        <li><a href="https://nuriaroure.com/contacto/">Contacto</a></li>
-      </ul>
-      <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nrMenu">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-      </button>
-    </div>
-  </nav>
-
-  </div>
-  <!-- /STICKY TOP STACK -->
-  <div class="sticky-spacer" id="stickySpacer" aria-hidden="true"></div>
-
-  <!-- BLOQUE 1 — HERO -->
-  
   <section class="qt-hero">
     <div class="wrap qt-grid">
       <div>
@@ -629,41 +593,6 @@
     </div>
   </footer>
 </div>
-<script>
-  // Menú en móvil: abre y cierra la lista al pulsar el botón
-  (function(){
-    var nav = document.querySelector('.nr .nav');
-    var btn = nav && nav.querySelector('.nav-toggle');
-    if(!btn) return;
-    function cerrar(){ nav.classList.remove('is-open'); btn.setAttribute('aria-expanded','false'); btn.setAttribute('aria-label','Abrir menú'); }
-    btn.addEventListener('click', function(e){
-      e.stopPropagation();
-      var abierto = nav.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
-      btn.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
-    });
-    nav.querySelectorAll('.nav-links a').forEach(function(a){ a.addEventListener('click', cerrar); });
-    document.addEventListener('click', function(e){ if(!nav.contains(e.target)) cerrar(); });
-    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrar(); });
-    window.addEventListener('resize', function(){ if(window.innerWidth > 860) cerrar(); });
-  })();
-
-  // Ajusta dinámicamente el espaciador para que el contenido no quede tapado por el sticky-top fijo
-  (function(){
-    var stack = document.querySelector('.sticky-top');
-    var spacer = document.getElementById('stickySpacer');
-    if(!stack || !spacer) return;
-    function sync(){ spacer.style.height = stack.offsetHeight + 'px'; }
-    sync();
-    window.addEventListener('resize', sync);
-    // En caso de que se cargue una fuente y cambie la altura del banner
-    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(sync); }
-    // Observa cambios internos (p.ej. si cierran el banner con ×)
-    if(window.ResizeObserver){
-      new ResizeObserver(sync).observe(stack);
-    }
-  })();
-</script>
 <script>
 (function(){var f=document.getElementById('qtFijo'),h=document.querySelector('.qt-hero');if(!f||!h||!('IntersectionObserver' in window))return;
 new IntersectionObserver(function(e){f.classList.toggle('on',!e[0].isIntersecting)},{threshold:0}).observe(h);})();

@@ -20,7 +20,20 @@ FL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="curren
 PAGO = 'https://dranuriaroure.thrivecart.com/quietud/'
 
 css = """<style>
-  .qt-hero{padding:80px 0 80px}
+  .qt-top{background:var(--navy-deep);border-bottom:1px solid rgba(255,255,255,.08)}
+  .qt-top .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .qt-marca{font-family:'Oswald',sans-serif;font-weight:500;font-size:22px;letter-spacing:.04em;color:#fff;text-decoration:none}
+  .qt-marca span{color:var(--coral)}
+  .qt-top-btn{height:42px;font-size:13.5px;padding:0 18px;box-shadow:none}
+  .qt-hero{padding:80px 0 90px;background:linear-gradient(160deg,#1F2840 0%,#283249 60%,#2d3a55 100%);color:#fff;position:relative;overflow:hidden}
+  .qt-hero::before{content:"";position:absolute;top:-160px;right:-120px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,187,50,.18),rgba(255,187,50,0) 65%);pointer-events:none}
+  .qt-hero .eyebrow{color:var(--coral)}
+  .qt-hero h1{color:#fff!important}
+  .qt-hero h1 em{color:var(--coral)!important}
+  .qt-hero .lead{color:rgba(255,255,255,.8)!important}
+  .qt-hero .nota{color:rgba(255,255,255,.6)!important}
+  .qt-hero .qt-badge{background:var(--coral);color:var(--navy)}
+  .qt-hero .qt-badge b{color:var(--navy)}
   .qt-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;max-width:1180px;margin:0 auto}
   .qt-hero h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(38px,5.5vw,64px);line-height:1.04;color:var(--navy);margin:0 0 20px;letter-spacing:-.008em;text-wrap:balance}
   .qt-hero h1 em{font-style:normal;color:var(--coral-dark)}
@@ -57,6 +70,7 @@ css = """<style>
   .qt-fijo.on{transform:none}
   .qt-fijo .btn{width:100%;justify-content:center}
   @media (max-width:880px){
+    .qt-top .wrap{height:60px}.qt-marca{font-size:18px}.qt-top-btn{display:none}
     .qt-hero{padding:40px 0 50px}
     .qt-grid{grid-template-columns:1fr;gap:34px}
     .qt-foto{max-width:420px;margin:0 auto}.qt-badge{left:12px;bottom:14px}
@@ -180,6 +194,11 @@ contenido = f"""
   <div class="qt-fijo" id="qtFijo"><a class="btn" href="{PAGO}">Quiero Quietud {FL}</a></div>
 """
 
+cabeza = f"""  <header class="qt-top"><div class="wrap">
+    <a class="qt-marca" href="https://nuriaroure.com/">Nuria Roure <span>· Quietud</span></a>
+    <a class="btn qt-top-btn" href="{PAGO}">Quiero Quietud {FL}</a>
+  </div></header>
+"""
 fijo = """<script>
 (function(){var f=document.getElementById('qtFijo'),h=document.querySelector('.qt-hero');if(!f||!h||!('IntersectionObserver' in window))return;
 new IntersectionObserver(function(e){f.classList.toggle('on',!e[0].isIntersecting)},{threshold:0}).observe(h);})();
@@ -188,6 +207,6 @@ new IntersectionObserver(function(e){f.classList.toggle('on',!e[0].isIntersectin
 h = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8" />\n<title>Quietud · Dra. Nuria Roure</title>\n'
      '<meta name="description" content="Quietud: 6 meses de acompañamiento con la Dra. Nuria Roure para calmar la mente, soltar la autoexigencia y vivir con más calma.">\n'
      '<meta name="viewport" content="width=device-width,initial-scale=1">\n' + FUENTES + estilo + extra + css + '</head>\n<body>\n\n'
-     + arriba + contenido + '  ' + pie + '\n</div>\n' + scripts + '\n' + fijo + '</body>\n</html>\n')
+     + '<div class="nr">\n' + cabeza + contenido + '  ' + pie + '\n</div>\n' + fijo + '</body>\n</html>\n')
 open(os.path.join(D, 'quietud.html'), 'w', encoding='utf-8').write(sin_lazy(h))
 print('ok quietud', len(h))
