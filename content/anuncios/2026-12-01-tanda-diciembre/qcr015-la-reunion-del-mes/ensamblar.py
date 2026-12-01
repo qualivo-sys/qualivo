@@ -8,10 +8,10 @@ W = sys.argv[1]; os.chdir(W)
 SEG = [
  ('toma2.mp4', 0, 17.6, [(0.0, 1.3, '¡Tenemos buenas noticias!'), (1.3, 3.1, 'Hemos batido récord de contactos.'), (3.3, 4.3, 'Hostia, qué bien.'), (4.3, 5.9, '¿Cuántos alumnos hemos conseguido?'), (6.28, 7.7, 'Eso no te lo sabría decir.'),
    (8.24, 8.9, 'Vale...'), (8.9, 10.95, '¿Y qué anuncio ha vendido más cursos?'), (11.68, 12.9, 'Eso tampoco lo tenemos.'), (13.96, 15.6, 'Entonces, ¿qué hacemos ahora?'), (16.34, 17.55, 'Yo subiría el presupuesto.')], None),
- ('cont2.mp4', 0.1, 4.9, [], (1.05, .5, .35, 'entra')),                                   # entrada caminando y guantazo
- ('cont2.mp4', 6.75, 11.75, [(7.18, 8.95, '¡Pero qué presupuesto ni qué presupuesto!'), (9.26, 11.7, '¡Si no sabes ni qué anuncios están generando matrículas!')], (1.14, .5, .2, 'entra')),
- # Acto 2: la voz de Maikel sigue de un tirón; los dos gags entran como planos de apoyo (acto2-mix.mp4 se compone aparte, ver README)
- ('acto2-mix.mp4', 0, 13.6, [(0.35, 2.9, 'Mira, conseguir contactos está muy bien.'), (3.05, 4.75, 'Pero ¿de qué te sirve si luego no te responden,'), (4.85, 5.9, 'no te cogen el teléfono'), (5.92, 7.6, 'o ni siquiera se presentan a las reuniones?'), (8.25, 10.85, 'Al final, tienes a tus comerciales perdiendo el tiempo'), (10.9, 13.5, 'y tú no sabes si la publicidad está funcionando realmente.')], None)]
+ ('cont2.mp4', 0.1, 11.75, [(7.18, 8.95, '¡Pero qué presupuesto ni qué presupuesto!'), (9.26, 11.7, '¡Si no sabes ni qué anuncios están generando matrículas!')], None),   # entrada caminando y guantazo, de un tirón
+ # Acto 2: toma encadenada al último fotograma del guantazo; la voz de Maikel sigue de un tirón y los dos gags entran sin sonido como planos de apoyo (acto2-mix.mp4, ver README)
+ ('acto2-mix.mp4', 0, 14.88, [(0.0, 2.9, 'Mira, conseguir contactos está muy bien.'), (3.3, 5.15, 'Pero ¿de qué te sirve si luego no te responden,'), (5.2, 6.3, 'no te cogen el teléfono'), (6.35, 8.2, 'o ni siquiera se presentan a las reuniones?'), (9.0, 11.85, 'Al final, tienes a tu equipo comercial perdiendo el tiempo'), (11.9, 14.8, 'y tú no sabes si la publicidad está funcionando realmente.')], None),
+ ('ep2-salida.mp4', 4.75, 7.0, [(5.1, 6.8, 'Bueno... yo tengo otra reunión.')], None)]   # remate provisional hasta tener el acto 3
 P = 'fps=24,scale=1080:1920:flags=lanczos,setsar=1'; AF = 'aformat=sample_rates=44100:channel_layouts=stereo'
 ins = []; fc = []; lab = ''; t = 0; subs = []
 for i, (f, a, b, ss, z) in enumerate(SEG):
