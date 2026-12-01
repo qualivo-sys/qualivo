@@ -1,0 +1,81 @@
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Fraunces:wght@500&display=swap" rel="stylesheet">
+<style>
+.gp{--azul:#708b9d;--azul-osc:#4f6878;--crema:#f7f4ef;--arena:#ece6dc;--tinta:#2b2f33;--gris:#6b7176;
+  font-family:"Apfel Grotesk","DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--crema);line-height:1.55;font-size:17px;overflow-x:hidden;min-height:100vh}
+.gp *{box-sizing:border-box}
+.gp h1,.gp h2{font-family:"Fraunces","Playfair Display",Georgia,serif;font-weight:500;line-height:1.15;margin:0;color:var(--tinta);letter-spacing:-.01em}
+.gp p{margin:0}
+.gp .env{max-width:680px;margin:0 auto;padding:0 20px}
+.gp .eti{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--azul);font-weight:600;margin-bottom:12px}
+.gp .hero{background:var(--azul-osc);color:#fff;text-align:center;padding:64px 0 56px}
+.gp .hero .eti{color:#dbe6ee}
+.gp .hero .ok{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.gp .hero .ok svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gp .hero h1{color:#fff;font-size:clamp(32px,8.5vw,50px);margin-bottom:14px}
+.gp .hero p{font-size:18px;color:#eef2f5;max-width:520px;margin:0 auto}
+.gp .pasos{padding:44px 0 8px}
+.gp .pasos h2{font-size:clamp(24px,6vw,32px);text-align:center;margin-bottom:24px}
+.gp .paso{background:#fff;border-radius:18px;padding:22px 20px;margin-bottom:14px;display:flex;gap:16px;align-items:flex-start;box-shadow:0 1px 2px rgba(43,47,51,.05)}
+.gp .num{flex:0 0 38px;height:38px;border-radius:50%;background:var(--arena);color:var(--azul-osc);font-weight:600;display:flex;align-items:center;justify-content:center;font-size:17px}
+.gp .paso b{display:block;font-size:18px;line-height:1.3;margin-bottom:6px}
+.gp .paso p{color:var(--gris);font-size:16px}
+.gp .paso .asunto{display:inline-block;margin-top:8px;background:var(--crema);border-radius:8px;padding:6px 10px;font-size:15px;color:var(--tinta)}
+.gp .btn{display:inline-block;margin-top:14px;background:var(--azul);color:#fff!important;text-decoration:none;font-weight:600;font-size:16px;padding:13px 22px;border-radius:999px;transition:background .2s}
+.gp .btn:hover{background:var(--azul-osc)}
+.gp .btn:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.gp .btn.sec{background:transparent;color:var(--azul-osc)!important;border:1.5px solid var(--azul);margin-left:6px}
+.gp .fechas{list-style:none;padding:0;margin:10px 0 0}
+.gp .fechas li{padding:7px 0;border-bottom:1px solid var(--arena);font-size:16px;color:var(--tinta)}
+.gp .fechas li:last-child{border-bottom:0}
+.gp .nota{font-size:14px;color:var(--gris);margin-top:8px}
+.gp .fin{text-align:center;padding:36px 0 56px}
+.gp .fin .cita{font-family:"Fraunces",Georgia,serif;font-size:clamp(21px,5.2vw,26px);line-height:1.35;max-width:520px;margin:0 auto 18px}
+.gp .fin p{color:var(--gris);font-size:15px}
+.gp .fin a{color:var(--azul-osc)}
+@media (max-width:420px){.gp .paso{padding:18px 16px;gap:12px}.gp .btn.sec{margin-left:0}}
+</style>
+<div class="gp">
+  <header class="hero"><div class="env">
+    <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <span class="eti">A 11 Pasos del Sueño</span>
+    <h1>¡Enhorabuena, ya estás dentro!</h1>
+    <p>Gracias por confiar en mí y, sobre todo, en ti. Haz ahora estos 4 pasos para tenerlo todo listo.</p>
+  </div></header>
+
+  <section class="pasos"><div class="env">
+    <h2>Tus siguientes pasos</h2>
+
+    <div class="paso"><div class="num">1</div><div>
+      <b>Revisa tu correo</b>
+      <p>En unos minutos te llega un email de Nuria Roure con todo: el acceso a la plataforma, el grupo de Telegram y los enlaces de Zoom.</p>
+      <span class="asunto">Si no lo ves, mira en Promociones o en Spam y márcalo como seguro.</span>
+    </div></div>
+
+    <div class="paso"><div class="num">2</div><div>
+      <b>Crea tu usuario y contraseña</b>
+      <p>Desde el botón «Acceder al programa» del email. El sábado 5 de diciembre se abre el Paso 1 y, a partir de ahí, un paso nuevo cada día.</p>
+    </div></div>
+
+    <div class="paso"><div class="num">3</div><div>
+      <b>Únete al grupo de Telegram</b>
+      <p>Allí te acompaño durante los 11 días y te aviso de cada sesión.</p>
+      <a class="btn" href="https://t.me/+4tHCuKXl7xA5YjA0" target="_blank" rel="noopener">Entrar al grupo de Telegram</a>
+    </div></div>
+
+    <div class="paso"><div class="num">4</div><div>
+      <b>Guarda las 3 sesiones en directo por Zoom</b>
+      <ul class="fechas">
+        <li>📅 Lunes 7 de diciembre · 10:00 h</li>
+        <li>📅 Jueves 10 de diciembre · 14:00 h</li>
+        <li>📅 Martes 15 de diciembre · 18:00 h</li>
+      </ul>
+      <p class="nota">Hora de España peninsular. Si un día no puedes conectarte, tendrás las grabaciones durante 1 año.</p>
+      <a class="btn" href="https://files.leadconnectorhq.com/file/6b042dfa655b1c7813863998/a11pasos-diciembre.ics">Añadir a mi calendario</a><a class="btn sec" href="https://www.nuriaroure.com/a11pasos" target="_blank" rel="noopener">Enlace de las sesiones</a>
+    </div></div>
+  </div></section>
+
+  <section class="fin"><div class="env">
+    <p class="cita">Nos vemos el 5 de diciembre. Vamos paso a paso.</p>
+    <p>¿Alguna duda? Escríbeme a <a href="mailto:hola@nuriaroure.com">hola@nuriaroure.com</a></p>
+  </div></section>
+</div>
