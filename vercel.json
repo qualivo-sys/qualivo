@@ -126,6 +126,21 @@
           "value": "attachment; filename=\"a11pasos-diciembre.ics\""
         }
       ]
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "presupuesto.almilimetroreformas.com"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -222,6 +237,18 @@
       "source": "/diagnostico-de-crecimiento/",
       "destination": "/diagnostico/",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "presupuesto.almilimetroreformas.com"
+        }
+      ],
+      "destination": "/propuestas/al-milimetro/landing-v2/:path"
     }
   ],
   "trailingSlash": true,
