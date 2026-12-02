@@ -17,6 +17,8 @@
 // Variables: AM_DATABASE_URL · RESEND_API_KEY · AM_EMAIL_FROM · AM_AVISO_TO · AM_LINK_SECRET · AM_BASE_URL
 //            AM_SOLO_PRUEBA=1 mientras Sonia no dé el OK: solo se guardan los leads «PRUEBA QUALIVO».
 // Variables de GHL: AM_GHL_API_KEY · AM_GHL_LOCATION_ID · AM_GHL_PIPELINE_ID (opcional).
+// AM_GHL_MENSAJES=1: el primer WhatsApp (W1, W2 fuera de horario o W3) sale por la API de GHL y Sonia recibe el aviso
+// por email (AM_AVISO_TO). Apagado por defecto. Con AM_SOLO_PRUEBA=1 solo llega a contactos «PRUEBA QUALIVO».
 // Sin GHL ni AM_DATABASE_URL responde en modo vista previa: puntúa y no guarda nada.
 
 const M = require('./_am-modelo.js');
@@ -70,8 +72,21 @@ module.exports = async function handler(req, res) {
   if (G.configurada()) {
     try {
       const utm = Object.keys(b.utm || {}).filter(function (k) { return /^utm_(source|medium|campaign|content|term)$/.test(k); }).map(function (k) { return k + '=' + limpio(b.utm[k], 60); }).join(' · ');
-      await G.escribirLead(M.vista(Object.assign({ nombre: nombre, telefono: tel, email: email, prueba: prueba, origen: origen, revision: revision }, r)), sc, { municipio: limpio(b.m, 40), utm: utm });
-      return res.status(200).json({ ok: true, clase: sc.clase, revision: revision, prueba: prueba });
+      const Lg = M.vista(Object.assign({ nombre: nombre, telefono: tel, email: email, prueba: prueba, origen: origen, revision: revision, clase: sc.clase, puntos: sc.puntos }, r));
+      const w = await G.escribirLead(Lg, sc, { municipio: limpio(b.m, 40), utm: utm });
+      // Primer contacto por la API (AM_GHL_MENSAJES=1). No se repite a quien vuelve con la oportunidad abierta.
+      let whatsapp = null;
+      if (process.env.AM_GHL_MENSAJES === '1' && w.oportunidad !== 'actualizada') {
+        const ahora = new Date();
+        const texto = revision ? C.WA.W3(Lg) : C.enHorario(ahora) ? C.WA.W1(Lg) : C.WA.W2(Lg, ahora);
+        try { await G.enviarWhatsApp(w.contactId, texto); whatsapp = 'enviado'; await G.etiquetar(w.contactId, ['whatsapp-1']).catch(function () {}); }
+        catch (e) { whatsapp = 'error'; console.error('[am-lead] WhatsApp:', e.message); }
+        if (process.env.AM_AVISO_TO) {
+          try { const c = C.avisoGhl(Lg, G.enlaceContacto(w.contactId), whatsapp); await C.enviar(process.env.AM_AVISO_TO, c.asunto, c.html); }
+          catch (e) { console.error('[am-lead] Aviso:', e.message); }
+        }
+      }
+      return res.status(200).json({ ok: true, clase: sc.clase, revision: revision, prueba: prueba, whatsapp: whatsapp });
     } catch (err) {
       console.error('[am-lead] GHL:', err.message);
       return res.status(502).json({ ok: false, error: 'crm_error' });

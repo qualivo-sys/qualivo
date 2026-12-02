@@ -370,6 +370,49 @@ const correos = [];
     assert.equal(c.n, 'Marta'); assert.equal(c.etapa, 3); assert.equal(c.origen, 'precio'); assert.equal(c.clase, 'A');
     assert.ok(JSON.stringify(r.json).indexOf('+34') < 0);
   });
+  await t('GHL: sin AM_GHL_MENSAJES no sale ningún WhatsApp', async function () {
+    ghlLlamadas.length = 0; ghl.existe = false; ghl.ops = []; ghl.tags = [];
+    const r = await llamar(lead, { method: 'POST', body: Object.assign({}, base, { nombre: 'PRUEBA QUALIVO Marta', a: 'precio' }) });
+    assert.equal(r.json.ok, true); assert.equal(r.json.whatsapp, null);
+    assert.ok(!ghlLlamadas.some(function (l) { return /conversations/.test(l.ruta); }));
+  });
+  await t('GHL + AM_GHL_MENSAJES=1: primer WhatsApp por la API (SMS → Wazzap), etiqueta whatsapp-1 y aviso a Sonia con la ficha', async function () {
+    process.env.AM_GHL_MENSAJES = '1'; process.env.AM_AVISO_TO = 'avisos@qualivo.io';
+    ghlLlamadas.length = 0; correos.length = 0; ghl.existe = false; ghl.ops = []; ghl.tags = [];
+    const r = await llamar(lead, { method: 'POST', body: Object.assign({}, base, { nombre: 'PRUEBA QUALIVO Marta', a: 'precio' }) });
+    assert.equal(r.json.whatsapp, 'enviado');
+    const m = ghlLlamadas.find(function (l) { return l.ruta === '/conversations/messages'; });
+    assert.equal(m.cuerpo.type, 'SMS'); assert.equal(m.cuerpo.contactId, 'C1');
+    assert.ok(/^Hola PRUEBA QUALIVO Marta, soy Sonia/.test(m.cuerpo.message), m.cuerpo.message);
+    const C = require(API + '_am-correo.js');
+    assert.ok(C.enHorario(new Date()) ? /hablemos 10 minutos/.test(m.cuerpo.message) : /fuera de horario/.test(m.cuerpo.message));
+    assert.ok(ghl.tags.indexOf('whatsapp-1') > -1);
+    const av = correos.find(function (c) { return c.to === 'avisos@qualivo.io'; });
+    assert.ok(/^\[PRUEBA\]/.test(av.subject)); assert.ok(/contacts\/detail\/C1/.test(av.html)); assert.ok(/primer WhatsApp/.test(av.html));
+  });
+  await t('GHL + AM_GHL_MENSAJES=1: quien repite con la oportunidad abierta no recibe otra bienvenida', async function () {
+    ghlLlamadas.length = 0;
+    const r = await llamar(lead, { method: 'POST', body: Object.assign({}, base, { nombre: 'PRUEBA QUALIVO Marta', a: 'precio' }) });
+    assert.equal(r.json.whatsapp, null);
+    assert.ok(!ghlLlamadas.some(function (l) { return /conversations/.test(l.ruta); }));
+  });
+  await t('GHL + AM_GHL_MENSAJES=1: revisión → W3 (segundas preguntas)', async function () {
+    ghlLlamadas.length = 0; ghl.existe = false; ghl.ops = []; ghl.tags = [];
+    const r = await llamar(lead, { method: 'POST', body: Object.assign({}, base, { nombre: 'PRUEBA QUALIVO Marta', ppto: '<15' }) });
+    if (!r.json.revision) return;  // si el presupuesto bajo ya no va a revisión, la prueba no aplica
+    const m = ghlLlamadas.find(function (l) { return l.ruta === '/conversations/messages'; });
+    assert.ok(/qué te gustaría cambiar/.test(m.cuerpo.message));
+  });
+  await t('GHL + AM_GHL_MENSAJES=1: si GHL no puede mandar el WhatsApp, el lead se guarda igual y el aviso lo dice', async function () {
+    ghlLlamadas.length = 0; correos.length = 0; ghl.existe = false; ghl.ops = []; ghl.tags = [];
+    const f = global.fetch;
+    global.fetch = async function (url, o) { if (/conversations\/messages/.test(url)) return { ok: false, status: 400, text: async function () { return '{"message":"No phone provider"}'; } }; return f(url, o); };
+    const r = await llamar(lead, { method: 'POST', body: Object.assign({}, base, { nombre: 'PRUEBA QUALIVO Marta', a: 'precio' }) });
+    global.fetch = f;
+    assert.equal(r.json.ok, true); assert.equal(r.json.whatsapp, 'error');
+    assert.ok(/escríbele tú/.test(correos.find(function (c) { return c.to === 'avisos@qualivo.io'; }).html));
+    delete process.env.AM_GHL_MENSAJES;
+  });
   delete process.env.AM_GHL_API_KEY; delete process.env.AM_GHL_LOCATION_ID; global.fetch = fetchAntes; G._reiniciar();
 
   console.log(ok + ' pruebas en verde');

@@ -161,6 +161,14 @@ async function escribirLead(L, sc, extra) {
   return { contactId: contactId, repetido: repetido, oportunidad: oportunidad };
 }
 
+// Primer WhatsApp al lead por la API: en la subcuenta, Wazzap es el proveedor de «SMS», así que sale como
+// WhatsApp desde el número de Sonia. Lo llama el receptor solo con AM_GHL_MENSAJES=1.
+async function enviarWhatsApp(contactId, texto) {
+  return ghl('POST', '/conversations/messages', { type: 'SMS', contactId: contactId, message: texto });
+}
+async function etiquetar(contactId, tags) { return ghl('POST', '/contacts/' + contactId + '/tags', { tags: tags }); }
+function enlaceContacto(contactId) { return 'https://app.gohighlevel.com/v2/location/' + encodeURIComponent(process.env.AM_GHL_LOCATION_ID) + '/contacts/detail/' + contactId; }
+
 // Para Intelligence: oportunidades del pipeline con la ficha de cada contacto. SOLO LECTURA.
 const ETAPA_IDX = { 'nuevo': 1, 'contactado': 2, 'visita técnica': 3, 'presupuesto enviado': 4, 'seguimiento': 5, 'firmado': 6, 'perdido': 4 };
 const VALOR = { 'Menos de 15.000 €': 12000, '15.000-30.000 €': 22000, '30.000-60.000 €': 45000, '60.000-160.000 €': 100000, 'Más de 160.000 €': 180000, 'Todavía no lo sé': 27500 };
@@ -204,4 +212,4 @@ async function leerTablero() {
   return { generado: Date.now(), fuente: 'ghl', etapas: p.stages.map(function (s) { return s.name; }), contactos: contactos };
 }
 
-module.exports = { configurada: configurada, escribirLead: escribirLead, leerTablero: leerTablero, _reiniciar: function () { cacheCampos = null; cachePipeline = null; } };
+module.exports = { configurada: configurada, escribirLead: escribirLead, enviarWhatsApp: enviarWhatsApp, etiquetar: etiquetar, enlaceContacto: enlaceContacto, leerTablero: leerTablero, _reiniciar: function () { cacheCampos = null; cachePipeline = null; } };

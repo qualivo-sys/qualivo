@@ -125,6 +125,8 @@ const CORREOS = {
 // ---------- WhatsApp que Sonia envía desde su número (fase 1: botón wa.me) ----------
 const WA = {
   W1: function (L) { return 'Hola ' + L.nombre + ', soy Sonia, arquitecta de Al Milímetro. He recibido tu petición para reformar ' + L.tipoTexto + (L.mun ? ' en ' + L.mun : '') + '. Para darte una cifra más ajustada, ¿te viene bien que hablemos 10 minutos hoy o mañana? Si me mandas un par de fotos o el plano, mejor todavía.'; },
+  // W2 · fuera de horario (texto de mensajes.md); «cuándo» sale de cuandoEscribo
+  W2: function (L, d) { return 'Hola ' + L.nombre + ', soy Sonia, de Al Milímetro. Me ha llegado tu petición para reformar ' + L.tipoTexto + ', gracias. Ahora estoy fuera de horario: te escribo ' + cuandoEscribo(d || new Date()) + ' para que lo hablemos con calma. Si mientras tanto quieres mandarme fotos o el plano, me vienen genial.'; },
   W3: function (L) { return 'Hola ' + L.nombre + ', soy Sonia, de Al Milímetro. Gracias por contarme tu proyecto. Para saber si te puedo ayudar bien, ¿me cuentas en una frase qué te gustaría cambiar? Si me mandas 2 o 3 fotos, mejor.'; },
   W5: function (L) { return L.nombre + ', ¿pudiste ver mi mensaje de ayer? Cuando te venga bien, lo hablamos en 10 minutos y, si encaja, voy a ver tu casa esta semana. Sin compromiso.'; },
   W6: function (L) { return '¿Sigues con la idea de reformar en los próximos meses, ' + L.nombre + '? Si ahora no es el momento, dímelo sin problema y te escribo más adelante.'; },
@@ -157,6 +159,19 @@ function avisoNuevo(L) {
     'Aviso automático del sistema de Al Milímetro. Responder a este correo no le llega al contacto.') };
 }
 
+// Aviso a Sonia cuando el lead va a GHL: la ficha y el enlace al contacto (las etapas se mueven allí)
+function avisoGhl(L, enlace, whatsapp) {
+  const titulo = (L.prueba ? '[PRUEBA] ' : '') + (L.revision ? '🟡 Revisar · ' : L.clase === 'A' ? '🟢 Contacto A: llámale hoy · ' : 'Nuevo contacto ' + L.clase + ' · ') + L.nombre;
+  const fila = function (k, v) { return v ? '<tr><td style="padding:4px 12px 4px 0;color:#6A665E;font-family:Arial,sans-serif;font-size:14px">' + k + '</td><td style="padding:4px 0">' + esc(v) + '</td></tr>' : ''; };
+  return { asunto: titulo, html: marco(
+    '<table style="border-collapse:collapse">' + fila('Nombre', L.nombre) + fila('Teléfono', L.telefono) + fila('Email', L.email) + fila('Obra', L.tipoLargo + (L.m2Txt ? ' · ' + L.m2Txt : '')) +
+      fila('Dónde', (L.mun || '') + ' (' + L.cp + ')') + fila('Cuándo', L.cuandoTxt) + fila('Presupuesto', L.pptoTxt) + fila('Qué quiere cambiar', L.frase) + '</table>' +
+    p(whatsapp === 'enviado' ? 'Ya le ha llegado el primer WhatsApp desde tu número. Si contesta, lo verás en tu WhatsApp.' : 'No se ha podido mandar el primer WhatsApp: escríbele tú.') +
+    p('<b>' + (L.revision ? 'Pregúntale qué quiere cambiar.' : L.clase === 'A' ? 'Llámale hoy.' : 'Escríbele cuando puedas.') + '</b>') +
+    (enlace ? boton(enlace, 'Abrir su ficha', '#FDC023') : ''),
+    'Aviso automático del sistema de Al Milímetro.') };
+}
+
 function resumen(d) {
   const linea = function (L, extra) { return '<li style="margin:8px 0"><b>' + esc(L.nombre) + '</b> · ' + esc(L.tipoLargo) + (L.mun ? ' en ' + esc(L.mun) : '') + ' · clase ' + esc(L.clase) + (extra || '') + '</li>'; };
   const bloques = [];
@@ -168,4 +183,4 @@ function resumen(d) {
 }
 
 module.exports = { vispera: vispera, citaTexto: citaTexto, madrid: madrid, enHorario: enHorario, cuandoEscribo: cuandoEscribo, enlaceAccion: enlaceAccion, firmaValida: firmaValida, waMe: waMe,
-  enviar: enviar, CORREOS: CORREOS, WA: WA, WA_TITULO: WA_TITULO, avisoNuevo: avisoNuevo, resumen: resumen, marco: marco, esc: esc };
+  enviar: enviar, CORREOS: CORREOS, WA: WA, WA_TITULO: WA_TITULO, avisoNuevo: avisoNuevo, avisoGhl: avisoGhl, resumen: resumen, marco: marco, esc: esc };
