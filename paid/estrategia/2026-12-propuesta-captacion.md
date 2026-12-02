@@ -12,6 +12,9 @@ El anuncio original de septiembre vuelve a traer leads a un coste razonable: del
 
 ## Tres decisiones para Maikel
 
+> **Estado a 2-dic, 12:20:** D1 = A y D2 = B, **aprobadas y ejecutadas** («si dejalo», Maikel, 2-dic ~10:45). El original sigue a 30 €/día hasta el 10-dic 09:00 y el tope es 3.195 €, verificado por la API. D3 sigue pendiente.
+> Cifras a 2-dic, 12:15 [C Meta]: original desde el 28-nov, 167,19 € y 6 leads (27,9 € por lead; 3 de ellos A o B según GHL). QCR-015, 16 €, 504 impresiones, 2 aperturas y 0 leads.
+
 **D1 · ¿Sigue el original de septiembre después del jueves a las 9:00?**
 - Opción A: seguir a 30 €/día hasta el 10-dic (≈210 €).
 - Opción B: apagarlo y dejar solo QCR-015.
@@ -50,3 +53,6 @@ Hoy quedan ≈166 € [C: 2.985 − 2.819,20]. Si el original se apaga el jueves
 ## Nuevo · el formulario (a partir del parte de Growth, 2-dic)
 El formulario de septiembre dice «para academias que YA invierten», pero ofrece «Todavía no invierto nada». Un tercio de sus leads (9 de 29) son de nivel D por esa opción [C GHL]. Meta no deja editar un formulario publicado. Quitar la opción obliga a usar un formulario nuevo y a cambiar el creativo del anuncio original, con lo que se arriesga a perder la publicación de Instagram con sus likes, que es lo que se quiso conservar el 28-nov.
 - **Recomendación de Paid:** no tocar el original hasta el 10-dic. Usar el formulario corregido (tres preguntas, sin «nada todavía») en cualquier anuncio nuevo de la fase 1 y, si el original sigue después del 10-dic, en una copia suya. Mientras tanto, los D reciben solo WhatsApp, como propone Growth.
+
+## Objeciones que deben cubrir los anuncios nuevos (parte de Growth, 2-dic)
+Precio para academias pequeñas y «después de enero» son las dos que más frenan [C Growth]. Una academia de danza propuso por su cuenta pagar 150-200 €/mes con la instalación incluida, lo que podría servir como oferta de entrada [E]. Si Maikel valida una oferta así, Creative puede llevarla a un concepto de la fase 1.
