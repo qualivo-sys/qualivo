@@ -16,14 +16,14 @@ let cacheCampos = null, cachePipeline = null;
 
 function configurada() { return !!(process.env.AM_GHL_API_KEY && process.env.AM_GHL_LOCATION_ID); }
 
-async function ghl(metodo, ruta, cuerpo) {
+async function ghl(metodo, ruta, cuerpo, version) {
   for (let intento = 0; ; intento++) {
     const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 12000);
     let r;
     try {
       r = await fetch(GHL + ruta, {
         method: metodo, signal: ctl.signal, body: cuerpo ? JSON.stringify(cuerpo) : undefined,
-        headers: { Authorization: 'Bearer ' + process.env.AM_GHL_API_KEY, Version: VERSION, 'Content-Type': 'application/json', Accept: 'application/json' }
+        headers: { Authorization: 'Bearer ' + process.env.AM_GHL_API_KEY, Version: version || VERSION, 'Content-Type': 'application/json', Accept: 'application/json' }
       });
     } finally { clearTimeout(t); }
     // GHL deja 100 llamadas cada 10 segundos: si nos pasamos, esperar y repetir
@@ -203,6 +203,50 @@ async function seguimientos(ahora, textos, opciones) {
   return inf;
 }
 
+// Visitas del calendario «Visita técnica» (AM_GHL_MENSAJES=1; la tarea programada, solo en horario).
+// Sonia agenda la cita en GHL después de hablar con el contacto. Para cada cita:
+// · nueva o cambiada de hora → W7 (confirmación) y la oportunidad pasa a «Visita técnica» (así paran W5/W6);
+// · la víspera laborable a las 9:00 (C.vispera) → W8 (recordatorio), solo si la cita se agendó antes de ese momento;
+// · marcada «no presentado» → WNS (proponer otro día). Canceladas: nada.
+// Lo enviado se apunta en etiquetas del contacto con la cita y su hora: cita-<id>-<aaaammddhhmm>-w7 / -w8 / -ns.
+async function citas(ahora, C, opciones) {
+  const o = opciones || {}, inf = { confirmadas: 0, recordatorios: 0, no_presentados: 0, errores: 0 };
+  const cal = ((await ghl('GET', '/calendars/?locationId=' + loc(), null, '2021-04-15')).calendars || []).filter(function (c) { return /visita/i.test(c.name); })[0];
+  if (!cal) return Object.assign(inf, { sin_calendario: true });
+  const d = await ghl('GET', '/calendars/events?locationId=' + loc() + '&calendarId=' + cal.id + '&startTime=' + (ahora.getTime() - 2 * 864e5) + '&endTime=' + (ahora.getTime() + 60 * 864e5), null, '2021-04-15');
+  for (const e of (d.events || [])) {
+    const estado = String(e.appointmentStatus || '').toLowerCase();
+    if (!e.contactId || estado === 'cancelled' || estado === 'invalid') continue;
+    const inicio = Date.parse(e.startTime);
+    const c = ((await ghl('GET', '/contacts/' + e.contactId)) || {}).contact || {};
+    const tags = (c.tags || []).map(function (t) { return String(t).toLowerCase(); });
+    if (o.soloPrueba && tags.indexOf('prueba') < 0) continue;
+    if (tags.indexOf('stop') > -1) continue;
+    const h = C.madrid(new Date(inicio));
+    const clave = 'cita-' + String(e.id).slice(0, 8).toLowerCase() + '-' + h.fecha.replace(/-/g, '') + String(Math.floor(h.h)).padStart(2, '0') + String(Math.round((h.h % 1) * 60)).padStart(2, '0');
+    const L = { nombre: c.firstName || '', cita: e.startTime, mun: c.city || '' };
+    const marcar = function (suf) { return etiquetar(e.contactId, [clave + '-' + suf]); };
+    try {
+      if (estado === 'noshow') {
+        if (tags.indexOf(clave + '-ns') < 0) { await enviarWhatsApp(e.contactId, C.WA.WNS(L)); await marcar('ns'); inf.no_presentados++; }
+        continue;
+      }
+      if (inicio <= ahora.getTime()) continue;
+      if (tags.indexOf(clave + '-w7') < 0) {
+        await enviarWhatsApp(e.contactId, C.WA.W7(L)); await marcar('w7'); inf.confirmadas++;
+        try {
+          const p = await pipeline(), op = await oportunidadDe(e.contactId), etapa = p.etapas['visita técnica'];
+          if (op && etapa && op.pipelineStageId !== etapa) await ghl('PUT', '/opportunities/' + op.id, { pipelineStageId: etapa });
+        } catch (x) { console.error('[am-ghl] Etapa de la visita:', x.message); }
+        continue;
+      }
+      const v = C.vispera(inicio, Date.parse(e.dateAdded || e.createdAt || 0));
+      if (v && ahora.getTime() >= v && tags.indexOf(clave + '-w8') < 0) { await enviarWhatsApp(e.contactId, C.WA.W8(L)); await marcar('w8'); inf.recordatorios++; }
+    } catch (x) { inf.errores++; console.error('[am-ghl] Cita:', x.message); }
+  }
+  return inf;
+}
+
 // Para Intelligence: oportunidades del pipeline con la ficha de cada contacto. SOLO LECTURA.
 const ETAPA_IDX = { 'nuevo': 1, 'contactado': 2, 'visita técnica': 3, 'presupuesto enviado': 4, 'seguimiento': 5, 'firmado': 6, 'perdido': 4 };
 const VALOR = { 'Menos de 15.000 €': 12000, '15.000-30.000 €': 22000, '30.000-60.000 €': 45000, '60.000-160.000 €': 100000, 'Más de 160.000 €': 180000, 'Todavía no lo sé': 27500 };
@@ -246,4 +290,4 @@ async function leerTablero() {
   return { generado: Date.now(), fuente: 'ghl', etapas: p.stages.map(function (s) { return s.name; }), contactos: contactos };
 }
 
-module.exports = { configurada: configurada, escribirLead: escribirLead, enviarWhatsApp: enviarWhatsApp, etiquetar: etiquetar, seguimientos: seguimientos, enlaceContacto: enlaceContacto, leerTablero: leerTablero, _reiniciar: function () { cacheCampos = null; cachePipeline = null; } };
+module.exports = { configurada: configurada, escribirLead: escribirLead, enviarWhatsApp: enviarWhatsApp, etiquetar: etiquetar, seguimientos: seguimientos, citas: citas, enlaceContacto: enlaceContacto, leerTablero: leerTablero, _reiniciar: function () { cacheCampos = null; cachePipeline = null; } };

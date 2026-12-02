@@ -113,7 +113,12 @@ module.exports = async function handler(req, res) {
     if (process.env.AM_GHL_MENSAJES !== '1') return res.status(200).json({ ok: true, ghl: 'mensajes apagados' });
     const ahora = new Date();
     if (!C.enHorario(ahora)) return res.status(200).json({ ok: true, ghl: 'fuera de horario' });
-    try { return res.status(200).json(Object.assign({ ok: true, ghl: 'seguimientos' }, await G.seguimientos(ahora, C.WA, { soloPrueba: process.env.AM_SOLO_PRUEBA === '1' }))); }
+    try {
+      const op = { soloPrueba: process.env.AM_SOLO_PRUEBA === '1' };
+      const citas = await G.citas(ahora, C, op);           // primero las visitas: mueven la etapa y paran W5/W6
+      const seg = await G.seguimientos(ahora, C.WA, op);
+      return res.status(200).json({ ok: true, ghl: 'mensajes', citas: citas, seguimientos: seg });
+    }
     catch (err) { console.error('[am-cron] GHL', err.message); return res.status(500).json({ ok: false, error: err.message.slice(0, 200) }); }
   }
   if (!DB.configurada()) return res.status(200).json({ ok: true, sin_bd: true });

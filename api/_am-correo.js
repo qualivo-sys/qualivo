@@ -132,6 +132,8 @@ const WA = {
   W6: function (L) { return '¿Sigues con la idea de reformar en los próximos meses, ' + L.nombre + '? Si ahora no es el momento, dímelo sin problema y te escribo más adelante.'; },
   // W8 dice el día y no «mañana»: con cita en lunes, el recordatorio sale el viernes
   W7: function (L) { return '¡Perfecto, ' + L.nombre + '! Nos vemos el ' + citaTexto(L.cita) + ' en ' + (L.mun ? 'tu casa de ' + L.mun : 'tu casa') + '. Si puedes, ten a mano planos o fotos de cómo está ahora y alguna idea de lo que te gusta. Cualquier cambio, me escribes por aquí.'; },
+  // WNS · no se presentó a la visita (texto nuevo del 2-dic, pendiente del OK de la clienta)
+  WNS: function (L) { return 'Hola ' + L.nombre + ', hoy no hemos coincidido para la visita. Si te viene bien, buscamos otro día: dime qué día de esta semana o de la que viene te encaja y lo cuadramos.'; },
   W8: function (L) { return 'Hola ' + L.nombre + ', te recuerdo que el ' + citaTexto(L.cita) + ' paso a ver tu casa. ¿Sigue en pie?'; },
   W9: function (L) { return L.nombre + ', ¿has podido ver el presupuesto? Si quieres, lo repasamos en 10 minutos y te resuelvo cualquier duda de partidas o plazos.'; },
   W10: function (L) { return 'Si estás comparando con otros presupuestos, ' + L.nombre + ', te paso las 3 cosas que yo miraría: que venga por partidas, que tenga fechas y qué pasa si algo cambia en obra. Así comparas igual con igual.'; },

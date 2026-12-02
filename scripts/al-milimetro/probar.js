@@ -447,6 +447,48 @@ const correos = [];
     r = await seguir({ tags: ['whatsapp-1'], dias: 1.2 });
     assert.equal(r.env.length, 0);
   });
+  // Visitas del calendario: W7 al agendar, W8 la víspera, WNS si no se presenta, nueva W7 si cambia la hora
+  async function cita(op) {
+    const C2 = require(API + '_am-correo.js'); const f = global.fetch; const env = [];
+    global.fetch = async function (url, o) {
+      if (/\/calendars\/\?locationId/.test(url)) return { ok: true, status: 200, text: async function () { return JSON.stringify({ calendars: [{ id: 'K1', name: 'Visita técnica' }] }); } };
+      if (/\/calendars\/events/.test(url)) return { ok: true, status: 200, text: async function () { return JSON.stringify({ events: [{ id: 'EV12345678', contactId: 'C1', appointmentStatus: op.estado || 'confirmed', startTime: op.inicio, dateAdded: op.creada }] }); } };
+      if (/\/contacts\/C1$/.test(url)) return { ok: true, status: 200, text: async function () { return JSON.stringify({ contact: { id: 'C1', firstName: 'PRUEBA QUALIVO Marta', city: 'Majadahonda', tags: ghl.tags } }); } };
+      if (/conversations\/messages/.test(url)) env.push(JSON.parse(o.body).message);
+      return f(url, o);
+    };
+    ghlLlamadas.length = 0;
+    const inf = await G.citas(op.ahora, C2, { soloPrueba: true });
+    global.fetch = f; return { inf: inf, env: env };
+  }
+  await t('GHL citas: al agendar → W7 y la oportunidad pasa a «Visita técnica»; la víspera a las 9:00 → W8; una sola vez cada uno', async function () {
+    ghl.tags = ['prueba', 'whatsapp-1']; ghl.ops = [{ id: 'O1', contactId: 'C1', pipelineStageId: 'S1', status: 'open', createdAt: new Date().toISOString() }];
+    const inicio = '2026-12-10T10:00:00+01:00', creada = '2026-12-02T12:00:00+01:00';   // jueves 10, víspera: miércoles 9 a las 9:00
+    let r = await cita({ inicio: inicio, creada: creada, ahora: new Date('2026-12-02T12:10:00+01:00') });
+    assert.equal(r.inf.confirmadas, 1); assert.ok(/Nos vemos el jueves 10 a las 10:00 en tu casa de Majadahonda/.test(r.env[0]), r.env[0]);
+    assert.equal(ghl.ops[0].pipelineStageId, 'S2');
+    r = await cita({ inicio: inicio, creada: creada, ahora: new Date('2026-12-03T12:00:00+01:00') });
+    assert.equal(r.env.length, 0, 'ni otra W7 ni W8 antes de tiempo');
+    r = await cita({ inicio: inicio, creada: creada, ahora: new Date('2026-12-09T09:05:00+01:00') });
+    assert.equal(r.inf.recordatorios, 1); assert.ok(/te recuerdo que el jueves 10/.test(r.env[0]));
+    r = await cita({ inicio: inicio, creada: creada, ahora: new Date('2026-12-09T11:00:00+01:00') });
+    assert.equal(r.env.length, 0, 'W8 solo una vez');
+  });
+  await t('GHL citas: si cambia la hora sale otra confirmación; «no presentado» → WNS una vez; cancelada o sin prueba → nada', async function () {
+    const creada = '2026-12-02T12:00:00+01:00';
+    let r = await cita({ inicio: '2026-12-10T12:00:00+01:00', creada: creada, ahora: new Date('2026-12-03T10:00:00+01:00') });
+    assert.equal(r.inf.confirmadas, 1); assert.ok(/a las 12:00/.test(r.env[0]));
+    r = await cita({ inicio: '2026-12-10T12:00:00+01:00', creada: creada, estado: 'noshow', ahora: new Date('2026-12-10T13:30:00+01:00') });
+    assert.equal(r.inf.no_presentados, 1); assert.ok(/no hemos coincidido/.test(r.env[0]));
+    r = await cita({ inicio: '2026-12-10T12:00:00+01:00', creada: creada, estado: 'noshow', ahora: new Date('2026-12-10T14:30:00+01:00') });
+    assert.equal(r.env.length, 0);
+    ghl.tags = ['prueba'];
+    r = await cita({ inicio: '2026-12-11T10:00:00+01:00', creada: creada, estado: 'cancelled', ahora: new Date('2026-12-03T10:00:00+01:00') });
+    assert.equal(r.env.length, 0);
+    ghl.tags = [];
+    r = await cita({ inicio: '2026-12-11T10:00:00+01:00', creada: creada, ahora: new Date('2026-12-03T10:00:00+01:00') });
+    assert.equal(r.env.length, 0, 'en modo prueba no toca contactos reales');
+  });
   delete process.env.AM_GHL_API_KEY; delete process.env.AM_GHL_LOCATION_ID; global.fetch = fetchAntes; G._reiniciar();
 
   console.log(ok + ' pruebas en verde');
