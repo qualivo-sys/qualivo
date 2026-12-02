@@ -4,6 +4,23 @@
 (Valencia)** y **Torrent**. Reunión de arranque el 27-nov. **Contrato y Anexo I (protección de datos) enviados el 27-nov,
 sin firmar todavía.** Los responsables de la clínica están fuera del 7 al 11-dic.
 
+## Estado a 2-dic · parte B
+
+Hecho por API por Automatización, solo en la subcuenta **Marín Clínica Dental** (`Dm2RU0ECBZ6yPbv6026P`):
+
+- Variables `DENTALMARIN_GHL_API_KEY` y `DENTALMARIN_GHL_LOCATION_ID`: presentes. `DENTALMARIN_AVISO_EMAIL`: **no está**.
+- Pruebas sin red: `probar-alta-dentalmarin.js`, `probar-alta-cancomar.js` y `probar-alta.js`, todas con ✓.
+- Vista previa: `✓ subcuenta existente · Dm2RU0ECBZ6yPbv6026P`, sin `⚠ la subcuenta se llama…`.
+- `--aplicar` y repetición: **17 valores** (falta `aviso_email`, se salta por no estar la variable), **18 campos** y
+  **25 etiquetas**, todo con ✓, ninguna línea «haría» y sin `⚠ GHL ha puesto otra clave`. Sin calendario.
+- Embudo «Marín · Pacientes nuevos»: **no existe todavía** (la subcuenta no tiene ningún embudo). Pendiente A3 (bloque 2).
+- Contacto de demo **PRUEBA Qualivo** creado: ID `FYTaptpWg8vxg9qYSC52`, etiqueta `prueba`, sin teléfono ni email.
+  **Sin trato**, porque no hay embudo: crearlo en «Petición nueva» cuando exista.
+- No se ha creado ningún workflow, ni enviado ningún mensaje, ni importado contactos.
+
+**Queda para Maikel:** crear el embudo (bloque 2), añadir `DENTALMARIN_AVISO_EMAIL` y repetir el script para crear el
+valor 18, y luego el trato del contacto de prueba y los workflows (bloques 4.1-4.8).
+
 Mismo sistema que CANCOMAR (`automatizaciones/cancomar/`): valores, campos y etiquetas por API con
 `automatizaciones/plataforma/ghl-alta-subcuenta.js`; subcuenta, embudo, usuarios y workflows a mano con los bloques de
 `chrome-workflows.md`.
