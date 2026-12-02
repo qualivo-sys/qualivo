@@ -539,7 +539,7 @@ async function agenteWa(b) {
   await A.etiquetar(id, ['agente-auto']);
   // Quitar los frenos que harían callar al agente con esta persona
   try {
-    await fetch(GHL + '/contacts/' + encodeURIComponent(id) + '/tags', { method: 'DELETE', headers: Object.assign({}, cabGHL(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ tags: ['wa-humano', 'wa-agente-off'] }) });
+    await fetch(GHL + '/contacts/' + encodeURIComponent(id) + '/tags', { method: 'DELETE', headers: Object.assign({}, cabGHL(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ tags: ['wa-humano', 'wa-agente-off', 'modo-manual'] }) });
   } catch (e) { /* no bloquea */ }
   // Contador de turnos del agente a cero (1 si sale ya el primer mensaje): los borradores del
   // copiloto de antes no cuentan, o el agente llegaría al tope sin haber hablado (Fran, 28-sep).

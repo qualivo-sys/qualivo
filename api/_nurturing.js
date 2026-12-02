@@ -30,7 +30,7 @@ const DESDE = Date.parse(process.env.NURTURING_DESDE || '2026-10-01T15:30:00Z');
 const FROM = process.env.NURTURING_FROM || 'Maikel Echevarría <maikel@qualivo.io>';
 const RESPONDER_A = process.env.NURTURING_REPLY_TO || 'maikel@qualivo.io';
 const MAX_ENVIOS = 10;
-const PARADAS = ['act-respondio', 'respondio', 'act-agendado', 'act-cita-confirmada', 'act-baja', 'wa-humano', 'nut-stop', 'nut-fin'];
+const PARADAS = ['act-respondio', 'respondio', 'act-agendado', 'act-cita-confirmada', 'act-baja', 'wa-humano', 'modo-manual', 'nut-stop', 'nut-fin'];
 const EN_BLANCO = { formacion: 'vuestro centro', clinicas: 'vuestra clínica' };
 
 function tiene(c, t) { return ((c && c.tags) || []).map(String).indexOf(t) > -1; }

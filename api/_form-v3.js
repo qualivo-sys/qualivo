@@ -17,7 +17,10 @@ const MEJORA = {
   calidad: { tag: 'mejora-calidad', texto: 'Conseguir solicitudes de mayor calidad', fuga: 'anuncios' },
   conversion: { tag: 'mejora-conversion', texto: 'Convertir más solicitudes en matrículas', fuga: 'seguimiento' },
   seguimiento: { tag: 'mejora-seguimiento', texto: 'Mejorar la atención y el seguimiento', fuga: 'seguimiento' },
-  medicion: { tag: 'mejora-medicion', texto: 'Saber qué campañas generan matrículas', fuga: 'anuncios' }
+  medicion: { tag: 'mejora-medicion', texto: 'Saber qué campañas generan matrículas', fuga: 'anuncios' },
+  // 30-nov-2026: opciones de los formularios cualificado de octubre y V3 de 3 preguntas.
+  volumen: { tag: 'mejora-volumen', texto: 'Recibir más solicitudes', fuga: 'anuncios' },
+  nose: { tag: 'mejora-nose', texto: 'No saben dónde está el problema', fuga: 'nose' }
 };
 
 function dominioWeb(web) {

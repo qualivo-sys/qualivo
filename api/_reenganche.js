@@ -90,7 +90,7 @@ async function vuelta(opciones) {
     resumen.mirados++;
     if (!A.tiene(c, 'paid')) continue;                       // el agente solo escribe a leads del sistema
     if (A.tiene(c, 'act-descartado') || A.tiene(c, 'act-baja')) continue;
-    if (A.tiene(c, 'wa-humano') || A.tiene(c, 'wa-agente-off')) continue;
+    if (A.tiene(c, 'wa-humano') || A.tiene(c, 'wa-agente-off') || A.tiene(c, 'modo-manual')) continue;
     if (A.tiene(c, 'act-agendado') || A.tiene(c, 'act-cita-confirmada')) continue;
     if (c.dnd === true) continue;
     // Regla de Maikel (22-sep): tratos en Negociación, Oferta, Piloto o Cliente, nunca sin su aprobación.

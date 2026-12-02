@@ -404,7 +404,18 @@ function entradaDe(ficha, d) {
 async function textoWa1(d, ficha, variante, ctx, pq) {
   const M = require('./_mensajes.js'), AGT = require('./_agente.js');
   const datosMsg = { nombre: d.nombre, origen: d.origen, inversion: d.inversion, fuga: d.fuga, sector: d.sector, hipotesis: d.hipotesis, entro: d.entro, precualificar: pq };
-  if (variante === 'corto') return { texto: M.whatsappCorto(datosMsg, ctx), ia: false, datosMsg: datosMsg };
+  if (variante === 'corto') {
+    // 2-dic-2026 (guion v2): con buen encaje al entrar (tipología ≥ 6: inversión o volumen altos) el primer
+    // mensaje ya propone la reunión con dos huecos reales; si no hay huecos, sale la pregunta normal.
+    try {
+      if (ficha && require('./_scoring.js').tipologia(ficha).puntos >= 6) {
+        const huecos = await require('./agendar.js').huecosLibres(2);
+        const alto = M.whatsappAlto(Object.assign({ huecos: huecos }, datosMsg));
+        if (alto) return { texto: alto, ia: false, datosMsg: datosMsg };
+      }
+    } catch (e) { console.warn('[activacion] wa1 alto:', e && e.message); }
+    return { texto: M.whatsappCorto(datosMsg, ctx), ia: false, datosMsg: datosMsg };
+  }
   const tardes = AGT.opcionesTarde();
   const ia = await AGT.mensajePersonalizado({ nombre: M.nombreCorto(d.nombre), empresa: d.empresa || '', sector: d.sector, fuga: d.fuga || d.hipotesis, inversion: d.inversion, volumen: d.volumen,
     opcion1: tardes[0], opcion2: tardes[1], precualificar: pq, ctx: ctx }).catch(function (e) { return { texto: '', motivo: e && e.message }; });

@@ -256,7 +256,9 @@ async function guardar(lead, opts) {
   const sector = (hz && hz.sector) || (conocido ? conocido.sector : '');
   // En el horizontal el tramo de volumen lo traduce _funnel-hz.js a las etiquetas vol-* de siempre.
   // Claves de volumen de los formularios V2/V3: se traducen a textos que la puntuación reconoce.
-  const CLAVES_VOL = { menos20: 'Menos de 20 al mes', '20_49': '20-50 al mes', '50_99': '50-100 al mes', '100mas': 'Más de 100 al mes' };
+  const CLAVES_VOL = { menos20: 'Menos de 20 al mes', '20_49': '20-50 al mes', '50_99': '50-100 al mes', '100mas': 'Más de 100 al mes',
+    // 30-nov-2026: claves del formulario de septiembre (1786744439184083), que llegaban tal cual («mas100»).
+    '20_50': '20-50 al mes', '50_100': '50-100 al mes', mas100: 'Más de 100 al mes' };
   const volumenCrudo = hz ? '' : valor(campos, ['volumen']);
   const volumen = CLAVES_VOL[volumenCrudo] || volumenCrudo;
   const web = valor(campos, ['website', 'web', 'sitio_web']);
@@ -318,6 +320,19 @@ async function guardar(lead, opts) {
   if (sueltas && !fuga) {
     const dol = (sueltas.filter(function (t) { return /^dolor-/.test(t); })[0] || '').slice(6);
     fuga = dol === 'seguimiento' ? CLAVES_FUGA.seguimiento : (dol === 'captacion' || dol === 'calidad') ? CLAVES_FUGA.anuncios : dol === 'nose' ? CLAVES_FUGA.nose : '';
+  }
+  // 26-nov-2026: el formulario V3 de 3 preguntas (inversión, valor_b, mejora) no pregunta la web ni el
+  // volumen, así que no pasa por la prioridad A/B/C de _form-v3.js (los marcaría a todos «a revisión»).
+  // Solo se lee «mejora» para la etiqueta mejora-* y la fuga del primer WhatsApp; sin esto, quien marcó
+  // «calidad» recibía «no tienes claro dónde se te escapa».
+  // 30-nov-2026 (plan comercial V1): también el cualificado de octubre (2063…), que pregunta «mejora» y no
+  // «dónde se escapa». En estos formularios «mejora» manda sobre la fuga: sin pregunta de fuga, lo que
+  // salía era lo que respuesta() encontraba rebuscando en todos los campos (una web con «web» en el nombre).
+  const MEJORA_SOLO = ['3577457215789799', '2063720777591278'];
+  let mejoraSola = null;
+  if (MEJORA_SOLO.indexOf(String(lead.form_id || '')) !== -1) {
+    mejoraSola = require('./_form-v3.js').MEJORA[valor(campos, ['mejora'])] || null;
+    if (mejoraSola) fuga = CLAVES_FUGA[mejoraSola.fuga] || fuga;
   }
   const invierte = v2 ? true : (!!inversion && String(inversionCruda) !== 'nada' &&
     !/^nada/i.test(String(inversion)));
@@ -381,6 +396,7 @@ async function guardar(lead, opts) {
   if (v2) v2.etiquetas.forEach(function (t) { etiquetas.push(t); });
   if (hz) hz.etiquetas.forEach(function (t) { etiquetas.push(t); });
   if (sueltas) sueltas.forEach(function (t) { if (etiquetas.indexOf(t) === -1) etiquetas.push(t); });
+  if (mejoraSola && etiquetas.indexOf(mejoraSola.tag) === -1) etiquetas.push(mejoraSola.tag);
   // Formulario V3: prioridad operativa A/B/C (autenticidad, volumen, capacidad, necesidad).
   let v3 = null;
   if (require('./_form-v3.js').FORMS.indexOf(String(lead.form_id || '')) !== -1) {
@@ -486,7 +502,7 @@ async function guardar(lead, opts) {
           inversion ? 'Inversión mensual en captación: ' + inversion : '',
           fuga ? 'Dónde cree que se le escapa: ' + fuga : '',
           web ? 'Web: ' + web : '',
-          v3 && v3.mejora ? 'Quiere mejorar: ' + v3.mejora.texto : '',
+          v3 && v3.mejora ? 'Quiere mejorar: ' + v3.mejora.texto : (mejoraSola ? 'Quiere mejorar: ' + mejoraSola.texto : ''),
           v3 ? 'Prioridad V3: ' + v3.prioridad + ' · ' + v3.motivos.join('; ') : '',
           lead.form_id ? 'Formulario: ' + lead.form_id + (porNombre ? ' (' + porNombre + ', reconocido por el nombre)' : '') : '',
           '', new Date().toISOString()].filter(Boolean).join('\n')
@@ -516,7 +532,9 @@ async function guardar(lead, opts) {
   return {
     ok: true, contactId: contactId, nombre: nombre, telefono: telefono,
     email: EMAIL_RE.test(email) ? email : '', invierte: invierte,
-    inversion: inversion, fuga: fuga, sector: sector, campos: campos, activar: deEstaCampana && !filtrado, filtrado: filtrado
+    inversion: inversion, fuga: fuga, sector: sector, campos: campos, activar: deEstaCampana && !filtrado, filtrado: filtrado,
+    // 30-nov-2026: sin estos dos, el primer WhatsApp salía sin volumen ni empresa aunque el lead los diera.
+    volumen: volumen, empresa: empresa, mejora: mejoraSola ? mejoraSola.texto : (v3 && v3.mejora ? v3.mejora.texto : '')
   };
 }
 
