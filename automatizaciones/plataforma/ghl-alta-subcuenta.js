@@ -13,6 +13,11 @@
 // así que se puede repetir. Nunca borra. Nunca toca la subcuenta de Qualivo.
 // cliente.json: ver al-milimetro.json en esta carpeta. Con "snapshotId", la subcuenta nace de la plantilla
 // y solo se ajustan los valores personalizados.
+// Opcional en cliente.json (2-dic, CANCOMAR; si faltan, se usan los de reformas de abajo, como Al Milímetro):
+//   "campos": [[clave, nombre, tipo, opciones?], …] · "etiquetas": [...] · "calendario": false (no crea calendario)
+//   Un valor "env:NOMBRE" se lee de esa variable de entorno (para no dejar emails ni móviles en el repo);
+//   si la variable no está, ese valor se salta con un aviso.
+// Sin token de la subcuenta ni clave de agencia completa, la vista previa simula sin red (no lee ni escribe).
 
 const fs = require('fs');
 const API = 'https://services.leadconnectorhq.com';
@@ -45,6 +50,7 @@ const ETIQUETAS = ['prueba', 'nuevo', 'clase-a', 'clase-b', 'clase-c', 'revision
 const aplicar = process.argv.includes('--aplicar');
 const archivo = process.argv.slice(2).find((a) => !a.startsWith('--'));
 const AGENCIA = process.env.GHL_AGENCY_API_KEY, COMPANY = process.env.GHL_COMPANY_ID;
+const simular = process.argv.includes('--simular');
 const hacer = (txt) => console.log((aplicar ? '+ ' : '· haría: ') + txt);
 
 async function ghl(token, metodo, ruta, cuerpo, version, form) {
@@ -94,6 +100,10 @@ async function main(cli) {
     }
     console.log('✓ subcuenta existente · ' + loc.id + ' (Private Integration de la subcuenta)');
     T = TOKEN_SUB;
+  } else if (!aplicar && (simular || !AGENCIA || !COMPANY)) {
+    // Simulación sin red: aún no hay subcuenta ni su clave. Enseña todo lo que se crearía.
+    console.log('· SIMULACIÓN SIN RED: faltan ' + env.token + ' y ' + env.location + '; no se lee ni se escribe nada en GHL');
+    return configurar(cli, { id: '(subcuenta por crear)' }, null);
   } else {
     if (!AGENCIA || !COMPANY) throw new Error('Faltan ' + env.token + ' + ' + env.location + ' (subcuenta creada a mano) o GHL_AGENCY_API_KEY + GHL_COMPANY_ID');
     ({ loc, T } = await conAgencia(cli));
@@ -127,25 +137,38 @@ async function conAgencia(cli) {
   return { loc, T };
 }
 
+// Valor de cliente.json: literal, o "env:NOMBRE" leído del entorno (undefined si la variable no está)
+function valor(v) {
+  const m = /^env:([A-Z0-9_]+)$/.exec(String(v));
+  return m ? process.env[m[1]] : v;
+}
+
 async function configurar(cli, loc, T) {
+  const sinRed = !T;
+  const leer = async (ruta, version, def) => (sinRed ? def : ghl(T, 'GET', ruta, null, version));
+  const CAMPOS_CLI = cli.campos || CAMPOS;
+  const ETIQUETAS_CLI = cli.etiquetas || ETIQUETAS;
+  CAMPOS_CLI.forEach((c) => { if (!/^[a-z0-9_]+$/.test(c[0]) || !c[1] || !c[2]) throw new Error('Campo mal definido en cliente.json: ' + JSON.stringify(c)); });
 
   // B3 · valores personalizados
-  const cv = await ghl(T, 'GET', '/locations/' + loc.id + '/customValues');
+  const cv = await leer('/locations/' + loc.id + '/customValues', null, {});
   const hayCv = {}; (cv.customValues || []).forEach((v) => { hayCv[String(v.name)] = v; });
-  for (const [k, v] of Object.entries(cli.valores)) {
+  for (const [k, bruto] of Object.entries(cli.valores)) {
+    const v = valor(bruto);
+    if (v === undefined) { console.log('⚠ valor ' + k + ': falta la variable ' + String(bruto).slice(4) + ' en el entorno; lo salto'); continue; }
     const ya = hayCv[k];
     if (ya && String(ya.value) === String(v)) { console.log('✓ valor ' + k); continue; }
-    hacer((ya ? 'actualizar' : 'crear') + ' valor ' + k + ' = ' + JSON.stringify(v));
+    hacer((ya ? 'actualizar' : 'crear') + ' valor ' + k + ' = ' + (v === bruto ? JSON.stringify(v) : '(de ' + String(bruto).slice(4) + ')'));
     if (!aplicar) continue;
     if (ya) await ghl(T, 'PUT', '/locations/' + loc.id + '/customValues/' + ya.id, { name: k, value: String(v) });
     else await ghl(T, 'POST', '/locations/' + loc.id + '/customValues', { name: k, value: String(v) });
   }
 
   // B4 · campos del contacto
-  const cf = await ghl(T, 'GET', '/locations/' + loc.id + '/customFields?model=contact');
+  const cf = await leer('/locations/' + loc.id + '/customFields?model=contact', null, {});
   const clave = (f) => String(f.fieldKey || '').replace(/^contact\./, '');
   const hayCf = {}; (cf.customFields || []).forEach((f) => { hayCf[clave(f)] = f; });
-  for (const [k, nombre, tipo, opciones] of CAMPOS) {
+  for (const [k, nombre, tipo, opciones] of CAMPOS_CLI) {
     if (hayCf[k]) { console.log('✓ campo ' + k); continue; }
     hacer('crear campo ' + k + ' (' + tipo + ')');
     if (aplicar) await ghl(T, 'POST', '/locations/' + loc.id + '/customFields', Object.assign({ name: nombre, dataType: tipo, model: 'contact' }, opciones ? { options: opciones } : {}));
@@ -153,21 +176,30 @@ async function configurar(cli, loc, T) {
   if (aplicar) {
     const cf2 = await ghl(T, 'GET', '/locations/' + loc.id + '/customFields?model=contact');
     const claves = (cf2.customFields || []).map(clave);
-    const mal = CAMPOS.map((c) => c[0]).filter((k) => claves.indexOf(k) < 0);
+    const mal = CAMPOS_CLI.map((c) => c[0]).filter((k) => claves.indexOf(k) < 0);
     if (mal.length) console.log('⚠ GHL ha puesto otra clave a: ' + mal.join(', ') + ' → renómbrala en Settings → Custom Fields');
   }
 
   // B5 · etiquetas
-  const tg = await ghl(T, 'GET', '/locations/' + loc.id + '/tags');
+  const tg = await leer('/locations/' + loc.id + '/tags', null, {});
   const hayTg = new Set((tg.tags || []).map((t) => String(t.name).toLowerCase()));
-  for (const e of ETIQUETAS) {
+  for (const e of ETIQUETAS_CLI) {
     if (hayTg.has(e)) { console.log('✓ etiqueta ' + e); continue; }
     hacer('crear etiqueta ' + e);
     if (aplicar) await ghl(T, 'POST', '/locations/' + loc.id + '/tags', { name: e });
   }
 
-  // B6 · calendario «Visita técnica» con el horario del cliente
-  const cal = await ghl(T, 'GET', '/calendars/?locationId=' + loc.id, null, '2021-04-15');
+  // B6 · calendario «Visita técnica» con el horario del cliente (cliente.json "calendario": false → ninguno)
+  if (cli.calendario === false) console.log('· sin calendario (cliente.json → calendario: false)');
+  else await calendario(cli, loc, T, leer);
+
+  const emb = cli.embudo || 'Reformas';
+  console.log('\nHecho. Solo por interfaz: embudo «' + emb + '», workflows y, si toca, guardar la plantilla.');
+  console.log('Subcuenta: ' + loc.id + (sinRed ? '' : ' · entrar: https://app.qualivo.io/v2/location/' + loc.id + '/dashboard'));
+}
+
+async function calendario(cli, loc, T, leer) {
+  const cal = await leer('/calendars/?locationId=' + loc.id, '2021-04-15', {});
   const nombreCal = cli.calendario && cli.calendario.nombre || 'Visita técnica';
   if ((cal.calendars || []).some((c) => c.name === nombreCal)) console.log('✓ calendario ' + nombreCal);
   else {
@@ -186,9 +218,6 @@ async function configurar(cli, loc, T) {
       }
     }
   }
-
-  console.log('\nHecho. Solo por interfaz: pipeline «Reformas», workflows y guardar la plantilla (guía, C4-C6).');
-  console.log('Subcuenta: ' + loc.id + ' · entrar: https://app.qualivo.io/v2/location/' + loc.id + '/dashboard');
 }
 
 if (require.main === module) {
@@ -196,4 +225,4 @@ if (require.main === module) {
   try { cli = JSON.parse(fs.readFileSync(archivo, 'utf8')); } catch (e) { console.error('Uso: … ghl-alta-subcuenta.js cliente.json [--aplicar]'); process.exit(1); }
   main(cli).catch((e) => { console.error('✗ ' + e.message); process.exit(1); });
 }
-module.exports = { main, horario, CAMPOS, ETIQUETAS, QUALIVO };
+module.exports = { main, horario, valor, CAMPOS, ETIQUETAS, QUALIVO };

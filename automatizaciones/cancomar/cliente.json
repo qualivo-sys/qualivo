@@ -1,0 +1,59 @@
+{
+  "nombre": "CANCOMAR",
+  "embudo": "CANCOMAR · Formación marítima",
+  "env": {
+    "token": "CANCOMAR_GHL_API_KEY",
+    "location": "CANCOMAR_GHL_LOCATION_ID"
+  },
+  "ficha": {
+    "city": "Avilés",
+    "state": "Asturias",
+    "website": "https://cancomar.es"
+  },
+  "valores": {
+    "negocio_nombre": "CANCOMAR",
+    "persona_nombre": "Inma",
+    "asistente_nombre": "Noa",
+    "sedes_texto": "Avilés y Gijón",
+    "horario_texto": "de lunes a viernes de 8:00 a 20:00",
+    "horario_equipo_texto": "por la mañana",
+    "enlace_web": "https://cancomar.es",
+    "enlace_cursos": "PENDIENTE",
+    "aviso_email": "env:CANCOMAR_AVISO_EMAIL",
+    "direccion_postal": "PENDIENTE",
+    "convocatoria_actualizacion": "PENDIENTE",
+    "convocatoria_basica": "PENDIENTE",
+    "convocatoria_pesca": "PENDIENTE",
+    "convocatoria_empresa": "PENDIENTE"
+  },
+  "campos": [
+    ["curso", "Curso", "TEXT"],
+    ["curso_familia", "Curso familia", "SINGLE_OPTIONS", ["Actualización STCW", "Formación inicial", "Pesca", "Empresa"]],
+    ["convocatoria", "Convocatoria", "TEXT"],
+    ["situacion", "Situacion", "SINGLE_OPTIONS", ["En activo embarcado", "En tierra", "Desempleado", "Empresa"]],
+    ["certificado_caduca", "Certificado caduca", "DATE"],
+    ["empresa", "Empresa", "TEXT"],
+    ["forma_pago", "Forma pago", "TEXT"],
+    ["importe", "Importe", "MONETORY"],
+    ["importe_pagado", "Importe pagado", "MONETORY"],
+    ["fecha_matricula", "Fecha matricula", "DATE"],
+    ["estado_titulo", "Estado titulo", "SINGLE_OPTIONS", ["Solicitado", "Recibido", "Entregado"]],
+    ["datos_revisados", "Datos revisados", "SINGLE_OPTIONS", ["Sí", "No"]],
+    ["ficha_firmada", "Ficha firmada", "SINGLE_OPTIONS", ["Sí", "No"]],
+    ["origen", "Origen", "SINGLE_OPTIONS", ["Web", "WhatsApp", "Teléfono", "Empresa", "Renovación", "Meta"]],
+    ["utm_source", "Utm source", "TEXT"],
+    ["utm_campaign", "Utm campaign", "TEXT"],
+    ["click_id", "Click id", "TEXT"],
+    ["landing", "Landing", "TEXT"],
+    ["comentarios", "Comentarios", "LARGE_TEXT"]
+  ],
+  "etiquetas": [
+    "prueba", "nuevo",
+    "origen-web", "origen-whatsapp", "origen-telefono", "origen-empresa", "origen-renovacion", "origen-meta",
+    "lista-espera", "plaza-reservada", "pide-persona", "sin-respuesta", "no-encaja",
+    "matriculado", "alumno", "renovacion-proxima", "empresa", "no-bot",
+    "curso-actualizacion", "curso-basica", "curso-pesca", "curso-empresa",
+    "aviso-convocatoria"
+  ],
+  "calendario": false
+}
