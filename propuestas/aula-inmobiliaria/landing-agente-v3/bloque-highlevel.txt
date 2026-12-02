@@ -173,7 +173,7 @@ window.__aulaCargar(c);
 @media (max-width:480px){
 #aula-lp .cols{grid-template-columns:1fr;gap:18px}
 }
-#aula-lp{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);text-align:left;position:relative;overflow-x:clip}
+#aula-lp{width:100%;max-width:100%;margin-left:0;margin-right:0;text-align:left;position:relative;overflow-x:clip}
 #aula-lp section{margin:0;width:auto;max-width:none}
 #aula-lp h1,#aula-lp h2,#aula-lp h3,#aula-lp p,#aula-lp a,#aula-lp li,#aula-lp span,#aula-lp b,#aula-lp button,#aula-lp summary,#aula-lp small,#aula-lp blockquote,#aula-lp figcaption{font-family:Poppins,system-ui,sans-serif}
 #aula-lp img{max-width:100%;height:auto}
