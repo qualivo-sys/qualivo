@@ -21,6 +21,20 @@ normal es que el token siga siendo el mismo. Si GHL genera uno nuevo, actualiza 
 Mientras tanto, compruébalo a ojo en **Automation → Workflows**: tienen que salir 7 (`CANCOMAR · 1 · Entrada` …
 `CANCOMAR · 7 · Renovación`), sin duplicados y todos en **Draft**.
 
+### Cómo quedaron los workflows (informe de Claude in Chrome, 2-dic)
+
+Chrome informa de que los 7 están en *Draft*. Aún no está comprobado por API. Diferencias con `chrome-workflows.md`:
+
+- **Filtro de prueba:** el filtro del trigger no permite «no tiene etiqueta», así que **cada workflow empieza con un
+  If/Else «¿Prueba?»**. Para quitar el filtro el 14-dic, hay que cambiar ese If/Else en los 7, no el trigger.
+- **⏰:** opción 1 en todos (día laborable y de 8:00 a 20:00). Fuera de horario, espera a la ventana L-V 08:00 y continúa.
+- **W3:** email sin remitente propio (sale con el de la subcuenta). La rama *Not Found* queda sin acción.
+- **W5:** un solo SMS. La tarea lleva descripción porque GHL la exige.
+- **W6:** «permitir etapa anterior» activado. Va **sin el PDF** del calendario: se añade cuando Inma lo pase.
+- **W7:** *Custom Date Reminder* sobre «Certificado caduca», 150 días antes, con coincidencia de año (avisa una sola
+  vez por fecha; al renovar, la fecha nueva vuelve a disparar). El trato usa *Create/Update Opportunity*, y GHL
+  avisa de que esa acción se va a retirar: hay que revisarla antes de la activación.
+
 ---
 
 ## 1 · Wazzap con el móvil del centro (15 min, al empezar)
@@ -47,8 +61,10 @@ el del centro. Comprueba que sigue con `prueba` y sin `no-bot`. Si no tiene tel�
 creará un contacto nuevo sin `prueba`, y el filtro no lo dejará pasar. Comprueba también que **no** tiene la
 etiqueta `nuevo`.
 
-**2.1 · Publica solo W1:** *Automation → Workflows* → `CANCOMAR · 1 · Entrada` → revisa que el trigger tenga el
-filtro `prueba` / no `no-bot` → interruptor **Publish** → **Save**. Los demás siguen en *Draft*.
+**2.1 · Publica solo W1:** *Automation → Workflows* → `CANCOMAR · 1 · Entrada` → revisa que la primera
+acción sea el If/Else **«¿Prueba?»** (`prueba` incluye **y** `no-bot` no incluye) → interruptor **Publish** →
+**Save**. Los demás siguen en *Draft*. Como el filtro no está en el trigger, en el *Execution log* verás entrar a
+cualquiera que escriba; los que no llevan `prueba` salen en «¿Prueba?» sin que les llegue nada.
 
 **2.2 · Desde el móvil de prueba**, escribe al número del centro:
 > Hola, quiero información sobre el curso de actualización STCW
