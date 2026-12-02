@@ -21,6 +21,29 @@ Hecho por API por Automatización, solo en la subcuenta **Marín Clínica Dental
 **Queda para Maikel:** crear el embudo (bloque 2), añadir `DENTALMARIN_AVISO_EMAIL` y repetir el script para crear el
 valor 18, y luego el trato del contacto de prueba y los workflows (bloques 4.1-4.8).
 
+## Estado a 2-dic · comprobación final
+
+Comprobado por API por Automatización, solo en **Marín Clínica Dental** (`Dm2RU0ECBZ6yPbv6026P`):
+
+- Variables en el entorno de esta sesión: `DENTALMARIN_GHL_API_KEY` y `DENTALMARIN_GHL_LOCATION_ID` presentes (el ID
+  coincide con la subcuenta). **`DENTALMARIN_AVISO_EMAIL`: no está** en este entorno.
+- Token: `GET /locations/{id}` → **200**, nombre «Marín Clínica Dental». El token del entorno es válido.
+- Script `--aplicar` y repetición sin `--aplicar`: **17 valores, 18 campos y 25 etiquetas** con ✓, ninguna línea
+  «haría». El valor 18 (`aviso_email`) se sigue saltando con `⚠ falta la variable DENTALMARIN_AVISO_EMAIL`.
+- Embudo **«Marín · Pacientes nuevos»** existe: ID `0gWtCJcpQh0XZIB9yNND`, 8 etapas en el orden correcto (Petición nueva,
+  Contactado, Cita agendada, Vino a primera visita, Presupuesto entregado, Aceptado, Más adelante, Perdido). Sin
+  diferencias. Es el único embudo de la subcuenta.
+- Trato **«PRUEBA Qualivo · demo»** creado para el contacto `FYTaptpWg8vxg9qYSC52` en «Petición nueva», estado *open*:
+  ID `IJKLMxdvM7bERqreDxIV`. Antes no había ningún trato en la subcuenta; ahora el contacto tiene uno solo.
+- Workflows: **no se pueden listar por API** (`401 · The token is not authorized for this scope`): la Private
+  Integration no tiene el permiso `workflows.readonly`. No se ha tocado ningún workflow.
+- No se ha enviado ningún mensaje ni email, ni importado contactos, ni borrado nada.
+
+**Queda para Maikel:** (1) añadir `DENTALMARIN_AVISO_EMAIL` al entorno que usa Automatización (en este no aparece; quizá
+se guardó en otro entorno o hace falta una sesión nueva) y repetir el script para crear el valor 18; (2) opcional: dar
+el permiso *View Workflows* a la Private Integration para poder comprobarlos por API; (3) los workflows (bloques 4.1-4.8),
+en *Draft* y con el filtro `prueba`.
+
 Mismo sistema que CANCOMAR (`automatizaciones/cancomar/`): valores, campos y etiquetas por API con
 `automatizaciones/plataforma/ghl-alta-subcuenta.js`; subcuenta, embudo, usuarios y workflows a mano con los bloques de
 `chrome-workflows.md`.
