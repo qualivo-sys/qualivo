@@ -6,6 +6,7 @@
 // Vercel llama con «Authorization: Bearer CRON_SECRET».
 
 const DB = require('./_am-db.js');
+const G = require('./_am-ghl.js');
 const C = require('./_am-correo.js');
 const M = require('./_am-modelo.js');
 const MAX = 40;
@@ -107,6 +108,14 @@ async function vuelta(ahora) {
 module.exports = async function handler(req, res) {
   const secreto = process.env.CRON_SECRET;
   if (!secreto || String(req.headers.authorization || '') !== 'Bearer ' + secreto) return res.status(401).json({ ok: false, error: 'unauthorized' });
+  // Destino GHL: seguimientos por WhatsApp desde la subcuenta (solo en horario y con AM_GHL_MENSAJES=1)
+  if (G.configurada()) {
+    if (process.env.AM_GHL_MENSAJES !== '1') return res.status(200).json({ ok: true, ghl: 'mensajes apagados' });
+    const ahora = new Date();
+    if (!C.enHorario(ahora)) return res.status(200).json({ ok: true, ghl: 'fuera de horario' });
+    try { return res.status(200).json(Object.assign({ ok: true, ghl: 'seguimientos' }, await G.seguimientos(ahora, C.WA, { soloPrueba: process.env.AM_SOLO_PRUEBA === '1' }))); }
+    catch (err) { console.error('[am-cron] GHL', err.message); return res.status(500).json({ ok: false, error: err.message.slice(0, 200) }); }
+  }
   if (!DB.configurada()) return res.status(200).json({ ok: true, sin_bd: true });
   try {
     const informe = await vuelta(new Date());

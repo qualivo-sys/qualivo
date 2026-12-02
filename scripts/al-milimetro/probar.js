@@ -413,6 +413,40 @@ const correos = [];
     assert.ok(/escríbele tú/.test(correos.find(function (c) { return c.to === 'avisos@qualivo.io'; }).html));
     delete process.env.AM_GHL_MENSAJES;
   });
+  // Seguimientos por WhatsApp (W5 día 1, W6 día 3) desde la subcuenta
+  async function seguir(op) {
+    const C2 = require(API + '_am-correo.js'); const f = global.fetch; const env = [];
+    global.fetch = async function (url, o) {
+      if (/\/contacts\/C1$/.test(url)) return { ok: true, status: 200, text: async function () { return JSON.stringify({ contact: { id: 'C1', firstName: 'PRUEBA QUALIVO Marta', tags: op.tags } }); } };
+      if (/conversations\/search/.test(url)) return { ok: true, status: 200, text: async function () { return JSON.stringify({ conversations: [{ lastMessageDirection: op.entrante ? 'inbound' : 'outbound' }] }); } };
+      if (/conversations\/messages/.test(url)) env.push(JSON.parse(o.body).message);
+      return f(url, o);
+    };
+    ghl.ops = [{ id: 'O1', contactId: 'C1', pipelineStageId: op.etapa || 'S1', status: 'open', createdAt: new Date(Date.now() - op.dias * 864e5).toISOString() }];
+    ghl.tags = op.tags.slice(); ghlLlamadas.length = 0;
+    const inf = await G.seguimientos(new Date(), C2.WA, { soloPrueba: true });
+    global.fetch = f; return { inf: inf, env: env, tags: ghl.tags };
+  }
+  await t('GHL seguimientos: día 1 sin respuesta → W5 y whatsapp-2; día 3 → W6 y whatsapp-3; después, nada más', async function () {
+    let r = await seguir({ tags: ['prueba', 'whatsapp-1'], dias: 1.2 });
+    assert.equal(r.inf.enviados, 1); assert.ok(/pudiste ver mi mensaje de ayer/.test(r.env[0])); assert.ok(r.tags.indexOf('whatsapp-2') > -1);
+    r = await seguir({ tags: ['prueba', 'whatsapp-1', 'whatsapp-2'], dias: 3.1 });
+    assert.equal(r.inf.enviados, 1); assert.ok(/Sigues con la idea/.test(r.env[0])); assert.ok(r.tags.indexOf('whatsapp-3') > -1);
+    r = await seguir({ tags: ['prueba', 'whatsapp-1', 'whatsapp-2', 'whatsapp-3'], dias: 9 });
+    assert.equal(r.env.length, 0);
+    r = await seguir({ tags: ['prueba', 'whatsapp-1', 'whatsapp-2'], dias: 2 });
+    assert.equal(r.env.length, 0, 'W6 no sale antes del día 3');
+  });
+  await t('GHL seguimientos: se paran si ha contestado, si Sonia lo ha movido de etapa, con «stop» o si no es de prueba en modo prueba', async function () {
+    let r = await seguir({ tags: ['prueba', 'whatsapp-1'], dias: 1.2, entrante: true });
+    assert.equal(r.env.length, 0); assert.equal(r.inf.contestaron, 1); assert.ok(r.tags.indexOf('respondio') > -1);
+    r = await seguir({ tags: ['prueba', 'whatsapp-1'], dias: 1.2, etapa: 'S2' });
+    assert.equal(r.env.length, 0);
+    r = await seguir({ tags: ['prueba', 'whatsapp-1', 'stop'], dias: 1.2 });
+    assert.equal(r.env.length, 0);
+    r = await seguir({ tags: ['whatsapp-1'], dias: 1.2 });
+    assert.equal(r.env.length, 0);
+  });
   delete process.env.AM_GHL_API_KEY; delete process.env.AM_GHL_LOCATION_ID; global.fetch = fetchAntes; G._reiniciar();
 
   console.log(ok + ' pruebas en verde');

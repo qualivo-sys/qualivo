@@ -169,6 +169,40 @@ async function enviarWhatsApp(contactId, texto) {
 async function etiquetar(contactId, tags) { return ghl('POST', '/contacts/' + contactId + '/tags', { tags: tags }); }
 function enlaceContacto(contactId) { return 'https://app.gohighlevel.com/v2/location/' + encodeURIComponent(process.env.AM_GHL_LOCATION_ID) + '/contacts/detail/' + contactId; }
 
+// Seguimientos por WhatsApp a quien no contesta (AM_GHL_MENSAJES=1; los llama la tarea programada, solo en horario).
+// El estado va en etiquetas del contacto: whatsapp-1 (bienvenida) → whatsapp-2 (W5, día 1) → whatsapp-3 (W6, día 3).
+// Regla de 2: no hay un tercer WhatsApp sin respuesta. Se para si el contacto ha escrito (último mensaje entrante),
+// si Sonia ha movido la oportunidad más allá de «Contactado», o si tiene «stop» o «respondio».
+// textos: { W5: fn(L), W6: fn(L) } · opciones: { soloPrueba, max }
+async function seguimientos(ahora, textos, opciones) {
+  const o = opciones || {}, max = o.max || 10, inf = { enviados: 0, contestaron: 0, revisados: 0, errores: 0 };
+  const p = await pipeline();
+  const activas = p.stages.filter(function (st) { return /^(nuevo|contactado)$/i.test(String(st.name).trim()); }).map(function (st) { return st.id; });
+  const d = await ghl('GET', '/opportunities/search?location_id=' + loc() + '&pipeline_id=' + p.id + '&status=open&limit=100');
+  for (const op of (d.opportunities || [])) {
+    if (inf.enviados >= max) break;
+    if (activas.indexOf(op.pipelineStageId) < 0) continue;
+    const id = op.contactId || (op.contact && op.contact.id); if (!id) continue;
+    const c = ((await ghl('GET', '/contacts/' + id)) || {}).contact || {};
+    const tags = (c.tags || []).map(function (t) { return String(t).toLowerCase(); });
+    if (tags.indexOf('whatsapp-1') < 0 || tags.indexOf('whatsapp-3') > -1 || tags.indexOf('stop') > -1 || tags.indexOf('respondio') > -1) continue;
+    if (o.soloPrueba && tags.indexOf('prueba') < 0) continue;
+    const dias = (ahora.getTime() - Date.parse(op.createdAt || c.dateAdded)) / 864e5;
+    const paso = tags.indexOf('whatsapp-2') > -1 ? (dias >= 3 ? 'W6' : null) : (dias >= 1 ? 'W5' : null);
+    if (!paso) continue;
+    inf.revisados++;
+    try {
+      const conv = await ghl('GET', '/conversations/search?locationId=' + loc() + '&contactId=' + encodeURIComponent(id) + '&limit=1');
+      const ult = (conv.conversations || [])[0];
+      if (ult && ult.lastMessageDirection === 'inbound') { await etiquetar(id, ['respondio']); inf.contestaron++; continue; }
+      await enviarWhatsApp(id, textos[paso]({ nombre: c.firstName || '' }));
+      await etiquetar(id, [paso === 'W5' ? 'whatsapp-2' : 'whatsapp-3']);
+      inf.enviados++;
+    } catch (e) { inf.errores++; console.error('[am-ghl] Seguimiento ' + paso + ':', e.message); }
+  }
+  return inf;
+}
+
 // Para Intelligence: oportunidades del pipeline con la ficha de cada contacto. SOLO LECTURA.
 const ETAPA_IDX = { 'nuevo': 1, 'contactado': 2, 'visita técnica': 3, 'presupuesto enviado': 4, 'seguimiento': 5, 'firmado': 6, 'perdido': 4 };
 const VALOR = { 'Menos de 15.000 €': 12000, '15.000-30.000 €': 22000, '30.000-60.000 €': 45000, '60.000-160.000 €': 100000, 'Más de 160.000 €': 180000, 'Todavía no lo sé': 27500 };
@@ -212,4 +246,4 @@ async function leerTablero() {
   return { generado: Date.now(), fuente: 'ghl', etapas: p.stages.map(function (s) { return s.name; }), contactos: contactos };
 }
 
-module.exports = { configurada: configurada, escribirLead: escribirLead, enviarWhatsApp: enviarWhatsApp, etiquetar: etiquetar, enlaceContacto: enlaceContacto, leerTablero: leerTablero, _reiniciar: function () { cacheCampos = null; cachePipeline = null; } };
+module.exports = { configurada: configurada, escribirLead: escribirLead, enviarWhatsApp: enviarWhatsApp, etiquetar: etiquetar, seguimientos: seguimientos, enlaceContacto: enlaceContacto, leerTablero: leerTablero, _reiniciar: function () { cacheCampos = null; cachePipeline = null; } };
