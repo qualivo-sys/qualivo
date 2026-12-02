@@ -99,3 +99,36 @@ The older man lets out a small suppressed laugh. The third man turns to the olde
 
 No background music, only room tone, the slap sound and voices. No subtitles, no on-screen text, no logos, no voice-over.
 ```
+
+## Versión final aprobada (1-dic, noche) · 58,6 s, 1080p, 9:16 y 4:5
+
+Aprobada por Maikel («venga, dejémoslo así»). Publicada por Contenido en Instagram y LinkedIn el 1-dic y entregada a Paid para un conjunto de 20 €/día (pendiente de que Maikel lo confirme en el chat de Paid). Los vídeos finales no están en el repositorio, que es público: están en la Bandeja de revisión del Content Lab en Notion.
+
+**Estructura**
+
+| Tramo | Qué pasa | Origen |
+| --- | --- | --- |
+| 0–17,6 s | Reunión con la agencia. Rótulo «REUNIÓN MENSUAL CON LA AGENCIA» los 6 primeros segundos | Toma B (`2c516d15-6c90-4e1f-bbea-b19191bd0acf`) |
+| 17,6–47,5 s | Maikel entra, guantazo, «¡Pero qué presupuesto…!», explica el problema y el de la agencia se va («Bueno… yo tengo otra reunión») | Prolongación de la toma B (`8d1c9e54-ba0a-46b0-bbb8-1d5c1ad9ada4`, 30 s) |
+| dentro del anterior | Dos gags sin sonido bajo la voz: comercial al que cuelgan (`0f687939-117f-4762-b43a-e0ecb1bffc21`) y comercial que espera y envejece (`a81f2b3a-6d52-41a9-b190-16829722af42`) | Escenas sueltas |
+| 47,5–58,3 s | Cierre sobre el último fotograma de la sala, desenfocado y oscurecido: «Si de cada reunión con tu agencia sales más confundido que antes…» → «…es hora de revisar tu sistema.» → logo de la web, «Captación, automatización, ventas y datos para escuelas de formación.» y botón «Solicita tu diagnóstico gratuito». Sin voz | `cine1.html`, `cine2.html`, `cine3.html` |
+
+**Cómo se rehace:** con los clips en la carpeta de trabajo (`toma2-hd.mp4`, `ext-hd.mp4`, `f1-hd.mp4`, `f2-hd.mp4`), componer `ext-mix-hd.mp4` (la prolongación con los gags como planos de apoyo, cortes en 13,3 / 15,1 / 16,8 / 19,6 s) y `cierre-cine.mp4`, y después `python3 ensamblar.py <carpeta> && python3 montar.py <carpeta> J`. `acto3.sh` es de una ronda descartada (ver abajo) y no forma parte de esta versión.
+
+**Lo que hizo que funcionara**
+
+- **Prolongar, no pegar.** Las escenas generadas por separado y encadenadas por el último fotograma cambiaban las voces y la forma de actuar, y Maikel lo notó («me has cambiado la voz a todos»). Con `mode: video_extension`, `extension_mode: forward` y la toma buena como `video_references`, la continuación conserva imagen y voces. Todo lo que ocurre en la sala después de «Yo subiría el presupuesto» es una sola generación.
+- **Ampliar, no regenerar.** Pasar los borradores a calidad final costaba 1.120 créditos (400 + 480 + 112 + 128). `upscale_video` (proveedor bytedance, preajuste `aigc`, 1080p, origen 480×854) deja la misma imagen más nítida por unos 0,2 créditos por segundo: 13,4 créditos todo el anuncio. No admite presupuesto previo; se probó antes con 4 segundos.
+- **Los gags como planos de apoyo.** Sin diálogo propio, bajo la voz de Maikel, cada uno sobre la frase que ilustra.
+- **«Comerciales» sale mal pronunciado** con este modelo (dos veces). Se sustituyó por «tu equipo comercial».
+- **El modelo puede incrustar subtítulos falsos** aunque el prompt los prohíba. Pasó en una toma; se tapa con un parche de la misma mesa.
+
+**Probado y descartado por Maikel**
+
+- Versión extendida con un gag por frase (dardos, comercial colapsado): demasiado larga y con muchos cortes.
+- Remate «Por cierto… este mes os subimos la cuota» (`fde598fc-6401-48ba-950f-8f0f57b71c32`) y escena final del comercial de las telarañas «¿Ya me puedo ir a casa?» (`f128b77f-2bf9-416a-9c66-904bb8ad7f8a`).
+- Frase hablada «En Qualivo automatizamos el seguimiento…» (`59a78986-2c04-48ef-9464-5a83f49c8039`): «queda horrible». Lo que hace Qualivo se dice solo en el texto del cierre.
+- Clonar la voz de Maikel y convertir la toma: no le convenció.
+- Cierres en pantalla crema y en pantalla negra: sustituidos por el cierre sobre la sala.
+
+**Pendiente:** no hay variante sin guantazo; se hará si Meta rechaza el anuncio o Maikel la pide.
