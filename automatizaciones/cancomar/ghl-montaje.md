@@ -20,7 +20,15 @@ parte C (Maikel, el embudo y los 7 workflows, 60-90 min) → parte D (prueba pun
 
 ---
 
-## Estado a 2-dic
+## Estado a 2-dic (tarde) · parte B hecha y comprobada por API
+
+- Subcuenta **CANCOMAR** `Arqlw2G9t7KhFTN2SV7W` (ES, Europe/Madrid), creada a mano por Maikel con su Private Integration. El token es de esa subcuenta: `GET /locations/{id}` → 200, nombre «CANCOMAR».
+- B3-B5 aplicados con el script: **14 valores** (los `PENDIENTE` siguen así; `aviso_email` provisional de pruebas, cargado solo en GHL), **19/19 campos** con su clave y tipo, y **23/23 etiquetas**. Al repetir el script, todo sale con ✓.
+- Embudo `CANCOMAR · Formación marítima` (`ZnE9VAi5B95eI8RH0DzV`): existe, y sus 8 etapas están en orden.
+- Contacto de demo **PRUEBA Qualivo** `KuKmJiKo3f8WcQGzjDKV` (etiqueta `prueba`, sin teléfono), con un trato `EMaiN4fpkKnyiNtrTelD` en «Petición nueva».
+- Workflows: bloques para Claude in Chrome en `chrome-workflows.md`. Todos se guardan en *Draft*.
+
+### Estado a 2-dic (mañana)
 
 - **Subcuenta CANCOMAR: no existe.** Lo he comprobado con la clave de agencia, solo con lectura: la agencia tiene 4 subcuentas, y ninguna es CANCOMAR.
 - **Crearla por API no se ha intentado.** En octubre, `POST /locations/` dio 403 porque hace falta Agency Pro. Además, crear algo en la agencia pide el OK expreso de Maikel. → **A1, a mano.**
