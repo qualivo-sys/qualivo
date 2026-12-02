@@ -32,8 +32,11 @@ Chrome informa de que los 7 están en *Draft*. Aún no está comprobado por API.
 - **W5:** un solo SMS. La tarea lleva descripción porque GHL la exige.
 - **W6:** «permitir etapa anterior» activado. Va **sin el PDF** del calendario: se añade cuando Inma lo pase.
 - **W7:** *Custom Date Reminder* sobre «Certificado caduca», 150 días antes, con coincidencia de año (avisa una sola
-  vez por fecha; al renovar, la fecha nueva vuelve a disparar). El trato usa *Create/Update Opportunity*, y GHL
-  avisa de que esa acción se va a retirar: hay que revisarla antes de la activación.
+  vez por fecha; al renovar, la fecha nueva vuelve a disparar). El trato usaba *Create/Update Opportunity*, que GHL
+  va a retirar. Chrome la cambia (pendiente de que la extensión vuelva a abrir app.qualivo.io) por **Find
+  Opportunity** (embudo `CANCOMAR · Formación marítima`) → **Found:** *Update Opportunity* → etapa «Renovación
+  (5 años)», **Status = Open**, permitir etapa anterior · **Not Found:** *Create Opportunity* → mismo embudo y etapa,
+  nombre `{{contact.name}} · Renovación`, Open.
 
 ---
 
