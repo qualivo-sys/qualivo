@@ -54,6 +54,8 @@ const GRUPOS = require('./_nuria-grupos.js');
 const EMBC = require('./_nuria-embudo-circulo.js');
 const EDIC = require('./_nuria-edicion.js');
 const PANEL = require('./_nuria-panel.js');
+const CAL = require('./_nuria-calidad.js');
+const cacheCal = {};   // calidad del lead por anuncio: { [n]: { t, datos } }, 3 h
 const cachePanel = {};   // secciones del panel: { [seccion|desde|hasta]: { t, datos } }, 30 min
 const RING = require('./_nuria-ringover.js');
 const cacheRing = new Map();   // llamadas de Ringover: 'desde|hasta' → { t, datos }, 15 min
@@ -501,6 +503,24 @@ module.exports = async function (req, res) {
       return res.status(200).json(cachePanel[k].datos);
     } catch (e) {
       return res.status(502).json({ error: 'No se han podido leer los datos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+  if (accion === 'calidad') {
+    // Calidad del lead por anuncio: registros → citas → llamadas → ventas de las últimas N ediciones con el directo hecho
+    try {
+      const n = Math.min(8, Math.max(1, parseInt((req.query && req.query.n) || '', 10) || 5));
+      const c = cacheCal[n];
+      if (!c || Date.now() - c.t > 3 * 3600000 || (String((req.query && req.query.fresco) || '') === '1' && Date.now() - c.t > 600000)) {
+        const hoy = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }));
+        const d = new Date(hoy); d.setDate(d.getDate() - ((d.getDay() - 3 + 7) % 7));   // último miércoles (o hoy)
+        const iso = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+        const directos = [];
+        for (let k = n - 1; k >= 0; k--) { const x = new Date(d); x.setDate(x.getDate() - 7 * k); directos.push(iso(x)); }
+        cacheCal[n] = { t: Date.now(), datos: await CAL.calidad(directos) };
+      }
+      return res.status(200).json(cacheCal[n].datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido calcular la calidad por anuncio: ' + String(e.message || e).slice(0, 80) });
     }
   }
   if (accion === 'ediciones') {
