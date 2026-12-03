@@ -15,12 +15,12 @@ let cacheCampos = null, cachePipeline = null;
 function configurada() { return !!(process.env.CANCOMAR_GHL_API_KEY && process.env.CANCOMAR_GHL_LOCATION_ID); }
 const loc = function () { return encodeURIComponent(process.env.CANCOMAR_GHL_LOCATION_ID); };
 
-async function get(ruta) {
+async function get(ruta, version) {
   for (let intento = 0; ; intento++) {
     const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 12000);
     let r;
     try {
-      r = await fetch(GHL + ruta, { method: 'GET', signal: ctl.signal, headers: { Authorization: 'Bearer ' + process.env.CANCOMAR_GHL_API_KEY, Version: VERSION, Accept: 'application/json' } });
+      r = await fetch(GHL + ruta, { method: 'GET', signal: ctl.signal, headers: { Authorization: 'Bearer ' + process.env.CANCOMAR_GHL_API_KEY, Version: version || VERSION, Accept: 'application/json' } });
     } finally { clearTimeout(t); }
     if (r.status === 429 && intento < 3) { await new Promise(function (ok) { setTimeout(ok, 1200 * (intento + 1)); }); continue; }
     const txt = await r.text();
@@ -100,16 +100,78 @@ async function leerTablero() {
     const cid = o.contactId || (o.contact && o.contact.id), c = fichas[cid] || {};
     const x = datosDe(c), e = etapaDe[o.pipelineStageId] || { i: 0, n: 'Petición nueva' };
     return {
-      id: o.id, n: corto(c.firstName || (o.contact && o.contact.name) || o.name, c.lastName), etapa: e.i, etapaNombre: e.n,
+      id: o.id, contacto: cid || null, n: corto(c.firstName || (o.contact && o.contact.name) || o.name, c.lastName), etapa: e.i, etapaNombre: e.n,
       estado: o.status || 'open', prueba: x.prueba, etiquetas: x.tags, campos: x.v,
       creado: Date.parse(o.createdAt || c.dateAdded) || null, cambio: Date.parse(o.lastStageChangeAt || o.updatedAt) || null
     };
   });
   const sinEmbudo = sueltos.map(function (c) {
     const x = datosDe(c);
-    return { id: c.id, n: corto(c.firstName || c.contactName, c.lastName), etapa: -1, etapaNombre: 'Aún sin oportunidad en el embudo', estado: 'open', prueba: x.prueba, etiquetas: x.tags, campos: x.v, creado: Date.parse(c.dateAdded) || null, cambio: null };
+    return { id: c.id, contacto: c.id, n: corto(c.firstName || c.contactName, c.lastName), etapa: -1, etapaNombre: 'Aún sin oportunidad en el embudo', estado: 'open', prueba: x.prueba, etiquetas: x.tags, campos: x.v, creado: Date.parse(c.dateAdded) || null, cambio: null };
   });
   return { generado: Date.now(), fuente: 'ghl', embudo: p.nombre, etapas: p.stages.map(function (s) { return s.name; }), contactos: contactos.concat(sinEmbudo) };
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero };
+// ── Conversaciones (solo lectura) ──────────────────────────────────────────────
+// Necesita los permisos conversations.readonly y conversations/message.readonly en la integración privada.
+const CANAL = { TYPE_WHATSAPP: 'WhatsApp', TYPE_SMS: 'SMS', TYPE_EMAIL: 'Email', TYPE_CALL: 'Llamada', TYPE_PHONE: 'Mensajes', TYPE_FACEBOOK: 'Facebook', TYPE_INSTAGRAM: 'Instagram', TYPE_WEBCHAT: 'Chat web', TYPE_LIVE_CHAT: 'Chat web', TYPE_GMB: 'Google', TYPE_REVIEW: 'Reseña' };
+function canal(t) {
+  t = String(t || '');
+  if (CANAL[t]) return CANAL[t];
+  if (/WHATSAPP/.test(t)) return 'WhatsApp';
+  if (/EMAIL/.test(t)) return 'Email';
+  if (/SMS/.test(t)) return 'SMS';
+  if (/CALL|PHONE|VOICEMAIL/.test(t)) return 'Llamada';
+  if (/ACTIVITY|NO_SHOW|CUSTOM/.test(t)) return '';
+  return t.replace(/^TYPE_/, '').toLowerCase();
+}
+// Quita teléfonos y emails de cualquier texto que vaya a la lista (vista previa del último mensaje)
+function sinDatos(s) {
+  return String(s || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\+?\d[\d\s().-]{7,}\d/g, '[teléfono]');
+}
+function textoPlano(s) {
+  return String(s || '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<br\s*\/?>|<\/p>|<\/div>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+async function leerConversaciones() {
+  const d = await get('/conversations/search?locationId=' + loc() + '&limit=100&sort=desc&sortBy=last_message_date', '2021-04-15');
+  return (d.conversations || []).map(function (c) {
+    const tipo = canal(c.lastMessageType) || canal(c.type) || '';
+    const tags = (c.tags || []).map(String);
+    return {
+      id: c.id, contacto: c.contactId || null, n: corto(c.contactName || c.fullName || ''), canal: tipo,
+      ultimo: sinDatos(textoPlano(c.lastMessageBody || '')).slice(0, 140), direccion: c.lastMessageDirection || '',
+      cuando: Number(c.lastMessageDate) || Date.parse(c.lastMessageDate) || Number(c.dateUpdated) || null,
+      noLeidos: Number(c.unreadCount) || 0, prueba: tags.some(function (t) { return /^prueba$/i.test(t); }) || /prueba qualivo/i.test(String(c.contactName || c.fullName || ''))
+    };
+  }).sort(function (a, b) { return (b.cuando || 0) - (a.cuando || 0); });
+}
+
+function quien(m) {
+  if (m.direction !== 'outbound') return null;
+  const src = String(m.source || '').toLowerCase();
+  if (/workflow|campaign|bulk|trigger/.test(src)) return 'Workflow';
+  if (/\bai\b|bot|assistant|conversation_ai|agent/.test(src) || (m.meta && (m.meta.ai || m.meta.isAi))) return 'Asistente';
+  if (m.userId) return 'Persona del equipo';
+  if (src === 'api') return 'Asistente / integración';
+  if (src === 'app') return 'Persona del equipo';
+  return src ? src : null;
+}
+
+async function leerMensajes(id) {
+  if (!/^[A-Za-z0-9]{8,40}$/.test(String(id || ''))) throw new Error('Conversación no válida');
+  const d = await get('/conversations/' + id + '/messages?limit=100', '2021-04-15');
+  const ms = (d.messages && d.messages.messages) || d.messages || [];
+  return (Array.isArray(ms) ? ms : []).map(function (m) {
+    const tipo = String(m.messageType || '');
+    const actividad = /ACTIVITY|NO_SHOW/.test(tipo) || m.type === 28 || m.type === 25;
+    // Solo se mandan estos campos: nunca from/to/phone/email ni los adjuntos con datos de contacto
+    return {
+      id: m.id, cuando: Date.parse(m.dateAdded) || null, dir: actividad ? 'sistema' : (m.direction === 'outbound' ? 'sale' : 'entra'),
+      canal: canal(tipo), texto: textoPlano(m.body || (m.meta && m.meta.email && m.meta.email.subject) || '').slice(0, 4000),
+      quien: actividad ? null : quien(m), estado: m.status || '', adjuntos: (m.attachments || []).length
+    };
+  }).sort(function (a, b) { return (a.cuando || 0) - (b.cuando || 0); });
+}
+
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes };
