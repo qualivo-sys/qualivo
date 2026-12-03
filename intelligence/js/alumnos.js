@@ -8,6 +8,8 @@
   const esc = function (s) { return QV.esc(s); };
   const ico = QV.ico;
   const SECTOR = 'cancomar';
+  // También la cuenta privada con datos reales (?cuenta=cancomar → sector cancomarReal, js/real-cancomar.js)
+  const esCancomar = function (id) { return id === SECTOR || id === 'cancomarReal'; };
 
   const CSS = '.al-kpis{margin-bottom:14px}' +
     '.al-top{margin-bottom:18px}' +
@@ -171,8 +173,45 @@
       '</div>';
   }
 
+  // Modo real: solo lo que hay en el CRM. Grupos, fichas, documentación y pagos aún no tienen datos: no se inventan.
+  function vistaReal() {
+    const cs = contactos(), im = etapaIdx('matricula');
+    const plz = plazasReservadas(), ren = renovaciones();
+    const mat = cs.filter(function (c) { return c.etapa === im; });
+    const esp = cs.filter(function (c) { return c.s && c.s.espera && !c.fin; });
+    const porCurso = {};
+    mat.forEach(function (c) { (porCurso[c.prod] = porCurso[c.prod] || []).push(c); });
+    const fila = function (c, pill) {
+      return '<div class="al-plaza"><span class="al-link" data-abrir="' + c.id + '">' + QV.avatar(c) + '<span><b>' + esc(c.n) + '</b><span class="gris">' + esc(c.prod) + (c.s && c.s.convocatoria ? ' · ' + esc(c.s.convocatoria) : '') + '</span></span></span>' + (pill || '') + '</div>';
+    };
+    const vacio = function (t) { return '<p class="gris" style="margin-top:8px">' + t + '</p>'; };
+    const cab = QV.cabecera('Alumnos', '¿Quién tiene plaza, quién está matriculado y a quién le toca renovar?', 'Lo que hay hoy en vuestro CRM. Grupos, fichas, documentación oficial y pagos aparecerán aquí cuando se conecten.');
+    const kp = '<div class="kpis al-kpis">' +
+      kpi('Matriculados y pagados', mat.length, 'en el CRM') +
+      kpi('Plazas por matricular', plz.length, 'reservadas en el CRM', plz.length ? 'mal' : 'bien') +
+      kpi('En lista de espera', esp.length, 'esperando fecha') +
+      kpi('Renovaciones a 5 años', ren.length, 'en el CRM') +
+      kpi('Pagos pendientes', '—', 'Aún sin datos: llegarán de la facturación') +
+      '</div>';
+    const listaP = '<div class="tarjeta"><h3>' + ico('persona') + 'Plazas reservadas · pasar a matrícula<span class="sub">del CRM</span></h3>' +
+      (plz.length ? '<div class="al-plazas">' + plz.map(function (c) { return fila(c, '<span class="pill t-amber">Plaza reservada</span>'); }).join('') + '</div>' : vacio('Ahora mismo no hay plazas reservadas pendientes de matrícula.')) + '</div>';
+    const listaE = '<div class="tarjeta"><h3>' + ico('calendario') + 'Lista de espera<span class="sub">del CRM</span></h3>' +
+      (esp.length ? '<div class="al-plazas">' + esp.map(function (c) { return fila(c, '<span class="pill t-gris">En espera</span>'); }).join('') + '</div>' : vacio('Nadie en lista de espera todavía.')) + '</div>';
+    const grupos = '<div class="al-seccion"><h2 class="al-h2">' + ico('calendario') + 'Matriculados por curso</h2></div>' +
+      (Object.keys(porCurso).length ? '<div class="al-grupos">' + Object.keys(porCurso).map(function (k) {
+        return '<div class="tarjeta al-grupo" style="cursor:default"><b class="al-gtit">' + esc(k) + '</b><span class="al-fila"><span>Matriculados</span><b>' + porCurso[k].length + '</b></span>' +
+          '<div class="al-plazas">' + porCurso[k].map(function (c) { return fila(c); }).join('') + '</div></div>';
+      }).join('') + '</div>' : '<div class="tarjeta">' + vacio('Aún no hay matriculados en el CRM. En cuanto alguien pase a «Matriculado y pagado», aparecerá aquí agrupado por curso.') + '</div>') +
+      '<div class="tarjeta" style="margin-top:12px"><h3>' + ico('formacion') + 'Grupos, sesiones y documentación oficial</h3>' + vacio('Aún sin datos: aparecerán cuando se conecte el calendario de convocatorias (aulas, docentes, comunicaciones a Capitanía y Marina Mercante, fichas firmadas).') + '</div>';
+    const pagos = '<div class="tarjeta"><h3>' + ico('euro') + 'Pagos de los alumnos</h3>' + vacio('Aún sin datos: aparecerán cuando se conecte el programa de facturación.') + '</div>';
+    const renov = '<div class="tarjeta"><h3>' + ico('ciclo') + 'Certificados y renovaciones<span class="sub">a 5 años</span></h3>' +
+      (ren.length ? '<div class="al-plazas">' + ren.map(function (c) { return fila(c, '<span class="pill t-lila">Renovación</span>'); }).join('') + '</div>' : vacio('Nadie en «Renovación (5 años)» todavía.')) + '</div>';
+    return cab + kp + '<div class="rejilla r-2 al-top">' + listaP + listaE + '</div>' + grupos + '<div class="rejilla r-2 al-bottom" style="margin-top:12px">' + pagos + renov + '</div>';
+  }
+
   function vista() {
     const est = QV.estado;
+    if (est.cfg && est.cfg.real) return vistaReal();
     reiniciarSiCambia(est);
     const plz = plazasReservadas(), ren = renovaciones();
     const enCurso = GRUPOS.filter(function (g) { return g.ini <= 0 && g.fin >= 0; });
@@ -256,7 +295,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    if (!QV.estado || QV.estado.sectorId !== SECTOR) return;
+    if (!QV.estado || !esCancomar(QV.estado.sectorId)) return;
     const t = e.target.closest && e.target.closest('[data-al-grupo],[data-al-matricular],[data-al-hecha],[data-al-firmar],[data-al-cobrar],[data-al-pdf],[data-al-doc]');
     if (!t) return;
     e.preventDefault();
@@ -282,7 +321,7 @@
   const prev = QV.navExtra;
   QV.navExtra = function (estado) {
     const l = prev ? prev(estado) : [];
-    if (estado.sectorId === SECTOR) l.push({ id: 'alumnos', txt: 'Alumnos', ico: 'formacion', tras: 'conversaciones' });
+    if (esCancomar(estado.sectorId)) l.push({ id: 'alumnos', txt: 'Alumnos', ico: 'formacion', tras: 'conversaciones' });
     return l;
   };
   QV.VISTA_FN.alumnos = vista;

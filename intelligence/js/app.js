@@ -451,7 +451,7 @@
   }
   // Modo real: generar mensaje, agente de WhatsApp y llamada de Raquel (real.js hace el resto)
   function accionesRealHtml(c) {
-    if (estado.cfg.cuenta) return ''; // cuentas de clientes: solo lectura
+    if (estado.cfg.cuenta) return estado.cfg.prontoResponder ? '<p class="gris" style="font-size:13px;padding:4px 0">Pronto podréis responder desde aquí.</p>' : ''; // cuentas de clientes: solo lectura
     if (estado.cfg.sinAgentes) return '<div data-bloque-real><div class="accion-real-caja"><div class="responder"><textarea class="ar-texto" rows="3" placeholder="Escribe tu respuesta a ' + esc(c.n.split(' ')[0]) + '…"></textarea><div class="pie acciones-real"><button class="btn btn-mini btn-primario" type="button" data-real="enviar" data-id="' + c.id + '">' + ico('whatsapp') + 'Enviar por WhatsApp</button><button class="btn btn-mini" type="button" data-real="enviar-correo" data-id="' + c.id + '">' + ico('correo') + 'Enviar por correo</button></div></div></div></div>';
     return '<div data-bloque-real><div class="pie acciones-real"><button class="btn btn-mini" type="button" data-real="redactar" data-id="' + c.id + '">' + ico('rayo') + 'Generar mensaje</button>' +
       (estado.sinTecno ? '' : '<button class="btn btn-mini" type="button" data-real="agente" data-id="' + c.id + '">' + ico('whatsapp') + 'Activar agente de WhatsApp</button>') +

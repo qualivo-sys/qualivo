@@ -174,4 +174,22 @@ async function leerMensajes(id) {
   }).sort(function (a, b) { return (a.cuando || 0) - (b.cuando || 0); });
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes };
+// Tablero con los mensajes de cada interesado (para la ficha y el apartado Conversaciones de la app)
+async function leerTableroCompleto() {
+  const t = await leerTablero();
+  let convs = [];
+  try { convs = await leerConversaciones(); } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
+  const porContacto = {};
+  convs.forEach(function (c) { if (c.contacto && !porContacto[c.contacto]) porContacto[c.contacto] = c; });
+  const objetivo = t.contactos.filter(function (c) { return c.contacto && porContacto[c.contacto]; }).slice(0, 60);
+  for (let i = 0; i < objetivo.length; i += 5) {
+    await Promise.all(objetivo.slice(i, i + 5).map(function (c) {
+      const cv = porContacto[c.contacto];
+      c.conversacion = cv.id; c.noLeidos = cv.noLeidos;
+      return leerMensajes(cv.id).then(function (ms) { c.mensajes = ms; }).catch(function () { c.mensajes = []; });
+    }));
+  }
+  return t;
+}
+
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes };

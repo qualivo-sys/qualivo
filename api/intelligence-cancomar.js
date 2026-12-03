@@ -19,7 +19,7 @@ let cache = null, cacheConv = null;
 const cacheMsg = {};
 
 async function tablero(fresco) {
-  if (!cache || fresco || Date.now() - cache.t > CACHE_MS) cache = { t: Date.now(), d: await G.leerTablero() };
+  if (!cache || fresco || Date.now() - cache.t > CACHE_MS) cache = { t: Date.now(), d: await G.leerTableroCompleto() };
   return cache.d;
 }
 async function conversaciones(fresco) {
