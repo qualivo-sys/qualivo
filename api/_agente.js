@@ -548,6 +548,13 @@ async function atender(contactId, opciones) {
     if (A.tiene(c, 'demo') && !A.tiene(c, 'paid')) return atenderDemo(c, opciones, hecho);
     if (!A.tiene(c, 'paid') && !A.tiene(c, 'agente-auto')) return Object.assign(hecho, { accion: 'callar', motivo: 'sin etiqueta paid' });
     if (A.tiene(c, 'act-baja')) return Object.assign(hecho, { accion: 'callar', motivo: 'baja' });
+    // 3-dic-2026 (Maikel): «las respuestas positivas deben generar un aviso inmediato». Los contactos de la
+    // recuperación de oportunidades casi siempre están en manual (wa-humano/modo-manual), donde el agente se
+    // calla sin avisar. Su primera respuesta tras el mensaje de recuperación avisa al móvil al momento.
+    if (A.tiene(c, 'recuperacion') && !A.tiene(c, 'recuperacion-respondio') && !opciones.simular) {
+      await A.etiquetar(c.id, ['recuperacion-respondio']).catch(function () {});
+      await avisar(c, 'RECUPERACIÓN · ha contestado al mensaje de recuperación: contéstale tú', '');
+    }
     if (A.tiene(c, 'wa-humano') && !A.tiene(c, 'agente-auto')) return Object.assign(hecho, { accion: 'callar', motivo: 'lo lleva Maikel' });
     if (A.tiene(c, 'modo-manual')) return Object.assign(hecho, { accion: 'callar', motivo: 'modo manual: lo lleva Maikel' });
     if (A.tiene(c, 'wa-agente-off')) return Object.assign(hecho, { accion: 'callar', motivo: 'agente apagado en este contacto' });
