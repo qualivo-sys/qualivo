@@ -13,6 +13,9 @@ SEG = [
  ('ext-mix-hd.mp4', 0, 29.95, [(3.78, 5.6, '¡Pero qué presupuesto ni qué presupuesto!'), (5.65, 8.7, '¡Si no sabes ni qué anuncios están generando matrículas!'), (9.34, 11.3, 'Mira, conseguir contactos está muy bien.'), (11.5, 13.66, 'Pero ¿de qué te sirve si luego no te responden,'), (13.72, 14.9, 'no te cogen el teléfono'), (14.95, 16.3, 'o ni siquiera se presentan a las reuniones?'), (16.78, 19.5, 'Al final, tienes a tu equipo comercial perdiendo el tiempo'), (19.6, 21.7, 'y tú no sabes si la publicidad está funcionando realmente.'), (25.56, 28.1, 'Bueno... yo tengo otra reunión.')], None),
  # Cierre sobre la propia sala: último fotograma desenfocado y oscurecido con las dos frases y, al final, logo, línea de servicio y botón (cierre-cine.mp4; ver README)
  ('cierre-cine.mp4', 0, 10.75, [], None)]
+# VARIANTE=C (variable de entorno): versión corta. Sketch entero, guantazo y frase de Maikel, y de ahí al cierre (cierre-cine-c.mp4, hecho con cierre.sh sobre ext-hd.mp4 en el segundo 8,95)
+if os.environ.get('VARIANTE') == 'C':
+    SEG = [SEG[0], ('ext-hd.mp4', 0, 8.95, [(3.78, 5.6, '¡Pero qué presupuesto ni qué presupuesto!'), (5.65, 8.7, '¡Si no sabes ni qué anuncios están generando matrículas!')], None), ('cierre-cine-c.mp4', 0, 10.75, [], None)]
 P = 'fps=24,scale=1080:1920:flags=lanczos,setsar=1'; AF = 'aformat=sample_rates=44100:channel_layouts=stereo'
 ins = []; fc = []; lab = ''; t = 0; subs = []
 for i, (f, a, b, ss, z) in enumerate(SEG):

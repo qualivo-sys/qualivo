@@ -1,0 +1,6 @@
+#!/bin/bash
+# QCR-015 · cierre sobre la propia sala: congela un fotograma, lo desenfoca y oscurece, y pone encima las dos frases y el logo.
+#   bash cierre.sh <carpeta de trabajo> <clip de origen> <segundo del fotograma> <salida.mp4>
+set -e; A="$(cd "$(dirname "$0")" && pwd)"; cd "$1"
+ffmpeg -v error -y -ss "$3" -i "$2" -frames:v 1 -vf "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920" fondo-cine.png
+ffmpeg -v error -y -loop 1 -t 10.8 -i fondo-cine.png -loop 1 -t 10.8 -i "$A/cine1.png" -loop 1 -t 10.8 -i "$A/cine2.png" -loop 1 -t 10.8 -i "$A/cine3.png" -f lavfi -t 10.8 -i anullsrc=r=44100:cl=stereo -filter_complex "[0:v]fps=24,format=yuv420p,split[s][t];[t]gblur=sigma=22,eq=brightness=-0.22:saturation=0.8[bl];[s][bl]xfade=transition=fade:duration=0.5:offset=0[bg];[1:v]format=rgba,fade=t=in:st=0.3:d=0.3:alpha=1,fade=t=out:st=3.7:d=0.25:alpha=1[a];[2:v]format=rgba,fade=t=in:st=3.95:d=0.25:alpha=1,fade=t=out:st=6.55:d=0.25:alpha=1[b];[3:v]format=rgba,fade=t=in:st=6.8:d=0.3:alpha=1[c];[bg][a]overlay=enable='between(t,0.3,3.95)'[x];[x][b]overlay=enable='between(t,3.95,6.8)'[y];[y][c]overlay=enable='gte(t,6.8)',format=yuv420p[v]" -map "[v]" -map 4:a -t 10.8 -c:v libx264 -crf 12 -c:a aac "$4"

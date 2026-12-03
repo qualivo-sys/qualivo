@@ -70,11 +70,14 @@ TOMAS = {
 if V == 'J': _j = json.load(open(f'{W}/toma9.json')); TOMAS['J']['fin'] = _j['fin']; TOMAS['J']['s'] = [tuple(x) for x in _j['s']]
 T = TOMAS[V]; FIN = T['fin']; ZOOM = 1.22; CIERRE = 0.3
 def f(t): return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
+VAR = os.environ.get('VARIANTE', '')   # '' = versión aprobada · B = gancho escrito grande · C = corta (ver ensamblar.py)
+ROT = (f"Dialogue: 1,{f(0.0)},{f(3.2)},G,{{\\fad(0,200)}}TU REUNIÓN MENSUAL\\NCON LA AGENCIA\n" if VAR else f"Dialogue: 1,{f(0.0)},{f(6.0)},R,{{\\fad(0,250)}}REUNIÓN MENSUAL CON LA AGENCIA\n")
 ass = ("[Script Info]\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"
   "Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\n"
   "Style: S,Montserrat ExtraBold,70,&H00E6EEF2,&H000B0A0A,&H000B0A0A,1,3,14,0,2,80,80,360\n"
-  "Style: R,Montserrat ExtraBold,46,&H000B0A0A,&H00E6EEF2,&H00E6EEF2,1,3,14,0,7,80,80,330\n\n[Events]\nFormat: Layer,Start,End,Style,Text\n"
-  f"Dialogue: 1,{f(0.0)},{f(6.0)},R,{{\\fad(0,250)}}REUNIÓN MENSUAL CON LA AGENCIA\n"
+  "Style: R,Montserrat ExtraBold,46,&H000B0A0A,&H00E6EEF2,&H00E6EEF2,1,3,14,0,7,80,80,330\n"
+  "Style: G,Anton,116,&H000B0A0A,&H00E6EEF2,&H00E6EEF2,0,3,22,0,8,60,60,340\n\n[Events]\nFormat: Layer,Start,End,Style,Text\n"
+  + ROT
   + ''.join(f"Dialogue: 0,{f(a)},{f(b)},S,{t}\n" for a, b, t in T['s']))
 open(f'{W}/sub{V}.ass', 'w').write(ass)
 # Vídeo: tramos normales y tramos con acercamiento (recorte centrado en la cara que habla)
@@ -92,6 +95,6 @@ ws = json.load(open(f'{A}/voz/cierre.json')); fv = [w['e'] for w in ws if w['w']
 fc.append(f"[0:a]atrim=0:{FIN},aformat=sample_rates=44100:channel_layouts=stereo,loudnorm=I=-15:TP=-2,apad=whole_dur={FIN},atrim=0:{FIN}[x]")
 fc.append(f"[2:a]atrim=0:{fv:.2f},aformat=sample_rates=44100:channel_layouts=stereo,loudnorm=I=-15:TP=-2,afade=t=out:st={fv-.08:.2f}:d=0.08,adelay=350|350,apad=whole_dur={CIERRE},atrim=0:{CIERRE},volume=0[y];[x][y]concat=n=2:v=0:a=1[au]")
 for nom, extra in (('916', ''), ('45', ',crop=1080:1350:0:285')):
-    sal = f'{W}/la-reunion-del-mes-{V}-{nom}.mp4'; g = ';'.join(fc) + (f';[v]null{extra}[vo]' if extra else ';[v]null[vo]')
+    sal = f'{W}/la-reunion-del-mes-{V}{VAR}-{nom}.mp4'; g = ';'.join(fc) + (f';[v]null{extra}[vo]' if extra else ';[v]null[vo]')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f"{W}/{T['f']}", '-loop', '1', '-t', str(CIERRE), '-i', f'{A}/negro.png', '-i', f'{A}/voz/cierre.mp3', '-filter_complex', g,
         '-map', '[vo]', '-map', '[au]', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', sal], check=True); print('ok', sal)
