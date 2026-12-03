@@ -105,3 +105,79 @@ Después de la prueba compruebo que el contacto de prueba entró en el pipeline 
 
 - **Contactos con origen «Registro Taller ADS - Semana Sueño».** Vienen de la página de WordPress `nuriaroure.com/registro-el-circulo-c/`, que usa el formulario antiguo. La usan los anuncios «Ad 17 … ESCALADO» y «Ad 33 … ESCALADO» de la campaña TT. Esas personas **sí reciben la etiqueta de la edición** (20 de 20 en la del 9-dic), así que no se pierde ningún registro: solo cambia el nombre del origen. Si queréis unificarlo, se cambia el formulario de esa página por «REGISTRO ADS - EL CÍRCULO»; lo puedo hacer yo en WordPress cuando me digas.
 - **Ofertas 5 y 6 del Black Friday:** la oferta ya acabó.
+
+---
+
+## 7 · Esta semana · Revisar automatizaciones antiguas (SOLO LECTURA, no apagar nada)
+
+Kliking tiene 101 automatizaciones publicadas. Estas parecen de lanzamientos o pruebas antiguas y pueden mandar mensajes con información vieja:
+
+```
+Estás en Kliking, en Automatización › Workflows. NO desactives, borres ni edites nada: solo mira y anota.
+Para cada workflow de esta lista, ábrelo y dime en una tabla: nombre, disparador (trigger), si en los últimos 30 días ha inscrito a alguien (pestaña «Enrollment history» / «Historial de ejecución»: número y fecha de la última) y si algún email o WhatsApp de dentro tiene fechas, precios o enlaces de antes de noviembre de 2026.
+
+Lista:
+- Webinar 3 claves
+- Recordatorios - Tres claves
+- 9_te_llamamos_nr_tres_trampas
+- WA · W1 bienvenida, WA · W2 24 h, WA · W3 2 h, WA · W4 en directo, WA · W5 replay, WA · W6 pide llamada, WA · W7 últimas horas, WA · W8 cita confirmada
+- W3. Secuencia mails
+- W4. Secuencia API 1-1
+- VIP Black Friday · etiqueta.
+- LEADS MARZO > OPORTUNIDAD
+- Gestion de Agendas Calendly
+- 2.5. SIA - CONVERSANDO CON SIA y 2.6. SIA - AGENDA CITA
+- Mensaje Recibido Test
+- Onboarding Programa MR (Método Roure)
+- 🔴 BONUS PFD y 🔴 Onboarding Programa PFD (editados el 17-nov y el 1-dic: dime qué hacen)
+
+Al final, marca cuáles crees que ya no se usan y cuáles mandan información antigua. Maikel decide luego qué se apaga.
+```
+
+---
+
+## 8 · Esta semana · Saber quién ve cada clase (el código ya está puesto en las páginas)
+
+Las páginas de las clases 1, 2 y 3 ya llevan el código de seguimiento (instalado el 2-dic). Solo cuenta si el enlace del email lleva el identificador de la persona.
+
+```
+Estás en Kliking. Abre el workflow «W1. Registro Evento y MET (Evergreen - Correo)».
+En cada email que lleve un enlace a una clase (https://nuriaroure.com/clase-1_v2, clase-2_v2 o clase-3_v2, con o sin barra final), añade al final del enlace: ?a={{contact.id}}
+Ejemplo: https://nuriaroure.com/clase-1_v2/?a={{contact.id}}
+Si encuentras enlaces a clase-1_v1 o clase-2_v1, dímelo sin cambiarlos (puede que sean de otra versión).
+No cambies ningún texto. Guarda y publica el workflow. Dime cuántos enlaces has cambiado y en qué emails.
+```
+
+El lunes siguiente compruebo en Kliking las etiquetas «clase 1 · empieza · FECHA».
+
+---
+
+## 9 · Para la edición del 16-dic, solo con el OK de Nuria · Nueva estructura de Meta (dejar en PAUSA)
+
+Según el informe de calidad del lead: más presupuesto a los vídeos de El Círculo (Ads 17 y 27), que traen el doble de citas, y menos al Ad 2 de Ganadores CBO.
+
+```
+Estás en el Administrador de anuncios de Meta, cuenta de Nuria Roure. NO publiques ni actives nada: todo se queda en pausa o en borrador.
+1. Duplica la campaña «⭕️ MSC [L][TF] EL CÍRCULO 27/11/26 - ABO» y llámala «⭕️ MSC [L][TF] EL CÍRCULO 11/12/26 - ABO CALIDAD».
+2. En la copia, deja solo los conjuntos [B] MECÁNICA y [C] AUTORIDAD, y dentro de cada uno solo los anuncios Ad 17, Ad 25 y Ad 27.
+3. Presupuesto de cada conjunto: el mismo que tienen hoy. No lo cambies.
+4. Comprueba que la URL de destino es https://nr.nuriaroure.com/regitro-el-circulo-l/ con los mismos parámetros UTM.
+5. Deja la campaña EN PAUSA. Haz una captura del resumen y dime qué has creado.
+```
+
+Maikel decide con Nuria cuánto presupuesto pasar del Ad 2 a esta campaña y cuándo activarla.
+
+---
+
+## 10 · Para la edición del 9 o del 16-dic, solo con el OK de Nuria · Anuncios de apoyo (dejar en PAUSA)
+
+```
+Estás en el Administrador de anuncios de Meta, cuenta de Nuria Roure. NO publiques nada.
+1. Ve a Públicos y crea un público personalizado de sitio web (píxel) «Registradas El Círculo 14 días»: personas que visitaron una URL que contiene «gracias-por-tu-registro-al-circulo» en los últimos 14 días.
+2. Mira si la página https://nr.nuriaroure.com/el-circulo-grupo-vip tiene el píxel (en «Orígenes de datos» › píxel › actividad por URL). Si lo tiene, crea otro público «Pulsan grupo El Círculo 14 días» con las visitas a una URL que contiene «el-circulo-grupo-vip».
+3. Crea una campaña nueva «⭕️ MSC [APOYO] El Círculo · grupo y directo» con objetivo Tráfico, presupuesto de 10 € al día, EN PAUSA, con dos conjuntos:
+   a) «Registradas sin grupo»: público «Registradas El Círculo 14 días», excluyendo «Pulsan grupo El Círculo 14 días» (si existe). Destino: https://nr.nuriaroure.com/el-circulo-grupo-vip
+   b) «Aviso del directo»: público «Registradas El Círculo 14 días». Programación: solo martes y miércoles hasta las 19:00. Destino: https://nr.nuriaroure.com/el-circulo-grupo-vip
+4. Usa como creatividad un vídeo corto de Nuria que ya esté en la cuenta (por ejemplo, el del Ad 17) con este texto: «Ya tienes tu plaza en El Círculo. Todo pasa en el grupo de WhatsApp: entra para no perderte el directo del miércoles a las 19:00.»
+5. Déjalo todo EN PAUSA y dime qué has creado.
+```

@@ -13,6 +13,7 @@
 const N = require('./_nuria-semana.js');
 const CLASES = require('./_nuria-clases.js');
 const GRUPOS = require('./_nuria-grupos.js');
+const VIMEO = require('./_nuria-vimeo.js');
 const NBSP = '\u00a0';
 const LOC = function () { return process.env.NURIA_GHL_LOCATION_ID; };
 
@@ -68,6 +69,7 @@ async function ediciones(directos, diasVenta) {
   const hoy = N.diaMadrid(new Date());
   const ini = N.sumaDias(directos[0], -12), fin = N.sumaDias(directos[directos.length - 1], diasVenta);
   const finReal = fin < hoy ? fin : hoy;
+  const rep = await VIMEO.replays().catch(function () { return null; });
   const [meta, ventas, grupos, todas] = await Promise.all([
     metaDiario(ini, finReal).catch(function () { return null; }),
     N.ventasHoja(ini).catch(function () { return null; }),
@@ -98,6 +100,8 @@ async function ediciones(directos, diasVenta) {
       const vv = await CLASES.porVideo(N.sumaDias(d, -3), N.sumaDias(d, 3));
       if (vv) { vistas = {}; vv.forEach(function (x) { const k = claseDe(x.titulo); if (k) vistas[k] = (vistas[k] || 0) + x.vistas; }); }
     } catch (e) { vistas = null; }
+    // Replay del directo en Vimeo (clase 3): reproducciones del vídeo con la fecha del directo en el título
+    if (rep && rep.replays && rep.replays[d] != null) { vistas = vistas || {}; vistas.replay = rep.replays[d]; }
     let agenda = null;
     if (todas) {
       // Como las cuenta Nuria: por el día en que se agenda la cita (no el de la llamada), dentro de la ventana de venta.
@@ -132,7 +136,7 @@ async function ediciones(directos, diasVenta) {
       ventas: vs ? { compras: new Set(vs.map(function (x) { return x.email; })).size, facturacion: vs.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: vs.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) } : null
     });
   });
-  return { generado: Date.now(), hoy: hoy, diasVenta: diasVenta, ediciones: res };
+  return { generado: Date.now(), hoy: hoy, diasVenta: diasVenta, vimeo: rep ? { fuente: rep.fuente, fecha: rep.fecha } : null, ediciones: res };
 }
 
 module.exports = { ediciones: ediciones };

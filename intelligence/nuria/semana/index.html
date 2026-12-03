@@ -226,7 +226,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       inv: gi, gasto: m.gasto, imp: m.impresiones, clics: m.clics, landing: m.landing, regMeta: m.registros,
       reg: e.registros.total, ads: e.registros.ads, org: e.registros.org,
       entran: e.grupo ? e.grupo.entran : null, salen: e.grupo ? e.grupo.salen : null, siguen: e.grupo ? e.grupo.siguen : null,
-      c1: e.vistas ? e.vistas.clase1 : null, c2: e.vistas ? e.vistas.clase2 : null,
+      c1: e.vistas ? e.vistas.clase1 : null, c2: e.vistas ? e.vistas.clase2 : null, c3: e.vistas && e.vistas.replay != null ? e.vistas.replay : null,
       zoom: e.directoAsistencia.clicZoom || null, checkin: e.directoAsistencia.checkin || null,
       agendadas: a.agendadas, hechas: a.hechas, noShow: a.noShow, canceladas: a.canceladas, pendientes: a.pendientes,
       compras: v.compras, fact: v.facturacion,
@@ -239,7 +239,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     return c;
   }
   function sumaCalc(L) {
-    var o = {}, ks = ['inv', 'gasto', 'imp', 'clics', 'landing', 'regMeta', 'reg', 'ads', 'org', 'entran', 'salen', 'c1', 'c2', 'agendadas', 'hechas', 'noShow', 'canceladas', 'pendientes', 'compras', 'fact', 'vLanz', 'fLanz', 'vCirc', 'vDown'];
+    var o = {}, ks = ['inv', 'gasto', 'imp', 'clics', 'landing', 'regMeta', 'reg', 'ads', 'org', 'entran', 'salen', 'c1', 'c2', 'c3', 'agendadas', 'hechas', 'noShow', 'canceladas', 'pendientes', 'compras', 'fact', 'vLanz', 'fLanz', 'vCirc', 'vDown'];
     ks.forEach(function (k) { var v = L.map(function (x) { return x[k]; }).filter(function (x) { return x != null; }); o[k] = v.length ? v.reduce(function (s, x) { return s + x; }, 0) : null; });
     return derivar(o);
   }
@@ -263,7 +263,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     h += '<div class="fase">Captación' + (V ? ' · ' + rangoTxt(V.captacion) : '') + '</div>';
     h += paso('Se registran', num(c.ads) + ' anuncios · ' + num(c.org) + ' orgánico', c.reg, null, eur(c.inv) + ' · ' + eur(c.cpl, 2) + ' por registro');
     h += '<div class="fase">Grupo de WhatsApp</div>' + paso('Entran al grupo', c.salen != null ? 'después salen ' + num(c.salen) : '', c.entran, c.reg);
-    h += '<div class="fase">Clases' + (V ? ' · ' + rangoTxt(V.clases) : '') + '</div>' + paso('Clase 1', 'reproducciones', c.c1, null, c.c1 ? Math.round(c.c1 / max * 100) + ' por 100 registros' : 'sin dato') + paso('Clase 2', 'reproducciones', c.c2, null, c.c1 && c.c2 ? pc(c.c2, c.c1, 0) + ' de la clase 1' : 'sin dato');
+    h += '<div class="fase">Clases' + (V ? ' · ' + rangoTxt(V.clases) : '') + '</div>' + paso('Clase 1', 'reproducciones', c.c1, null, c.c1 ? Math.round(c.c1 / max * 100) + ' por 100 registros' : 'sin dato') + paso('Clase 2', 'reproducciones', c.c2, null, c.c1 && c.c2 ? pc(c.c2, c.c1, 0) + ' de la clase 1' : 'sin dato') + paso('Replay del directo (Vimeo)', 'reproducciones', c.c3, null, c.c3 != null ? Math.round(c.c3 / max * 100) + ' por 100 registros' : 'sin dato');
     h += '<div class="fase">Directo' + (V ? ' · ' + diaL(V.directo[0]) : '') + '</div>' + paso('Van al directo', c.zoom ? 'pulsan el enlace del Zoom' : 'aún sin medir · 80–90 según el equipo', c.zoom, null, c.zoom ? '' : '—');
     h += '<div class="fase">Agenda y venta' + (V ? ' · ' + rangoTxt(V.venta) : '') + '</div>';
     h += paso('Reservan llamada', 'por el día en que se agenda', c.agendadas, null, pc(c.agendadas, c.reg) + ' de los registros');
@@ -323,7 +323,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     var sec = function (t) { return '<tr class="sec"><td colspan="' + (C.length + 1) + '">' + t + '</td></tr>'; };
     var h = '<div class="card tabla"><table><tr><th></th>' + cols.map(function (c) { return '<th class="' + (c.sel ? 'sel' : '') + '">' + esc(c.t) + '<br><small>' + esc(c.s || '') + '</small></th>'; }).join('') + '</tr>';
     h += sec('Captación') + fila('Inversión' + (st.iva ? ' (con IVA)' : ''), function (x) { return eur(x.inv); }) + fila('CPM', function (x) { return eur(x.cpm, 2); }) + fila('CTR', function (x) { return pc(x.clics, x.imp, 2); }) + fila('CPC', function (x) { return eur(x.cpc, 2); }) + fila('Conversión landing', function (x) { return pc(x.regMeta, x.landing); }) + fila('Registros', function (x) { return num(x.reg); }) + fila('Coste por registro', function (x) { return eur(x.cpl, 2); });
-    h += sec('Grupo y clases') + fila('Entran al grupo', function (x) { return num(x.entran); }) + fila('Salen del grupo', function (x) { return num(x.salen); }) + fila('Clase 1 / clase 2', function (x) { return x.c1 == null ? '—' : num(x.c1) + ' / ' + num(x.c2); });
+    h += sec('Grupo y clases') + fila('Entran al grupo', function (x) { return num(x.entran); }) + fila('Salen del grupo', function (x) { return num(x.salen); }) + fila('Clase 1 / clase 2', function (x) { return x.c1 == null ? '—' : num(x.c1) + ' / ' + num(x.c2); }) + fila('Replay del directo (Vimeo)', function (x) { return x.c3 == null ? '—' : num(x.c3); });
     h += sec('Agenda, llamadas y venta') + fila('Agendan', function (x) { return num(x.agendadas) + ' <small>(' + pc(x.agendadas, x.reg) + ')</small>'; }) + fila('Asisten (llamadas hechas)', function (x) { return num(x.hechas) + ' <small>(' + pc(x.hechas, x.agendadas, 0) + ')</small>'; }) + fila('No se presentan', function (x) { return num(x.noShow) + ' <small>(' + pc(x.noShow, x.agendadas, 0) + ')</small>'; }) + fila('Cancelan', function (x) { return num(x.canceladas) + ' <small>(' + pc(x.canceladas, x.agendadas, 0) + ')</small>'; }) + fila('Ventas del lanzamiento (Por Fin Duermo)', function (x) { return num(x.vLanz); }) + fila('Ventas de 11 Pasos (down sell)', function (x) { return num(x.vDown); }) + fila('Facturación', function (x) { return eur(x.fLanz); }) + fila('% de cierre (ventas ÷ realizadas)', function (x) { return pc(x.vLanz, x.hechas, 0); }) + fila('Conversión de agendas', function (x) { return pc(x.vLanz, x.agendadas, 0); }) + fila('Conversión de registros', function (x) { return pc(x.vLanz, x.reg, 2); }) + fila('ROAS total', function (x) { return x2(x.roas); }) + fila('Coste por venta', function (x) { return eur(x.cpv); });
     return h + '</table></div>';
   }
