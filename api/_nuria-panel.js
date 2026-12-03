@@ -114,7 +114,8 @@ async function vsl(desde, hasta) {
     google: !!google,
     diario: leads.map(function (x) { return { dia: x.dia, leads: x.leads, gasto: g[x.dia] || 0 }; }),
     total: { gasto: Object.keys(g).reduce(function (s, k) { return s + g[k]; }, 0), leads: leads.reduce(function (s, x) { return s + x.leads; }, 0),
-      citas: cit ? cit.citas : 0, hechas: cit ? cit.hechas : 0, ventas: vv ? vv.ventas : 0, facturacion: vv ? vv.facturacion : 0 }
+      citas: cit ? cit.citas : 0, hechas: cit ? cit.hechas : 0, noShow: cit ? cit.noShow : 0, canceladas: cit ? cit.canceladas : 0, pendientes: cit ? cit.pendientes : 0, ventas: vv ? vv.ventas : 0, facturacion: vv ? vv.facturacion : 0 },
+    closers: com ? com.closers.map(function (c) { return { nombre: c.nombre }; }) : []
   };
 }
 

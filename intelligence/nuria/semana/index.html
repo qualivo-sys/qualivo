@@ -80,6 +80,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       <a href="#resumen">Resumen</a>
       <a href="#edicion">El Círculo por edición</a>
       <a href="#captacion">Captación (Meta)</a>
+      <a href="#calidad">Anuncios: citas y ventas</a>
       <a href="#vsl">VSL</a>
       <a href="#ventas">Ventas</a>
       <a href="#comercial">Closers y setters</a>
@@ -346,6 +347,32 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     }).catch(fallo);
   }
 
+
+  // ---------- Calidad del lead por anuncio ----------
+  function vCalidad() {
+    st.calN = st.calN || 5;
+    cargando('Anuncios: citas y ventas');
+    pedir('calidad', '&n=' + st.calN).then(function (d) {
+      var t = d.total;
+      var ctrl = '<div role="group" aria-label="Ediciones">' + [3, 5, 8].map(function (n) { return '<button class="btn" type="button" data-caln="' + n + '" aria-pressed="' + (st.calN === n) + '">' + n + ' ediciones</button>'; }).join(' ') + '</div>' + ctrlIva();
+      var h = cabecera('Anuncios: citas y ventas', 'Ediciones de El Círculo del ' + dia(d.ediciones[0]) + ' al ' + dia(d.ediciones[d.ediciones.length - 1]) + ' · registros de anuncios', ctrl);
+      var g = t.gasto * ivaF();
+      h += kpis([['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(g), 'captación de esas ediciones'], ['Registros', num(t.registros), eur(t.registros ? g / t.registros : null, 2) + ' por registro'], ['Reservan cita', num(t.citas), pc(t.citas, t.registros, 1) + ' · ' + eur(t.citas ? g / t.citas : null) + ' por cita'], ['Llamadas hechas', num(t.hechas), pc(t.hechas, t.citas, 0) + ' de las citas'], ['Ventas', num(t.ventas), pc(t.ventas, t.registros, 2) + ' de los registros'], ['Coste por venta', eur(t.ventas ? g / t.ventas : null), eur(t.facturacion) + ' facturados']]);
+      var tab = function (L, nombre, conGasto) {
+        return '<div class="card tabla"><table><tr><th>' + nombre + '</th>' + (conGasto ? '<th>Inversión</th><th>€/registro</th>' : '') + '<th>Registros</th><th>Reservan cita</th><th>Hechas</th><th>Ventas</th><th>% venta</th>' + (conGasto ? '<th>€/cita</th><th>€/venta</th>' : '') + '</tr>' +
+          L.map(function (x) { var gx = x.gasto != null ? x.gasto * ivaF() : null; return '<tr><td class="txt">' + esc(x.nombre) + '</td>' + (conGasto ? '<td>' + eur(gx) + '</td><td>' + eur(gx != null && x.registros ? gx / x.registros : null, 2) + '</td>' : '') + '<td>' + num(x.registros) + '</td><td>' + num(x.citas) + ' <small>(' + pc(x.citas, x.registros, 1) + ')</small></td><td>' + num(x.hechas) + '</td><td>' + num(x.ventas) + '</td><td>' + pc(x.ventas, x.registros, 2) + '</td>' + (conGasto ? '<td>' + eur(gx != null && x.citas ? gx / x.citas : null) + '</td><td>' + eur(gx != null && x.ventas ? gx / x.ventas : null) + '</td>' : '') + '</tr>'; }).join('') + '</table></div>';
+      };
+      h += tarjeta('Coste por cita, por tipo de campaña', 'cuanto más corta la barra, mejor', hbarras(d.porTipo.filter(function (x) { return x.gasto && x.citas; }).map(function (x) { return { l: x.nombre, v: Math.round(x.gasto * ivaF() / x.citas), s: '€ por cita · ' + num(x.ventas) + ' ventas' }; })));
+      h += '<h2>Por tipo de campaña</h2>' + tab(d.porTipo, 'Tipo de campaña', true);
+      h += '<h2>Por anuncio</h2>' + tab(d.porAnuncio, 'Anuncio', true);
+      h += '<h2>Por landing</h2>' + tab(d.porLanding, 'Landing', false);
+      h += '<h2>Test «Mi noche»</h2>' + tab(d.porTest, 'Grupo', false);
+      h += '<p class="nota"><b>Cómo se cuenta:</b> personas con la etiqueta de registro de anuncios de cada edición, con la campaña, el anuncio y la landing que guarda Kliking. <b>Cita:</b> reservada desde el directo de su edición. <b>Venta:</b> compra en la hoja de ventas desde el directo de su edición (sin VSL, webinar, 11 Pasos ni Programa Joven). <b>Inversión:</b> Meta en la ventana de captación de cada edición (viernes a jueves), ' + (st.iva ? 'con IVA' : 'sin IVA') + '. Con pocas ventas por anuncio, una o dos ventas cambian mucho el porcentaje: es una tendencia, no una prueba. Se actualiza cada 3 horas.</p>';
+      app.innerHTML = h; enlazar();
+      Array.prototype.forEach.call(app.querySelectorAll('[data-caln]'), function (b) { b.onclick = function () { st.calN = parseInt(b.getAttribute('data-caln'), 10); ruta(); }; });
+    }).catch(fallo);
+  }
+
   // ---------- VSL ----------
   function vVsl() {
     var r = rango(); cargando('VSL');
@@ -353,6 +380,13 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       var t = d.total, gi = t.gasto * ivaF();
       var h = cabecera('VSL', rangoTxt(r) + ' · Google Ads → vídeo → llamada', ctrlRango());
       h += kpis([['Inversión Google' + (st.iva ? ' (con IVA)' : ''), d.google ? eur(gi) : 'sin acceso', ''], ['Leads', num(t.leads), 'coste ' + eur(t.leads && d.google ? gi / t.leads : null, 2)], ['Citas', num(t.citas), pc(t.citas, t.leads, 0) + ' de los leads'], ['Llamadas hechas', num(t.hechas), pc(t.hechas, t.citas, 0) + ' de las citas'], ['Ventas', num(t.ventas), eur(t.facturacion)], ['ROAS', x2(gi ? t.facturacion / gi : null), '']]);
+      var max = t.leads || 1;
+      var pasoV = function (l, sub, n, base, txt) { return '<div class="lab">' + l + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="bar"><i style="width:' + (n ? Math.max(0.4, n / max * 100) : 0) + '%"></i></div><div class="val">' + (n == null ? '—' : num(n)) + '<small>' + (txt || (n != null && base ? pc(n, base, 0) + ' del paso anterior' : '')) + '</small></div>'; };
+      var fv = '<div class="fun"><div class="fase">Captación · Google Ads</div>' + pasoV('Leads', 'formulario del VSL', t.leads, null, d.google ? eur(gi) + ' · ' + eur(t.leads ? gi / t.leads : null, 2) + ' por lead' : 'inversión sin acceso') +
+        '<div class="fase">Llamadas</div>' + pasoV('Agendan', 'agenda del VSL', t.citas, t.leads) + pasoV('Asisten', '', t.hechas, t.citas) +
+        '<div class="fase">Venta</div>' + pasoV('Compran', eur(t.facturacion), t.ventas, t.hechas, t.ventas != null && t.hechas ? pc(t.ventas, t.hechas, 0) + ' de las llamadas hechas' : '') + '</div>';
+      h += tarjeta('El recorrido del VSL', 'cada barra, sobre los leads', fv);
+      h += kpisCierre({ reg: t.leads, agendadas: t.citas, hechas: t.hechas, noShow: t.noShow, canceladas: t.canceladas, vLanz: t.ventas }).replace('de los registros', 'de los leads').replace('Conversión de registros', 'Conversión de leads').replace('ventas ÷ registros', 'ventas ÷ leads');
       var m = porDia(d.diario);
       h += '<div class="grid2" style="margin-top:12px">' + tarjeta('Leads por día', 'altas en Kliking con el formulario del VSL', barras(serieDias(r[0], r[1], m, 'leads'))) + tarjeta('Inversión en Google por día', '', barras(serieDias(r[0], r[1], m, 'gasto').map(function (x) { x.v *= ivaF(); return x; }), { fmt: function (v) { return eur(v); } })) + '</div>';
       h += '<p class="nota">Citas: agenda del VSL por fecha de la llamada. Ventas: hoja de ventas con fuente VSL, por fecha de compra. Hay 3.944 oportunidades del VSL pendientes de llamar en «CONTACTAR (HUMANO)».</p>';
@@ -408,7 +442,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
   }
 
   // ---------- navegación ----------
-  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, vsl: vVsl, ventas: vVentas, comercial: vComercial };
+  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, calidad: vCalidad, vsl: vVsl, ventas: vVentas, comercial: vComercial };
   function ruta() {
     var v = (location.hash || '#edicion').slice(1); if (!VISTAS[v]) v = 'edicion';
     Array.prototype.forEach.call(document.querySelectorAll('#menu a'), function (a) { var on = a.getAttribute('href') === '#' + v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
