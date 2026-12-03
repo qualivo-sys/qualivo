@@ -32,19 +32,25 @@ function leadsDe(acciones) {
 }
 function fila(r) {
   const gasto = C.num(r.spend), imp = C.num(r.impressions), clics = C.num(r.clicks), leads = leadsDe(r.actions);
-  return { gasto: gasto, impresiones: imp, clics: clics, leads: leads };
+  const f = { gasto: gasto, impresiones: imp, clics: clics, clicsEnlace: C.num(r.inline_link_clicks), leads: leads };
+  // Alcance y frecuencia NO se suman entre días ni anuncios: solo se guardan cuando Meta los da para esa fila.
+  if (r.reach != null) { f.alcance = C.num(r.reach); f.frecuencia = r.frequency != null ? C.num(r.frequency) : null; }
+  return f;
 }
 function metricas(f) {
   return Object.assign(f, {
     ctr: f.impresiones ? f.clics / f.impresiones * 100 : null,
+    ctrEnlace: f.impresiones ? f.clicsEnlace / f.impresiones * 100 : null,
+    cpc: f.clicsEnlace ? f.gasto / f.clicsEnlace : null,
     cpm: f.impresiones ? f.gasto / f.impresiones * 1000 : null,
     cpl: f.leads ? f.gasto / f.leads : null
   });
 }
 function suma(filas) {
-  return filas.reduce(function (s, f) { s.gasto += f.gasto; s.impresiones += f.impresiones; s.clics += f.clics; s.leads += f.leads; return s; }, { gasto: 0, impresiones: 0, clics: 0, leads: 0 });
+  return filas.reduce(function (s, f) { s.gasto += f.gasto; s.impresiones += f.impresiones; s.clics += f.clics; s.clicsEnlace += f.clicsEnlace || 0; s.leads += f.leads; return s; }, { gasto: 0, impresiones: 0, clics: 0, clicsEnlace: 0, leads: 0 });
 }
-const CAMPOS = 'spend,impressions,clicks,actions';
+const CAMPOS = 'spend,impressions,clicks,inline_link_clicks,actions';
+const CAMPOS_ALCANCE = CAMPOS + ',reach,frequency';
 
 // Serie diaria de una cuenta entre dos fechas
 async function diario(cuenta, desde, hasta) {
@@ -57,10 +63,16 @@ async function paid(per, fresco) {
   return C.cacheado('paid|' + per.desde + '|' + per.hasta, 5 * 60000, fresco, async function () {
     const hoy = C.diaMadrid(Date.now());
     const desdeSerie = C.inicioMes(C.mesAnterior(C.mesAnterior(C.mesAnterior(C.mesAnterior(C.mesAnterior(hoy)))))); // 6 meses
-    const [dias, anuncios, estados] = await Promise.all([
+    const rango = JSON.stringify({ since: per.desde, until: per.hasta });
+    const [dias, anuncios, estados, cuenta, mesesMeta, conjuntos, campanas] = await Promise.all([
       diario(CUENTA_QUALIVO, desdeSerie < per.desde ? desdeSerie : per.desde, hoy),
-      todas('/' + CUENTA_QUALIVO + '/insights', { level: 'ad', fields: CAMPOS + ',ad_id,ad_name,campaign_name,adset_name', time_range: JSON.stringify({ since: per.desde, until: per.hasta }), limit: 500 }),
-      todas('/' + CUENTA_QUALIVO + '/ads', { fields: 'id,effective_status', limit: 500 }, 10).catch(function () { return []; })
+      todas('/' + CUENTA_QUALIVO + '/insights', { level: 'ad', fields: CAMPOS_ALCANCE + ',ad_id,ad_name,campaign_name,adset_name', time_range: rango, limit: 500 }),
+      todas('/' + CUENTA_QUALIVO + '/ads', { fields: 'id,effective_status', limit: 500 }, 10).catch(function () { return []; }),
+      // Alcance y frecuencia de verdad (sin duplicar personas) del periodo y de cada mes
+      graph('/' + CUENTA_QUALIVO + '/insights', { fields: CAMPOS_ALCANCE, time_range: rango }).catch(function () { return {}; }),
+      todas('/' + CUENTA_QUALIVO + '/insights', { fields: 'reach,frequency', time_range: JSON.stringify({ since: desdeSerie, until: hoy }), time_increment: 'monthly' }).catch(function () { return []; }),
+      todas('/' + CUENTA_QUALIVO + '/insights', { level: 'adset', fields: CAMPOS_ALCANCE + ',adset_id,adset_name,campaign_name', time_range: rango, limit: 500 }).catch(function () { return []; }),
+      todas('/' + CUENTA_QUALIVO + '/insights', { level: 'campaign', fields: CAMPOS_ALCANCE + ',campaign_id,campaign_name', time_range: rango, limit: 500 }).catch(function () { return []; })
     ]);
     const porMes = {}, porSemana = {};
     dias.forEach(function (d) {
@@ -68,7 +80,9 @@ async function paid(per, fresco) {
       (porMes[m] = porMes[m] || []).push(d);
       (porSemana[s] = porSemana[s] || []).push(d);
     });
-    const meses = Object.keys(porMes).sort().map(function (m) { return metricas(Object.assign({ mes: m }, suma(porMes[m]))); });
+    const alcanceMes = {};
+    mesesMeta.forEach(function (r) { alcanceMes[String(r.date_start).slice(0, 7)] = { alcance: C.num(r.reach), frecuencia: C.num(r.frequency) }; });
+    const meses = Object.keys(porMes).sort().map(function (m) { return metricas(Object.assign({ mes: m }, suma(porMes[m]), alcanceMes[m] || {})); });
     const semanas = Object.keys(porSemana).sort().slice(-12).map(function (s) { return metricas(Object.assign({ semana: s }, suma(porSemana[s]))); });
     const enPeriodo = dias.filter(function (d) { return d.dia >= per.desde && d.dia <= per.hasta; });
     const diasPeriodo = enPeriodo.length > 1 ? enPeriodo : dias.slice(-15);
@@ -79,7 +93,12 @@ async function paid(per, fresco) {
     }).filter(function (a) { return a.gasto > 0 || a.leads > 0; }).sort(function (a, b) { return b.gasto - a.gasto; });
     return {
       periodo: per,
-      total: metricas(suma(enPeriodo)),
+      total: metricas(Object.assign(suma(enPeriodo), (function () { const r = ((cuenta && cuenta.data) || [])[0]; return r ? { alcance: C.num(r.reach), frecuencia: C.num(r.frequency) } : {}; })())),
+      campanas: campanas.map(function (r) { return metricas(Object.assign({ id: r.campaign_id, nombre: r.campaign_name }, fila(r))); }).filter(function (x) { return x.gasto > 0; }).sort(function (a, b) { return b.gasto - a.gasto; }),
+      conjuntos: conjuntos.map(function (r) { return metricas(Object.assign({ id: r.adset_id, nombre: r.adset_name, campana: r.campaign_name }, fila(r))); }).filter(function (x) { return x.gasto > 0; }).sort(function (a, b) { return b.gasto - a.gasto; }),
+      // Aperturas de formulario: la API de Meta no las devuelve hoy (se ven en Ads Manager). Se enseñan
+      // como «sin dato», nunca como 0 (sección 8 del plan: validar métricas que no da la API).
+      noDisponible: ['aperturas de formulario', 'coste por apertura', 'conversión apertura → envío'],
       meses: meses,
       semanas: semanas,
       dias: diasPeriodo.map(metricas),

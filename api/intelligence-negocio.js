@@ -26,6 +26,8 @@ const G = require('./_negocio-ghl.js');
 const SL = require('./_negocio-smartlead.js');
 const H = require('./_negocio-hoja.js');
 const A = require('./_negocio-atribucion.js');
+const V = require('./_negocio-ventas.js');
+const F = require('./_negocio-fuentes.js');
 
 async function cuerpo(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -54,12 +56,22 @@ async function seccion(nombre, q, usuario) {
     return Object.assign({}, crm, { opcionesRC: opciones, acciones: { activas: G.accionesActivas(), puedes: S.puedeActuar(usuario) } });
   }
   if (nombre === 'outbound') return SL.outbound(per, fresco);
+  if (nombre === 'ventas') return V.ventas(fresco);
+  if (nombre === 'weekly') {
+    const [w, t] = await Promise.all([seguro(function () { return F.weekly(fresco); }), seguro(function () { return F.todoist(fresco); })]);
+    return { weekly: w, todoist: t, generado: Date.now() };
+  }
+  if (nombre === 'contenido') {
+    const [ig, lab] = await Promise.all([seguro(function () { return M.instagram(String(q.cuenta || ''), fresco); }), seguro(function () { return F.contentLab(fresco); })]);
+    return { instagram: ig, lab: lab, generado: Date.now() };
+  }
   if (nombre === 'redes') return M.instagram(String(q.cuenta || ''), fresco);
   if (nombre === 'clientes') {
     const manual = await seguro(function () { return H.clientesManual(); });
     const lista = Array.isArray(manual) ? manual : [];
     const meta = await M.clientes(lista.map(function (c) { return { cliente: c.cliente, ids: c.ids }; }), fresco);
-    return { manual: lista, errorManual: manual && manual.error, sinCuenta: !H.hayCuenta(), meta: meta };
+    const [ejec, tareas] = await Promise.all([seguro(function () { return F.clientesEjecucion(fresco); }), seguro(function () { return F.todoist(fresco); })]);
+    return { manual: lista, errorManual: manual && manual.error, sinCuenta: !H.hayCuenta(), meta: meta, ejecucion: ejec, todoist: tareas, generado: Date.now() };
   }
   if (nombre === 'finanzas') {
     const hoy = C.diaMadrid(Date.now());
@@ -67,7 +79,8 @@ async function seccion(nombre, q, usuario) {
       H.finanzas(fresco, function () { return M.gastoMes(hoy, fresco); }),
       H.hayCuenta() ? H.leerRegistro() : []
     ]);
-    return Object.assign({}, fin, { registro: registro });
+    const qp = await seguro(function () { return F.quipu(fresco); });
+    return Object.assign({}, fin, { registro: registro, quipu: qp });
   }
   if (nombre === 'resumen') {
     const mes = C.periodo({ periodo: 'mes' }), d7 = C.periodo({ periodo: '7d' });
@@ -84,6 +97,13 @@ async function seccion(nombre, q, usuario) {
       H.hayCuenta() ? seguro(function () { return H.finanzas(fresco, function () { return M.gastoMes(hoyIso, fresco); }); }) : { sinCuenta: true },
       seguro(function () { return G.rcMeta(fresco); })
     ]);
+    const [ejec, wk, qp, vt] = await Promise.all([
+      seguro(function () { return F.clientesEjecucion(fresco); }),
+      seguro(function () { return F.weekly(fresco); }),
+      seguro(function () { return F.quipu(fresco); }),
+      seguro(function () { return V.ventas(fresco); })
+    ]);
+    const direccion = tarjetasDireccion({ fin: fin, crm: crm, ejec: ejec, weekly: wk, quipu: qp, ventas: vt });
     const obj = objetivos();
     const kpis = {
       rcMes: rc.error ? null : rc.mes, rcSemana: rc.error ? null : rc.semana, objetivoRC: obj.rc,
@@ -98,7 +118,7 @@ async function seccion(nombre, q, usuario) {
     };
     const opcionesRC = await G.opcionesRC();
     return {
-      kpis: kpis, paid: paidMes, crm: crm, outbound: ob, leads: leads, hoy: hoy,
+      kpis: kpis, direccion: direccion, paid: paidMes, crm: crm, outbound: ob, leads: leads, hoy: hoy,
       acciones: { activas: G.accionesActivas(), puedes: S.puedeActuar(usuario) }, opcionesRC: opcionesRC, embudos: crm.embudos || [],
       errores: { rc: rc.error, clientes: nuevos.error, hoy: hoy.error, finanzas: fin && fin.error },
       alertas: alertas({ paid7: paid7, paidMes: paidMes, crm: crm, ob: ob, rc: rc, hoy: hoy, fin: fin, rcMeta: rcM, leads: leads }, obj),
@@ -106,6 +126,39 @@ async function seccion(nombre, q, usuario) {
     };
   }
   throw Object.assign(new Error('Sección desconocida.'), { status: 404 });
+}
+
+// Tarjetas de Dirección (sección 8). Cada una: valor o «sin dato» (nunca 0), fuente, fecha y enlace.
+function tarjetasDireccion(d) {
+  const sin = function (motivo) { return { sinDato: true, motivo: motivo }; };
+  const ahora = Date.now();
+  const hoja = d.fin && d.fin.kpis && !d.fin.sinCuenta && !d.fin.error;
+  const q = d.quipu && !d.quipu.sinConexion && !d.quipu.error ? d.quipu : null;
+  const mes = C.diaMadrid(ahora).slice(0, 7);
+  const out = {};
+  // Caja libre: banco − reserva − huchas (de la hoja / datos manuales); vencimientos: facturas vencidas de Quipu
+  out.caja = hoja && d.fin.kpis.banco != null ? { valor: d.fin.kpis.banco - (d.fin.kpis.reserva || 0) - (d.fin.kpis.huchas || 0), detalle: 'banco menos reserva y huchas', fuente: 'Hoja «Facturación»', fecha: d.fin.generado } : sin(d.fin && d.fin.sinCuenta ? 'falta GOOGLE_SA_JSON' : 'falta el saldo del banco');
+  out.vencimientos = q ? { valor: q.facturas.filter(function (f) { return f.vencida; }).reduce(function (s, f) { return s + f.pendiente; }, 0), n: q.facturas.filter(function (f) { return f.vencida; }).length, lista: q.facturas.filter(function (f) { return f.vencida; }).slice(0, 5).map(function (f) { return f.cliente + ' · ' + f.vence; }), fuente: 'Quipu', fecha: q.generado } : sin('falta Quipu');
+  // MRR confirmado (hoja) frente a potencial (valor abierto en Oferta, Segunda reunión, Negociación y Piloto)
+  out.mrr = hoja && d.fin.kpis.mrr != null ? { valor: d.fin.kpis.mrr, fuente: 'Hoja «Facturación»', fecha: d.fin.generado } : sin(d.fin && d.fin.sinCuenta ? 'falta GOOGLE_SA_JSON' : 'la hoja no tiene la fila de MRR');
+  out.potencial = d.crm && !d.crm.error ? (function () { const av = (d.crm.avanzadas || []).filter(function (o) { return /oferta|propuesta|segunda|negociaci|piloto/i.test(o.etapa); }); const con = av.filter(function (o) { return o.valor > 0; }); return { valor: con.reduce(function (s, o) { return s + o.valor; }, 0), n: av.length, sinImporte: av.length - con.length, fuente: 'GHL · tratos abiertos', fecha: d.crm.generado }; })() : sin('GHL no responde');
+  // Ventas cerradas (GHL, por fecha real) y cobros (Quipu), siempre por separado
+  const ci = d.ventas && !d.ventas.error ? (d.ventas.cierres || [])[0] : null;
+  out.ventas = ci ? { valor: ci.mismoMes + ci.mesesAnteriores + ci.origenDesconocido, importe: ci.lista.reduce(function (s, x) { return s + (x.valor || 0); }, 0), fuente: 'GHL · tratos ganados', fecha: d.ventas.generado } : sin('GHL no responde');
+  out.cobros = q ? { valor: q.facturas.filter(function (f) { return String(f.emitida || '').slice(0, 7) === mes; }).reduce(function (s, f) { return s + f.cobrado; }, 0), facturado: q.facturas.filter(function (f) { return String(f.emitida || '').slice(0, 7) === mes; }).reduce(function (s, f) { return s + (f.base != null ? f.base : f.total); }, 0), fuente: 'Quipu', fecha: q.generado } : sin('falta Quipu');
+  // Clientes en riesgo (semáforo rojo o ámbar de la base Clientes)
+  out.riesgo = d.ejec && !d.ejec.sinConexion && !d.ejec.error ? { lista: d.ejec.clientes.filter(function (c) { return c.semaforo === 'rojo' || c.semaforo === 'ambar'; }).map(function (c) { return { cliente: c.cliente, semaforo: c.semaforo, motivo: c.bloqueo || c.servicio || '', enlace: c.enlace }; }), grises: d.ejec.clientes.filter(function (c) { return c.semaforo === 'gris'; }).length, fuente: 'Notion · Clientes', fecha: d.ejec.generado } : sin(d.ejec && d.ejec.sinConexion ? 'falta NOTION_TOKEN' : 'Notion no responde');
+  // Hitos de la semana y como mucho tres decisiones (de la Weekly)
+  if (d.weekly && !d.weekly.sinConexion && !d.weekly.error && d.weekly.secciones) {
+    const tabla = function (re) { const s = d.weekly.secciones.filter(function (x) { return re.test(C.normal(x.titulo)); })[0]; return s && s.tablas[0] ? s.tablas[0] : null; };
+    const pri = tabla(/prioridad/), dec = tabla(/necesita a maikel|decisi/);
+    out.hitos = pri ? { cabecera: pri.cabecera, filas: pri.filas.slice(0, 5), fuente: 'Notion · ' + d.weekly.titulo, fecha: d.weekly.generado, enlace: d.weekly.fuente.enlace } : sin('la Weekly no tiene tabla de prioridades');
+    out.decisiones = dec ? { cabecera: dec.cabecera, filas: dec.filas.slice(0, 3), total: dec.filas.length, fuente: 'Notion · ' + d.weekly.titulo, fecha: d.weekly.generado, enlace: d.weekly.fuente.enlace } : sin('la Weekly no tiene «Necesita a Maikel»');
+  } else {
+    out.hitos = sin(d.weekly && d.weekly.sinConexion ? 'falta NOTION_TOKEN' : 'Notion no responde');
+    out.decisiones = out.hitos;
+  }
+  return out;
 }
 
 // Objetivos y umbrales: en variables de Vercel (plan de Growth), no en el código.
@@ -191,6 +244,20 @@ function alertas(d, obj) {
   return out.sort(function (a, b) { return b.peso - a.peso; }).slice(0, 7);
 }
 
+// Enlaces a la fuente original de cada tarjeta (sección 8: fuente, fecha y enlace en cada una)
+function enlaces() {
+  const loc = encodeURIComponent(process.env.GHL_LOCATION_ID || '');
+  return {
+    meta: 'https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=3453332464718877',
+    ghlContactos: 'https://app.gohighlevel.com/v2/location/' + loc + '/contacts/smart_list/All',
+    ghlOportunidades: 'https://app.gohighlevel.com/v2/location/' + loc + '/opportunities/list',
+    ghlCalendario: 'https://app.gohighlevel.com/v2/location/' + loc + '/calendars/view',
+    smartlead: 'https://app.smartlead.ai/app/email-campaigns-v2',
+    hoja: 'https://docs.google.com/spreadsheets/d/' + (process.env.FINANZAS_SHEET_ID || '1nO_3TfBuXHMIzQP2ChCX58xxlbd1o75b90Pla0_H7i0') + '/edit',
+    instagram: 'https://www.instagram.com/'
+  };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -226,7 +293,7 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET' && accion === 'yo') {
-      return res.status(200).json({ usuario: usuario, puedeActuar: S.puedeActuar(usuario), accionesActivas: G.accionesActivas(), datosManuales: process.env.NEGOCIO_DATOS_MANUALES === '1', hoja: H.hayCuenta() });
+      return res.status(200).json({ usuario: usuario, puedeActuar: S.puedeActuar(usuario), accionesActivas: G.accionesActivas(), datosManuales: process.env.NEGOCIO_DATOS_MANUALES === '1', hoja: H.hayCuenta(), enlaces: enlaces() });
     }
     if (req.method === 'POST' && accion === 'dato') {
       // Encargo del 3-dic: preview de solo lectura. El formulario de datos manuales escribe en la

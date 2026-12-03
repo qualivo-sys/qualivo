@@ -497,5 +497,5 @@ async function rcMeta(fresco) {
   return { mes: marcadas, cualificadas: cualificadas };
 }
 
-module.exports = { whatsappLeads, leads, crm, accion, accionesActivas, opcionesRC, base, rc, clientesNuevos, hoy, leadsRango, rcMeta, citas, camposRC, valorCampo, diaDe, oportunidadPorContacto, fecha };
+module.exports = { leer, whatsappLeads, leads, crm, accion, accionesActivas, opcionesRC, base, rc, clientesNuevos, hoy, leadsRango, rcMeta, citas, camposRC, valorCampo, diaDe, oportunidadPorContacto, fecha };
 

@@ -8,14 +8,16 @@
   const $ = function (s) { return document.querySelector(s); };
 
   const SECCIONES = [
-    { id: 'resumen', txt: 'Resumen', ico: 'resumen', periodo: true },
+    { id: 'resumen', txt: 'Dirección', ico: 'resumen', periodo: true },
     { id: 'paid', txt: 'Paid', ico: 'anuncio', periodo: true },
+    { id: 'ventas', txt: 'Ventas', ico: 'sube' },
     { id: 'leads', txt: 'Leads', ico: 'persona' },
     { id: 'outbound', txt: 'Outbound', ico: 'correo', periodo: true },
     { id: 'crm', txt: 'CRM', ico: 'oportunidades' },
-    { id: 'clientes', txt: 'Clientes', ico: 'b2b' },
-    { id: 'redes', txt: 'Redes', ico: 'instagram' },
-    { id: 'finanzas', txt: 'Finanzas', ico: 'euro' }
+    { id: 'contenido', txt: 'Contenido', ico: 'instagram' },
+    { id: 'clientes', txt: 'Clientes y ejecución', ico: 'b2b' },
+    { id: 'finanzas', txt: 'Finanzas', ico: 'euro' },
+    { id: 'weekly', txt: 'Weekly', ico: 'calendario' }
   ];
   const E = { seccion: 'resumen', periodo: 'mes', desde: '', hasta: '', datos: {}, cargando: {}, errores: {}, yo: null, filtros: {}, cuentaIg: '' };
 
@@ -44,7 +46,7 @@
   }
   function clave(sec) {
     const s = SECCIONES.filter(function (x) { return x.id === sec; })[0];
-    return sec + (s && s.periodo ? '|' + E.periodo + '|' + E.desde + '|' + E.hasta : '') + (sec === 'redes' ? '|' + E.cuentaIg : '');
+    return sec + (s && s.periodo ? '|' + E.periodo + '|' + E.desde + '|' + E.hasta : '') + (sec === 'redes' || sec === 'contenido' ? '|' + E.cuentaIg : '');
   }
   function cargar(sec, fresco) {
     const k = clave(sec);
@@ -52,7 +54,7 @@
     E.cargando[k] = true; delete E.errores[k];
     const p = { seccion: sec, periodo: E.periodo };
     if (E.periodo === 'personalizado') { p.desde = E.desde; p.hasta = E.hasta; }
-    if (sec === 'redes' && E.cuentaIg) p.cuenta = E.cuentaIg;
+    if ((sec === 'redes' || sec === 'contenido') && E.cuentaIg) p.cuenta = E.cuentaIg;
     if (fresco) p.fresco = '1';
     api(p).then(function (d) { E.datos[k] = d; }).catch(function (e) { E.errores[k] = e.message; })
       .then(function () { delete E.cargando[k]; if (clave(E.seccion) === k) pintar(); });
@@ -124,9 +126,23 @@
     return '<div class="titulo-vista"><div><p class="pregunta-guia">' + esc(guia) + '</p><h1>' + esc(titulo) + '</h1>' + (texto ? '<p>' + texto + '</p>' : '') + '</div></div>';
   }
   function kpi(l, v, em, cls) { return '<div class="kpi"><span title="' + esc(l) + '">' + esc(l) + '</span><strong>' + v + '</strong>' + (em ? '<em class="' + (cls || '') + '">' + esc(em) + '</em>' : '') + '</div>'; }
-  function tarjeta(titulo, sub, cuerpo, extra) {
-    return '<section class="tarjeta"><div class="tarjeta-cab"><div><h3>' + esc(titulo) + '</h3>' + (sub ? '<p class="ng-sub">' + sub + '</p>' : '') + '</div>' + (extra || '') + '</div>' + cuerpo + '</section>';
+  // fuente: { txt, fecha (ms o ISO), enlace } → pie «Fuente · actualizado · abrir original» (sección 8)
+  function tarjeta(titulo, sub, cuerpo, extra, fuente) {
+    return '<section class="tarjeta"><div class="tarjeta-cab"><div><h3>' + esc(titulo) + '</h3>' + (sub ? '<p class="ng-sub">' + sub + '</p>' : '') + '</div>' + (extra || '') + '</div>' + cuerpo + (fuente ? pieFuente(fuente) : '') + '</section>';
   }
+  function pieFuente(f) {
+    const cuando = f.fecha ? new Date(f.fecha).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'sin fecha';
+    return '<p class="ng-fuente">Fuente: ' + esc(f.txt) + ' · actualizado ' + esc(cuando) + (f.enlace ? ' · <a href="' + esc(f.enlace) + '" target="_blank" rel="noopener noreferrer">abrir original</a>' : '') + '</p>';
+  }
+  function sinConexion(x, que) {
+    if (!x) return avisoCaja('Sin dato.');
+    if (x.sinConexion) return '<div class="ng-sin-conexion"><b>Sin conexión con ' + esc(x.fuente) + '</b> · ' + esc(que || '') + ' Falta ' + esc(x.falta) + ' en Vercel (entorno Preview). Hasta entonces: sin dato.</div>';
+    if (x.error) return avisoCaja('No se ha podido leer: ' + x.error, true);
+    return '';
+  }
+  function enlace(k) { return (E.yo && E.yo.enlaces && E.yo.enlaces[k]) || ''; }
+  // «sin dato» (nunca 0) cuando falta la fuente
+  function sinDato(motivo) { return '<span class="ng-sin-dato" title="' + esc(motivo || '') + '">sin dato</span>'; }
   function avisoCaja(t, error) { return '<p class="ng-aviso-caja' + (error ? ' error' : '') + '">' + esc(t) + '</p>'; }
   function cargando() { return '<div class="ng-cargando"><i></i>Leyendo las fuentes en vivo…</div>'; }
   // cols: [{t, k, num, f(v, fila) → html ya escapado, cls(v, fila)}]
@@ -248,8 +264,7 @@
       kpi('Gasto Meta del mes', eur(k.gastoMetaMes), vacio(k.gastoMetaMes) ? '' : pct(k.gastoMetaMes / k.topeMeta, true) + ' del tope de ' + eur(k.topeMeta), k.gastoMetaMes >= 0.85 * k.topeMeta ? 'mal' : '') +
       kpi('CPL de 7 días', eur(k.cpl7, true), 'objetivo ' + eur(k.cplObjetivo) + ' · alerta > ' + eur(k.cplAlerta), vacio(k.cpl7) ? '' : k.cpl7 > k.cplAlerta ? 'mal' : k.cpl7 <= k.cplObjetivo ? 'bien' : '') +
       kpi('Coste por RC de Meta', vacio(k.costeRC) ? '—' : eur(k.costeRC), vacio(k.costeRC) ? (vacio(k.rcMeta) ? 'sin datos' : ent(k.rcMeta) + ' RC marcadas de Meta (hacen falta ' + k.rcMinimo + ') · ' + ent(k.cualificadasMeta) + ' cualificadas') : ent(k.rcMeta) + ' RC · objetivo ' + eur(k.costeRCObjetivo), vacio(k.costeRC) ? '' : k.costeRC > k.costeRCMax ? 'mal' : k.costeRC <= k.costeRCObjetivo ? 'bien' : '') +
-      kpi('MRR confirmado', k.sinHoja ? '—' : eur(k.mrr), k.sinHoja ? 'sin conexión con la hoja' : 'cuotas de clientes', k.sinHoja ? 'aviso-kpi' : '') +
-      kpi('Caja disponible', k.sinHoja ? '—' : eur(k.caja), k.sinHoja ? 'sin conexión con la hoja' : 'saldo en banco', k.sinHoja ? 'aviso-kpi' : '') +
+
       '</div>';
     const al = (d.alertas || []).length ? '<div class="ng-alertas">' + d.alertas.map(function (a) {
       return '<article class="ng-alerta ' + esc(a.nivel) + '"><div><h4>' + esc(a.que) + '</h4><dl><dt>Evidencia</dt><dd>' + esc(a.evidencia) + '</dd>' + (a.causa ? '<dt>Causa</dt><dd>' + esc(a.causa) + '</dd>' : '') + (a.impacto ? '<dt>Impacto</dt><dd>' + esc(a.impacto) + '</dd>' : '') + '<dt>Acción</dt><dd>' + esc(a.accion) + (a.ir ? ' <button class="btn btn-mini" type="button" data-ir="' + esc(a.ir) + '">Ir a ' + esc(SECCIONES.filter(function (x) { return x.id === a.ir; })[0].txt) + '</button>' : '') + '</dd></dl></div><div class="ng-alerta-lado"><span class="ng-quien-alerta">' + esc(a.responsable) + '</span><span class="gris-2" style="font-size:11px">' + esc(fechaCorta(a.fecha)) + '</span></div></article>';
@@ -259,8 +274,8 @@
       '<div><p class="ng-embudo-t">Reuniones sin resultado</p>' + ((h.sinResultado || []).length ? '<ul class="ng-lista">' + h.sinResultado.map(function (r, i) { return '<li><span>' + esc(fechaCorta(r.dia)) + ' · ' + esc(r.nombre) + '</span>' + (lectura() ? '' : '<span class="ng-acciones"><button class="btn" type="button" data-acc="reunion" data-reu="' + i + '"' + (puede ? '' : ' disabled') + '>Resultado</button><button class="btn" type="button" data-acc="rc" data-reu="' + i + '"' + (puede ? '' : ' disabled') + '>RC</button></span>') + '</li>'; }).join('') + '</ul>' : '<p class="ng-vacio">Todas marcadas.</p>') + '</div>' +
       '<div><p class="ng-embudo-t">Ofertas abiertas</p>' + ((h.ofertas || []).length ? '<ul class="ng-lista">' + h.ofertas.map(function (r) { return '<li><span>' + esc(r.nombre) + ' <span class="gris-2">· ' + esc(r.etapa) + '</span></span><span class="' + (r.parada ? 'mal' : 'gris-2') + '" style="font-weight:700">' + esc(r.dias) + ' d</span></li>'; }).join('') + '</ul>' : '<p class="ng-vacio">Ninguna.</p>') + '</div>' +
       '</div>';
-    return cabecera('¿Cómo vamos?', 'Resumen', 'La pantalla de los 10 minutos: objetivos del mes, alertas y lo de hoy. Todo en vivo.') +
-      '<div class="ng-sec">' + errores + kp +
+    return cabecera('¿Cómo vamos?', 'Dirección', 'La pantalla de los 10 minutos: caja, ventas, clientes, hitos y decisiones; objetivos del mes, alertas y lo de hoy. Cada tarjeta dice de dónde sale; si falta la fuente, «sin dato».') +
+      '<div class="ng-sec">' + errores + direccion(d.direccion || {}) + kp +
       tarjeta('Alertas', 'Qué ha pasado → evidencia → causa → impacto → acción → responsable. Máximo 7, por impacto.', al) +
       tarjeta('Hoy', 'Reuniones de hoy, reuniones pasadas sin resultado y ofertas abiertas', hoyHtml) +
       '<div class="ng-rejilla">' +
@@ -270,6 +285,28 @@
       tarjeta('Embudo comercial', 'Oportunidades abiertas en Prospección; en coral, las paradas más de ' + (c.diasParada || 14) + ' días', hbarras((c.etapas || []).filter(function (e) { return /prospecci/i.test(e.embudo) && e.abiertas; }).map(function (e) { return { et: e.etapa, v: e.abiertas, rojo: e.paradas }; }))) +
       '</div></div>';
   };
+  function direccion(x) {
+    const val = function (c, fmt) { return !c || c.sinDato ? sinDato(c && c.motivo) : fmt(c); };
+    const pie = function (c) { return c && !c.sinDato ? '<span class="ng-fuente-mini">' + esc(c.fuente) + (c.fecha ? ' · ' + esc(hora(c.fecha)) : '') + '</span>' : '<span class="ng-fuente-mini">' + esc((c && c.motivo) || '') + '</span>'; };
+    const tdir = function (titulo, valor, sub, c) { return '<div class="kpi"><span>' + esc(titulo) + '</span><strong>' + valor + '</strong>' + (sub ? '<em>' + sub + '</em>' : '') + pie(c) + '</div>'; };
+    const kp = '<div class="ng-kpis ng-kpis-dir">' +
+      tdir('Caja libre', val(x.caja, function (c) { return esc(eur(c.valor)); }), x.caja && !x.caja.sinDato ? esc(x.caja.detalle) : '', x.caja) +
+      tdir('Vencido sin cobrar', val(x.vencimientos, function (c) { return esc(eur(c.valor)); }), x.vencimientos && !x.vencimientos.sinDato ? esc(ent(x.vencimientos.n) + ' facturas') : '', x.vencimientos) +
+      tdir('MRR confirmado', val(x.mrr, function (c) { return esc(eur(c.valor)); }), '', x.mrr) +
+      tdir('Potencial en oferta', val(x.potencial, function (c) { return esc(eur(c.valor)); }), x.potencial && !x.potencial.sinDato ? esc(ent(x.potencial.n) + ' tratos · ' + ent(x.potencial.sinImporte) + ' sin importe') : '', x.potencial) +
+      tdir('Ventas cerradas del mes', val(x.ventas, function (c) { return esc(ent(c.valor)); }), x.ventas && !x.ventas.sinDato ? esc(eur(x.ventas.importe) + ' en GHL') : '', x.ventas) +
+      tdir('Cobrado del mes', val(x.cobros, function (c) { return esc(eur(c.valor)); }), x.cobros && !x.cobros.sinDato ? esc('facturado ' + eur(x.cobros.facturado) + ' sin IVA') : '', x.cobros) +
+      '</div>';
+    const lista = function (titulo, c, cuerpo) { return '<div><p class="ng-embudo-t">' + esc(titulo) + '</p>' + (!c || c.sinDato ? '<p>' + sinDato(c && c.motivo) + ' <small class="gris-2">' + esc((c && c.motivo) || '') + '</small></p>' : cuerpo(c)) + '</div>'; };
+    const tablaW = function (c) { return '<ul class="ng-lista">' + c.filas.map(function (f) { return '<li><span>' + esc(f.slice(1, 3).filter(Boolean).join(' · ')) + '</span><span class="gris-2">' + esc(f[f.length - 1] || '') + '</span></li>'; }).join('') + '</ul>' + (c.enlace ? '<p class="ng-fuente">Fuente: ' + esc(c.fuente) + ' · <a href="' + esc(c.enlace) + '" target="_blank" rel="noopener noreferrer">abrir original</a></p>' : ''); };
+    const bloques = '<div class="ng-rejilla-3">' +
+      lista('Clientes en riesgo', x.riesgo, function (c) { return c.lista.length ? '<ul class="ng-lista">' + c.lista.map(function (r) { return '<li><span>' + semaforoPunto(r.semaforo) + ' ' + esc(r.cliente) + '</span><span class="gris-2" style="text-align:right">' + esc(String(r.motivo).slice(0, 60)) + '</span></li>'; }).join('') + '</ul>' + (c.grises ? '<p class="gris-2" style="font-size:12px;margin-top:6px">' + ent(c.grises) + ' sin datos recientes</p>' : '') : '<p class="ng-vacio">Ninguno en rojo ni ámbar.</p>'; }) +
+      lista('Hitos de la semana', x.hitos, tablaW) +
+      lista('Decisiones de dirección (máx. 3)', x.decisiones, function (c) { return tablaW(c) + (c.total > 3 ? '<p class="gris-2" style="font-size:12px">' + ent(c.total - 3) + ' más en la Weekly</p>' : ''); }) +
+      '</div>';
+    return tarjeta('Dirección', 'Caja y vencimientos, MRR confirmado frente a potencial, ventas y cobros por separado, clientes en riesgo, hitos y decisiones', kp + bloques);
+  }
+  function semaforoPunto(s) { return '<i class="ng-semaforo ' + esc(s) + '" title="' + esc({ verde: 'En objetivo', ambar: 'Desvío o dependencia', rojo: 'Entrega crítica en riesgo', gris: 'Sin datos recientes' }[s] || s) + '"></i>'; }
   $('#vista').addEventListener('click', function (ev) {
     const b = ev.target.closest('[data-ir]'); if (!b) return;
     E.seccion = b.getAttribute('data-ir'); history.replaceState(null, '', '#' + E.seccion); pintarNav(); pintar(); window.scrollTo(0, 0); $('#vista').scrollTop = 0;
@@ -283,17 +320,21 @@
     const ads = (d.anuncios || []).filter(function (a) {
       return (!f.estado || a.estado === f.estado) && (!f.q || (a.anuncio + ' ' + a.campana + ' ' + a.conjunto).toLowerCase().indexOf(f.q.toLowerCase()) >= 0);
     });
-    const colsM = [{ t: 'Gasto', k: 'gasto', num: true, f: function (v) { return eur(v); } }, { t: 'Impresiones', k: 'impresiones', num: true, f: ent }, { t: 'CTR', k: 'ctr', num: true, f: function (v) { return pct(v); } }, { t: 'CPM', k: 'cpm', num: true, f: function (v) { return eur(v, true); } }, { t: 'Leads', k: 'leads', num: true, f: ent }, { t: 'CPL', k: 'cpl', num: true, f: function (v) { return eur(v, true); } }];
+    const noSuma = function (v) { return vacio(v) ? '<span class="gris-2" title="Meta no permite sumar el alcance entre días o anuncios">—</span>' : esc(ent(v)); };
+    const colsM = [{ t: 'Gasto', k: 'gasto', num: true, f: function (v) { return eur(v); } }, { t: 'Alcance', k: 'alcance', num: true, f: noSuma }, { t: 'Frec.', k: 'frecuencia', num: true, f: function (v) { return vacio(v) ? '—' : esc(nf2.format(v)); } }, { t: 'Impresiones', k: 'impresiones', num: true, f: ent }, { t: 'CPM', k: 'cpm', num: true, f: function (v) { return eur(v, true); } }, { t: 'Clics enlace', k: 'clicsEnlace', num: true, f: ent }, { t: 'CTR enlace', k: 'ctrEnlace', num: true, f: function (v) { return pct(v); } }, { t: 'CPC', k: 'cpc', num: true, f: function (v) { return eur(v, true); } }, { t: 'Envíos (leads)', k: 'leads', num: true, f: ent }, { t: 'CPL', k: 'cpl', num: true, f: function (v) { return eur(v, true); } }];
+    const fuenteMeta = { txt: 'API de Meta, cuenta act_3453332464718877', fecha: d.generado, enlace: 'https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=3453332464718877' };
     return cabecera('¿Qué rinde la publicidad?', 'Paid · Meta de Qualivo', 'Cuenta publicitaria de Qualivo en vivo. ' + esc(d.periodo.etiqueta) + ' (' + esc(fechaCorta(d.periodo.desde)) + ' a ' + esc(fechaCorta(d.periodo.hasta)) + '). Cambia el periodo arriba.') +
-      '<div class="ng-sec"><div class="ng-kpis">' + kpi('Gasto', eur(t.gasto)) + kpi('Impresiones', ent(t.impresiones)) + kpi('CTR', pct(t.ctr), ent(t.clics) + ' clics') + kpi('CPM', eur(t.cpm, true)) + kpi('Leads de Meta', ent(t.leads), d.leadsGHL && !d.leadsGHL.error ? ent(d.leadsGHL.total) + ' en GHL (' + ent(d.leadsGHL.ab) + ' A o B)' : '') + kpi('Coste por lead', eur(t.cpl, true)) + '</div>' +
-      tarjeta('Por día', 'Gasto (barras) y leads (línea) del periodo', combo(d.dias || [], { x: 'dia', barra: 'gasto', linea: 'leads', fmtX: function (v, l) { return l ? v : fechaCorta(v); }, fmtEje: function (v) { return nf0.format(v) + ' €'; }, fmtB: eur, nombreBarra: 'Gasto', nombreLinea: 'Leads', extra: function (r) { return '<br>CTR: ' + esc(pct(r.ctr)) + ' · CPL: ' + esc(eur(r.cpl)); } })) +
-      '<div class="ng-rejilla">' +
-      tarjeta('Por mes', 'Últimos seis meses', tabla([{ t: 'Mes', k: 'mes', f: function (v) { return esc(fMes(v)); } }].concat(colsM), (d.meses || []).slice().reverse())) +
-      tarjeta('Por semana', 'Semanas que empiezan en lunes', tabla([{ t: 'Semana', k: 'semana', f: function (v) { return esc(fechaCorta(v)); } }].concat(colsM), (d.semanas || []).slice().reverse())) +
-      '</div>' +
+      '<div class="ng-sec"><div class="ng-kpis">' + kpi('Gasto', eur(t.gasto)) + kpi('Alcance', ent(t.alcance), 'frecuencia ' + (vacio(t.frecuencia) ? '—' : nf2.format(t.frecuencia))) + kpi('Impresiones', ent(t.impresiones), 'CPM ' + eur(t.cpm, true)) + kpi('Clics de enlace', ent(t.clicsEnlace), 'CTR ' + pct(t.ctrEnlace) + ' · CPC ' + eur(t.cpc, true)) +
+        kpi('Aperturas de formulario', sinDato(), 'la API de Meta no las da: ver Ads Manager') + kpi('Leads de Meta (envíos)', ent(t.leads), 'CPL ' + eur(t.cpl, true)) + kpi('Leads únicos en el CRM', d.leadsGHL && !d.leadsGHL.error ? ent(d.leadsGHL.total) : sinDato(d.leadsGHL && d.leadsGHL.error), d.leadsGHL && !d.leadsGHL.error ? ent(d.leadsGHL.ab) + ' de nivel A o B' : '') + '</div>' +
+      avisoCaja('Leads de Meta y del CRM no tienen por qué cuadrar: Meta cuenta envíos del formulario; el CRM, contactos únicos de captación propia (sin pruebas ni duplicados). El alcance no se suma entre días, conjuntos ni anuncios.') +
+      tarjeta('Por día', 'Gasto (barras) y leads (línea) del periodo', combo(d.dias || [], { x: 'dia', barra: 'gasto', linea: 'leads', fmtX: function (v, l) { return l ? v : fechaCorta(v); }, fmtEje: function (v) { return nf0.format(v) + ' €'; }, fmtB: eur, nombreBarra: 'Gasto', nombreLinea: 'Leads', extra: function (r) { return '<br>CTR: ' + esc(pct(r.ctr)) + ' · CPL: ' + esc(eur(r.cpl)); } }), '', fuenteMeta) +
+      tarjeta('Por mes', 'Últimos seis meses. El alcance de cada mes es el de Meta para ese mes (personas únicas).', tabla([{ t: 'Mes', k: 'mes', f: function (v) { return esc(fMes(v)); } }].concat(colsM), (d.meses || []).slice().reverse()), '', fuenteMeta) +
+      tarjeta('Por semana', 'Semanas que empiezan en lunes. Sin alcance: no se puede sumar por días.', tabla([{ t: 'Semana', k: 'semana', f: function (v) { return esc(fechaCorta(v)); } }].concat(colsM), (d.semanas || []).slice().reverse()), '', fuenteMeta) +
+      tarjeta('Por campaña', 'Del periodo elegido', tabla([{ t: 'Campaña', k: 'nombre' }].concat(colsM), d.campanas || [], { vacio: 'Ninguna campaña con gasto.' }), '', fuenteMeta) +
+      tarjeta('Por conjunto de anuncios', 'Del periodo elegido', tabla([{ t: 'Conjunto', k: 'nombre', f: function (v, r) { return esc(v) + '<div class="gris-2" style="font-size:11px">' + esc(r.campana || '') + '</div>'; } }].concat(colsM), d.conjuntos || [], { vacio: 'Ningún conjunto con gasto.' }), '', fuenteMeta) +
       embudoPaid(d.embudo) +
       tarjeta('Por anuncio', 'Resultados de cada anuncio en el periodo, ordenados por gasto', tabla([{ t: 'Anuncio', k: 'anuncio' }, { t: 'Campaña', k: 'campana' }, { t: 'Estado', k: 'estado', f: function (v) { return pill(v, v === 'Activo' ? 'bien' : /rechaz|problem/i.test(v) ? 'mal' : ''); } }].concat(colsM), ads, { vacio: 'Ningún anuncio con gasto en este periodo.' }),
-        '<div class="ng-filtros"><input type="search" placeholder="Buscar anuncio o campaña" data-filtro="paid.q" value="' + esc(f.q) + '"><select data-filtro="paid.estado"><option value="">Todos los estados</option>' + estados.map(function (e) { return '<option' + (e === f.estado ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></div>') +
+        '<div class="ng-filtros"><input type="search" placeholder="Buscar anuncio o campaña" data-filtro="paid.q" value="' + esc(f.q) + '"><select data-filtro="paid.estado"><option value="">Todos los estados</option>' + estados.map(function (e) { return '<option' + (e === f.estado ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></div>', fuenteMeta) +
       '</div>';
   };
 
@@ -317,6 +358,32 @@
       tabla(cols({ t: 'Campaña', k: 'nombre' }), e.porCampana || [], { vacio: 'Ningún lead de formulario en el periodo.' }) +
       '<details style="margin-top:10px"><summary class="gris" style="cursor:pointer;font-weight:600">Por anuncio</summary>' + tabla(cols({ t: 'Anuncio', k: 'nombre', f: function (v, r) { return esc(v) + (r.campana ? '<div class="gris-2" style="font-size:11px">' + esc(r.campana) + '</div>' : ''); } }), e.porAnuncio || []) + '</details>');
   }
+
+  // ---------- Ventas (sección 8): embudo por cohortes ----------
+  VISTAS.ventas = function (d) {
+    const fuente = { txt: 'GHL de Qualivo (contactos, conversaciones, citas y oportunidades)', fecha: d.generado, enlace: enlace('ghlOportunidades') };
+    const cab = cabecera('¿Dónde se pierden las ventas?', 'Ventas', esc(d.definicion));
+    const cohortes = d.cohortes || [];
+    const tablaCoh = cohortes.length ? '<div class="ng-tabla-caja"><table class="tabla"><thead><tr><th>Cohorte (mes de entrada)</th>' + (d.pasos || []).map(function (p) { return '<th class="num">' + esc(p.t) + (p.aprox ? ' <span title="Aproximado: sale del estado del trato">≈</span>' : '') + '</th>'; }).join('') + '<th class="num">No vino</th><th class="num">Perdidos</th></tr></thead><tbody>' +
+      cohortes.map(function (c) {
+        return '<tr><td data-t="Cohorte"><b>' + esc(fMes(c.mes, true)) + '</b></td>' + c.pasos.map(function (p, i) {
+          const base = i === 0 ? null : c.pasos[i - 1].n;
+          const cel = p.sinDato === p.de && p.de ? sinDato('sin conversaciones leídas') : '<b>' + esc(ent(p.n)) + '</b>' + (i ? '<br><small class="gris-2" title="' + esc(pct(p.n / (c.entradas || 1), true) + ' del total') + '">' + (base ? pct(p.n / base, true) : '—') + ' del anterior</small>' : '') + (p.sinDato ? '<br><small class="gris-2">' + p.sinDato + ' sin dato</small>' : '');
+          return '<td class="num" data-t="' + esc(p.t) + '">' + cel + '</td>';
+        }).join('') + '<td class="num" data-t="No vino">' + ent(c.noVino) + '</td><td class="num" data-t="Perdidos">' + ent(c.perdidos) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="ng-vacio">Sin leads en los últimos meses.</p>';
+    const ult = cohortes[0] && cohortes[0].entradas < 8 && cohortes[1] ? cohortes[1] : cohortes[0];
+    const niveles = ult ? tarjeta('Por nivel · ' + fMes(ult.mes, true), 'Leads, contestaron, reservaron y celebradas por nivel al entrar', tabla([{ t: 'Nivel', k: 'nivel' }, { t: 'Leads', k: 'leads', num: true, f: ent }, { t: 'Contestaron', k: 'contestaron', num: true, f: ent }, { t: 'Reservaron', k: 'reservaron', num: true, f: ent }, { t: 'Celebradas', k: 'celebradas', num: true, f: ent }], ult.porNivel || []), '', fuente) : '';
+    const cierres = (d.cierres || []).map(function (c) {
+      return '<div><p class="ng-embudo-t">Cierres de ' + esc(fMes(c.mes, true)) + ' (por fecha real)</p><p style="margin:4px 0 8px"><b>' + ent(c.mismoMes + c.mesesAnteriores + c.origenDesconocido) + '</b> · ' + ent(c.mismoMes) + ' de leads del mismo mes · ' + ent(c.mesesAnteriores) + ' de meses anteriores · ' + ent(c.origenDesconocido) + ' de origen desconocido</p>' +
+        (c.lista.length ? '<ul class="ng-lista">' + c.lista.map(function (x) { return '<li><span>' + esc(x.nombre) + ' <span class="gris-2">· ' + esc(x.canal) + (x.entrada ? ' · entró ' + esc(fechaCorta(x.entrada)) : '') + '</span></span><span>' + esc(fechaCorta(x.dia)) + '</span></li>'; }).join('') + '</ul>' : '') + '</div>';
+    }).join('');
+    return cab + '<div class="ng-sec">' + (d.avisos || []).map(function (a) { return avisoCaja(a); }).join('') +
+      tarjeta('Embudo por cohortes', 'Cada fila son los leads que entraron ese mes y hasta dónde han llegado hoy. Debajo de cada número, el % sobre el paso anterior (al pasar el ratón, sobre el total). ≈ = aproximado.', tablaCoh, '', fuente) +
+      '<div class="ng-rejilla">' + niveles + tarjeta('Cierres', 'Oportunidades ganadas por la fecha en que se ganaron, según cuándo entró el lead. Facturación y cobro van en Finanzas.', cierres, '', fuente) + '</div>' +
+      tarjeta('Valor abierto por etapa', 'Importe de los tratos abiertos tal como está en GHL. GHL no separa implantación y cuota: hasta que se apunte por separado, va todo junto.', tabla([{ t: 'Embudo', k: 'embudo' }, { t: 'Etapa', k: 'etapa' }, { t: 'Tratos', k: 'n', num: true, f: ent }, { t: 'Valor', k: 'valor', num: true, f: function (v) { return v ? eur(v) : sinDato('sin importe en GHL'); } }, { t: 'Sin importe', k: 'sinImporte', num: true, f: ent }], d.valorAbierto || []), '', fuente) +
+      '</div>';
+  };
 
   // ---------- Leads ----------
   VISTAS.leads = function (d) {
@@ -414,11 +481,28 @@
     }
     CLIENTES_FILAS = filas;
     const puedeEditar = !d.sinCuenta && !sinDatosManuales();
-    return cabecera('¿Cómo están los clientes?', 'Clientes', 'Estado de cada cliente y su Meta de los últimos 7 días donde llevamos los anuncios.') +
-      '<div class="ng-sec">' + (d.sinCuenta ? avisoCaja('El estado de cada cliente se guarda en la hoja «Facturación»: falta GOOGLE_SA_JSON en Vercel. Mientras, salen todas las cuentas publicitarias con gasto en los últimos 7 días.') : '') +
+    const ej = d.ejecucion || {};
+    const tareasDe = function (cliente) {
+      const t = d.todoist && d.todoist.tareas ? d.todoist.tareas.filter(function (x) { return x.proyecto && (x.proyecto.toLowerCase().indexOf(cliente.toLowerCase().split(' ')[0]) >= 0 || x.tarea.toLowerCase().indexOf(cliente.toLowerCase().split(' ')[0]) >= 0); }) : null;
+      if (!t) return sinDato('sin Todoist');
+      const n = function (e) { return t.filter(function (x) { return x.estado === e; }).length; };
+      return esc(ent(n('Pendiente')) + ' pend. · ' + ent(n('En curso')) + ' en curso · ' + ent(n('Bloqueada')) + ' bloq.') + (t.some(function (x) { return x.vencida; }) ? ' ' + pill(t.filter(function (x) { return x.vencida; }).length + ' vencidas', 'mal') : '');
+    };
+    const ejecucion = ej.clientes ? tarjeta('Ejecución por cliente', 'Semáforo: verde en objetivo, ámbar desvío o dependencia, rojo entrega crítica en riesgo, gris sin datos de los últimos 7 días. Cobro y servicio van por separado. «Hecho» solo cuenta con evidencia.', tabla([
+        { t: '', k: 'semaforo', f: function (v) { return semaforoPunto(v); } },
+        { t: 'Cliente', k: 'cliente', f: function (v, r) { return '<a href="' + esc(r.enlace) + '" target="_blank" rel="noopener noreferrer">' + esc(v) + '</a><div class="gris-2" style="font-size:11px">' + esc(r.cartera || '') + '</div>'; } },
+        { t: 'Objetivo del mes', k: 'objetivo' }, { t: 'Hecho y comprobado', k: 'hecho' }, { t: 'Queda esta semana', k: 'queda' },
+        { t: 'Bloqueo', k: 'bloqueo', cls: function (v) { return v ? 'mal' : ''; } },
+        { t: 'Siguiente paso', k: 'siguiente', f: function (v, r) { return esc(v || '—') + (r.responsable || r.proxima ? '<div class="gris-2" style="font-size:11px">' + esc([r.responsable, r.proxima ? fechaCorta(r.proxima) : ''].filter(Boolean).join(' · ')) + '</div>' : ''); } },
+        { t: 'Tareas', k: 'cliente', f: function (v) { return tareasDe(v); } },
+        { t: 'Cobro', k: 'cobro', f: function (v, r) { return v ? pill(v + (r.cobroValidado ? ' ✓' : ''), /al d[ií]a/i.test(v) ? 'bien' : /vencid/i.test(v) ? 'mal' : 'medio') : sinDato(); } },
+        { t: 'Último parte', k: 'parte', f: function (v) { return v ? '<a href="' + esc(v.enlace) + '" target="_blank" rel="noopener noreferrer">' + esc(fechaCorta(v.fecha)) + '</a> ' + esc(v.estado || '') : sinDato('sin parte en 10 días'); } }
+      ], ej.clientes), '', { txt: ej.fuente.txt, fecha: ej.generado, enlace: ej.fuente.enlace }) : tarjeta('Ejecución por cliente', '', sinConexion(ej, 'La ejecución sale de la base Clientes y del parte diario.'));
+    return cabecera('¿Cómo están los clientes?', 'Clientes y ejecución', 'Objetivo del mes, entregas, tareas, bloqueos y siguiente paso de cada cuenta; cobro aparte. Y su Meta de los últimos 7 días donde llevamos los anuncios.') +
+      '<div class="ng-sec">' + ejecucion + (d.todoist && d.todoist.sinConexion ? sinConexion(d.todoist, 'Las tareas por cliente salen de Todoist.') : '') + (d.sinCuenta ? avisoCaja('El estado de cada cliente se guarda en la hoja «Facturación»: falta GOOGLE_SA_JSON en Vercel. Mientras, salen todas las cuentas publicitarias con gasto en los últimos 7 días.') : '') +
       (d.errorManual ? avisoCaja('No se han podido leer los datos manuales: ' + d.errorManual, true) : '') +
       (d.meta && d.meta.automatica && !d.sinCuenta ? avisoCaja('Aún no hay clientes dados de alta en el panel: salen las cuentas publicitarias con gasto en los últimos 7 días. Da de alta cada cliente con sus cuentas de Meta para fijar la lista.') : '') +
-      tarjeta('Clientes', 'Gasto, leads, CPL y CTR de los últimos 7 días; gasto del mes en curso', tabla([
+      tarjeta('Meta de los clientes', 'Gasto, leads, CPL y CTR de los últimos 7 días; gasto del mes en curso', tabla([
         { t: 'Estado', k: 'estado', f: function (v) { return v ? pill(v, /verde|bien|ok|al d[ií]a/i.test(v) ? 'bien' : /rojo|riesgo|mal|baja/i.test(v) ? 'mal' : 'medio') : '—'; } },
         { t: 'Cliente', k: 'cliente' }, { t: 'Gasto 7 d', k: 'gasto7', num: true, f: function (v) { return eur(v); } }, { t: 'Leads 7 d', k: 'leads7', num: true, f: ent },
         { t: 'CPL 7 d', k: 'cpl7', num: true, f: function (v) { return eur(v, true); } }, { t: 'CTR', k: 'ctr7', num: true, f: function (v) { return pct(v); } },
@@ -430,6 +514,29 @@
   };
 
   // ---------- Redes ----------
+  VISTAS.contenido = function (d) {
+    const ig = d.instagram || {}, lab = d.lab || {};
+    // Une cada pieza publicada con su post de Instagram por el enlace (código corto)
+    const codigo = function (u) { const m = /instagram\.com\/(?:reel|p)\/([A-Za-z0-9_-]+)/.exec(String(u || '')); return m ? m[1] : null; };
+    const porCodigo = {};
+    (ig.posts || []).forEach(function (p) { const c = codigo(p.enlace); if (c) porCodigo[c] = p; });
+    const piezas = (lab.piezas || []).map(function (x) {
+      const c = x.enlaces.map(codigo).filter(Boolean)[0];
+      return Object.assign({}, x, { post: c ? porCodigo[c] || null : null, publicado: /publicad/i.test(x.estado) });
+    });
+    const resumenLab = lab.piezas ? '<div class="ng-kpis" style="margin-bottom:12px">' + kpi('Piezas en la bandeja', ent(piezas.length)) + kpi('Publicadas', ent(piezas.filter(function (p) { return p.publicado; }).length)) + kpi('En revisión', ent(piezas.filter(function (p) { return /revisi/i.test(p.estado); }).length)) + kpi('En producción', ent(piezas.filter(function (p) { return /producci/i.test(p.estado); }).length)) + kpi('Leads o reuniones con UTM', sinDato('sin atribución verificable todavía: desconocido'), 'se marca desconocido') + '</div>' : '';
+    const tablaLab = lab.piezas ? tarjeta('Previsto y publicado (Content Lab)', 'Cada pieza con su estado; si está publicada en Instagram, su alcance y guardados. El impacto en leads y reuniones solo cuenta con UTM verificable: si no, desconocido.', resumenLab + tabla([
+        { t: 'Fecha', k: 'fecha' }, { t: 'Pieza', k: 'pieza', f: function (v, r) { return esc(v) + (r.enlaces[0] ? ' <a href="' + esc(r.enlaces[0]) + '" target="_blank" rel="noopener noreferrer">↗</a>' : ''); } },
+        { t: 'Dueño', k: 'responsable' }, { t: 'Estado', k: 'estado', f: function (v) { return pill(String(v).replace(/\*/g, '').slice(0, 40), /publicad/i.test(v) ? 'bien' : /revisi/i.test(v) ? 'info' : ''); } },
+        { t: 'Alcance', k: 'post', num: true, f: function (v, r) { return v ? esc(ent(v.alcance)) : r.publicado ? sinDato('no está entre los 30 últimos posts o no es de Instagram') : '—'; } },
+        { t: 'Guardados', k: 'post', num: true, f: function (v) { return v ? esc(ent(v.guardados)) : '—'; } },
+        { t: 'Compartidos', k: 'post', num: true, f: function (v) { return v ? esc(ent(v.compartidos)) : '—'; } },
+        { t: 'Leads / reuniones', k: 'pieza', f: function () { return '<span class="gris-2">desconocido</span>'; } }
+      ], piezas), '', { txt: lab.fuente.txt, fecha: lab.generado, enlace: lab.fuente.enlace }) : tarjeta('Previsto y publicado (Content Lab)', '', sinConexion(lab, 'El calendario sale de la bandeja de Content Lab.'));
+    return cabecera('¿Qué contenido funciona?', 'Contenido', 'Lo previsto y lo publicado, con su formato, dueño y enlace; y la analítica nativa de Instagram. Lo que no tiene atribución fiable se marca como desconocido.') +
+      '<div class="ng-sec">' + tablaLab + (ig.error ? avisoCaja('No se ha podido leer Instagram: ' + ig.error, true) : '') + '</div>' +
+      (ig.elegida ? VISTAS.redes(ig).replace(/^[\s\S]*?<div class="ng-sec">/, '<div class="ng-sec" style="margin-top:16px">') : '');
+  };
   VISTAS.redes = function (d) {
     if (!d.elegida) return cabecera('¿Qué funciona en redes?', 'Redes') + avisoCaja('El token de Meta no da acceso a ninguna cuenta de Instagram.');
     const posts = d.posts || [];
@@ -448,12 +555,44 @@
       ], posts)) + '</div>';
   };
 
+  // ---------- Weekly ----------
+  VISTAS.weekly = function (d) {
+    const w = d.weekly || {}, t = d.todoist || {};
+    const cab = cabecera('¿Qué toca esta semana?', 'Weekly', 'La Weekly del Chief of Staff tal como está en Notion (sin copiarla): prioridades, plan frente a hecho, arrastres y decisiones de Maikel. Y las tareas vivas de Todoist.');
+    if (!w.secciones) return cab + '<div class="ng-sec">' + tarjeta('Weekly', '', w.vacia ? avisoCaja('No hay ninguna Weekly CEO en la base Reuniones.') : sinConexion(w, 'La Weekly sale de la base Reuniones de Notion.')) + bloqueTareas(t) + '</div>';
+    const fuente = { txt: w.fuente.txt, fecha: w.generado, enlace: w.fuente.enlace };
+    const secs = w.secciones.map(function (s) {
+      const cuerpo = s.tablas.map(function (tb) {
+        const cabT = tb.cabecera || (tb.filas[0] || []).map(function () { return ''; });
+        return '<div class="ng-tabla-caja" style="margin-top:8px"><table class="tabla"><thead><tr>' + cabT.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.filas.map(function (f) { return '<tr>' + f.map(function (x, j) { return '<td data-t="' + esc(cabT[j] || '') + '">' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+      }).join('') + (s.lista.length ? '<ul class="ng-viñetas">' + s.lista.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '');
+      return tarjeta(s.titulo || 'Notas', '', cuerpo, '', fuente);
+    }).join('');
+    return cab + '<div class="ng-sec">' + tarjeta(w.titulo || 'Weekly', esc([w.fecha ? fechaCorta(w.fecha) : '', w.estado].filter(Boolean).join(' · ')) + (w.decisiones ? '<br>Decisiones: ' + esc(w.decisiones) : ''), (w.anteriores || []).length ? '<p class="gris-2" style="font-size:12px">Anteriores: ' + w.anteriores.map(function (a) { return '<a href="' + esc(a.enlace) + '" target="_blank" rel="noopener noreferrer">' + esc(fechaCorta(a.fecha)) + '</a>'; }).join(' · ') + '</p>' : '', '', fuente) + secs + bloqueTareas(t) + '</div>';
+  };
+  function bloqueTareas(t) {
+    if (!t || !t.tareas) return tarjeta('Tareas vivas (Todoist)', '', sinConexion(t, 'Pendientes, en curso, bloqueadas y vencidas salen de Todoist.'));
+    const orden = { Bloqueada: 0, 'En curso': 1, Pendiente: 2 };
+    const xs = t.tareas.slice().sort(function (a, b) { return (b.vencida - a.vencida) || orden[a.estado] - orden[b.estado] || String(a.vence || '9').localeCompare(String(b.vence || '9')); });
+    return tarjeta('Tareas vivas (Todoist)', ent(xs.length) + ' tareas · ' + ent(xs.filter(function (x) { return x.vencida; }).length) + ' vencidas · ' + ent(xs.filter(function (x) { return x.estado === 'Bloqueada'; }).length) + ' bloqueadas', tabla([
+      { t: 'Tarea', k: 'tarea', f: function (v, r) { return '<a href="' + esc(r.enlace) + '" target="_blank" rel="noopener noreferrer">' + esc(v) + '</a>'; } }, { t: 'Proyecto', k: 'proyecto' },
+      { t: 'Estado', k: 'estado', f: function (v) { return pill(v, v === 'Bloqueada' ? 'mal' : v === 'En curso' ? 'info' : ''); } },
+      { t: 'Vence', k: 'vence', f: function (v, r) { return v ? '<span class="' + (r.vencida ? 'mal' : '') + '">' + esc(fechaCorta(v)) + '</span>' : '—'; } }
+    ], xs.slice(0, 80)), '', { txt: t.fuente.txt, fecha: t.generado, enlace: t.fuente.enlace });
+  }
+
   // ---------- Finanzas ----------
   let FIN = null;
   VISTAS.finanzas = function (d) {
     FIN = d;
     const cab = cabecera('¿Cuánto aire tengo?', 'Finanzas', 'De la hoja «Facturación»' + (d.hoja ? ' (' + esc([d.hoja.plan, d.hoja.cockpit].filter(Boolean).join(' y ')) + ')' : '') + ', más los datos que metes aquí. La publicidad, de la API de Meta. Sin gastos personales.');
-    if (d.sinCuenta) return cab + avisoCaja(d.aviso);
+    const qp = d.quipu || {};
+    const bloqueQuipu = qp.facturas ? tarjeta('Facturas emitidas (Quipu)', 'Facturado sin IVA, cobrado y pendiente; las vencidas en rojo. El total bancario va en tesorería; aquí no se mezcla IVA ni retención con beneficio.', tabla([
+        { t: 'Factura', k: 'numero' }, { t: 'Cliente', k: 'cliente' }, { t: 'Emitida', k: 'emitida', f: function (v) { return esc(fechaCorta(v)); } }, { t: 'Vence', k: 'vence', f: function (v, r) { return '<span class="' + (r.vencida ? 'mal' : '') + '">' + esc(fechaCorta(v)) + '</span>'; } },
+        { t: 'Base (sin IVA)', k: 'base', num: true, f: function (v) { return v == null ? sinDato() : esc(eur(v)); } }, { t: 'Total', k: 'total', num: true, f: function (v) { return eur(v); } },
+        { t: 'Cobrado', k: 'cobrado', num: true, f: function (v) { return eur(v); } }, { t: 'Pendiente', k: 'pendiente', num: true, f: function (v) { return eur(v); }, cls: function (v, r) { return r.vencida ? 'mal' : ''; } }
+      ], qp.facturas), '', { txt: qp.fuente.txt, fecha: qp.generado, enlace: qp.fuente.enlace }) : tarjeta('Facturas emitidas (Quipu)', '', sinConexion(qp, 'Facturado, cobrado y vencido salen de Quipu.'));
+    if (d.sinCuenta) return cab + '<div class="ng-sec">' + avisoCaja(d.aviso) + bloqueQuipu + '</div>';
     const k = d.kpis || {};
     const editar = function (tipo, i) { if (sinDatosManuales()) return ''; return '<button class="btn btn-mini" type="button" data-dato="' + tipo + '" data-i="' + i + '">Editar</button>'; };
     const anadir = function (tipo, txt) { if (sinDatosManuales()) return ''; return '<button class="btn btn-mini btn-verde" type="button" data-dato="' + tipo + '" data-i="nuevo">' + esc(txt) + '</button>'; };
@@ -471,7 +610,7 @@
         return '<div style="margin-top:10px">' + (b.titulo ? '<p class="ng-embudo-t">' + esc(b.titulo) + '</p>' : '') + '<div class="ng-tabla-caja"><table class="tabla"><thead><tr>' + cab2.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + b.filas.map(function (f) { return '<tr>' + f.map(function (x, j) { return '<td data-t="' + esc(cab2[j] || '') + '"' + (/^[-−]?[\d.,]+\s?[€%]?$/.test(String(x).trim()) ? ' class="num"' : '') + '>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></div>';
       }).join('');
     };
-    return cab + '<div class="ng-sec">' + (d.avisos || []).map(function (a) { return avisoCaja(a); }).join('') + kp +
+    return cab + '<div class="ng-sec">' + (d.avisos || []).map(function (a) { return avisoCaja(a); }).join('') + kp + bloqueQuipu +
       (c18 ? tarjeta('Caja a 18 meses', (c18.calculado ? 'Resultado de cada mes = ingresos − gastos de Qualivo − cuotas de deuda − impuestos' : 'Fila «' + esc(c18.etiquetas.resultado || '') + '» del cockpit') + '. Sin gastos personales' + (c18.ocultas ? ' (' + c18.ocultas + ' filas personales fuera)' : '') + '. En coral, los meses en negativo.',
         combo(c18.filas.filter(function (f) { return f.resultado != null; }), { x: 'mes', barra: 'resultado', negativos: true, fmtEje: function (v) { return nf0.format(v) + ' €'; }, fmtB: eur, nombreBarra: 'Resultado del mes', extra: function (f) { return '<br>Ingresos: ' + esc(eur(f.ingresos)) + '<br>Gastos: ' + esc(eur(f.gastos)) + '<br>Deuda: ' + esc(eur(f.deuda)) + '<br>Impuestos: ' + esc(eur(f.impuestos)); } }) +
         '<details style="margin-top:10px"><summary class="gris" style="cursor:pointer;font-weight:600">Ver el detalle mes a mes</summary>' + tabla([{ t: 'Mes', k: 'mes' }, { t: 'Ingresos', k: 'ingresos', num: true, f: function (v) { return eur(v); } }, { t: 'Gastos Qualivo', k: 'gastos', num: true, f: function (v) { return eur(v); } }, { t: 'Cuotas deuda', k: 'deuda', num: true, f: function (v) { return eur(v); } }, { t: 'Impuestos', k: 'impuestos', num: true, f: function (v) { return eur(v); } }, { t: 'Resultado', k: 'resultado', num: true, f: function (v) { return eur(v); }, cls: function (v) { return v < 0 ? 'mal' : 'bien'; } }], c18.filas) + '</details>') : '') +
