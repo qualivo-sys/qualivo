@@ -18,7 +18,9 @@
 // en otro slug).
 const CLAVES = {
   volumen: ['solicitudes', 'pacientes', 'peticiones'],
-  ticket: ['ticket', 'paga_de_media', 'vale_de_media', 'cuanto_paga', 'cuanto_vale', 'tratamiento', 'alumno'],
+  // 30-nov-2026: 'valor_' son las tres variantes de la pregunta de ticket del cualificado de octubre y el
+  // «precio medio» del V3; sin ellas el ticket solo servía para el filtro y no llegaba a etiqueta ticket-*.
+  ticket: ['ticket', 'paga_de_media', 'vale_de_media', 'cuanto_paga', 'cuanto_vale', 'tratamiento', 'alumno', 'valor_', 'precio_medio'],
   decisor: ['decid', 'decis'],
   momento: ['momento', 'cuando', 'resolverlo'],
   dolor: ['dolor', 'que_te_pasa', 'te_cuesta', 'pasa_ahora'],
@@ -60,8 +62,9 @@ function tramoTicket(v) {
   if (!s) return 0;
   // 4-nov-2026: también las claves que devuelve Meta en los formularios de noviembre
   // («300_999», «1000_2999», «3000mas», «menos300»). Antes «300_999» no casaba con nada.
-  if (/mas.*3_?000|3_?000_?\+|>3_?000|^3_?000_?mas/.test(s)) return 4;
-  if (/1_?000.*(3_?000|2_?999)/.test(s)) return 3;
+  // 30-nov-2026: «1000_4999» y «5000mas» (cualificado de octubre y V3 de 3 preguntas) daban 0.
+  if (/mas.*[35]_?000|[35]_?000_?\+|>[35]_?000|^[35]_?000_?mas/.test(s)) return 4;
+  if (/1_?000.*(3_?000|2_?999|4_?999)/.test(s)) return 3;
   if (/300.*(1_?000|999)/.test(s)) return 2;
   if (/menos.*300|<_?300|^menos_?300/.test(s)) return 1;
   return 0;
@@ -79,9 +82,10 @@ function decisor(v) {
 function momento(v) {
   const s = norm(v);
   if (!s) return '';
-  if (/adelante|mirando/.test(s)) return 'luego';
+  if (/adelante|mirando|explorando/.test(s)) return 'luego';
+  // 30-nov-2026: «30dias» (cualificado de octubre) = este mes.
+  if (/30_?dias|este_mes|este/.test(s)) return 'mes';
   if (/1.*3|meses/.test(s)) return '1-3';
-  if (/este_mes|este/.test(s)) return 'mes';
   return '';
 }
 

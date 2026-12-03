@@ -355,6 +355,7 @@ async function primerWhatsApp(contactId, telefono, datos) {
 //     wa1-ctx-<supervision|fuera|noche>.
 const H = require('./_horario.js');
 const ESPERA_A_B_MIN = 10;
+const RETENER_A_B = false; // 18-nov-2026: primer WhatsApp al instante para todos
 // A/B del primer WhatsApp (P0.2): corto frente a largo, mitad y mitad. Las 15
 // preguntas del corto las aprobó Maikel el 1-oct. false = todos al largo.
 const WA1_CORTO = true;
@@ -403,7 +404,18 @@ function entradaDe(ficha, d) {
 async function textoWa1(d, ficha, variante, ctx, pq) {
   const M = require('./_mensajes.js'), AGT = require('./_agente.js');
   const datosMsg = { nombre: d.nombre, origen: d.origen, inversion: d.inversion, fuga: d.fuga, sector: d.sector, hipotesis: d.hipotesis, entro: d.entro, precualificar: pq };
-  if (variante === 'corto') return { texto: M.whatsappCorto(datosMsg, ctx), ia: false, datosMsg: datosMsg };
+  if (variante === 'corto') {
+    // 2-dic-2026 (guion v2): con buen encaje al entrar (tipología ≥ 6: inversión o volumen altos) el primer
+    // mensaje ya propone la reunión con dos huecos reales; si no hay huecos, sale la pregunta normal.
+    try {
+      if (ficha && require('./_scoring.js').tipologia(ficha).puntos >= 6) {
+        const huecos = await require('./agendar.js').huecosLibres(2);
+        const alto = M.whatsappAlto(Object.assign({ huecos: huecos }, datosMsg));
+        if (alto) return { texto: alto, ia: false, datosMsg: datosMsg };
+      }
+    } catch (e) { console.warn('[activacion] wa1 alto:', e && e.message); }
+    return { texto: M.whatsappCorto(datosMsg, ctx), ia: false, datosMsg: datosMsg };
+  }
   const tardes = AGT.opcionesTarde();
   const ia = await AGT.mensajePersonalizado({ nombre: M.nombreCorto(d.nombre), empresa: d.empresa || '', sector: d.sector, fuga: d.fuga || d.hipotesis, inversion: d.inversion, volumen: d.volumen,
     opcion1: tardes[0], opcion2: tardes[1], precualificar: pq, ctx: ctx }).catch(function (e) { return { texto: '', motivo: e && e.message }; });
@@ -448,7 +460,10 @@ async function primerWhatsAppCompleto(contactId, telefono, d) {
     const t = d.texto ? { texto: d.texto, ia: false, datosMsg: { nombre: d.nombre, fuga: d.fuga, sector: d.sector, hipotesis: d.hipotesis } } : await textoWa1(d, ficha, variante, ctx, pq);
     const traza = ['wa1-v-' + variante, 'wa1-ctx-' + ctx.ctx];
     // 4. A y B en horario de supervisión: borrador, aviso y 10 minutos.
-    if ((n === 'A' || n === 'B') && !d.soltar && H.supervision(ahora)) {
+    // 18-nov-2026 (Maikel, nuevo anuncio): «que le responda al instante, que esto
+    // es lo que vendemos». Sin retención: el primer WhatsApp sale ya también a
+    // los A y B. Poner RETENER_A_B = true para volver a la ventana de 10 minutos.
+    if (RETENER_A_B && (n === 'A' || n === 'B') && !d.soltar && H.supervision(ahora)) {
       await retenerParaMaikel(ficha, t.texto, n, traza);
       return { ok: false, canal: 'espera_maikel', nivel: n, borrador: t.texto, sale: ahora + ESPERA_A_B_MIN * 60000 };
     }
@@ -863,8 +878,44 @@ async function enviarCorreo(email, asunto, html) {
   }
 }
 
+// ¿Hay que frenar los mensajes automáticos de una cita porque el lead ha
+// contestado? 11-nov: Toni (IGMA) escribió «no me viene bien ni una
+// videoconferencia» y aun así le salieron solos «Cambiada: ahora hablamos a las
+// 12:45» (7 minutos después) y «Nos vemos a las 12:45» (una hora antes).
+// Mira solo lo que el lead escribió DESPUÉS de `desdeMs` (la última vez que se
+// tocó la cita), para no frenar el caso normal: «hoy no puedo, ¿mañana?» y
+// Maikel la mueve.
+// Frena si:
+//   · ha dicho que no puede, que lo anula o algo parecido, o
+//   · con `sinContestar`, ha escrito algo que no es un simple «ok» o «gracias»
+//     y nadie le ha contestado después.
+// Mejor silencio y aviso a Maikel que un mensaje que contradice al lead.
+const NEGATIVA_CITA = /\bno\s+(me\s+)?(viene|va\b|puedo|podr[eé]|voy a poder|cuadra|encaja)|\banul|\bcancel|imposible|no me es posible|\bno\s+(quiero|me interesa)\b/i;
+const SOLO_ACUSE = /^[\s¡!.,;:]*(ok(i|ey|is)?|vale|perfecto|genial|gracias|muchas gracias|s[ií]|de acuerdo|hecho|guay|top|estupendo|entendido|recibido|claro|okey|nos vemos|hasta (luego|mañana|ahora))?[\s¡!.,;:]*(👍|👌|🙏|😊|🙂|☺️|😉|💪|👏)*[\s¡!.,;:]*$/i;
+function citaFrenadaPorRespuesta(mensajes, desdeMs, opciones) {
+  opciones = opciones || {};
+  const desde = Number(desdeMs) || (Date.now() - 6 * 3600 * 1000);
+  let ultimo = null, negativa = '';
+  for (const m of (mensajes || [])) {
+    if (/ACTIVITY/i.test(String(m.messageType || ''))) continue;
+    if (String(m.status || '').toLowerCase() === 'failed') continue;
+    const cuerpo = String(m.body || '');
+    if (/Reacted|type message: other/i.test(cuerpo)) continue;
+    ultimo = m;
+    const t = Date.parse(m.dateAdded || 0);
+    if (String(m.direction) === 'inbound' && t > desde && NEGATIVA_CITA.test(cuerpo)) negativa = cuerpo.slice(0, 200);
+  }
+  const ultimaEntrante = !!ultimo && String(ultimo.direction) === 'inbound' && Date.parse(ultimo.dateAdded || 0) > desde;
+  const sinContestar = !!opciones.sinContestar && ultimaEntrante && !SOLO_ACUSE.test(String(ultimo.body || ''));
+  return {
+    frenar: !!negativa || sinContestar,
+    motivo: negativa ? 'ha dicho que no puede' : sinContestar ? 'ha escrito y nadie le ha contestado' : '',
+    texto: negativa || (ultimo ? String(ultimo.body || '').slice(0, 200) : '')
+  };
+}
+
 module.exports = {
-  PAUSA_TOTAL,
+  PAUSA_TOTAL, citaFrenadaPorRespuesta,
   GHL_BASE, GHL_VERSION, cabeceras, ahoraMadrid, enVentana, buscarPorEtiqueta, saldriaPorGateway, enviarCorreo,
   etiquetar, nota, enviarWhatsApp, enviarSMS, enviarPorGateway, esWhatsApp, GATEWAY_PROVIDER, enviarMensaje, primerWhatsApp, primerWhatsAppCompleto, yaTienePrimerWhatsApp, retenerParaMaikel, nivelDe, camposWA, leerCamposWA, CAMPOS_WA, estadoMensaje, mensajesDe, reenviarFallidos,
   lanzarLlamada, telefonoE164, tiene, minutosDesde, revisarRespuesta, tieneCitaGHL, BAJA,

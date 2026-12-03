@@ -30,7 +30,7 @@ const DESDE = Date.parse(process.env.NURTURING_DESDE || '2026-10-01T15:30:00Z');
 const FROM = process.env.NURTURING_FROM || 'Maikel Echevarría <maikel@qualivo.io>';
 const RESPONDER_A = process.env.NURTURING_REPLY_TO || 'maikel@qualivo.io';
 const MAX_ENVIOS = 10;
-const PARADAS = ['act-respondio', 'respondio', 'act-agendado', 'act-cita-confirmada', 'act-baja', 'wa-humano', 'nut-stop', 'nut-fin'];
+const PARADAS = ['act-respondio', 'respondio', 'act-agendado', 'act-cita-confirmada', 'act-baja', 'wa-humano', 'modo-manual', 'nut-stop', 'nut-fin'];
 const EN_BLANCO = { formacion: 'vuestro centro', clinicas: 'vuestra clínica' };
 
 function tiene(c, t) { return ((c && c.tags) || []).map(String).indexOf(t) > -1; }
@@ -56,7 +56,10 @@ function componer(vertical, n, c) {
   const plantilla = (CORREOS[vertical] || [])[n];
   if (!plantilla) return null;
   const nombre = nombrePila(c.firstName || c.contactName || '');
-  const empresa = String(c.companyName || '').trim().slice(0, 60) || EN_BLANCO[vertical];
+  // Un «.», un guion o «no» en el formulario no son empresa (12-nov: salió «lo que vamos a mirar en .»).
+  let empresa = String(c.companyName || '').trim().slice(0, 60);
+  if (!/[a-z0-9áéíóúüñç]{2,}/i.test(empresa) || /^(no|n\/?a|ninguna|ninguno|particular|aut[oó]nom[oa]|-+)$/i.test(empresa)) empresa = '';
+  empresa = empresa || EN_BLANCO[vertical];
   const poner = function (s, html) {
     let out = s.replace(/Hola \{\{nombre\}\}:/g, nombre ? 'Hola ' + (html ? escapar(nombre) : nombre) + ':' : 'Hola:');
     out = out.replace(/\{\{nombre\}\}/g, html ? escapar(nombre) : nombre).replace(/\{\{empresa\}\}/g, html ? escapar(empresa) : empresa);
@@ -188,6 +191,8 @@ async function vuelta(opciones) {
         await A.etiquetar(c.id, ['nut-fin'], ['nut-on']); res.terminados++; res.detalle.push({ id: c.id, accion: 'fin' }); continue;
       }
       if (s.saltar) { await A.etiquetar(c.id, ['nut-' + s.n]); res.saltados++; res.detalle.push({ id: c.id, accion: 'salta ' + s.n }); continue; }
+      // 28-nov-2026 (Maikel): los correos de seguimiento no salen en fin de semana ni festivo (el 0, la bienvenida, sí).
+      if (s.n > 0 && !require('./_horario.js').esLaborable(Date.now())) { res.detalle.push({ id: c.id, accion: 'espera al laborable ' + s.n }); continue; }
       if (opciones.seco) { res.detalle.push({ id: c.id, accion: 'enviaría ' + s.vertical + '-' + s.n }); continue; }
       // Candado corto: dos vueltas a la vez no mandan el mismo correo.
       const candado = await A.tomarCandado(c.id, 'qv-nut');

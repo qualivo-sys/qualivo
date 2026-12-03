@@ -1,0 +1,428 @@
+<!-- Aula Inmobiliaria · Landing Curso de Agente Inmobiliario · bloque único para HighLevel (v5 · 2-dic-2026 · bloques alineados) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<script>
+/* Medición · Aula Inmobiliaria. Consentimiento denegado por defecto (RGPD): nada de analítica ni publicidad se activa hasta que la persona acepta. */
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+(function(){var c={};try{c=JSON.parse(localStorage.getItem("aula_cookies")||"{}")}catch(e){}
+window.__aulaC=c;
+gtag("consent","default",{ad_storage:c.m?"granted":"denied",ad_user_data:c.m?"granted":"denied",ad_personalization:c.m?"granted":"denied",analytics_storage:c.a?"granted":"denied",functionality_storage:"granted",security_storage:"granted",wait_for_update:500});
+gtag("set","ads_data_redaction",!c.m);gtag("set","url_passthrough",true);
+/* Etiquetas de Aula: solo en su dominio (en la versión de revisión no se envía nada; ?gtm=1 lo fuerza para probar) y SOLO después de que la persona acepte. */
+var h=location.hostname;window.__aulaGTM=/(^|\.)aulainmobiliaria\.com$/.test(h)||/[?&]gtm=1/.test(location.search);
+var CFG={gtm:"GTM-MMJ7KDS",pixel:"235081101261304",ga4:"G-8EXV09VRSW"}; /* ga4: pegar aquí el identificador G-XXXXXXX cuando Aula lo facilite */
+var on={};
+window.__aulaCargar=function(c){ if(!window.__aulaGTM||!c) return;
+  if((c.a||c.m)&&!on.gtm){on.gtm=1;dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});var j=document.createElement("script");j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+CFG.gtm;document.head.appendChild(j);}
+  if(c.a&&CFG.ga4&&!on.ga4){on.ga4=1;window.__aulaGA4on=1;var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+CFG.ga4;document.head.appendChild(g);gtag("js",new Date());gtag("config",CFG.ga4);setTimeout(function(){var q=window.__aulaGaQ||[];window.__aulaGaQ=[];if(window.aulaEv)q.forEach(function(x){if(x[0]==="view_item")window.aulaEvGA(x[0],x[1])});},0);}
+  if(c.m&&!on.px){on.px=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+    fbq("init",CFG.pixel);fbq("track","PageView");(window.__aulaPx||[]).forEach(function(x){fbq.apply(null,x)});window.__aulaPx=null;}
+};
+window.__aulaCargar(c);
+})();
+</script>
+<style>
+#aula-lp,#aula-lp *{text-transform:none;letter-spacing:normal;text-shadow:none;float:none}
+#aula-lp p,#aula-lp li,#aula-lp span,#aula-lp blockquote,#aula-lp figcaption,#aula-lp small{font-size:inherit;color:inherit;line-height:inherit}
+#aula-lp h1,#aula-lp h2,#aula-lp h3{text-align:inherit}
+#aula-lp button{border-radius:0;box-shadow:none}
+#aula-lp *{box-sizing:border-box;margin:0}
+#aula-lp{--ink:#1B2140;--txt:#4A5068;--mut:#7A8096;--na:#EC7B2A;--bg:#F5F2ED;--line:#D9DBE3;--navy:#1F2544;--navy2:#2E3657;--wa:#25D366}
+#aula-lp{font-family:Poppins,system-ui,sans-serif;color:var(--txt);background:#fff;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+#aula-lp a{color:inherit}
+#aula-lp .w{max-width:968px;margin:0 auto;padding:0 24px}
+#aula-lp section{padding:72px 0}
+#aula-lp .beige{background:var(--bg)}
+#aula-lp .k{font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--na)}
+#aula-lp h1,#aula-lp h2{color:var(--ink);font-weight:700;line-height:1.14;letter-spacing:-.01em}
+#aula-lp h1{font-size:clamp(30px,4.2vw,44px);max-width:25ch;margin:12px auto 0}
+#aula-lp h1 mark{background:linear-gradient(transparent 62%,#F8C9A4 62%);color:inherit}
+#aula-lp h2{font-size:clamp(25px,3.2vw,34px);margin-top:8px}
+#aula-lp .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:14px 26px;border-radius:10px;font-weight:600;font-size:15.5px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s,background-color .15s}
+#aula-lp .btn:hover{transform:translateY(-1px)}
+#aula-lp .btn:focus-visible,#aula-lp a:focus-visible,#aula-lp summary:focus-visible{outline:3px solid #F2B53A;outline-offset:2px}
+#aula-lp .buy{background:var(--na);color:#1B1203;box-shadow:0 10px 22px -12px rgba(236,123,42,.9)}
+#aula-lp .waL{background:#fff;color:var(--ink);border-color:#C9CCD8}
+#aula-lp .waL .i{color:var(--na)}
+#aula-lp .i{width:19px;height:19px;flex:none}
+#aula-lp .hero{padding:56px 0 44px;text-align:center}
+#aula-lp .hero .sub{max-width:56ch;margin:16px auto 0;font-size:16.5px}
+#aula-lp .video{position:relative;max-width:100%;margin:30px auto 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(120% 120% at 20% 20%,#2C3560 0%,#141933 70%);box-shadow:0 30px 60px -30px rgba(20,25,51,.6);display:grid;place-items:center;color:#fff}
+#aula-lp .video .play{width:72px;height:72px;border-radius:50%;background:var(--na);display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(236,123,42,.9)}
+#aula-lp .video .play svg{width:26px;height:26px;margin-left:4px}
+#aula-lp .video p{position:absolute;left:0;right:0;bottom:18px;font-size:13.5px;color:#C9CEE0;padding:0 20px}
+#aula-lp .offer{max-width:100%;margin:22px auto 0;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left}
+#aula-lp .offer .p b{display:block;font-size:34px;font-weight:700;color:var(--ink);line-height:1}
+#aula-lp .offer .p span{font-size:12.5px;color:var(--mut)}
+#aula-lp .offer .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+#aula-lp .offer .p{flex:none}
+#aula-lp .trust{margin-top:18px;font-size:13.5px;color:var(--mut);display:flex;gap:6px 22px;justify-content:center;flex-wrap:wrap}
+#aula-lp .trust b{color:var(--ink);font-weight:600}
+#aula-lp .trust .st{color:#F2A33A;letter-spacing:1px}
+#aula-lp .facts{padding:34px 0 30px;border-bottom:1px solid var(--line)}
+#aula-lp .fgrid{display:grid;grid-template-columns:repeat(4,1fr);max-width:100%;margin:0 auto}
+#aula-lp .fgrid div{padding:0 22px;border-left:1px solid var(--line)}
+#aula-lp .fgrid div:first-child{border-left:0;padding-left:0}
+#aula-lp .fgrid b{display:block;font-size:24px;font-weight:700;color:var(--ink);line-height:1.2}
+#aula-lp .fgrid span{font-size:13px;color:var(--mut);line-height:1.45;display:block}
+#aula-lp .recs{margin-top:34px;text-align:center}
+#aula-lp .recs .k{color:var(--mut);font-size:10.5px}
+#aula-lp .logos{display:flex;justify-content:center;align-items:center;gap:30px;flex-wrap:wrap;margin-top:16px}
+#aula-lp .logos img{height:34px;width:auto;max-width:130px;object-fit:contain;filter:brightness(0);opacity:.5}
+#aula-lp .lead{max-width:60ch;margin-top:10px;font-size:16.5px}
+#aula-lp .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:34px;border-top:2px solid var(--line);padding-top:22px}
+#aula-lp .cols small{color:var(--na);font-weight:600;font-size:12px}
+#aula-lp .cols h3{font-size:16px;color:var(--ink);font-weight:600;margin:4px 0 6px}
+#aula-lp .cols p{font-size:14.5px;line-height:1.55}
+#aula-lp details.tem{margin-top:26px}
+#aula-lp details.tem summary{cursor:pointer;font-weight:600;color:var(--ink);list-style:none;display:inline-flex;gap:8px;align-items:center;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
+#aula-lp details.tem summary::-webkit-details-marker{display:none}
+#aula-lp details.tem ol{margin-top:18px;columns:2;column-gap:40px;padding-left:22px;font-size:14.5px}
+#aula-lp details.tem li{margin-bottom:6px;break-inside:avoid}
+#aula-lp details.tem p{font-size:13px;color:var(--mut);margin-top:10px}
+#aula-lp .gbar{display:inline-flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-top:18px;font-size:13.5px;flex-wrap:wrap}
+#aula-lp .gbar b{font-size:19px;color:var(--ink)}
+#aula-lp .gbar .st{color:#F2A33A;letter-spacing:1px}
+#aula-lp .gbar a{font-weight:600;color:var(--ink)}
+#aula-lp .revs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+#aula-lp .rev{background:#fff;border-top:3px solid var(--na);padding:22px 20px 18px;display:flex;flex-direction:column;margin:0}
+#aula-lp .rev blockquote{flex:1;font-size:14.5px;line-height:1.6;color:var(--ink)}
+#aula-lp .rev figcaption{margin-top:16px;padding-top:12px;border-top:1px solid #ECEDF1;font-size:13.5px}
+#aula-lp .rev figcaption b{display:block;color:var(--ink);font-weight:600}
+#aula-lp .rev figcaption span{color:var(--mut);font-size:12.5px}
+#aula-lp .box{display:grid;grid-template-columns:1.35fr 1fr;border:1.5px solid var(--navy);border-radius:16px;overflow:hidden;margin-top:28px}
+#aula-lp .box ul{list-style:none;padding:30px 30px;display:grid;gap:14px;font-size:15px}
+#aula-lp .box li{display:flex;gap:12px;align-items:flex-start}
+#aula-lp .box li svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--na)}
+#aula-lp .box aside{background:var(--navy);color:#fff;padding:34px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#aula-lp .box aside b{font-size:42px;font-weight:700;line-height:1}
+#aula-lp .box aside span{font-size:13px;color:#C9CEE0}
+#aula-lp .box aside .btn{width:100%}
+#aula-lp .waD{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+#aula-lp .waD .i{color:var(--na)}
+#aula-lp .box aside small{text-align:center;font-size:12.5px;color:#AEB4CC}
+#aula-lp .faqg{display:grid;grid-template-columns:1fr 1.5fr;gap:40px;align-items:start}
+#aula-lp .faq details{border-top:1.5px solid var(--line)}
+#aula-lp .faq details:last-child{border-bottom:1.5px solid var(--line)}
+#aula-lp .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 0;font-weight:500;color:var(--ink);font-size:15.5px}
+#aula-lp .faq summary::-webkit-details-marker{display:none}
+#aula-lp .faq summary::after{content:"+";font-size:24px;font-weight:400;line-height:1;transition:transform .2s}
+#aula-lp .faq details[open] summary::after{transform:rotate(45deg)}
+#aula-lp .faq p{padding:0 0 18px;font-size:15px;max-width:62ch}
+#aula-lp .end{background:var(--navy2);color:#fff;text-align:center;padding:76px 0}
+#aula-lp .end h2{color:#fff}
+#aula-lp .end p{max-width:46ch;margin:14px auto 0;color:#D6DAE8}
+#aula-lp .end .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+#aula-lp .waS{background:var(--wa);color:#06361B}
+#aula-lp .tel{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+#aula-lp .end .book{display:inline-flex;gap:8px;align-items:center;margin-top:22px;font-weight:600;color:#fff;font-size:15.5px}
+#aula-lp .end .hrs{font-size:13px;color:#AEB4CC;margin-top:14px}
+#aula-lp footer{background:var(--navy);color:#AEB4CC;text-align:center;padding:30px 0;font-size:13px}
+#aula-lp footer nav{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+#aula-lp footer a{color:#D6DAE8}
+#aula-lp .fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 26px -8px rgba(0,0,0,.45);z-index:50}
+#aula-lp .fab svg{width:30px;height:30px;color:#fff}
+#aula-lp .ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px -18px rgba(20,25,51,.45);padding:18px 20px;font-size:14px;color:var(--txt)}
+#aula-lp .ck b{color:var(--ink);font-size:15.5px}
+#aula-lp .ck p{margin-top:6px}
+#aula-lp .ck a{color:var(--ink);font-weight:500}
+#aula-lp .ck .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#aula-lp .ck button{font:inherit;font-weight:600;font-size:14px;min-height:44px;padding:10px 18px;border-radius:9px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;flex:1 1 150px}
+#aula-lp .ck button.p{background:var(--ink);color:#fff}
+#aula-lp .ck button.l{border-color:transparent;text-decoration:underline;flex:0 0 auto;font-weight:500}
+#aula-lp .ck .opts{display:grid;gap:10px;margin-top:12px}
+#aula-lp .ck label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+#aula-lp .ck label input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:#EC7B2A}
+#aula-lp .ck label span b{font-size:14px;display:block}
+#aula-lp .legal{font-size:12.5px;color:#AEB4CC;max-width:60ch;margin:16px auto 0}
+#aula-lp .legal a{color:#D6DAE8}
+#aula-lp footer button.lk{font:inherit;background:none;border:0;color:#D6DAE8;text-decoration:underline;cursor:pointer;padding:0}
+@media (max-width:860px){
+#aula-lp .ck{left:10px;right:10px;bottom:10px;padding:16px}
+#aula-lp .fab{bottom:18px}
+}
+@media (max-width:860px){
+#aula-lp .ck{left:10px;right:10px;bottom:10px;padding:16px}
+#aula-lp .fab{bottom:18px}
+}
+#aula-lp html:not(.rev) .rev-only{display:none!important}
+#aula-lp [hidden]{display:none!important}
+#aula-lp .note{border:2px dashed #C9860A;background:#FFF8E6;color:#5A3D00;border-radius:10px;padding:10px 14px;font-size:13.5px;margin-top:14px;text-align:left}
+#aula-lp .ribbon{position:sticky;top:0;z-index:60;background:#23232C;color:#E4E6EB;font-size:12.5px;padding:8px 16px;display:flex;gap:10px 16px;flex-wrap:wrap;justify-content:center}
+#aula-lp .ribbon a{background:#3a3b47;border-radius:99px;padding:2px 10px;text-decoration:none;color:#fff}
+@media (max-width:860px){
+#aula-lp section{padding:48px 0}
+#aula-lp .hero{padding:34px 0 30px}
+#aula-lp .fgrid{grid-template-columns:1fr 1fr;row-gap:20px}
+#aula-lp .fgrid div:nth-child(3){border-left:0}
+#aula-lp .cols{grid-template-columns:1fr 1fr}
+#aula-lp .revs{grid-template-columns:1fr}
+#aula-lp .box{grid-template-columns:1fr}
+#aula-lp .box ul{padding:22px 20px}
+#aula-lp .box aside{padding:26px 20px}
+#aula-lp .faqg{grid-template-columns:1fr;gap:18px}
+#aula-lp .offer{justify-content:center;text-align:center;flex-wrap:wrap}
+#aula-lp .offer .cta{width:100%}
+#aula-lp .offer .cta .btn{flex:1 1 100%}
+#aula-lp details.tem ol{columns:1}
+#aula-lp .logos{gap:20px}
+#aula-lp .logos img{height:28px}
+#aula-lp .end{padding:54px 0}
+#aula-lp .end .cta .btn{flex:1 1 100%}
+}
+@media (max-width:480px){
+#aula-lp .cols{grid-template-columns:1fr;gap:18px}
+}
+#aula-lp{width:100%;max-width:100%;margin-left:0;margin-right:0;text-align:left;position:relative;overflow-x:clip}
+#aula-lp section{margin:0;width:auto;max-width:none}
+#aula-lp h1,#aula-lp h2,#aula-lp h3,#aula-lp p,#aula-lp a,#aula-lp li,#aula-lp span,#aula-lp b,#aula-lp button,#aula-lp summary,#aula-lp small,#aula-lp blockquote,#aula-lp figcaption{font-family:Poppins,system-ui,sans-serif}
+#aula-lp img{max-width:100%;height:auto}
+#aula-lp ul,#aula-lp ol{margin:0}
+#aula-lp figure{margin:0}
+#aula-lp .logos img{height:34px;width:auto}
+#aula-lp .k,#aula-lp .recs .k{text-transform:uppercase;letter-spacing:.16em}
+</style>
+<div id="aula-lp">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .79.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.25-.12-1.46-.72-1.69-.8s-.39-.12-.56.12-.64.8-.79.97-.29.18-.54.06a6.7 6.7 0 0 1-2-1.23 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5s.25-.29.37-.43a1.7 1.7 0 0 0 .25-.42.46.46 0 0 0 0-.43c-.06-.12-.56-1.34-.76-1.84s-.4-.42-.56-.43h-.47a.9.9 0 0 0-.66.31 2.8 2.8 0 0 0-.86 2.05 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.7c.59.25 1.05.4 1.4.52a3.4 3.4 0 0 0 1.55.1 2.5 2.5 0 0 0 1.66-1.17 2 2 0 0 0 .14-1.17c-.06-.11-.22-.17-.47-.29z"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="tel" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1z"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9h16M8 3v4M16 3v4M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+</defs></svg>
+
+
+<section class="hero beige" id="top"><div class="w">
+  <p class="k" id="eyebrow">Curso online · Agente Inmobiliario</p>
+  <h1>Hazte <mark>agente inmobiliario</mark> en 250 horas, online y sin requisitos previos</h1>
+  <p class="sub">Para quien quiere cambiar de profesión o acreditar la experiencia que ya tiene. En el vídeo te contamos cómo es el curso, qué aprenderás y cómo inscribirte en el registro de tu comunidad.</p>
+  <div class="video" role="img" aria-label="Vídeo de presentación del curso">
+    <span class="play"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 4l14 8-14 8z"/></svg></span>
+    <p>Aquí va el vídeo de presentación de <b id="vname">toda España</b></p>
+  </div>
+  <div class="offer">
+    <div class="p"><b>390 €</b><span>IVA incluido · o a plazos con Aplazame</span></div>
+    <div class="cta">
+      <a class="btn buy" href="#matricula" data-track="empezar_matricula" data-cart>Matricúlate ahora</a>
+      <a class="btn waL" href="#hablar" data-track="reservar_llamada" data-book><svg class="i"><use href="#cal"/></svg>Agenda tu llamada</a>
+    </div>
+  </div>
+  <p class="trust"><span><span class="st">★★★★★</span> <b>4,9</b> en Google · +940 opiniones</span><span>Formando agentes <b>desde 2006</b></span><span>Acceso al campus <b>el mismo día</b></span></p>
+</div></section>
+
+<section class="facts"><div class="w">
+  <div class="fgrid">
+    <div><b>250 h</b><span>16 módulos, de derecho a marketing</span></div>
+    <div><b>+30 h</b><span>Operativa Inmobiliaria 360º incluida</span></div>
+    <div><b>3</b><span>diplomas al terminar</span></div>
+    <div><b>1 año</b><span>para completarlo, a tu ritmo</span></div>
+  </div>
+  <div class="recs">
+    <p class="k">Formación reconocida por registros y colegios profesionales</p>
+    <div class="logos"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2025/07/API-Olga.webp" alt="API"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2021/12/aif-w.png" alt="AIF"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2021/08/aegai-w.png" alt="AEGAI"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2021/12/aicat-white.png" alt="AICAT"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2022/06/logo-api-profesional-footer.png" alt="API"></div>
+  </div>
+</div></section>
+
+<section id="temario"><div class="w">
+  <p class="k">Lo que te llevas</p>
+  <h2>Todo lo que mueve una operación inmobiliaria</h2>
+  <p class="lead">Formación desde cero hasta poder trabajar con seguridad jurídica, por cuenta propia o en una agencia.</p>
+  <div class="cols">
+    <div><small>01</small><h3>Derecho y contratos</h3><p>Propiedad, hipotecas, arrendamientos y derecho al consumo.</p></div>
+    <div><small>02</small><h3>Fiscalidad y valoración</h3><p>Los impuestos de cada operación y cómo valorar un inmueble.</p></div>
+    <div><small>03</small><h3>Promoción y marketing</h3><p>Promoción inmobiliaria, urbanismo y marketing para captar clientes.</p></div>
+    <div><small>04</small><h3>Registro y cumplimiento</h3><p>Registro de agentes, blanqueo de capitales y protección de datos.</p></div>
+  </div>
+  <details class="tem"><summary>Ver los 16 módulos del temario</summary>
+    <ol><li>Derecho de la propiedad</li><li>Derecho inmobiliario hipotecario</li><li>Arrendamientos urbanos y rústicos</li><li>Derecho tributario inmobiliario · fiscalidad inmobiliaria</li><li>Derecho a la vivienda. Legislación estatal y autonómica</li><li>La promoción inmobiliaria</li><li>Marketing inmobiliario</li><li>Valoraciones inmobiliarias</li><li>Derecho urbanístico</li><li>Derecho profesional. Actividad profesional y derecho al consumo</li><li>El Registro de agentes inmobiliarios</li><li>Edificios: Código Técnico de la Edificación y su régimen jurídico</li><li>El derecho de la protección de datos</li><li>Prevención de blanqueo de capitales</li><li>Derecho civil autonómico (*)</li><li>Anexos: legislación actualizada</li></ol>
+    <p>(*) Obligatorio si resides en Cataluña, País Vasco, Navarra, Baleares, Galicia o Aragón: estudias solo el de tu comunidad.</p>
+  </details>
+</div></section>
+
+<section class="beige" id="opiniones"><div class="w">
+  <p class="k">Opiniones verificadas</p>
+  <h2>Lo que dicen nuestros alumnos</h2>
+  <div class="gbar"><b>4,9</b><span class="st">★★★★★</span><span>Más de 940 opiniones en Google</span></div>
+  <div class="revs">
+    <figure class="rev"><blockquote>«Hice el Curso de Agente Inmobiliario (250 horas) y la experiencia ha sido excelente. El campus es claro y bien organizado, los temarios en PDF son completos y los tests por lección permiten avanzar a tu ritmo. La atención por WhatsApp fue rápida y muy profesional.»</blockquote><figcaption><b>Houssem Eddine</b><span>Opinión en Google</span></figcaption></figure>
+    <figure class="rev"><blockquote>«He realizado el Diploma de Agente Inmobiliario y estoy muy satisfecho. La formación está bien estructurada, con contenidos claros, prácticos y enfocados a la realidad del sector.»</blockquote><figcaption><b>Javier Cortés</b><span>Opinión en Google</span></figcaption></figure>
+    <figure class="rev"><blockquote>«Una formación completa, bien estructurada y con contenidos útiles. La modalidad online permite avanzar a tu propio ritmo. ¡Muy recomendable!»</blockquote><figcaption><b>J. A.</b><span>Opinión en Google</span></figcaption></figure>
+    <figure class="rev"><blockquote>«He realizado el curso de agente inmobiliario y me ha resultado muy interesante y didáctico. El poder hacerlo online es muy interesante.»</blockquote><figcaption><b>Jose Luis Uralde</b><span>Opinión en Google</span></figcaption></figure>
+    <figure class="rev"><blockquote>«Obtuve mi título de agente inmobiliario, todo muy bien y a la primera, recomendable 100%.»</blockquote><figcaption><b>Barber's Tinez</b><span>Opinión en Google</span></figcaption></figure>
+    <figure class="rev"><blockquote>«Súper completo el curso y muy cómodo de gestionar desde la web.»</blockquote><figcaption><b>Patricia Díaz</b><span>Opinión en Google</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="matricula"><div class="w">
+  <p class="k">La oferta, sin letra pequeña</p>
+  <h2>Qué incluye tu matrícula</h2>
+  <div class="box">
+    <ul>
+      <li><svg><use href="#ok"/></svg><span>Curso de Agente Inmobiliario: 250 h y 16 módulos, con temario en PDF descargable, clases grabadas y casos prácticos</span></li>
+      <li><svg><use href="#ok"/></svg><span>Operativa Inmobiliaria 360º: 30 h de formación práctica en vídeo, sin coste adicional</span></li>
+      <li><svg><use href="#ok"/></svg><span>3 diplomas: Agente Inmobiliario, Prevención de blanqueo de capitales y Protección de datos</span></li>
+      <li><svg><use href="#ok"/></svg><span>Reconocido por el Registro de Agentes Inmobiliarios donde está implantado, el COAPI de Madrid y AEGAI</span></li>
+      <li><svg><use href="#ok"/></svg><span>Soporte docente por email y chat del campus, durante el curso y al terminarlo</span></li>
+      <li><svg><use href="#ok"/></svg><span>Sin cuota de ingreso en AEGAI al finalizar</span></li>
+    </ul>
+    <aside>
+      <b>390 €</b><span>IVA incluido · pago único o a plazos con Aplazame</span>
+      <a class="btn buy" href="#matricula" data-track="empezar_matricula" data-cart>Matricúlate ahora</a>
+      <a class="btn waD" href="#hablar" data-track="reservar_llamada" data-book><svg class="i"><use href="#cal"/></svg>Agenda tu llamada</a>
+      <small>Tarjeta · Transferencia · Bizum · Aplazame</small>
+    </aside>
+  </div>
+</div></section>
+
+<section class="beige" id="dudas"><div class="w faqg">
+  <div><p class="k">Antes de decidir</p><h2>Las dudas más habituales</h2></div>
+  <div class="faq">
+    <details><summary>¿Necesito estudios o experiencia previa?</summary><p>No. No hay requisitos previos para estudiar el curso y no hace falta acreditar ninguna titulación para empezar.</p></details>
+    <details><summary>¿Me sirve para inscribirme en el registro de mi comunidad?</summary><p>Los requisitos dependen de cada comunidad autónoma. Según la información publicada por Aula Inmobiliaria, al terminar puedes inscribirte en los registros de Andalucía, Cataluña, País Vasco, Madrid y Navarra. Si tienes dudas sobre tu caso, te lo confirmamos antes de matricularte.</p></details>
+    <details><summary>¿Vivo en Cataluña, me sirve este curso?</summary><p>Si resides en Cataluña estudias además el módulo de Derecho civil catalán. Escríbenos y te confirmamos qué necesitas para el registro de agentes de Cataluña.</p></details>
+    <details><summary>¿Cuánto tiempo tengo y hay horarios?</summary><p>Son 250 horas y tienes hasta un año para completarlas. No hay horarios ni fecha de inicio: empiezas en cuanto tienes acceso al Campus Virtual.</p></details>
+    <details><summary>¿Puedo pagarlo a plazos o bonificarlo?</summary><p>Sí, a plazos con Aplazame; el diploma se emite cuando el curso está pagado del todo. Si trabajas con contrato en una empresa, puede que lo pague ella con su crédito de formación: hay que consultarlo antes de comprar.</p></details>
+  </div>
+</div></section>
+
+<section class="end" id="hablar"><div class="w">
+  <h2>¿Tienes alguna duda<br>antes de decidir?</h2>
+  <p>Pregúntanos por WhatsApp lo que necesites sobre el curso, el registro de tu comunidad o el pago a plazos. Y si prefieres hablarlo, agenda una llamada.</p>
+  <div class="cta">
+    <a class="btn waS" href="#hablar" data-track="abrir_whatsapp"><svg class="i"><use href="#wa"/></svg>Pregunta por WhatsApp</a>
+    <a class="btn tel" href="#hablar" data-track="reservar_llamada" data-book><svg class="i"><use href="#cal"/></svg>Agenda tu llamada</a>
+  </div>
+  <p class="hrs">O llama gratis al <a href="tel:900877847" data-track="llamar">900 877 847</a> · lunes a jueves de 9:00 a 18:00 · viernes de 9:00 a 14:00</p>
+  <p class="legal">Al escribirnos por WhatsApp o reservar una llamada, Aula Inmobiliaria tratará tus datos para atender tu consulta. Puedes ejercer tus derechos en info@aulainmobiliaria.com. Más información en la <a href="https://www.aulainmobiliaria.com/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+</div></section>
+
+<footer><div class="w">
+  <nav><a href="https://www.aulainmobiliaria.com/aviso-legal-y-condiciones-de-uso/" target="_blank" rel="noopener">Aviso legal</a><a href="https://www.aulainmobiliaria.com/politica-de-privacidad/" target="_blank" rel="noopener">Privacidad</a><a href="https://www.aulainmobiliaria.com/politica-de-cookies/" target="_blank" rel="noopener">Política de cookies</a><button class="lk" type="button" id="ck-open">Configurar cookies</button><a href="https://www.aulainmobiliaria.com/condiciones-generales-de-contratacion/" target="_blank" rel="noopener">Condiciones de contratación</a></nav>
+  <p>Aula Inmobiliaria · Av. Carrilet, 3 (Edificio D), planta 2 · 08902 L'Hospitalet de Llobregat<br><a href="mailto:info@aulainmobiliaria.com">info@aulainmobiliaria.com</a> · © Aula Inmobiliaria</p>
+</div></footer>
+
+<div class="ck" id="ck" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
+  <b>Tu privacidad</b>
+  <p>Usamos cookies propias y de terceros para medir las visitas y mostrarte publicidad de nuestros cursos. Puedes aceptarlas, rechazarlas o elegir cuáles permites. Más información en la <a href="https://www.aulainmobiliaria.com/politica-de-cookies/" target="_blank" rel="noopener">Política de cookies</a>.</p>
+  <div class="opts" id="ck-opts" hidden>
+    <label><input type="checkbox" checked disabled><span><b>Necesarias</b>Imprescindibles para que la página funcione. Siempre activas.</span></label>
+    <label><input type="checkbox" id="ck-a"><span><b>Estadísticas</b>Nos dicen cuánta gente visita la página y qué apartados se usan, sin identificarte.</span></label>
+    <label><input type="checkbox" id="ck-m"><span><b>Publicidad</b>Permiten medir los anuncios y mostrarte publicidad de Aula Inmobiliaria en otras webs y redes.</span></label>
+  </div>
+  <div class="acts"><button type="button" class="p" id="ck-si">Aceptar todas</button><button type="button" class="p" id="ck-no">Rechazar</button><button type="button" id="ck-ok" hidden>Guardar mi elección</button><button type="button" class="l" id="ck-cfg">Configurar</button></div>
+</div>
+
+<a class="fab" href="#hablar" data-track="abrir_whatsapp" aria-label="Escríbenos por WhatsApp"><svg><use href="#wa"/></svg></a>
+</div>
+<script>
+(function(){
+  "use strict";
+  window.dataLayer = window.dataLayer || [];
+  var q = new URLSearchParams(location.search), k = (q.get("ccaa") || "resto").toLowerCase();
+  var V = {
+    cataluna:{name:"Cataluña",vname:"Cataluña",prod:2818},
+    valencia:{name:"Comunitat Valenciana",vname:"la Comunitat Valenciana",prod:20065},
+    baleares:{name:"Illes Balears",vname:"Baleares",prod:35879},
+    andalucia:{name:"Andalucía",vname:"Andalucía",prod:37052},
+    resto:{name:"resto de España",vname:"toda España",prod:34506}
+  };
+  if (!V[k]) k = "resto"; var v = V[k];
+  document.getElementById("vname").textContent = v.vname;
+  if (k !== "resto") document.getElementById("eyebrow").textContent = "Curso online · Agente Inmobiliario · " + v.name;
+
+  /* Datos de campaña: se conservan hacia el carrito y la reserva */
+  var utm = ["utm_source","utm_medium","utm_campaign","utm_content","fbclid","gclid"].filter(function(p){ return q.get(p); }).map(function(p){ return p + "=" + encodeURIComponent(q.get(p)); });
+  utm.push("ccaa=" + k);
+  var cart = "https://www.aulainmobiliaria.com/carrito/?add-to-cart=" + v.prod + "&" + utm.join("&");
+  var wa = "https://wa.me/34691289046?text=" + encodeURIComponent("Hola, quiero información del curso de Agente Inmobiliario" + (k === "resto" ? "" : " (" + v.name + ")") + ".");
+  /* Calendario del CRM (HighLevel) */
+  var book = "https://api.leadconnectorhq.com/widget/booking/5JrVrVdfNbh8WsafzT6C?" + utm.join("&");
+  function ext(sel, url){ document.querySelectorAll(sel).forEach(function(a){ a.href = url; a.target = "_blank"; a.rel = "noopener"; }); }
+  document.querySelectorAll("[data-cart]").forEach(function(a){ a.href = cart; });
+  ext('a[data-track="abrir_whatsapp"]', wa); ext("[data-book]", book);
+
+  /* ====== Medición ====== */
+  var ITEM = {item_id: String(v.prod), item_name: "Curso de Agente Inmobiliario", item_category: "Cursos de Inmobiliaria", item_variant: v.name, price: 390, quantity: 1};
+  var BASE = {curso: "agente_inmobiliario", ccaa: k};
+  ["utm_source","utm_medium","utm_campaign","utm_content"].forEach(function(p){ if (q.get(p)) BASE[p] = q.get(p); });
+  function ev(name, params){ var o = {event: name}; for (var x in BASE) o[x] = BASE[x]; for (var y in (params || {})) o[y] = params[y]; window.dataLayer.push(o);
+    /* Píxel de Meta: solo lo que no duplica a la tienda (la tienda ya mide carrito, pago y compra). Se guarda en cola hasta que haya consentimiento. */
+    var px = null, ids = {content_ids: [String(v.prod)], content_type: "product", content_name: "Curso de Agente Inmobiliario", value: 390, currency: "EUR"};
+    if (name === "view_item") px = ["track", "ViewContent", ids];
+    else if (name === "generate_lead") px = ["track", "Lead", {content_name: "Curso de Agente Inmobiliario", metodo: params.metodo, ccaa: k}];
+    else if (name === "begin_checkout") px = ["trackCustom", "ClicMatricula", {ccaa: k, posicion: params.posicion, value: 390, currency: "EUR"}];
+    if (px) { if (window.fbq) window.fbq.apply(null, px); else if (window.__aulaPx !== null) (window.__aulaPx = window.__aulaPx || []).push(px); }
+    /* Analytics directo (si hay identificador): mismos nombres de evento */
+    if (!window.__aulaGA4on) { (window.__aulaGaQ = window.__aulaGaQ || []).push([name, params]); }
+    else { var g = {}; for (var z in o) if (z !== "event" && z !== "ecommerce") g[z] = o[z]; if (o.ecommerce) { g.currency = "EUR"; g.value = 390; g.items = o.ecommerce.items; } gtag("event", name, g); }
+  }
+  window.aulaEv = ev;
+  window.aulaEvGA = function(name, params){ var g = {}; for (var x in BASE) g[x] = BASE[x]; for (var y in (params || {})) if (y !== "ecommerce") g[y] = params[y]; if (params && params.ecommerce) { g.currency = "EUR"; g.value = 390; g.items = params.ecommerce.items; } gtag("event", name, g); };
+  /* 1 · Ve el curso */
+  ev("view_item", {ecommerce: {currency: "EUR", value: 390, items: [ITEM]}});
+  /* 2 · Clics: matrícula, llamada, WhatsApp, teléfono */
+  document.addEventListener("click", function(e){
+    var a = e.target.closest("[data-track]"); if (!a) return;
+    var s = a.closest("section"), donde = s ? s.id : "flotante", t = a.getAttribute("data-track");
+    if (t === "empezar_matricula") ev("begin_checkout", {posicion: donde, ecommerce: {currency: "EUR", value: 390, items: [ITEM]}});
+    else if (t === "reservar_llamada") ev("generate_lead", {metodo: "llamada", posicion: donde});
+    else if (t === "abrir_whatsapp") ev("generate_lead", {metodo: "whatsapp", posicion: donde});
+    else if (t === "llamar") ev("generate_lead", {metodo: "telefono", posicion: donde});
+  });
+  /* 3 · Hasta dónde baja y qué secciones ve */
+  var hitos = [25, 50, 75, 90], vistos = {};
+  window.addEventListener("scroll", function(){ var h = document.documentElement, pct = (h.scrollTop + window.innerHeight) / h.scrollHeight * 100;
+    hitos.forEach(function(x){ if (pct >= x && !vistos[x]) { vistos[x] = 1; ev("scroll_profundidad", {porcentaje: x}); } }); }, {passive: true});
+  if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function(en){ en.forEach(function(x){ if (x.isIntersecting) { ev("ver_seccion", {seccion: x.target.id}); io.unobserve(x.target); } }); }, {threshold: .4});
+    ["temario","opiniones","matricula","dudas","hablar"].forEach(function(id){ var el = document.getElementById(id); if (el) io.observe(el); }); }
+  /* 4 · Dudas y temario que abre */
+  document.querySelectorAll(".faq details").forEach(function(d){ d.addEventListener("toggle", function(){ if (d.open) ev("abrir_duda", {pregunta: d.querySelector("summary").textContent.trim()}); }); });
+  var tem = document.querySelector("details.tem"); if (tem) tem.addEventListener("toggle", function(){ if (tem.open) ev("ver_temario_completo"); });
+  /* 5 · Tiempo en la página */
+  [30, 90].forEach(function(sg){ setTimeout(function(){ if (!document.hidden) ev("tiempo_en_pagina", {segundos: sg}); }, sg * 1000); });
+
+  /* ====== Campaña → tienda. La tienda de Aula guarda en cada pedido el origen que lee de unas cookies propias del dominio (sbjs_*).
+     Si la visita llega con campaña (utm_*), la dejamos apuntada ahí para que el pedido la conserve. Solo con consentimiento y solo en el dominio de Aula. */
+  var UT = {}; ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","utm_id"].forEach(function(p){ if (q.get(p)) UT[p] = q.get(p); });
+  try { if (UT.utm_source) sessionStorage.setItem("aula_utm", JSON.stringify(UT)); else UT = JSON.parse(sessionStorage.getItem("aula_utm") || "{}"); } catch (e) {}
+  window.__aulaOrigen = function(c){
+    if (!c || !(c.a || c.m) || !UT.utm_source || !/(^|\.)aulainmobiliaria\.com$/.test(location.hostname)) return;
+    var n = function(x){ return x ? String(x).replace(/\|/g, " ").slice(0, 120) : "(none)"; }, p2 = function(z){ return (z < 10 ? "0" : "") + z; }, d = new Date();
+    var fd = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
+    var src = "typ=utm|||src=" + n(UT.utm_source) + "|||mdm=" + n(UT.utm_medium) + "|||cmp=" + n(UT.utm_campaign) + "|||cnt=" + n(UT.utm_content) + "|||trm=" + n(UT.utm_term) + "|||id=" + n(UT.utm_id) + "|||plt=(none)|||fmt=(none)|||tct=(none)";
+    var add = "fd=" + fd + "|||ep=" + location.origin + location.pathname + "?ccaa=" + k + "|||rf=" + (document.referrer ? document.referrer.split("?")[0] : "(none)");
+    var set = function(name, val, seg){ document.cookie = name + "=" + encodeURIComponent(val) + ";domain=.aulainmobiliaria.com;path=/;max-age=" + seg + ";SameSite=Lax;Secure"; };
+    var has = function(name){ return document.cookie.indexOf(name + "=") > -1; }, M6 = 15552000;
+    set("sbjs_current", src, M6); set("sbjs_current_add", add, M6);
+    if (!has("sbjs_first")) { set("sbjs_first", src, M6); set("sbjs_first_add", add, M6); }
+    if (!has("sbjs_migrations")) set("sbjs_migrations", "1418474375998=1", M6);
+    if (!has("sbjs_udata")) set("sbjs_udata", "vst=1|||uip=(none)|||uag=" + navigator.userAgent.replace(/\|/g, " "), M6);
+    set("sbjs_session", "pgs=1|||cpg=" + location.origin + location.pathname, 1800);
+  };
+  window.__aulaOrigen(window.__aulaC);
+
+  /* ====== Aviso de cookies (RGPD) ====== */
+  var ck = document.getElementById("ck"), opts = document.getElementById("ck-opts"), ca = document.getElementById("ck-a"), cm = document.getElementById("ck-m");
+  function guarda(a, m){
+    var c = {a: a ? 1 : 0, m: m ? 1 : 0, t: new Date().toISOString(), v: 1};
+    try { localStorage.setItem("aula_cookies", JSON.stringify(c)); } catch (e) {}
+    gtag("consent", "update", {ad_storage: m ? "granted" : "denied", ad_user_data: m ? "granted" : "denied", ad_personalization: m ? "granted" : "denied", analytics_storage: a ? "granted" : "denied"});
+    gtag("set", "ads_data_redaction", !m);
+    window.dataLayer.push({event: "aula_consentimiento", estadisticas: !!a, publicidad: !!m});
+    if (window.__aulaCargar) window.__aulaCargar(c);
+    if (window.__aulaOrigen) window.__aulaOrigen(c);
+    /* Compatibilidad con las etiquetas del contenedor de Aula, que se activan con los avisos de Complianz */
+    if (a) window.dataLayer.push({event: "cmplz_event_statistics"});
+    if (m) window.dataLayer.push({event: "cmplz_event_marketing"});
+    ck.hidden = true;
+  }
+  document.getElementById("ck-si").addEventListener("click", function(){ guarda(1, 1); });
+  document.getElementById("ck-no").addEventListener("click", function(){ guarda(0, 0); });
+  document.getElementById("ck-ok").addEventListener("click", function(){ guarda(ca.checked, cm.checked); });
+  document.getElementById("ck-cfg").addEventListener("click", function(){ opts.hidden = false; document.getElementById("ck-ok").hidden = false; this.hidden = true; });
+  document.getElementById("ck-open").addEventListener("click", function(){ var c = window.__aulaC || {}; try { c = JSON.parse(localStorage.getItem("aula_cookies") || "{}"); } catch (e) {}
+    ca.checked = !!c.a; cm.checked = !!c.m; opts.hidden = false; document.getElementById("ck-ok").hidden = false; document.getElementById("ck-cfg").hidden = true; ck.hidden = false; });
+  var prev = window.__aulaC || {};
+  if (!prev.t) ck.hidden = false;
+  else { if (prev.a) window.dataLayer.push({event: "cmplz_event_statistics"}); if (prev.m) window.dataLayer.push({event: "cmplz_event_marketing"}); }
+})();
+</script>

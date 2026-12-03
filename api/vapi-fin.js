@@ -314,7 +314,7 @@ module.exports = async function handler(req, res) {
     // o el trato está en negociación, el rescate automático no sale: se le
     // avisa y decide él. El 22-sep salió un «se nos ha cortado la llamada» a
     // David (ProAudio) en mitad de una conversación que llevaba Maikel.
-    if (tags.indexOf('wa-humano') !== -1 || tags.indexOf('act-agendado') !== -1 || tags.indexOf('act-cita-confirmada') !== -1) {
+    if (tags.indexOf('wa-humano') !== -1 || tags.indexOf('modo-manual') !== -1 || tags.indexOf('act-agendado') !== -1 || tags.indexOf('act-cita-confirmada') !== -1) {
       acciones.push('sin_rescate_lo_lleva_maikel');
       await avisar('Llamada de Raquel fallida' + (nombre ? ' — ' + nombre : '') + ' (sin mensaje automático: lo llevas tú)', '<p>La llamada ha terminado mal. No se le ha escrito porque el hilo lo llevas tú o ya tiene cita. Si quieres, escríbele.</p>');
       return res.status(200).json({ ok: true, estado: v.estado, acciones: acciones });
