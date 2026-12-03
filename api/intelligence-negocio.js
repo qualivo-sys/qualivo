@@ -226,9 +226,12 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET' && accion === 'yo') {
-      return res.status(200).json({ usuario: usuario, puedeActuar: S.puedeActuar(usuario), accionesActivas: G.accionesActivas(), hoja: H.hayCuenta() });
+      return res.status(200).json({ usuario: usuario, puedeActuar: S.puedeActuar(usuario), accionesActivas: G.accionesActivas(), datosManuales: process.env.NEGOCIO_DATOS_MANUALES === '1', hoja: H.hayCuenta() });
     }
     if (req.method === 'POST' && accion === 'dato') {
+      // Encargo del 3-dic: preview de solo lectura. El formulario de datos manuales escribe en la
+      // hoja, así que va apagado salvo NEGOCIO_DATOS_MANUALES=1.
+      if (process.env.NEGOCIO_DATOS_MANUALES !== '1') return res.status(403).json({ error: 'Panel en modo lectura: los datos manuales están apagados.' });
       if (!H.hayCuenta()) return res.status(503).json({ error: 'Falta GOOGLE_SA_JSON en Vercel: no hay dónde guardar.' });
       const b = await cuerpo(req);
       await H.guardarManual(b, usuario);

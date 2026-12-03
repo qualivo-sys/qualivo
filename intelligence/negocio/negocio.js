@@ -76,6 +76,10 @@
     api({ accion: 'salir' }, {}).catch(function () {}).then(function () { E.datos = {}; mostrarEntrada(); });
   });
 
+  // Modo lectura (encargo del 3-dic): si las acciones o los datos manuales están apagados en el
+  // servidor, no se pintan sus botones. El servidor los rechaza igualmente.
+  function lectura() { return !(E.yo && E.yo.accionesActivas); }
+  function sinDatosManuales() { return !(E.yo && E.yo.datosManuales); }
   async function arrancar() {
     try { E.yo = await api({ accion: 'yo' }); } catch (e) { if (e.message !== 'Sin sesión') { $('#entrada').hidden = false; $('#errorEntrada').textContent = e.message; $('#errorEntrada').hidden = false; } return; }
     $('#entrada').hidden = true; $('#app').hidden = false;
@@ -252,7 +256,7 @@
     }).join('') + '</div>' : '<p class="ng-vacio">Nada fuera de lo normal ahora mismo.</p>';
     const hoyHtml = '<div class="ng-rejilla-3">' +
       '<div><p class="ng-embudo-t">Reuniones de hoy</p>' + ((h.reunionesHoy || []).length ? '<ul class="ng-lista">' + h.reunionesHoy.map(function (r) { return '<li><b>' + esc(r.hora) + '</b> ' + esc(r.nombre) + ' <span class="gris-2">· ' + esc(r.calendario) + '</span></li>'; }).join('') + '</ul>' : '<p class="ng-vacio">Ninguna en los calendarios de GHL.</p>') + '</div>' +
-      '<div><p class="ng-embudo-t">Reuniones sin resultado</p>' + ((h.sinResultado || []).length ? '<ul class="ng-lista">' + h.sinResultado.map(function (r, i) { return '<li><span>' + esc(fechaCorta(r.dia)) + ' · ' + esc(r.nombre) + '</span><span class="ng-acciones"><button class="btn" type="button" data-acc="reunion" data-reu="' + i + '"' + (puede ? '' : ' disabled') + '>Resultado</button><button class="btn" type="button" data-acc="rc" data-reu="' + i + '"' + (puede ? '' : ' disabled') + '>RC</button></span></li>'; }).join('') + '</ul>' : '<p class="ng-vacio">Todas marcadas.</p>') + '</div>' +
+      '<div><p class="ng-embudo-t">Reuniones sin resultado</p>' + ((h.sinResultado || []).length ? '<ul class="ng-lista">' + h.sinResultado.map(function (r, i) { return '<li><span>' + esc(fechaCorta(r.dia)) + ' · ' + esc(r.nombre) + '</span>' + (lectura() ? '' : '<span class="ng-acciones"><button class="btn" type="button" data-acc="reunion" data-reu="' + i + '"' + (puede ? '' : ' disabled') + '>Resultado</button><button class="btn" type="button" data-acc="rc" data-reu="' + i + '"' + (puede ? '' : ' disabled') + '>RC</button></span>') + '</li>'; }).join('') + '</ul>' : '<p class="ng-vacio">Todas marcadas.</p>') + '</div>' +
       '<div><p class="ng-embudo-t">Ofertas abiertas</p>' + ((h.ofertas || []).length ? '<ul class="ng-lista">' + h.ofertas.map(function (r) { return '<li><span>' + esc(r.nombre) + ' <span class="gris-2">· ' + esc(r.etapa) + '</span></span><span class="' + (r.parada ? 'mal' : 'gris-2') + '" style="font-weight:700">' + esc(r.dias) + ' d</span></li>'; }).join('') + '</ul>' : '<p class="ng-vacio">Ninguna.</p>') + '</div>' +
       '</div>';
     return cabecera('¿Cómo vamos?', 'Resumen', 'La pantalla de los 10 minutos: objetivos del mes, alertas y lo de hoy. Todo en vivo.') +
@@ -368,7 +372,7 @@
     CRM = d;
     const ac = d.acciones || {};
     const nota = !ac.puedes ? 'Tu usuario ve el CRM pero no puede hacer acciones en GHL.' : !ac.activas ? 'Acciones apagadas: se encienden cuando esté la clave GHL_PANEL_API_KEY y NEGOCIO_ACCIONES=1 en Vercel. Puedes ver los diálogos, pero no se envía nada.' : 'Cada acción pide confirmación, se hace de una en una y queda en el registro y como nota «[Panel]» en el contacto.';
-    const colAcc = { t: 'Acciones', f: function (v, r) {
+    const colAcc = lectura() ? null : { t: 'Acciones', f: function (v, r) {
       return '<div class="ng-acciones">' + [['mover', 'Etapa'], ['nota', 'Nota'], ['tarea', 'Tarea'], ['reunion', 'Reunión'], ['rc', r.rc ? 'RC ✓' : 'RC']].map(function (a) {
         return '<button class="btn" type="button" data-acc="' + a[0] + '" data-op="' + esc(r.id) + '"' + (ac.puedes ? '' : ' disabled') + '>' + a[1] + '</button>';
       }).join('') + '</div>';
@@ -377,9 +381,8 @@
       { t: 'Etapa', k: 'etapa', f: function (v, r) { return pill(v, r.parada ? 'mal' : 'info') + '<div class="gris-2" style="font-size:11px;margin-top:3px">' + esc(r.embudo) + '</div>'; } },
       { t: 'Empresa / oportunidad', k: 'nombre' }, { t: 'Origen', k: 'origen' }, { t: 'Nivel', k: 'nivel' },
       { t: 'Valor', k: 'valor', num: true, f: function (v) { return v ? eur(v) : '—'; } },
-      { t: 'Días parada', k: 'dias', num: true, f: ent, cls: function (v, r) { return r.parada ? 'mal' : ''; } },
-      colAcc
-    ];
+      { t: 'Días parada', k: 'dias', num: true, f: ent, cls: function (v, r) { return r.parada ? 'mal' : ''; } }
+    ].concat(colAcc ? [colAcc] : []);
     const porEmbudo = {};
     (d.etapas || []).forEach(function (e) { (porEmbudo[e.embudo] = porEmbudo[e.embudo] || []).push(e); });
     const embudosHtml = Object.keys(porEmbudo).map(function (n) {
@@ -389,7 +392,7 @@
     }).join('');
     return cabecera('¿Qué hay que mover hoy?', 'CRM · GHL de Qualivo', 'Oportunidades abiertas por embudo y etapa. Paradas: más de ' + d.diasParada + ' días sin cambiar de etapa.') +
       '<div class="ng-sec"><div class="ng-kpis">' + kpi('Abiertas', ent(d.abiertas)) + kpi('Paradas > ' + d.diasParada + ' días', ent(d.paradas), '', d.paradas ? 'mal' : '') + kpi('Avanzadas', ent((d.avanzadas || []).length), 'reunión, oferta, negociación, piloto') + kpi('Avanzadas paradas', ent((d.avanzadas || []).filter(function (o) { return o.parada; }).length), 'las primeras que mover', 'mal') + kpi('Valor en avanzadas', eur((d.avanzadas || []).reduce(function (s, o) { return s + (o.valor || 0); }, 0))) + '</div>' +
-      avisoCaja(nota, false) +
+      (lectura() ? avisoCaja('Panel en modo lectura: las acciones sobre el CRM están desactivadas.', false) : avisoCaja(nota, false)) +
       tarjeta('Oportunidades por etapa', 'Barras: abiertas. En coral (y entre paréntesis), las paradas.', embudosHtml) +
       tarjeta('Totales por embudo', 'Todas las oportunidades de cada embudo, por estado', tabla([{ t: 'Embudo', k: 'embudo' }, { t: 'Abiertas', k: 'abiertas', num: true, f: ent }, { t: 'Ganadas', k: 'ganadas', num: true, f: ent }, { t: 'Perdidas o abandonadas', k: 'perdidas', num: true, f: ent }, { t: 'Total', k: 'total', num: true, f: ent }], d.totales || [])) +
       tarjeta('Avanzadas', 'Reunión, segunda reunión, oferta, negociación y piloto. Las que llevan más tiempo paradas, arriba.', tabla(cols, d.avanzadas || [], { vacio: 'No hay oportunidades avanzadas abiertas.' })) +
@@ -410,7 +413,7 @@
       filas = meta.map(function (m) { return Object.assign({ estado: '', nota: '' }, m); });
     }
     CLIENTES_FILAS = filas;
-    const puedeEditar = !d.sinCuenta;
+    const puedeEditar = !d.sinCuenta && !sinDatosManuales();
     return cabecera('¿Cómo están los clientes?', 'Clientes', 'Estado de cada cliente y su Meta de los últimos 7 días donde llevamos los anuncios.') +
       '<div class="ng-sec">' + (d.sinCuenta ? avisoCaja('El estado de cada cliente se guarda en la hoja «Facturación»: falta GOOGLE_SA_JSON en Vercel. Mientras, salen todas las cuentas publicitarias con gasto en los últimos 7 días.') : '') +
       (d.errorManual ? avisoCaja('No se han podido leer los datos manuales: ' + d.errorManual, true) : '') +
@@ -452,8 +455,8 @@
     const cab = cabecera('¿Cuánto aire tengo?', 'Finanzas', 'De la hoja «Facturación»' + (d.hoja ? ' (' + esc([d.hoja.plan, d.hoja.cockpit].filter(Boolean).join(' y ')) + ')' : '') + ', más los datos que metes aquí. La publicidad, de la API de Meta. Sin gastos personales.');
     if (d.sinCuenta) return cab + avisoCaja(d.aviso);
     const k = d.kpis || {};
-    const editar = function (tipo, i) { return '<button class="btn btn-mini" type="button" data-dato="' + tipo + '" data-i="' + i + '">Editar</button>'; };
-    const anadir = function (tipo, txt) { return '<button class="btn btn-mini btn-verde" type="button" data-dato="' + tipo + '" data-i="nuevo">' + esc(txt) + '</button>'; };
+    const editar = function (tipo, i) { if (sinDatosManuales()) return ''; return '<button class="btn btn-mini" type="button" data-dato="' + tipo + '" data-i="' + i + '">Editar</button>'; };
+    const anadir = function (tipo, txt) { if (sinDatosManuales()) return ''; return '<button class="btn btn-mini btn-verde" type="button" data-dato="' + tipo + '" data-i="nuevo">' + esc(txt) + '</button>'; };
     const c18 = d.caja18;
     const kp = '<div class="ng-kpis">' +
       kpi('Saldo en banco', eur(k.banco), d.cuentas.length ? 'según tus datos del panel' : 'añade el saldo abajo', d.cuentas.length ? '' : 'aviso-kpi') +
@@ -476,7 +479,7 @@
       tarjeta('Cuentas y huchas', 'Saldos que metes tú. La reserva no cuenta como caja para operar.', tabla([{ t: 'Cuenta', k: 'nombre' }, { t: 'Saldo', k: 'importe', num: true, f: function (v) { return eur(v); } }, { t: 'Uso', k: 'estado' }, { t: 'Actualizado', k: 'actualizado', f: function (v, r) { return esc(fechaCorta(v) + (r.usuario ? ' · ' + r.usuario : '')); } }, { t: '', f: function (v, r, i) { return editar('cuenta', i); } }], d.cuentas, { vacio: 'Todavía no hay saldos. Añade la cuenta de empresa y cada hucha.' }), anadir('cuenta', 'Añadir cuenta')) +
       tarjeta('Impuestos del mes: IVA e IRPF', 'Lo que generan las facturas del mes. Estimación: confírmala con el gestor.', tabla([{ t: 'Concepto', k: 'concepto' }, { t: 'Importe', k: 'importe', num: true, f: function (v) { return eur(v); } }, { t: 'Cuándo y cómo', k: 'cuando' }], d.impuestos || [])) +
       '</div>' +
-      (d.facturas ? tarjeta('Facturas del mes por cliente', 'De «' + esc(d.hoja.plan || '') + '». El estado de cobro que marques aquí manda sobre el de la hoja.', tabla([{ t: 'Cliente', k: 'cliente' }, { t: 'Tipo', k: 'tipo' }, { t: 'Base', k: 'base', num: true, f: function (v) { return eur(v); } }, { t: 'IVA', k: 'iva', num: true, f: function (v) { return eur(v); } }, { t: 'Al banco', k: 'total', num: true, f: function (v) { return eur(v); } }, { t: 'Estado', k: 'estado', f: function (v, r) { return v ? pill(v + (r.manual ? ' ·' : ''), /cobrad|pagad|ingresad/i.test(v) ? 'bien' : /retras|impag|vencid/i.test(v) ? 'mal' : 'medio') : '—'; } }, { t: 'Nota', k: 'nota' }, { t: '', f: function (v, r, i) { return '<button class="btn btn-mini" type="button" data-cobro="' + i + '">Estado de cobro</button>'; } }], d.facturas.filas)) : '') +
+      (d.facturas ? tarjeta('Facturas del mes por cliente', 'De «' + esc(d.hoja.plan || '') + '». El estado de cobro que marques aquí manda sobre el de la hoja.', tabla([{ t: 'Cliente', k: 'cliente' }, { t: 'Tipo', k: 'tipo' }, { t: 'Base', k: 'base', num: true, f: function (v) { return eur(v); } }, { t: 'IVA', k: 'iva', num: true, f: function (v) { return eur(v); } }, { t: 'Al banco', k: 'total', num: true, f: function (v) { return eur(v); } }, { t: 'Estado', k: 'estado', f: function (v, r) { return v ? pill(v + (r.manual ? ' ·' : ''), /cobrad|pagad|ingresad/i.test(v) ? 'bien' : /retras|impag|vencid/i.test(v) ? 'mal' : 'medio') : '—'; } }, { t: 'Nota', k: 'nota' }, { t: '', f: function (v, r, i) { return sinDatosManuales() ? '' : '<button class="btn btn-mini" type="button" data-cobro="' + i + '">Estado de cobro</button>'; } }], d.facturas.filas)) : '') +
       '<div class="ng-rejilla">' +
       (d.gastos ? tarjeta('Gasto por categoría', 'Presupuesto del mes frente a lo gastado. La publicidad se lee de Meta.', tabla([{ t: 'Categoría', k: 'categoria', f: function (v, r) { return esc(v) + (r.fuente ? ' <span class="ng-pill info">' + esc(r.fuente) + '</span>' : ''); } }, { t: 'Presupuesto', k: 'presupuesto', num: true, f: function (v) { return eur(v); } }, { t: 'Gastado', k: 'real', num: true, f: function (v) { return eur(v); }, cls: function (v, r) { return r.presupuesto != null && v > r.presupuesto ? 'mal' : ''; } }], d.gastos.categorias)) : '') +
       tarjeta('Suscripciones', 'Cada herramienta, su último cargo y qué hacer con ella.', tabla([{ t: 'Herramienta', k: 'nombre' }, { t: 'Cuota', k: 'importe', num: true, f: function (v) { return eur(v); } }, { t: 'Último cargo', k: 'extra' }, { t: 'Cobro', k: 'estado', f: function (v) { return v ? pill(v, /rechaz/i.test(v) ? 'mal' : /cobrad/i.test(v) ? 'bien' : '') : '—'; } }, { t: 'Qué hacer', k: 'nota' }, { t: '', f: function (v, r, i) { return editar('suscripcion', i); } }], d.suscripciones || [], { vacio: 'Sin suscripciones apuntadas.' }), anadir('suscripcion', 'Añadir')) +
