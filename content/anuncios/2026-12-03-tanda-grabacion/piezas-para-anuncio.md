@@ -1,7 +1,9 @@
 # Piezas para anuncio · tanda de grabación del 3 y 4 de diciembre
 
 > Encargo de Maikel del 3-dic: dejar listas para grabar las 3–5 piezas más fuertes, con a quién van, qué ángulo prueban y qué las diferencia de lo activo.
-> La lista única está en la Bandeja de revisión del Content Lab (Notion); este archivo es la copia de trabajo de Creative.
+> La lista única está en Notion: «Piezas para grabar · 3-4 dic» (https://app.notion.com/p/42b56e1ad6ed81bfa749f7fc2d7884f0), subpágina «Anuncios · Creative» (https://app.notion.com/p/42b56e1ad6ed81988603ea48982eda51). Este archivo es la copia de trabajo de Creative.
+> Además de las cinco, se reutiliza la pieza 2 de Contenido («Le contábamos mal a Meta») como anuncio con una frase de cierre añadida: «Si tu escuela anuncia en Meta y no sabes qué le estás contando, pide un diagnóstico gratuito y lo revisamos.»
+> Orden de grabación en el montaje A de Contenido, después de sus cuatro piezas: frase de cierre de la 4, pieza 3, pieza 1, pieza 2.
 > Marcas: [C] dato confirmado por otro agente, [E] estimación u opinión mía.
 
 ## Qué está activo hoy y qué enseña
@@ -18,7 +20,7 @@
 | 1 | «¿Cuánto te cuesta una matrícula?» | Escuelas que ya invierten en publicidad | Rentabilidad: coste por matrícula frente a coste por contacto | Cara y voz |
 | 2 | «Ya tengo agencia» (QCR-013) | Director que ya trabaja con una agencia | Objeción más repetida | Cara y voz |
 | 3 | «Tres preguntas para tu agencia» | El mismo público que QCR-015 | El mensaje del sketch, dicho en serio y en 40 s | Cara y voz |
-| 4 | «Lo vemos en enero» | Director que aplaza la decisión | Objeción de momento | Cara y voz |
+| 4 | «De cara a enero» · versión anuncio (pieza 1 de Contenido + una frase) | Director que aplaza la decisión | Objeción de momento | Una frase más |
 | 5 | QCR-015 · dos variantes de montaje | El mismo que QCR-015 | Arranque: subir la retención a 3 s | Solo aprobación |
 
 Ninguna necesita créditos de Higgsfield.
@@ -61,7 +63,7 @@ Montaje, igual en las cuatro: plano fijo con dos acercamientos como máximo, un 
 - **A quién:** director que ya tiene agencia y cree que con eso está cubierto.
 - **Ángulo:** la objeción que más se repite, dicha por el propio espectador en el primer segundo.
 - **Qué la diferencia:** es el mismo tema que QCR-015, sin humor y con propuesta directa. Sirve para comparar persona real frente a sketch.
-- **Estado:** la hoja de grabación ya existe (`content/anuncios/2026-12-01-tanda-diciembre/ad01-ya-tengo-agencia-hoja-de-grabacion.md`). **Cambio exacto: ninguno en el guion.** Solo falta grabar.
+- **Estado:** la hoja de grabación ya existe (`content/anuncios/2026-12-01-tanda-diciembre/ad01-ya-tengo-agencia-hoja-de-grabacion.md`). **Cambio exacto: solo el cierre, que añade «son 30 minutos»** (lo propone Contenido). Falta grabar.
 - **Existe además la versión con voz en off** (40,6 s, terminada, sin veredicto). Si Maikel graba esta, la de voz en off queda como reserva.
 
 | Bloque | Texto | Texto en pantalla |
@@ -71,7 +73,7 @@ Montaje, igual en las cuatro: plano fijo con dos acercamientos como máximo, un 
 | 3 | ¿Invertir más en anuncios? ¿Cambiar la página web? ¿Mejorar el seguimiento comercial? | Las tres preguntas, una cada vez |
 | 4 | Si no sabes qué parte está limitando tu crecimiento, es difícil tomar esa decisión. | — |
 | 5 | En Qualivo gestionamos la captación de alumnos y trabajamos también sobre todo lo que ocurre hasta la matrícula. Así podemos identificar qué necesitas mejorar primero. | — |
-| 6 | Si tienes una escuela de formación y quieres crecer, solicita un diagnóstico gratuito y lo vemos juntos. | «Diagnóstico gratuito» |
+| 6 | Si tienes una escuela de formación y quieres crecer, solicita un diagnóstico gratuito. Son 30 minutos y lo vemos juntos. | «Diagnóstico gratuito · 30 minutos» |
 
 ## 3 · «Tres preguntas para tu agencia» · unos 40 s
 
@@ -93,24 +95,15 @@ Montaje, igual en las cuatro: plano fijo con dos acercamientos como máximo, un 
 - **Cierre:** acaba en «quedan».
 - **Sirve también como orgánico** tal cual, quitando el bloque 6.
 
-## 4 · «Lo vemos en enero» · unos 45 s
+## 4 · «De cara a enero» · versión anuncio · unos 50 s
+
+No es una pieza nueva: es la pieza 1 de Contenido («De cara a enero») tal cual, con una frase más al final. Yo tenía escrito un guion propio sobre la misma objeción («Lo vemos en enero») y lo retiro para no duplicar.
 
 - **A quién:** director interesado que aplaza la decisión a después de las fiestas.
-- **Ángulo:** momento. Responde a la objeción literal que recoge Growth: «las nuevas inversiones las haremos de cara a enero» [C].
-- **Qué la diferencia:** ninguna pieza activa habla del calendario. Tiene fecha de caducidad: solo sirve en diciembre.
-- **Gancho escrito (0–2 s):** «Esto ya lo vemos en enero»
-
-| Bloque | Texto | Texto en pantalla |
-|---|---|---|
-| 1 | «Esto ya lo vemos en enero». (citando) | «Esto ya lo vemos en enero» |
-| 2 | Lo entiendo. Diciembre es mal mes para empezar nada. Pero piensa en tu próxima convocatoria. | — |
-| 3 | Las personas que se van a matricular no deciden el día que abres la inscripción. Suelen empezar a mirar escuelas semanas antes. | «Empiezan a mirar semanas antes» |
-| 4 | Si en enero empiezas a revisar qué falla, los cambios llegan cuando esa convocatoria ya está en marcha. | — |
-| 5 | Por eso el diagnóstico tiene sentido ahora. Vemos qué parte te está frenando, anuncios, web o seguimiento, y decides con calma qué tocar en enero. | «Anuncios · Web · Seguimiento» |
-| 6 | No tienes que empezar nada este mes. Si tienes una escuela de formación, pide tu diagnóstico gratuito. | «Diagnóstico gratuito» |
-
-- **Cierre:** acaba en «gratuito».
-- **A confirmar por Maikel:** el bloque 3 es una afirmación general sin dato detrás [E]. Si no la suscribe, se cambia por «Para entonces ya hay gente comparando escuelas».
+- **Ángulo:** momento. Responde a la objeción literal que recoge Growth [C].
+- **Qué la diferencia:** ninguna pieza activa habla del calendario. Caduca: solo sirve en diciembre.
+- **Frase que hay que grabar además, justo después de «Enero empieza ahora»:** «Si tienes una escuela de formación, pide un diagnóstico gratuito y vemos qué dejar preparado antes de enero.»
+- **A confirmar por Maikel:** la frase 6 del guion de Contenido dice «en cuánto tiempo»; en el anuncio no prometemos ningún tiempo de respuesta, solo lo planteamos como pregunta.
 
 ## 5 · QCR-015 «La reunión del mes» · dos variantes de montaje
 
