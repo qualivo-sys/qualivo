@@ -360,6 +360,9 @@
     },
     "api/nuria-circulo-activo.js": {
       "maxDuration": 300
+    },
+    "api/intelligence-cancomar.js": {
+      "maxDuration": 60
     }
   }
 }
