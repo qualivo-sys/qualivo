@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><script src="t.js"></script>
+<style>
+@font-face{font-family:A;src:url(Anton.ttf)}@font-face{font-family:M;src:url(Montserrat-700.ttf);font-weight:700}@font-face{font-family:M;src:url(Montserrat-800.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden;font-family:M;color:#0A0A0B}
+.g{position:absolute;left:0;right:0;top:0;height:800px;opacity:0}
+.k{position:absolute;left:70px;top:150px;font-weight:800;font-size:30px;letter-spacing:4px;text-transform:uppercase;color:#6b6862}
+h2{position:absolute;left:70px;right:70px;top:200px;font-family:A;font-weight:400;font-size:96px;line-height:1.05;text-transform:uppercase}h2 em{font-style:normal;color:#E8590C}
+/* nombre */
+#nom .c{position:absolute;left:70px;top:330px;background:#F2EEE6;border-radius:22px;padding:26px 36px 28px;box-shadow:0 12px 34px rgba(0,0,0,.16)}
+#nom b{display:block;font-weight:800;font-size:54px}#nom span{display:flex;align-items:center;gap:16px;font-weight:700;font-size:34px;color:#4a4844;margin-top:8px}#nom img{height:44px}
+/* logos */
+#log .r{position:absolute;left:70px;right:70px;top:330px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+#log .l{height:150px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.14);opacity:0}
+#log .l img{max-width:86%;max-height:74%}
+/* etiquetas */
+.chip{position:absolute;left:70px;font-family:A;font-size:78px;text-transform:uppercase;background:#F2EEE6;padding:14px 32px 10px;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.14);opacity:0;white-space:nowrap}
+.chip i{font-style:normal;color:#E8590C}
+/* lista */
+.li{position:absolute;left:70px;right:70px;display:flex;align-items:center;gap:24px;background:#F2EEE6;border-radius:18px;padding:20px 28px;font-weight:800;font-size:46px;box-shadow:0 10px 28px rgba(0,0,0,.14);opacity:0}
+.li u{text-decoration:none;flex:none;width:70px;height:70px;border-radius:50%;background:#E8590C;color:#fff;font-family:A;font-size:44px;display:flex;align-items:center;justify-content:center}
+/* nodos */
+#nod .n{position:absolute;width:450px;height:150px;border-radius:20px;background:#0A0A0B;color:#F2EEE6;font-family:A;font-size:56px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;opacity:0;box-shadow:0 10px 28px rgba(0,0,0,.2)}
+#nod svg{position:absolute;left:0;top:0;width:1080px;height:800px}
+/* cierre */
+#cta .c{position:absolute;left:70px;right:70px;top:250px;background:#0A0A0B;color:#F2EEE6;border-radius:26px;padding:44px 46px 48px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+#cta b{display:block;font-family:A;font-weight:400;font-size:104px;line-height:1.04;text-transform:uppercase}#cta b em{font-style:normal;color:#E8590C}
+#cta span{display:block;font-weight:700;font-size:40px;margin-top:18px;color:#d8d3c8}
+/* subtítulos */
+#sub{position:absolute;left:0;right:0;top:1490px;text-align:center;opacity:0}
+#sub span{display:inline-block;background:rgba(10,10,11,.86);color:#F2EEE6;padding:18px 32px;border-radius:18px;font-weight:800;font-size:54px;line-height:1.2;max-width:980px;text-wrap:balance}
+</style>
+<div class="g" id="nom"><div class="c"><b>Maikel Echevarría</b><span>Fundador de <img src="logos/qualivo-logo.png"></span></div></div>
+<div class="g" id="log"><div class="k">Hemos trabajado con</div><h2 style="top:196px;font-size:84px">Más de <em>30 escuelas</em></h2>
+ <div class="r"><div class="l"><img src="logos/eac.png"></div><div class="l"><img src="logos/escuela-nuevos-negocios.png"></div><div class="l"><img src="logos/nail-boss.png"></div><div class="l"><img src="logos/emprende-aprendiendo.png"></div><div class="l"><img src="logos/growth-hacking-course.png"></div><div class="l"><img src="logos/pro-trading-skills.png"></div></div></div>
+<div class="g" id="pro"><div class="k">¿Dónde está el problema?</div><div class="chip" style="top:220px">Publicidad<i>?</i></div><div class="chip" style="top:370px">Seguimiento<i>?</i></div><div class="chip" style="top:520px">Ventas<i>?</i></div></div>
+<div class="g" id="dat"><div class="k">Lo que más se repite</div><h2>Faltan <em>datos</em><br>y métricas</h2><div class="li" style="top:470px;right:auto"><u>?</u>Qué funciona</div><div class="li" style="top:580px;right:auto"><u>?</u>Qué no</div><div class="li" style="top:690px;right:auto"><u>?</u>Dónde actuar</div></div>
+<div class="g" id="ses"><div class="k">En la sesión</div><div class="li" style="top:220px"><u>1</u>Analizamos vuestro caso</div><div class="li" style="top:350px"><u>2</u>Puntos de mejora</div><div class="li" style="top:480px"><u>3</u>Demostración del sistema</div></div>
+<div class="g" id="nod"><div class="k">Un sistema que conecta</div>
+ <svg viewBox="0 0 1080 800"><path id="ln" d="M295 295H785V485H295" fill="none" stroke="#E8590C" stroke-width="8" stroke-linecap="round" stroke-dasharray="1200" stroke-dashoffset="1200"/></svg>
+ <div class="n" style="left:70px;top:220px">Publicidad</div><div class="n" style="left:560px;top:220px">IA</div><div class="n" style="left:560px;top:410px">Proceso comercial</div><div class="n" style="left:70px;top:410px">Datos</div></div>
+<div class="g" id="gra"><div class="chip" style="top:260px;font-size:110px">Gratis</div><div class="chip" style="top:450px;font-size:92px">Sin compromiso</div></div>
+<div class="g" id="cta"><div class="c"><b>Reserva tu <em>hueco</em></b><span>Lo vemos juntos, vuestro caso y la demo.</span></div></div>
+<div id="sub"><span></span></div>
+<script>
+const J=window.J,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];window.DUR=J.DUR;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const win=(t,a,b,f=.3)=>cl((t-a)/f)*cl((b-t)/f);
+// entra(el, t, cuándo): aparece deslizando desde la izquierda
+const entra=(e,t,t0,dx=-50)=>{const k=ease((t-t0)/.35);e.style.opacity=k;e.style.transform=`translateX(${(1-k)*dx}px)`};
+// Tiempos en segundos del vídeo ORIGINAL (los mismos que palabras.json); setT recibe tiempo de salida y suma T0
+window.setT=to=>{const t=to+J.T0;
+  $('#nom').style.opacity=win(t,0.95,6.9); $('#nom .c').style.transform=`translateX(${(1-ease((t-0.95)/.4))*-60}px)`;
+  $('#log').style.opacity=win(t,11.0,18.1); $$('#log .l').forEach((e,i)=>{const k=ease((t-12.3-i*.28)/.35);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*24}px) scale(${.92+.08*k})`});
+  $('#pro').style.opacity=win(t,23.2,29.6); [24.5,26.1,28.6].forEach((x,i)=>entra($$('#pro .chip')[i],t,x));
+  $('#dat').style.opacity=win(t,32.9,39.6); [35.1,36.5,37.3].forEach((x,i)=>entra($$('#dat .li')[i],t,x));
+  $('#ses').style.opacity=win(t,43.0,50.5); [44.1,46.4,48.9].forEach((x,i)=>entra($$('#ses .li')[i],t,x));
+  $('#nod').style.opacity=win(t,50.9,56.9); [51.7,52.9,54.6,56.0].forEach((x,i)=>{const e=$$('#nod .n')[i],k=ease((t-x)/.3);e.style.opacity=k;e.style.transform=`scale(${.9+.1*k})`});
+  $('#ln').style.strokeDashoffset=1200*(1-cl((t-51.9)/4.3));
+  $('#gra').style.opacity=win(t,63.3,66.0); [63.6,65.0].forEach((x,i)=>entra($$('#gra .chip')[i],t,x));
+  $('#cta').style.opacity=cl((t-66.5)/.3); $('#cta .c').style.transform=`translateY(${(1-ease((t-66.5)/.45))*40}px)`;
+  const s=J.SUB.find(x=>t>=x.s&&t<x.e); $('#sub').style.opacity=s?1:0; if(s)$('#sub span').textContent=s.t;
+};
+window.listo=1;
+</script>
