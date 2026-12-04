@@ -1,6 +1,7 @@
 <!-- Qualivo · Página de gracias después de reservar la llamada (Por Fin Duermo). Pegar entera en un bloque de
      «Código personalizado» de Kliking. Boceto de Alba (reunión del 11-nov) y vídeos de Nuria (carpeta «PREGUNTAS ALBA»).
-     Los enlaces de los vídeos se ponen en NRG.videos (subidos a Kliking › Medios). -->
+     Los enlaces de los vídeos se ponen en NRG.videos (subidos a Kliking › Medios).
+     4-dic: añadida la sección «Me has visto en» (prensa real, imágenes en Kliking › Medios) antes del cierre. -->
 <script>
 window.NRG = {
   whatsapp: '',   // opcional: enlace de WhatsApp del equipo (https://wa.me/34…) para dudas antes de la llamada
@@ -96,6 +97,22 @@ html,body{overflow-x:hidden}
   #nrg .vid.dest{display:block}
   #nrg .vid video,#nrg .vid .falta{max-height:none}
 }
+/* me has visto en (prensa real) */
+#nrg .prensa{background:var(--cream-2)}
+#nrg .medios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+#nrg .medios a{display:flex;flex-direction:column;text-decoration:none;color:var(--navy);background:#fff;border-radius:8px;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+#nrg .medios a:nth-child(odd){transform:rotate(-.6deg)}#nrg .medios a:nth-child(even){transform:rotate(.6deg)}
+#nrg .medios a:hover{transform:rotate(0) translateY(-4px)}
+#nrg .medios a:focus-visible{outline:3px solid var(--slate);outline-offset:4px}
+#nrg .medios .m{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:2px solid var(--navy)}
+#nrg .medios .m b{font-family:var(--serif);font-weight:600;font-size:19px}
+#nrg .medios .m span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);white-space:nowrap}
+#nrg .medios .f{aspect-ratio:16/9;background:var(--cream) center/cover no-repeat}
+#nrg .medios .tt{padding:13px 14px 16px;font-family:var(--serif);font-size:16px;line-height:1.35;flex:1}
+#nrg .medios .l{padding:0 14px 14px;font-size:12.5px;font-weight:600;color:var(--slate)}
+#nrg .medios .l:after{content:" →"}
+@media (max-width:860px){#nrg .medios{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){#nrg .medios{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:22px -22px 0;padding:6px 22px 14px}#nrg .medios a{flex:0 0 80%;scroll-snap-align:center;transform:none!important}}
 </style>
 
 <div id="nrg">
@@ -147,6 +164,21 @@ html,body{overflow-x:hidden}
       <h2>Las dudas que casi todo el mundo tiene <em>antes de empezar</em></h2>
       <p>Te recomendamos verlos antes de la sesión. Son cortos.</p>
       <div class="vids" id="nrg-vids"></div>
+    </div>
+  </section>
+
+  <section class="prensa">
+    <div class="w" style="max-width:1080px">
+      <div class="kick" style="text-align:center">En los medios</div>
+      <h2 style="text-align:center">Me has visto <em>en</em></h2>
+      <div class="medios">
+        <a href="https://www.hola.com/estar-bien/20260503898082/como-dormir-bien-consejos-psicologa/" target="_blank" rel="noopener"><div class="m"><b>¡HOLA!</b><span>Mayo 2026</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42a829dd52dd5ee103b/prensa-hola.jpg')" role="img" aria-label="Imagen del artículo de ¡HOLA!"></div><div class="tt">"Existe un gen que permite dormir menos de 6 horas y funcionar bien"</div><div class="l">Leer en ¡HOLA!</div></a>
+        <a href="https://www.elespanol.com/ciencia/20260520/psicologos-coinciden-mito-necesitamos-dormir-horas-haciendo-dano/1003744251582_0.html" target="_blank" rel="noopener"><div class="m"><b>El Español</b><span>Mayo 2026</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42a8e45109a9ad84254/prensa-elespanol.jpg')" role="img" aria-label="Imagen del artículo de El Español"></div><div class="tt">"El mito de que todos necesitamos dormir 8 horas nos está haciendo mucho daño"</div><div class="l">Leer en El Español</div></a>
+        <a href="https://www.bbva.com/es/sostenibilidad/podcast-nuria-roure-mitos-sobre-el-sueno-que-te-impiden-dormir-bien/" target="_blank" rel="noopener"><div class="m"><b>BBVA</b><span>Aprendemos juntos</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42b9ae4244c85352057/prensa-bbva.jpg')" role="img" aria-label="Imagen del artículo de BBVA"></div><div class="tt">"Mitos sobre el sueño que te impiden dormir bien"</div><div class="l">Escuchar en BBVA</div></a>
+        <a href="https://www.trendencias.com/salud/nuria-roure-psicologa-doctorada-medicina-sueno-dormir-seis-horas-forma-cronica-reduce-30-tu-capacidad-cognitiva" target="_blank" rel="noopener"><div class="m"><b>Trendencias</b><span>Salud</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42b829dd52dd5ee10e4/prensa-trendencias.jpg')" role="img" aria-label="Imagen del artículo de Trendencias"></div><div class="tt">"La mayoría de personas que duermen poco creen que rinden mal por el estrés, la edad o porque no saben organizarse"</div><div class="l">Leer en Trendencias</div></a>
+        <a href="https://www.redaccionmedica.com/virico/20260625/nuria-roure-psicologa-estas-senales-dicen-si-tu-insomnio-es-aprendido/311907_0.html" target="_blank" rel="noopener"><div class="m"><b>Redacción Médica</b><span>Junio 2026</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42c386fbd4570006a37/prensa-redaccionmedica.jpg')" role="img" aria-label="Imagen del artículo de Redacción Médica"></div><div class="tt">"Estas 5 señales dicen si tu insomnio es aprendido"</div><div class="l">Leer en Redacción Médica</div></a>
+        <a href="https://www.segre.com/ca/societat/250704/nuria-roure-especialista-en-son-no-dormir-be-ens-altera-la-vida_884287.html" target="_blank" rel="noopener"><div class="m"><b>SEGRE</b><span>Julio 2025</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42d4ca3028c03b2345d/prensa-segre.jpg')" role="img" aria-label="Imagen del artículo de SEGRE"></div><div class="tt">"No dormir bé ens altera la vida"</div><div class="l">Leer en SEGRE</div></a>
+      </div>
     </div>
   </section>
 
