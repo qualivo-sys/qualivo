@@ -6,16 +6,17 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Programa y sesión informativa · Phiacademy (maqueta)</title>
 <meta name="description" content="Maqueta de Qualivo para Phiacademy: landing para pedir el programa y reservar la sesión informativa gratuita, con calificación A/B/C.">
-<meta name="theme-color" content="#0B1A2E">
+<meta name="theme-color" content="#0F0D0B">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F4E8C'/%3E%3Cpath d='M5 13l11-5 11 5-11 5z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9.5 15.5v5c3.6 2.8 9.4 2.8 13 0v-5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Alex+Brush&family=Montserrat:wght@400;500;600;700&display=swap">
 <style>
 /* Landing · Phiacademy (maqueta) · Programa y sesión informativa. Maqueta de Qualivo.
    Paleta sobria de azul marino; sin fotos: composiciones en CSS y SVG. */
 :root{color-scheme:dark;
-  --bg:#0B1A2E;--bg-2:#0F2340;--bg-3:#14304F;--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.2);
+  --bg:#0F0D0B;--bg-2:#17130F;--bg-3:#2A2116;--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.2);
   --acc:#2F6DC4;--acc-2:#24589F;--acc-soft:#9CC3F2;--teal:#2A7F78;
   --paper:#F4F6F9;--paper-2:#E9EEF4;--ink:#0F1B2A;--ink-2:#47556B;--ink-line:#DAE1EA;
   --white:#fff;--muted:rgba(255,255,255,.74);--good:#1B7A55;
@@ -40,11 +41,11 @@ p{margin:0}
 .sec-p{font-size:clamp(16px,1.5vw,18px);color:var(--muted);margin-top:14px;max-width:58ch}
 section{position:relative}
 .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mark{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#2F6DC4,#14304F);color:#fff;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.mark{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#2F6DC4,#2A2116);color:#fff;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .mark .ico{width:22px;height:22px}
 
 /* franja de maqueta */
-.proposal{background:#050D18;color:rgba(255,255,255,.72);font-size:12px;text-align:center;padding:7px 16px;letter-spacing:.01em;line-height:1.4}
+.proposal{background:#080706;color:rgba(255,255,255,.72);font-size:12px;text-align:center;padding:7px 16px;letter-spacing:.01em;line-height:1.4}
 .proposal b{color:#fff;font-weight:600}
 
 /* barra superior */
@@ -60,7 +61,7 @@ section{position:relative}
 @media (max-width:520px){.brand span.tl{display:none}}
 
 /* botones */
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;text-decoration:none;border:0;border-radius:999px;padding:17px 28px;cursor:pointer;transition:transform .15s,box-shadow .25s,background .2s;letter-spacing:.005em;line-height:1.2;text-align:center;box-shadow:0 14px 34px -16px rgba(47,109,196,.9)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;text-decoration:none;border:0;border-radius:999px;padding:17px 28px;cursor:pointer;transition:transform .15s,box-shadow .25s,background .2s;letter-spacing:.005em;line-height:1.2;text-align:center;box-shadow:0 14px 34px -16px rgba(217,164,76,.9)}
 .cta:hover{transform:translateY(-2px);background:#3878D0}
 .cta svg{width:18px;height:18px;flex:none;transition:transform .2s}
 .cta:hover svg{transform:translateX(3px)}
@@ -75,9 +76,9 @@ section{position:relative}
 /* HERO */
 .hero{position:relative;min-height:calc(100svh - 62px - 30px);display:flex;isolation:isolate;overflow:hidden;background:var(--bg)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
-  radial-gradient(60% 60% at 85% 25%,rgba(47,109,196,.42),transparent 70%),
-  radial-gradient(55% 50% at 0% 100%,rgba(42,127,120,.28),transparent 70%),
-  linear-gradient(180deg,#0B1A2E 0%,#0B1A2E 100%)}
+  radial-gradient(60% 60% at 85% 25%,rgba(217,164,76,.42),transparent 70%),
+  radial-gradient(55% 50% at 0% 100%,rgba(195,147,85,.28),transparent 70%),
+  linear-gradient(180deg,#0F0D0B 0%,#0F0D0B 100%)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 75% 35%,#000,transparent);mask-image:radial-gradient(70% 70% at 75% 35%,#000,transparent)}
 .hero .wrap{display:grid;grid-template-columns:1fr;gap:26px;align-content:end;width:100%;padding-block:26px 34px}
 .hero-copy{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
@@ -124,8 +125,8 @@ section{position:relative}
 .prog-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:34px}
 .prog-card{position:relative;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;text-decoration:none;isolation:isolate;background:var(--bg-2);border:1px solid var(--line);transition:border-color .2s,transform .2s}
 .prog-card:hover{border-color:var(--acc-soft);transform:translateY(-3px)}
-.prog-card .art{position:relative;height:150px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#0F2340,#2F6DC4)}
-.prog-card .art.g2{background:linear-gradient(135deg,#0F2340,#2A7F78)}
+.prog-card .art{position:relative;height:150px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#17130F,#2F6DC4)}
+.prog-card .art.g2{background:linear-gradient(135deg,#17130F,#2A7F78)}
 .prog-card .art.g3{background:linear-gradient(135deg,#101826,#4A5F82)}
 .prog-card .art.g4{background:linear-gradient(135deg,#0C2420,#2E7A62)}
 .prog-card .art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:20px 20px;-webkit-mask-image:radial-gradient(80% 80% at 70% 30%,#000,transparent);mask-image:radial-gradient(80% 80% at 70% 30%,#000,transparent)}
@@ -161,7 +162,7 @@ section{position:relative}
 @media (min-width:1264px){.rail{padding-inline:calc((100vw - var(--max))/2 + var(--g));margin-inline:calc((100vw - var(--max))/-2 - var(--g));scroll-padding-inline:calc((100vw - var(--max))/2 + var(--g))}}
 .feat{scroll-snap-align:start;margin:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 22px 40px -28px rgba(15,27,42,.45);border:1px solid var(--ink-line);display:flex;flex-direction:column}
 .feat .fi{height:120px;display:grid;place-items:center;background:linear-gradient(135deg,#E8EFF8,#D3E1F2);color:var(--acc-2);position:relative;overflow:hidden}
-.feat:nth-child(3n+2) .fi{background:linear-gradient(135deg,#E3F1EF,#CBE4E0);color:#1E605A}
+.feat:nth-child(3n+2) .fi{background:linear-gradient(135deg,#E3F1EF,#CBE4E0);color:#6B4E22}
 .feat:nth-child(3n) .fi{background:linear-gradient(135deg,#ECEFF4,#D8DEE8);color:#34445E}
 .feat .fi .ico{width:40px;height:40px;stroke-width:1.5}
 .feat .fi .n{position:absolute;left:12px;top:10px;font-size:11px;font-weight:800;letter-spacing:.12em;opacity:.6}
@@ -183,7 +184,7 @@ section{position:relative}
 
 /* SESIONES Y MODALIDADES */
 .sesiones{background:var(--bg);padding:78px 0 84px;isolation:isolate;overflow:hidden}
-.sesiones::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 60% at 100% 0%,rgba(47,109,196,.25),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(42,127,120,.2),transparent 70%)}
+.sesiones::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 60% at 100% 0%,rgba(217,164,76,.25),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(195,147,85,.2),transparent 70%)}
 .hz-grid{display:grid;gap:16px;margin-top:34px}
 .panel{background:rgba(15,35,64,.8);border:1px solid var(--line);border-radius:var(--r);padding:24px}
 .panel h3{font-size:14px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--muted)}
@@ -206,7 +207,7 @@ section{position:relative}
 @media (max-width:420px){.slot{grid-template-columns:auto 1fr}.slot .pl{grid-column:2;justify-self:start}}
 
 /* FORMULARIO */
-.reserva{padding:80px 0 90px;background:radial-gradient(80% 60% at 100% 0%,rgba(47,109,196,.35),transparent 70%),radial-gradient(70% 60% at 0% 100%,rgba(42,127,120,.3),transparent 70%),var(--bg-2);scroll-margin-top:62px}
+.reserva{padding:80px 0 90px;background:radial-gradient(80% 60% at 100% 0%,rgba(217,164,76,.35),transparent 70%),radial-gradient(70% 60% at 0% 100%,rgba(195,147,85,.3),transparent 70%),var(--bg-2);scroll-margin-top:62px}
 .res-grid{display:grid;gap:34px;align-items:start}
 .res-pitch .sec-h .ser{color:var(--acc-soft);display:block}
 .ticks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
@@ -337,8 +338,8 @@ section{position:relative}
 @media (min-width:900px){.faq-grid{grid-template-columns:.8fr 1.2fr;gap:60px}}
 
 /* cierre */
-.final{padding:90px 0;text-align:center;isolation:isolate;overflow:hidden;background:#14304F}
-.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 80% at 50% 0%,rgba(91,143,208,.5),transparent 70%),linear-gradient(180deg,#1A3E66,#0B1A2E)}
+.final{padding:90px 0;text-align:center;isolation:isolate;overflow:hidden;background:#2A2116}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 80% at 50% 0%,rgba(91,143,208,.5),transparent 70%),linear-gradient(180deg,#3A2C18,#0F0D0B)}
 .final h2{font-size:clamp(36px,6vw,68px)}
 .final h2 .ser{display:block;font-size:.8em;margin-top:.12em;color:var(--acc-soft)}
 .final p{color:rgba(255,255,255,.86);margin:16px auto 0;max-width:46ch;font-size:17px}
@@ -346,7 +347,7 @@ section{position:relative}
 .final .cta:hover{background:#fff}
 
 /* pie */
-footer{background:#050D18;color:rgba(255,255,255,.7);padding:44px 0 110px;font-size:14px}
+footer{background:#080706;color:rgba(255,255,255,.7);padding:44px 0 110px;font-size:14px}
 footer .row{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
 footer .fb{display:flex;align-items:center;gap:12px}
 footer .fb b{font-family:var(--serif);font-weight:600;font-size:22px;color:#fff}
@@ -362,6 +363,14 @@ footer .disc{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);f
 @media (min-width:900px){.mbar{display:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Marca Clínica Diana Barajas · Máster PhiAcademy */
+:root{--bg:#0F0D0B;--bg-2:#17130F;--bg-3:#221B14;--acc:#B8873E;--acc-2:#9A6E2E;--acc-soft:#F3D98B;--teal:#B8873E;--paper:#FBF8F3;--paper-2:#F3ECE0;--ink:#141210;--ink-2:#5A5045;--ink-line:#EADFCC;
+  --sans:"Montserrat",system-ui,sans-serif;--serif:"Cinzel",Georgia,serif}
+h1,h2,h3{font-family:"Cinzel",Georgia,serif!important}
+h1 em,.hero em{font-family:"Alex Brush",cursive!important;font-style:normal!important;color:#F3D98B!important;letter-spacing:0!important}
+.btn,.cta,button.primary,a.btn-primary{background:linear-gradient(90deg,#D9A44C 0%,#F3D98B 55%,#FBF2A6 100%)!important;color:#1A1206!important;border-color:transparent!important}
+.brand img{height:44px;width:auto;display:block}
 </style>
 </head>
 <body>
@@ -393,10 +402,9 @@ footer .disc{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);f
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#inicio" aria-label="Phiacademy, inicio">
-      <span class="mark"><svg class="ico" aria-hidden="true"><use href="#cap"/></svg></span>
-      <b>Phiacademy</b>
-      <span class="tl">Microblading y<br>micropigmentación</span>
+    <a class="brand" href="#inicio" aria-label="Clínica Diana Barajas, inicio">
+      <img src="../assets/LOGO-DIANA_1-1-600x350.png" alt="Clínica Diana Barajas" style="background:#fff;border-radius:8px;padding:3px 8px">
+      <span class="tl">Máster PhiAcademy<br>BoldBrows</span>
     </a>
     <nav class="nav" aria-label="Secciones">
       <a href="#programas">Programas</a><a href="#estudio">Cómo se estudia</a><a href="#sesiones">Sesión informativa</a><a href="#faq">Preguntas</a>
@@ -411,7 +419,7 @@ footer .disc{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);f
   <div class="wrap">
     <div class="hero-vis" aria-hidden="true">
       <div class="pcard">
-        <div class="pc-top"><span class="mark"><svg class="ico"><use href="#brief"/></svg></span><div><b>Curso Premium BoldBrows</b><small>Phiacademy · PDF</small></div></div>
+        <div class="pc-top"><span class="mark" style="background:linear-gradient(90deg,#D9A44C,#F3D98B);color:#1A1206"><svg class="ico"><use href="#brief"/></svg></span><div><b>Curso Premium BoldBrows</b><small>Phiacademy · PDF</small></div></div>
         <ul class="mods"><li><span>01</span>Teoría, piel y diseño de la ceja</li><li><span>02</span>Práctica en látex</li><li><span>03</span>Trabajo con modelo real</li><li><span>04</span>Seguimiento y certificado</li></ul>
         <div class="pc-foot"><span>Presencial · grupo reducido</span><span>Práctica con modelo</span><span>Certificado</span></div>
       </div>
