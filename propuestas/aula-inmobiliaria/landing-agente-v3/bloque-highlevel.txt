@@ -319,7 +319,7 @@ window.__aulaCargar(c);
   window.dataLayer = window.dataLayer || [];
   var q = new URLSearchParams(location.search), k = (q.get("ccaa") || "resto").toLowerCase();
   var V = {
-    cataluna:{name:"Cataluña",vname:"Cataluña",prod:2818},
+    cataluna:{name:"Cataluña",vname:"Cataluña",prod:2818,vid:"1252640305"},
     valencia:{name:"Comunitat Valenciana",vname:"la Comunitat Valenciana",prod:20065},
     baleares:{name:"Illes Balears",vname:"Baleares",prod:35879},
     andalucia:{name:"Andalucía",vname:"Andalucía",prod:37052},
@@ -327,6 +327,7 @@ window.__aulaCargar(c);
   };
   if (!V[k]) k = "resto"; var v = V[k];
   document.getElementById("vname").textContent = v.vname;
+  if (v.vid) { var vb = document.querySelector("#aula-lp .video"); if (vb) { vb.removeAttribute("role"); vb.innerHTML = '<iframe src="https://player.vimeo.com/video/' + v.vid + '?dnt=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Vídeo de presentación del curso" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>'; } }
   if (k !== "resto") document.getElementById("eyebrow").textContent = "Curso online · Agente Inmobiliario · " + v.name;
 
   /* Datos de campaña: se conservan hacia el carrito y la reserva */
