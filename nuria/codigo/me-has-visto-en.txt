@@ -1,0 +1,74 @@
+<!-- Nuria Roure · bloque «Me has visto en» para la página «tu llamada» (nr.nuriaroure.com/tu-llamada), a la que redirigen todos los calendarios al agendar.
+     Pegar en un elemento «Código personalizado / HTML». Son portadas de noticias reales: imagen, medio y titular tal y como salieron, cada una con enlace al artículo.
+     Las imágenes son la vista previa de cada medio, subidas a la biblioteca de medios de Kliking (4-dic).
+     Selección para que Nuria dé el visto bueno (4-dic-2026). Faltan La Vanguardia y el ABC, que no hemos podido consultar. -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Oswald:wght@500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+.mhv{--navy:#283249;--coral:#FFBB32;--beige:#F6F1EA;--gris:#6b7176;font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--beige);padding:56px 0 60px;overflow:hidden}
+.mhv *{box-sizing:border-box}
+.mhv .cab{text-align:center;padding:0 20px;margin-bottom:28px}
+.mhv .eti{display:inline-block;font-family:"Oswald",sans-serif;font-weight:500;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--gris)}
+.mhv h2{font-family:"Oswald",sans-serif;font-weight:600;font-size:clamp(28px,5vw,40px);color:var(--navy);margin:6px 0 0;line-height:1.1}
+.mhv .rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:1080px;margin:0 auto;padding:0 20px}
+.mhv a.port{display:flex;flex-direction:column;text-decoration:none;color:var(--navy);background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 2px 4px rgba(40,50,73,.06),0 12px 28px rgba(40,50,73,.08);transition:transform .2s,box-shadow .2s}
+.mhv a.port:nth-child(odd){transform:rotate(-.6deg)}.mhv a.port:nth-child(even){transform:rotate(.6deg)}
+.mhv a.port:hover{transform:rotate(0) translateY(-4px);box-shadow:0 4px 8px rgba(40,50,73,.08),0 18px 36px rgba(40,50,73,.14)}
+.mhv a.port:focus-visible{outline:3px solid var(--coral);outline-offset:4px}
+.mhv .medio{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:2px solid var(--navy)}
+.mhv .medio b{font-family:"Playfair Display",Georgia,serif;font-size:21px;letter-spacing:.01em}
+.mhv .medio span{font-size:11.5px;color:var(--gris);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.mhv .foto{aspect-ratio:16/9;background:#e9e4dc center/cover no-repeat}
+.mhv .tit{padding:14px 16px 18px;font-family:"Playfair Display",Georgia,serif;font-size:17px;line-height:1.35;flex:1}
+.mhv .leer{padding:0 16px 16px;font-size:13px;font-weight:600;color:var(--navy)}
+.mhv .leer:after{content:" →";color:var(--coral)}
+@media (max-width:900px){.mhv .rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  .mhv .rejilla{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:6px 20px 14px;-webkit-overflow-scrolling:touch}
+  .mhv a.port{flex:0 0 80%;scroll-snap-align:center;transform:none!important}
+}
+@media (prefers-reduced-motion:reduce){.mhv a.port{transition:none}}
+</style>
+<section class="mhv" aria-labelledby="mhv-titulo">
+  <div class="cab">
+    <span class="eti">En los medios</span>
+    <h2 id="mhv-titulo">Me has visto en</h2>
+  </div>
+  <div class="rejilla">
+    <a class="port" href="https://www.hola.com/estar-bien/20260503898082/como-dormir-bien-consejos-psicologa/" target="_blank" rel="noopener">
+      <div class="medio"><b>¡HOLA!</b><span>Mayo 2026</span></div>
+      <div class="foto" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42a829dd52dd5ee103b/prensa-hola.jpg')" role="img" aria-label="Imagen del artículo de ¡HOLA!"></div>
+      <div class="tit">"Existe un gen que permite dormir menos de 6 horas y funcionar bien"</div>
+      <div class="leer">Leer en ¡HOLA!</div>
+    </a>
+    <a class="port" href="https://www.elespanol.com/ciencia/20260520/psicologos-coinciden-mito-necesitamos-dormir-horas-haciendo-dano/1003744251582_0.html" target="_blank" rel="noopener">
+      <div class="medio"><b>El Español</b><span>Mayo 2026</span></div>
+      <div class="foto" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42a8e45109a9ad84254/prensa-elespanol.jpg')" role="img" aria-label="Imagen del artículo de El Español"></div>
+      <div class="tit">"El mito de que todos necesitamos dormir 8 horas nos está haciendo mucho daño"</div>
+      <div class="leer">Leer en El Español</div>
+    </a>
+    <a class="port" href="https://www.bbva.com/es/sostenibilidad/podcast-nuria-roure-mitos-sobre-el-sueno-que-te-impiden-dormir-bien/" target="_blank" rel="noopener">
+      <div class="medio"><b>BBVA</b><span>Aprendemos juntos</span></div>
+      <div class="foto" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42b9ae4244c85352057/prensa-bbva.jpg')" role="img" aria-label="Nuria Roure en Aprendemos juntos de BBVA"></div>
+      <div class="tit">"Mitos sobre el sueño que te impiden dormir bien"</div>
+      <div class="leer">Escuchar en BBVA</div>
+    </a>
+    <a class="port" href="https://www.trendencias.com/salud/nuria-roure-psicologa-doctorada-medicina-sueno-dormir-seis-horas-forma-cronica-reduce-30-tu-capacidad-cognitiva" target="_blank" rel="noopener">
+      <div class="medio"><b>Trendencias</b><span>Salud</span></div>
+      <div class="foto" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42b829dd52dd5ee10e4/prensa-trendencias.jpg')" role="img" aria-label="Imagen del artículo de Trendencias"></div>
+      <div class="tit">"La mayoría de personas que duermen poco creen que rinden mal por el estrés, la edad o porque no saben organizarse"</div>
+      <div class="leer">Leer en Trendencias</div>
+    </a>
+    <a class="port" href="https://www.redaccionmedica.com/virico/20260625/nuria-roure-psicologa-estas-senales-dicen-si-tu-insomnio-es-aprendido/311907_0.html" target="_blank" rel="noopener">
+      <div class="medio"><b>Redacción Médica</b><span>Junio 2026</span></div>
+      <div class="foto" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42c386fbd4570006a37/prensa-redaccionmedica.jpg')" role="img" aria-label="Imagen del artículo de Redacción Médica"></div>
+      <div class="tit">"Estas 5 señales dicen si tu insomnio es aprendido"</div>
+      <div class="leer">Leer en Redacción Médica</div>
+    </a>
+    <a class="port" href="https://www.segre.com/ca/societat/250704/nuria-roure-especialista-en-son-no-dormir-be-ens-altera-la-vida_884287.html" target="_blank" rel="noopener">
+      <div class="medio"><b>SEGRE</b><span>Julio 2025</span></div>
+      <div class="foto" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42d4ca3028c03b2345d/prensa-segre.jpg')" role="img" aria-label="Imagen del artículo de SEGRE"></div>
+      <div class="tit">"No dormir bé ens altera la vida"</div>
+      <div class="leer">Leer en SEGRE</div>
+    </a>
+  </div>
+</section>
