@@ -527,6 +527,9 @@ let ultimoAvisoError = 0;
 
 // Un mensaje entrante: mira si toca contestar, decide y envía. Devuelve un
 // resumen de lo hecho y nunca lanza. simular=true hace todo menos enviar.
+// Texto que pone el botón de WhatsApp de la web (index, reformas…): «Hola Maikel, vengo de la web de Qualivo…».
+const ENTRADA_WEB = /vengo de la (web|p[aá]gina)\b|vengo de qualivo/i;
+
 async function atender(contactId, opciones) {
   opciones = opciones || {};
   const hecho = { contactId: contactId };
@@ -546,6 +549,26 @@ async function atender(contactId, opciones) {
     // WhatsApp y el agente le responde como la agente de SU negocio, no como
     // Maikel. Flujo aparte, sin tocar la agenda real.
     if (A.tiene(c, 'demo') && !A.tiene(c, 'paid')) return atenderDemo(c, opciones, hecho);
+    // 4-dic-2026 (Maikel, Cinétika): quien escribe desde el botón de WhatsApp de la web
+    // («Hola Maikel, vengo de la web/página de …») es un lead, aunque no traiga «paid».
+    // Escribió a las 18:37, nadie le contestó hasta las 10:28 del día siguiente y se fue
+    // con otra oferta: el agente se callaba («sin etiqueta paid») y no avisaba a nadie.
+    // Ahora se marca como lead de la web, se avisa a Maikel al móvil y el agente contesta.
+    if (!A.tiene(c, 'paid') && !A.tiene(c, 'agente-auto') && !A.tiene(c, 'demo')) {
+      try {
+        const previos = opciones.mensajes || await A.mensajesDe(c.id);
+        const primero = previos.filter(function (m) { return String(m.direction) === 'inbound'; })[0];
+        if (primero && ENTRADA_WEB.test(String(primero.body || ''))) {
+          if (!opciones.simular) {
+            await A.etiquetar(c.id, ['paid', 'origen-web-whatsapp']);
+            const ultimoTxt = previos.filter(function (m) { return String(m.direction) === 'inbound'; }).map(function (m) { return String(m.body || ''); }).slice(-3).join(' / ');
+            try { await require('./_aviso.js').movil('LEAD WEB POR WHATSAPP · ' + (c.contactName || c.firstName || c.phone || '') + '\n«' + ultimoTxt.slice(0, 300) + '»\nEl agente le contesta ahora; si prefieres llevarlo tú, ponle modo-manual.'); } catch (e) { /* sigue el correo */ }
+            await avisar(c, 'LEAD NUEVO desde el WhatsApp de la web', ultimoTxt);
+          }
+          c.tags = (c.tags || []).concat(['paid', 'origen-web-whatsapp']);
+        }
+      } catch (e) { console.error('[agente] entrada web:', e && e.message); }
+    }
     if (!A.tiene(c, 'paid') && !A.tiene(c, 'agente-auto')) return Object.assign(hecho, { accion: 'callar', motivo: 'sin etiqueta paid' });
     if (A.tiene(c, 'act-baja')) return Object.assign(hecho, { accion: 'callar', motivo: 'baja' });
     // 3-dic-2026 (Maikel): «las respuestas positivas deben generar un aviso inmediato». Los contactos de la
