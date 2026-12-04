@@ -1,0 +1,212 @@
+<!-- Qualivo · Página de gracias después de reservar la llamada (Por Fin Duermo). Pegar entera en un bloque de
+     «Código personalizado» de Kliking. Boceto de Alba (reunión del 11-nov) y vídeos de Nuria (carpeta «PREGUNTAS ALBA»).
+     Los enlaces de los vídeos se ponen en NRG.videos (subidos a Kliking › Medios).
+     4-dic: añadida la sección «Me has visto en» (prensa real, imágenes en Kliking › Medios) antes del cierre. -->
+<script>
+window.NRG = {
+  whatsapp: '',   // opcional: enlace de WhatsApp del equipo (https://wa.me/34…) para dudas antes de la llamada
+  videos: [
+    { titulo: '«Llevo muchos años durmiendo mal»', texto: 'Llevar años durmiendo mal no te deja fuera: cambia el punto de partida. En la sesión te preguntarán por cómo son tus noches ahora.',
+      url: 'https://files.leadconnectorhq.com/file/6afdc8c259884fa0a79a854a/nuria-duda-1.mp4',
+      poster: 'https://files.leadconnectorhq.com/file/6afdc8b82c67284686288ef6/nuria-duda-poster-1.jpg' },
+    { titulo: '«Esto ya me lo sé, ya lo he probado»', texto: 'Por qué probar cosas sueltas no basta: lo que suele faltar es un orden, tiempo y alguien que te acompañe.',
+      url: 'https://files.leadconnectorhq.com/file/6afdc8c359884fa0a79a858f/nuria-duda-2.mp4',
+      poster: 'https://files.leadconnectorhq.com/file/6afdc8be898cec9ac739a7e0/nuria-duda-poster-2.jpg' },
+    { titulo: '«Me duermo bien, pero me despierto a las tres»', texto: 'Es el caso más frecuente en el programa y tiene nombre: insomnio de mantenimiento. Se trabaja desde las primeras semanas.',
+      url: 'https://files.leadconnectorhq.com/file/6afdc8c42c6728468628910a/nuria-duda-3.mp4',
+      poster: 'https://files.leadconnectorhq.com/file/6afdc8bf8b5100b36ad80fb0/nuria-duda-poster-3.jpg' },
+    { titulo: '«¿Y si no me funciona?»', texto: 'Por qué la sesión de valoración es lo que te protege: el equipo te dirá con sinceridad si el programa encaja contigo.',
+      url: 'https://files.leadconnectorhq.com/file/6afdc8c68140edeb93c02ed8/nuria-duda-4.mp4',
+      poster: 'https://files.leadconnectorhq.com/file/6afdc8c08b5100b36ad80fcc/nuria-duda-poster-4.jpg' },
+    { titulo: '«¿Podré dejar los fármacos?»', texto: 'Primero se trabaja el sueño sin tocar la medicación. Si quieres retirarla, siempre de forma pautada con tu médico.',
+      url: 'https://files.leadconnectorhq.com/file/6afdc8c78140edeb93c02f0c/nuria-duda-5.mp4',
+      poster: 'https://files.leadconnectorhq.com/file/6afdc8c02c6728468628906e/nuria-duda-poster-5.jpg' }
+  ]
+};
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Poppins:wght@300;400;500;600&display=swap');
+html,body{overflow-x:hidden}
+#nrg{width:100vw;max-width:100vw;position:relative;left:50%;margin-left:-50vw;--navy:#20304F;--navy-soft:#2b3d61;--cream:#F3EEE4;--cream-2:#EAE2D3;--slate:#708B9D;--slate-lt:#AFC0CB;--ink:#525C72;--line:#E1D9CA;--ok:#3B8C5F;--shadow:0 14px 40px -18px rgba(32,48,79,.26);--serif:"Fraunces",Georgia,serif;--sans:"Poppins",-apple-system,"Segoe UI",sans-serif;background:var(--cream);color:var(--navy);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#nrg *{box-sizing:border-box;margin:0;padding:0}
+#nrg .w{max-width:820px;margin:0 auto;padding:0 22px}
+#nrg section{padding:60px 0}
+#nrg .alt{background:#fff}
+#nrg .kick{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:var(--slate);margin-bottom:14px}
+#nrg h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,6.5vw,56px);line-height:1.06;margin-bottom:16px}
+#nrg h1 em,#nrg h2 em{font-style:italic;font-weight:400;color:var(--slate)}
+#nrg h2{font-family:var(--serif);font-weight:500;font-size:clamp(26px,4.6vw,36px);line-height:1.15;margin-bottom:14px}
+#nrg p{font-size:17px;line-height:1.7;color:var(--ink);margin-bottom:12px}
+#nrg .lede{font-size:18.5px;max-width:620px}
+/* barra superior fija */
+#nrg .top{position:sticky;top:0;z-index:30;background:var(--navy);color:var(--cream);font-size:14px;padding:11px 16px;text-align:center;line-height:1.4}
+#nrg .top b{color:#E7C98B;font-weight:600}
+#nrg .top .ok{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;margin-right:8px;vertical-align:-3px}
+/* estado */
+#nrg .estado{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500;margin-bottom:22px}
+#nrg .pulso{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(59,140,95,.5);animation:nrgp 1.8s infinite}
+@keyframes nrgp{0%{box-shadow:0 0 0 0 rgba(59,140,95,.45)}70%{box-shadow:0 0 0 10px rgba(59,140,95,0)}100%{box-shadow:0 0 0 0 rgba(59,140,95,0)}}
+/* pasos */
+#nrg .pasos{list-style:none;margin-top:26px;display:grid;gap:12px}
+#nrg .pasos li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+#nrg .pasos .n{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:19px;background:var(--cream);border:1px solid var(--line);color:var(--navy)}
+#nrg .pasos li.hecho .n{background:var(--ok);border-color:var(--ok);color:#fff}
+#nrg .pasos li.ahora{border-color:var(--navy);box-shadow:var(--shadow)}
+#nrg .pasos li.ahora .n{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+#nrg .pasos b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;margin-bottom:3px}
+#nrg .pasos span{font-size:15px;line-height:1.6;color:var(--ink)}
+#nrg .tag{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;border-radius:999px;padding:3px 9px;margin-left:8px;vertical-align:2px}
+#nrg .tag.si{background:#e5f1ea;color:var(--ok)}
+#nrg .tag.ya{background:var(--navy);color:var(--cream)}
+/* preparación */
+#nrg .prep{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+#nrg .prep div{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:20px}
+#nrg .prep i{font-style:normal;font-size:26px;display:block;margin-bottom:8px}
+#nrg .prep b{display:block;font-family:var(--serif);font-weight:500;font-size:18px;margin-bottom:5px}
+#nrg .prep span{font-size:14.5px;line-height:1.6;color:var(--ink)}
+/* vídeos */
+#nrg .vids{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+#nrg .vid{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+#nrg .vid video{display:block;width:100%;aspect-ratio:9/16;max-height:520px;background:#111;object-fit:cover}
+#nrg .vid .falta{aspect-ratio:9/16;max-height:520px;display:flex;align-items:center;justify-content:center;background:var(--cream-2);color:var(--slate);font-size:14px}
+#nrg .vid .t{padding:16px 18px 18px}
+#nrg .vid b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;margin-bottom:4px}
+#nrg .vid span{font-size:14.5px;line-height:1.55;color:var(--ink)}
+#nrg .vid.dest{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#nrg .vid.dest .t{padding:26px}
+/* vídeo principal */
+#nrg .main-v{margin:26px 0 6px;border-radius:18px;overflow:hidden;background:#111;box-shadow:var(--shadow);border:1px solid var(--line)}
+#nrg .main-v video{display:block;width:100%;aspect-ratio:16/9;background:#111}
+#nrg .main-c{background:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+#nrg .main-c b{font-family:var(--serif);font-weight:500;font-size:19px;color:var(--navy)}
+#nrg .main-c span{font-size:13.5px;color:var(--slate)}
+#nrg .datos{margin:18px 0 0 0;padding:18px 20px 18px 40px;background:var(--cream);border:1px solid var(--line);border-radius:16px;display:grid;gap:8px}
+#nrg .datos li{font-size:15.5px;line-height:1.55;color:var(--ink)}
+#nrg .datos b{color:var(--navy);font-weight:600}
+/* cierre */
+#nrg .navy{background:var(--navy);color:var(--cream)}
+#nrg .navy h2{color:var(--cream)}
+#nrg .navy p{color:var(--slate-lt)}
+#nrg .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;border-radius:12px;padding:16px 26px;background:var(--cream);color:var(--navy);text-decoration:none;margin-top:10px}
+#nrg .foot{font-size:12.5px;color:#8d8778;padding:26px 0 40px;text-align:center}
+#nrg .foot a{color:inherit}
+@media (max-width:640px){
+  #nrg section{padding:44px 0}
+  #nrg .prep{grid-template-columns:1fr}
+  #nrg .vids{grid-template-columns:1fr}
+  #nrg .vid.dest{display:block}
+  #nrg .vid video,#nrg .vid .falta{max-height:none}
+}
+/* me has visto en (prensa real) */
+#nrg .prensa{background:var(--cream-2)}
+#nrg .medios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+#nrg .medios a{display:flex;flex-direction:column;text-decoration:none;color:var(--navy);background:#fff;border-radius:8px;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+#nrg .medios a:nth-child(odd){transform:rotate(-.6deg)}#nrg .medios a:nth-child(even){transform:rotate(.6deg)}
+#nrg .medios a:hover{transform:rotate(0) translateY(-4px)}
+#nrg .medios a:focus-visible{outline:3px solid var(--slate);outline-offset:4px}
+#nrg .medios .m{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:2px solid var(--navy)}
+#nrg .medios .m b{font-family:var(--serif);font-weight:600;font-size:19px}
+#nrg .medios .m span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);white-space:nowrap}
+#nrg .medios .f{aspect-ratio:16/9;background:var(--cream) center/cover no-repeat}
+#nrg .medios .tt{padding:13px 14px 16px;font-family:var(--serif);font-size:16px;line-height:1.35;flex:1}
+#nrg .medios .l{padding:0 14px 14px;font-size:12.5px;font-weight:600;color:var(--slate)}
+#nrg .medios .l:after{content:" →"}
+@media (max-width:860px){#nrg .medios{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){#nrg .medios{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:22px -22px 0;padding:6px 22px 14px}#nrg .medios a{flex:0 0 80%;scroll-snap-align:center;transform:none!important}}
+</style>
+
+<div id="nrg">
+  <div class="top"><span class="ok">✓</span><b>Tu sesión está reservada.</b> Revisa tu WhatsApp: te escribiremos para confirmarla.</div>
+
+  <section>
+    <div class="w">
+      <div class="estado"><span class="pulso"></span>Tu asesora está revisando tu solicitud ahora mismo</div>
+      <div class="kick">Por Fin Duermo · Dra. Nuria Roure</div>
+      <h1>¡Tu sesión está <em>reservada!</em></h1>
+      <p class="lede">Gracias por dar este paso. Antes de nada, mira este vídeo: Nuria te explica qué es la sesión, cómo prepararla y qué no te vamos a prometer.</p>
+      <div class="main-v">
+        <video controls playsinline preload="none" poster="https://files.leadconnectorhq.com/file/6b006109268fda5bfe5ef126/nuria-bienvenida-poster.jpg" src="https://files.leadconnectorhq.com/file/6b0061088b5100b36a28e6d1/nuria-bienvenida.mp4"></video>
+        <div class="main-c"><b>Mira esto antes de tu sesión</b><span>6 minutos · Dra. Nuria Roure</span></div>
+      </div>
+
+      <ol class="pasos">
+        <li class="hecho"><span class="n">✓</span><div><b>Reservas tu sesión <span class="tag si">Hecho</span></b><span>Ya tienes tu día y tu hora.</span></div></li>
+        <li class="ahora"><span class="n">2</span><div><b>Revisa tu WhatsApp <span class="tag ya">Ahora</span></b><span>Te escribiremos para confirmar la sesión y enviarte el enlace. Contéstanos para que sepamos que te ha llegado.</span></div></li>
+        <li><span class="n">3</span><div><b>Mira los vídeos de Nuria</b><span>El de arriba y, más abajo, las dudas que casi todo el mundo tiene antes de la sesión.</span></div></li>
+        <li><span class="n">4</span><div><b>Sesión de valoración por videollamada</b><span>Unos 40-45 minutos con una persona del equipo formada por Nuria: qué pasa en tus noches, qué has probado y si podemos ayudarte.</span></div></li>
+        <li><span class="n">5</span><div><b>Empiezas el programa con Nuria</b><span>Si encaja contigo, te explicamos cómo empezar.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="w">
+      <div class="kick">Antes de la sesión</div>
+      <h2>Prepárate para <em>aprovecharla</em></h2>
+      <div class="prep">
+        <div><i>🤫</i><b>Un sitio tranquilo y a solas</b><span>Es una videollamada cara a cara de unos 40-45 minutos. Conéctate unos minutos antes y prueba el enlace.</span></div>
+        <div><i>💬</i><b>Confirma por WhatsApp</b><span>Por ahí te enviamos el enlace y los recordatorios. Si te surge algo, avísanos y la movemos.</span></div>
+        <div><i>📝</i><b>Trae tus 5 datos</b><span>Los tienes justo debajo. Con ellos aprovechamos el tiempo para hablar de lo que importa.</span></div>
+      </div>
+      <ol class="datos">
+        <li><b>A qué hora te despiertas</b> (o si te cuesta empezar a dormir).</li>
+        <li><b>Cuántas noches a la semana</b> te pasa.</li>
+        <li><b>Desde cuándo</b>: días, meses o años, y si empezó con algo concreto.</li>
+        <li><b>Si tomas algo</b>: medicación o suplementos.</li>
+        <li><b>Qué has probado</b> y si algo te funcionó, aunque fuera un tiempo.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="w">
+      <div class="kick">Nuria responde</div>
+      <h2>Las dudas que casi todo el mundo tiene <em>antes de empezar</em></h2>
+      <p>Te recomendamos verlos antes de la sesión. Son cortos.</p>
+      <div class="vids" id="nrg-vids"></div>
+    </div>
+  </section>
+
+  <section class="prensa">
+    <div class="w" style="max-width:1080px">
+      <div class="kick" style="text-align:center">En los medios</div>
+      <h2 style="text-align:center">Me has visto <em>en</em></h2>
+      <div class="medios">
+        <a href="https://www.hola.com/estar-bien/20260503898082/como-dormir-bien-consejos-psicologa/" target="_blank" rel="noopener"><div class="m"><b>¡HOLA!</b><span>Mayo 2026</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42a829dd52dd5ee103b/prensa-hola.jpg')" role="img" aria-label="Imagen del artículo de ¡HOLA!"></div><div class="tt">"Existe un gen que permite dormir menos de 6 horas y funcionar bien"</div><div class="l">Leer en ¡HOLA!</div></a>
+        <a href="https://www.elespanol.com/ciencia/20260520/psicologos-coinciden-mito-necesitamos-dormir-horas-haciendo-dano/1003744251582_0.html" target="_blank" rel="noopener"><div class="m"><b>El Español</b><span>Mayo 2026</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42a8e45109a9ad84254/prensa-elespanol.jpg')" role="img" aria-label="Imagen del artículo de El Español"></div><div class="tt">"El mito de que todos necesitamos dormir 8 horas nos está haciendo mucho daño"</div><div class="l">Leer en El Español</div></a>
+        <a href="https://www.bbva.com/es/sostenibilidad/podcast-nuria-roure-mitos-sobre-el-sueno-que-te-impiden-dormir-bien/" target="_blank" rel="noopener"><div class="m"><b>BBVA</b><span>Aprendemos juntos</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42b9ae4244c85352057/prensa-bbva.jpg')" role="img" aria-label="Imagen del artículo de BBVA"></div><div class="tt">"Mitos sobre el sueño que te impiden dormir bien"</div><div class="l">Escuchar en BBVA</div></a>
+        <a href="https://www.trendencias.com/salud/nuria-roure-psicologa-doctorada-medicina-sueno-dormir-seis-horas-forma-cronica-reduce-30-tu-capacidad-cognitiva" target="_blank" rel="noopener"><div class="m"><b>Trendencias</b><span>Salud</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42b829dd52dd5ee10e4/prensa-trendencias.jpg')" role="img" aria-label="Imagen del artículo de Trendencias"></div><div class="tt">"La mayoría de personas que duermen poco creen que rinden mal por el estrés, la edad o porque no saben organizarse"</div><div class="l">Leer en Trendencias</div></a>
+        <a href="https://www.redaccionmedica.com/virico/20260625/nuria-roure-psicologa-estas-senales-dicen-si-tu-insomnio-es-aprendido/311907_0.html" target="_blank" rel="noopener"><div class="m"><b>Redacción Médica</b><span>Junio 2026</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42c386fbd4570006a37/prensa-redaccionmedica.jpg')" role="img" aria-label="Imagen del artículo de Redacción Médica"></div><div class="tt">"Estas 5 señales dicen si tu insomnio es aprendido"</div><div class="l">Leer en Redacción Médica</div></a>
+        <a href="https://www.segre.com/ca/societat/250704/nuria-roure-especialista-en-son-no-dormir-be-ens-altera-la-vida_884287.html" target="_blank" rel="noopener"><div class="m"><b>SEGRE</b><span>Julio 2025</span></div><div class="f" style="background-image:url('https://files.leadconnectorhq.com/file/6b12c42d4ca3028c03b2345d/prensa-segre.jpg')" role="img" aria-label="Imagen del artículo de SEGRE"></div><div class="tt">"No dormir bé ens altera la vida"</div><div class="l">Leer en SEGRE</div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="navy">
+    <div class="w" style="text-align:center">
+      <h2>Nos vemos en la sesión</h2>
+      <p>Si no puedes en el horario que has elegido, contesta al WhatsApp y te buscamos otro momento.</p>
+      <a class="btn" id="nrg-wa" href="#" style="display:none" target="_blank" rel="noopener">Escribirnos por WhatsApp →</a>
+    </div>
+  </section>
+
+  <div class="foot w">Dra. Nuria Roure · Por Fin Duermo · <a href="https://nuriaroure.com/politica-privacidad/" target="_blank" rel="noopener">Política de privacidad</a></div>
+</div>
+
+<script>
+(function () {
+  var C = window.NRG || {}, box = document.getElementById('nrg-vids');
+  (C.videos || []).forEach(function (v, i) {
+    var d = document.createElement('div');
+    d.className = 'vid' + (i === 0 ? ' dest' : '');
+    d.innerHTML = (v.url
+      ? '<video controls playsinline preload="none"' + (v.poster ? ' poster="' + v.poster + '"' : '') + ' src="' + v.url + '"></video>'
+      : '<div class="falta">Vídeo pendiente de subir</div>')
+      + '<div class="t"><b>' + v.titulo + '</b><span>' + v.texto + '</span></div>';
+    box.appendChild(d);
+  });
+  // solo un vídeo sonando a la vez
+  document.getElementById('nrg').addEventListener('play', function (e) { document.querySelectorAll('#nrg video').forEach(function (x) { if (x !== e.target) x.pause(); }); }, true);
+  if (C.whatsapp) { var a = document.getElementById('nrg-wa'); a.href = C.whatsapp; a.style.display = 'inline-flex'; }
+})();
+</script>
