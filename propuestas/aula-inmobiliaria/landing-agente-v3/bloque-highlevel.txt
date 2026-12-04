@@ -47,7 +47,7 @@ window.__aulaCargar(c);
 #aula-lp .i{width:19px;height:19px;flex:none}
 #aula-lp .hero{padding:56px 0 44px;text-align:center}
 #aula-lp .hero .sub{max-width:56ch;margin:16px auto 0;font-size:16.5px}
-#aula-lp .video{position:relative;max-width:100%;margin:30px auto 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(120% 120% at 20% 20%,#2C3560 0%,#141933 70%);box-shadow:0 30px 60px -30px rgba(20,25,51,.6);display:grid;place-items:center;color:#fff}
+#aula-lp .video{position:relative;max-width:100%;width:max(min(100%,480px),min(100%,calc((100vh - 480px) * 16 / 9)));margin:24px auto 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(120% 120% at 20% 20%,#2C3560 0%,#141933 70%);box-shadow:0 30px 60px -30px rgba(20,25,51,.6);display:grid;place-items:center;color:#fff}
 #aula-lp .video .play{width:72px;height:72px;border-radius:50%;background:var(--na);display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(236,123,42,.9)}
 #aula-lp .video .play svg{width:26px;height:26px;margin-left:4px}
 #aula-lp .video p{position:absolute;left:0;right:0;bottom:18px;font-size:13.5px;color:#C9CEE0;padding:0 20px}
