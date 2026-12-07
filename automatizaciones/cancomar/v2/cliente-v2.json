@@ -1,0 +1,497 @@
+{
+  "nombre": "CANCOMAR",
+  "embudo": "CANCOMAR · Formación marítima",
+  "env": {
+    "token": "CANCOMAR_GHL_API_KEY",
+    "location": "CANCOMAR_GHL_LOCATION_ID"
+  },
+  "ficha": {
+    "city": "Avilés",
+    "state": "Asturias",
+    "website": "https://cancomar.es"
+  },
+  "valores": {
+    "negocio_nombre": "CANCOMAR",
+    "persona_nombre": "Inma",
+    "asistente_nombre": "Noa",
+    "sedes_texto": "Avilés y Gijón",
+    "horario_texto": "de lunes a viernes de 8:00 a 20:00",
+    "horario_equipo_texto": "por la mañana",
+    "enlace_web": "https://cancomar.es",
+    "enlace_cursos": "PENDIENTE",
+    "aviso_email": "env:CANCOMAR_AVISO_EMAIL",
+    "direccion_postal": "PENDIENTE",
+    "convocatoria_actualizacion": "PENDIENTE",
+    "convocatoria_basica": "PENDIENTE",
+    "convocatoria_pesca": "PENDIENTE",
+    "convocatoria_empresa": "PENDIENTE",
+    "noa_fase": "1",
+    "horario_comercial_texto": "PENDIENTE",
+    "conv_a_curso": "PENDIENTE",
+    "conv_a_fechas": "PENDIENTE",
+    "conv_a_horario": "PENDIENTE",
+    "conv_a_duracion": "PENDIENTE",
+    "conv_a_lugar": "PENDIENTE",
+    "conv_a_precio": "PENDIENTE",
+    "conv_a_plazas": "0",
+    "conv_a_estado": "Cerrada",
+    "conv_a_enlace": "PENDIENTE",
+    "conv_b_curso": "PENDIENTE",
+    "conv_b_fechas": "PENDIENTE",
+    "conv_b_horario": "PENDIENTE",
+    "conv_b_duracion": "PENDIENTE",
+    "conv_b_lugar": "PENDIENTE",
+    "conv_b_precio": "PENDIENTE",
+    "conv_b_plazas": "0",
+    "conv_b_estado": "Cerrada",
+    "conv_b_enlace": "PENDIENTE",
+    "conv_c_curso": "PENDIENTE",
+    "conv_c_fechas": "PENDIENTE",
+    "conv_c_horario": "PENDIENTE",
+    "conv_c_duracion": "PENDIENTE",
+    "conv_c_lugar": "PENDIENTE",
+    "conv_c_precio": "PENDIENTE",
+    "conv_c_plazas": "0",
+    "conv_c_estado": "Cerrada",
+    "conv_c_enlace": "PENDIENTE",
+    "conv_d_curso": "PENDIENTE",
+    "conv_d_fechas": "PENDIENTE",
+    "conv_d_horario": "PENDIENTE",
+    "conv_d_duracion": "PENDIENTE",
+    "conv_d_lugar": "PENDIENTE",
+    "conv_d_precio": "PENDIENTE",
+    "conv_d_plazas": "0",
+    "conv_d_estado": "Cerrada",
+    "conv_d_enlace": "PENDIENTE",
+    "conv_e_curso": "PENDIENTE",
+    "conv_e_fechas": "PENDIENTE",
+    "conv_e_horario": "PENDIENTE",
+    "conv_e_duracion": "PENDIENTE",
+    "conv_e_lugar": "PENDIENTE",
+    "conv_e_precio": "PENDIENTE",
+    "conv_e_plazas": "0",
+    "conv_e_estado": "Cerrada",
+    "conv_e_enlace": "PENDIENTE",
+    "conv_f_curso": "PENDIENTE",
+    "conv_f_fechas": "PENDIENTE",
+    "conv_f_horario": "PENDIENTE",
+    "conv_f_duracion": "PENDIENTE",
+    "conv_f_lugar": "PENDIENTE",
+    "conv_f_precio": "PENDIENTE",
+    "conv_f_plazas": "0",
+    "conv_f_estado": "Cerrada",
+    "conv_f_enlace": "PENDIENTE"
+  },
+  "campos": [
+    [
+      "curso",
+      "Curso",
+      "TEXT"
+    ],
+    [
+      "curso_familia",
+      "Curso familia",
+      "SINGLE_OPTIONS",
+      [
+        "Actualización STCW",
+        "Formación inicial",
+        "Pesca",
+        "Empresa"
+      ]
+    ],
+    [
+      "convocatoria",
+      "Convocatoria",
+      "TEXT"
+    ],
+    [
+      "situacion",
+      "Situacion",
+      "SINGLE_OPTIONS",
+      [
+        "En activo embarcado",
+        "En tierra",
+        "Desempleado",
+        "Empresa"
+      ]
+    ],
+    [
+      "certificado_caduca",
+      "Certificado caduca",
+      "DATE"
+    ],
+    [
+      "empresa",
+      "Empresa",
+      "TEXT"
+    ],
+    [
+      "forma_pago",
+      "Forma pago",
+      "TEXT"
+    ],
+    [
+      "importe",
+      "Importe",
+      "MONETORY"
+    ],
+    [
+      "importe_pagado",
+      "Importe pagado",
+      "MONETORY"
+    ],
+    [
+      "fecha_matricula",
+      "Fecha matricula",
+      "DATE"
+    ],
+    [
+      "estado_titulo",
+      "Estado titulo",
+      "SINGLE_OPTIONS",
+      [
+        "Solicitado",
+        "Recibido",
+        "Entregado"
+      ]
+    ],
+    [
+      "datos_revisados",
+      "Datos revisados",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "ficha_firmada",
+      "Ficha firmada",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "origen",
+      "Origen",
+      "SINGLE_OPTIONS",
+      [
+        "Web",
+        "WhatsApp",
+        "Teléfono",
+        "Empresa",
+        "Renovación",
+        "Meta"
+      ]
+    ],
+    [
+      "utm_source",
+      "Utm source",
+      "TEXT"
+    ],
+    [
+      "utm_campaign",
+      "Utm campaign",
+      "TEXT"
+    ],
+    [
+      "click_id",
+      "Click id",
+      "TEXT"
+    ],
+    [
+      "landing",
+      "Landing",
+      "TEXT"
+    ],
+    [
+      "comentarios",
+      "Comentarios",
+      "LARGE_TEXT"
+    ],
+    [
+      "canal_preferido",
+      "Canal preferido",
+      "SINGLE_OPTIONS",
+      [
+        "WhatsApp",
+        "Chat web",
+        "Teléfono",
+        "Email"
+      ]
+    ],
+    [
+      "autorizacion_comunicaciones",
+      "Autorizacion comunicaciones",
+      "SINGLE_OPTIONS",
+      [
+        "Solicitud del interesado",
+        "Consentimiento expreso",
+        "Antiguo alumno (relación previa)",
+        "Alumno matriculado (contrato)",
+        "No autoriza",
+        "Sin registrar"
+      ]
+    ],
+    [
+      "autorizacion_fecha",
+      "Autorizacion fecha",
+      "DATE"
+    ],
+    [
+      "autorizacion_fuente",
+      "Autorizacion fuente",
+      "TEXT"
+    ],
+    [
+      "avisos_convocatoria",
+      "Avisos convocatoria",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "avisos_caducidad",
+      "Avisos caducidad",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "preferencia_fechas",
+      "Preferencia fechas",
+      "TEXT"
+    ],
+    [
+      "objetivo_profesional",
+      "Objetivo profesional",
+      "SINGLE_OPTIONS",
+      [
+        "Pesca profesional",
+        "Marina mercante",
+        "Cruceros y yates",
+        "Sector portuario",
+        "Recreo",
+        "Renovación",
+        "Promoción profesional",
+        "Formación específica"
+      ]
+    ],
+    [
+      "perfil",
+      "Perfil",
+      "SINGLE_OPTIONS",
+      [
+        "Particular",
+        "Empresa"
+      ]
+    ],
+    [
+      "certificado",
+      "Certificado",
+      "TEXT"
+    ],
+    [
+      "caducidad_verificada",
+      "Caducidad verificada",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "regimen_renovacion",
+      "Regimen renovacion",
+      "TEXT"
+    ],
+    [
+      "certificado_2",
+      "Certificado 2",
+      "TEXT"
+    ],
+    [
+      "certificado_2_caduca",
+      "Certificado 2 caduca",
+      "DATE"
+    ],
+    [
+      "caducidad_2_verificada",
+      "Caducidad 2 verificada",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "regimen_renovacion_2",
+      "Regimen renovacion 2",
+      "TEXT"
+    ],
+    [
+      "motivo_no_conversion",
+      "Motivo no conversion",
+      "SINGLE_OPTIONS",
+      [
+        "Precio",
+        "Fechas",
+        "Ubicación",
+        "Horario",
+        "Requisitos de acceso",
+        "Eligió otro centro",
+        "Ya no lo necesita",
+        "Sin respuesta",
+        "Otro"
+      ]
+    ],
+    [
+      "motivo_derivacion",
+      "Motivo derivacion",
+      "SINGLE_OPTIONS",
+      [
+        "Pide una persona",
+        "Noa no puede resolver",
+        "Reclamación",
+        "Devolución",
+        "Cambio de pago",
+        "Convalidación",
+        "Atribuciones",
+        "Caso especial de acceso",
+        "Presupuesto de empresa",
+        "Otro"
+      ]
+    ],
+    [
+      "resumen_derivacion",
+      "Resumen derivacion",
+      "LARGE_TEXT"
+    ],
+    [
+      "estado_atencion",
+      "Estado atencion",
+      "SINGLE_OPTIONS",
+      [
+        "Automatizada",
+        "Asignada",
+        "Pendiente de atención",
+        "Pendiente de respuesta",
+        "Cerrada"
+      ]
+    ],
+    [
+      "preguntas_sin_respuesta",
+      "Preguntas sin respuesta",
+      "LARGE_TEXT"
+    ],
+    [
+      "convocatoria_slot",
+      "Convocatoria slot",
+      "SINGLE_OPTIONS",
+      [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    ],
+    [
+      "conv_horario",
+      "Conv horario",
+      "TEXT"
+    ],
+    [
+      "conv_duracion",
+      "Conv duracion",
+      "TEXT"
+    ],
+    [
+      "conv_lugar",
+      "Conv lugar",
+      "TEXT"
+    ],
+    [
+      "conv_precio",
+      "Conv precio",
+      "TEXT"
+    ],
+    [
+      "plaza_verificada",
+      "Plaza verificada",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "pendiente_matricula",
+      "Pendiente matricula",
+      "TEXT"
+    ],
+    [
+      "requisitos_verificados",
+      "Requisitos verificados",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "pago_confirmado",
+      "Pago confirmado",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ]
+  ],
+  "etiquetas": [
+    "prueba",
+    "nuevo",
+    "origen-web",
+    "origen-whatsapp",
+    "origen-telefono",
+    "origen-empresa",
+    "origen-renovacion",
+    "origen-meta",
+    "lista-espera",
+    "plaza-reservada",
+    "pide-persona",
+    "sin-respuesta",
+    "no-encaja",
+    "matriculado",
+    "alumno",
+    "renovacion-proxima",
+    "empresa",
+    "no-bot",
+    "curso-actualizacion",
+    "curso-basica",
+    "curso-pesca",
+    "curso-empresa",
+    "aviso-convocatoria",
+    "envio-auto",
+    "atencion-humana",
+    "devolver-a-noa",
+    "solicitud-matricula",
+    "matricula-tramitacion",
+    "no-interesado",
+    "baja-avisos",
+    "renovado",
+    "pregunta-sin-respuesta",
+    "origen-antiguo-alumno",
+    "aviso-caducidad"
+  ],
+  "calendario": false,
+  "_nota": "v2 (7-dic-2026): revisión del cliente del 6-dic. Incluye TODO lo de v1 (el script solo crea lo que falta; nunca borra ni cambia opciones de campos ya creados). Ver v2/analisis-v2.md."
+}
