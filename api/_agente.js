@@ -125,6 +125,21 @@ async function fichaDe(c) {
   if (wa.loQueEscribio) lineas.push('Lo que escribió en el formulario sobre dónde se le escapa el negocio: «' + wa.loQueEscribio + '»');
   const fuga = de('fuga-');
   if (fuga && !wa.loQueEscribio) lineas.push('Dónde cree que se le escapa (formulario): ' + fuga);
+  // 30-nov-2026 (plan comercial V1): el agente ve todo lo que contestó en el formulario, no solo
+  // sector, inversión y fuga. Si ya lo sabemos, no se lo vuelve a preguntar.
+  const vol = de('vol-');
+  if (vol) lineas.push('Solicitudes al mes que declaró: ' + vol + ' (ya lo sabemos: no lo preguntes)');
+  const TICKET = { 1: 'menos de 300 €', 2: '300-999 €', 3: '1.000-4.999 €', 4: '3.000 € o más' };
+  const tic = de('ticket-');
+  if (TICKET[tic]) lineas.push('Precio o valor medio de su formación/cliente: ' + TICKET[tic]);
+  const MEJ = { calidad: 'la calidad de los leads', conversion: 'la conversión en ventas o matrículas', seguimiento: 'el seguimiento comercial',
+    volumen: 'el volumen de solicitudes', medicion: 'saber qué campañas traen matrículas', nose: 'no sabe dónde está el problema' };
+  const mej = de('mejora-');
+  if (MEJ[mej]) lineas.push('Qué quiere mejorar (formulario): ' + MEJ[mej]);
+  const mom = de('momento-');
+  const MOM = { mes: 'en los próximos 30 días', '1 3': 'en los próximos 1-3 meses', luego: 'más adelante o solo está explorando' };
+  if (MOM[mom]) lineas.push('Cuándo quiere mejorarlo: ' + MOM[mom]);
+  if (c.website) lineas.push('Web: ' + c.website);
   if (wa.pregunta) lineas.push('La pregunta que ya le hicimos por WhatsApp: «' + wa.pregunta + '»');
   if (A.tiene(c, 'no-presentado') || A.tiene(c, 'cita-cancelada-lead')) lineas.push('TUVO UNA CITA QUE NO SE CELEBRÓ (no vino o la canceló). No se lo reproches: si quiere retomarlo, ofrécele dos huecos nuevos de la lista y reserva cuando acepte uno.');
   else if (A.tiene(c, 'act-agendado') || A.tiene(c, 'act-cita-confirmada')) lineas.push('YA TIENE CITA RESERVADA con Maikel. No propongas otra: si pregunta por ella, confírmasela y remítele a la invitación del correo. Si quiere cambiarla, usa pasar_a_maikel.');
@@ -137,6 +152,10 @@ async function fichaDe(c) {
     const d = r.ok ? await r.json() : {};
     const notas = (d.notes || []).filter(function (n) { return /LLAMADA DE RAQUEL|Raquel ha hablado|RESUMEN/i.test(n.body || ''); }).slice(0, 2);
     notas.forEach(function (n) { lineas.push('Nota de la llamada de Raquel: ' + String(n.body).replace(/\s+/g, ' ').slice(0, 600)); });
+    // 30-nov-2026: la ficha investigada (api/_enriquecer.js), si existe. Es contexto para entender su
+    // negocio, no para recitárselo: lo que diga la ficha no se le presenta como dato suyo.
+    const inv = (d.notes || []).filter(function (n) { return /^FICHA INVESTIGADA/i.test(String(n.body || '').trim()); })[0];
+    if (inv) lineas.push('FICHA INVESTIGADA DE SU EMPRESA (contexto interno, búsqueda web; úsala para entender su negocio y hacer mejores preguntas, nunca la cites ni digas que le hemos investigado): ' + String(inv.body).replace(/\s+/g, ' ').slice(0, 1500));
   } catch (e) { /* sin notas */ }
   return lineas.join('\n');
 }
@@ -192,6 +211,19 @@ async function llamarModelo(sistema, mensajes) {
 // Decide qué contestar. No envía nada: devuelve { texto, accion, detalle }.
 // accion: 'responder' | 'reservar' | 'pasar' | 'callar'.
 // o: { contacto, mensajes (GHL), huecos (ISO[]) }
+// 30-nov-2026 (plan comercial V1): un solo filtro para TODO lo que sale solo (respuestas del agente,
+// variar() de la cadencia y reenganche). Antes solo lo pasaba el primer WhatsApp largo, y salió
+// «imagino que te he pillado liado». Tampoco se dice que le hemos llamado si no consta ninguna llamada
+// (etiquetas voz-* de Raquel o llamada-maikel). Devuelve el motivo o ''.
+function frasesProhibidas(texto, c) {
+  const t = String(texto || '');
+  if (/\bliad[oa]s?\b|imagino que/i.test(t)) return 'dice «liado» o «imagino que» (Maikel 23-nov: no)';
+  const tags = ((c && c.tags) || []).map(String);
+  const huboLlamada = tags.some(function (x) { return /^voz-|^llamada-maikel/.test(x); });
+  if (!huboLlamada && /(intentad[oa] llamar|te (he|hemos) llamado|te llam(é|amos)(?![a-zñ])|llamada perdida)/i.test(t)) return 'dice que le hemos llamado y no consta ninguna llamada';
+  return '';
+}
+
 async function decidir(o) {
   const ficha = await fichaDe(o.contacto);
   const huecos = (o.huecos || []).map(function (iso) { return AG.enPalabras(iso) + ' (' + iso + ')'; }).join(' · ') || 'ninguno: di que Maikel le escribe con opciones';
@@ -236,6 +268,16 @@ async function decidir(o) {
     mensajes.push({ role: 'user', content: [{ type: 'tool_result', tool_use_id: uso.id, content: resultado }] });
     texto = '';
   }
+  const malo = texto && frasesProhibidas(texto, o.contacto);
+  if (malo) {
+    // Una segunda vuelta con la corrección; si vuelve a fallar, no sale nada y se le pasa a Maikel.
+    mensajes.push({ role: 'assistant', content: texto });
+    mensajes.push({ role: 'user', content: '[Nota interna, no la ha escrito el lead: tu mensaje no puede salir porque ' + malo + '. Reescríbelo con la misma intención, sin eso. Contesta solo con el texto del mensaje.]' });
+    const d2 = await llamarModelo(sistema, mensajes);
+    const t2 = (d2.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text.trim(); }).join('\n').trim();
+    if (t2 && !frasesProhibidas(t2, o.contacto)) texto = t2;
+    else return { accion: 'pasar', texto: '', detalle: { motivo: 'el agente escribió algo que no puede salir (' + malo + ')' }, ficha: ficha };
+  }
   return { accion: accion, texto: texto.trim(), detalle: detalle, ficha: ficha };
 }
 
@@ -267,6 +309,8 @@ async function reenganchar(o) {
   if (bloques.some(function (b) { return b.type === 'tool_use'; })) return { texto: '', motivo: 'el modelo quiso usar una herramienta; se deja para Maikel' };
   const texto = bloques.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text.trim(); }).join('\n').replace(/^\[.*?\]\s*/s, '').trim();
   if (!texto || texto.length > 400) return { texto: '', motivo: texto ? 'demasiado largo' : 'sin texto' };
+  const malo = frasesProhibidas(texto, o.contacto);
+  if (malo) return { texto: '', motivo: malo };
   return { texto: texto, motivo: '' };
 }
 
@@ -302,6 +346,9 @@ async function variar(o) {
   const enlaces = base.match(/https?:\/\/\S+/g) || [];
   if (enlaces.some(function (u) { return texto.indexOf(u) === -1; })) return { texto: '', motivo: 'perdió un enlace' };
   if (texto.replace(/\s+/g, ' ').toLowerCase() === base.replace(/\s+/g, ' ').toLowerCase()) return { texto: '', motivo: 'idéntico al base' };
+  // El base es de plantilla (sin «liado»); si la reescritura lo mete, se manda el base.
+  const malo = frasesProhibidas(texto, o.contacto);
+  if (malo) return { texto: '', motivo: malo };
   return { texto: texto, motivo: '' };
 }
 
@@ -480,6 +527,9 @@ let ultimoAvisoError = 0;
 
 // Un mensaje entrante: mira si toca contestar, decide y envía. Devuelve un
 // resumen de lo hecho y nunca lanza. simular=true hace todo menos enviar.
+// Texto que pone el botón de WhatsApp de la web (index, reformas…): «Hola Maikel, vengo de la web de Qualivo…».
+const ENTRADA_WEB = /vengo de la (web|p[aá]gina)\b|vengo de qualivo/i;
+
 async function atender(contactId, opciones) {
   opciones = opciones || {};
   const hecho = { contactId: contactId };
@@ -499,9 +549,37 @@ async function atender(contactId, opciones) {
     // WhatsApp y el agente le responde como la agente de SU negocio, no como
     // Maikel. Flujo aparte, sin tocar la agenda real.
     if (A.tiene(c, 'demo') && !A.tiene(c, 'paid')) return atenderDemo(c, opciones, hecho);
+    // 4-dic-2026 (Maikel, Cinétika): quien escribe desde el botón de WhatsApp de la web
+    // («Hola Maikel, vengo de la web/página de …») es un lead, aunque no traiga «paid».
+    // Escribió a las 18:37, nadie le contestó hasta las 10:28 del día siguiente y se fue
+    // con otra oferta: el agente se callaba («sin etiqueta paid») y no avisaba a nadie.
+    // Ahora se marca como lead de la web, se avisa a Maikel al móvil y el agente contesta.
+    if (!A.tiene(c, 'paid') && !A.tiene(c, 'agente-auto') && !A.tiene(c, 'demo')) {
+      try {
+        const previos = opciones.mensajes || await A.mensajesDe(c.id);
+        const primero = previos.filter(function (m) { return String(m.direction) === 'inbound'; })[0];
+        if (primero && ENTRADA_WEB.test(String(primero.body || ''))) {
+          if (!opciones.simular) {
+            await A.etiquetar(c.id, ['paid', 'origen-web-whatsapp']);
+            const ultimoTxt = previos.filter(function (m) { return String(m.direction) === 'inbound'; }).map(function (m) { return String(m.body || ''); }).slice(-3).join(' / ');
+            try { await require('./_aviso.js').movil('LEAD WEB POR WHATSAPP · ' + (c.contactName || c.firstName || c.phone || '') + '\n«' + ultimoTxt.slice(0, 300) + '»\nEl agente le contesta ahora; si prefieres llevarlo tú, ponle modo-manual.'); } catch (e) { /* sigue el correo */ }
+            await avisar(c, 'LEAD NUEVO desde el WhatsApp de la web', ultimoTxt);
+          }
+          c.tags = (c.tags || []).concat(['paid', 'origen-web-whatsapp']);
+        }
+      } catch (e) { console.error('[agente] entrada web:', e && e.message); }
+    }
     if (!A.tiene(c, 'paid') && !A.tiene(c, 'agente-auto')) return Object.assign(hecho, { accion: 'callar', motivo: 'sin etiqueta paid' });
     if (A.tiene(c, 'act-baja')) return Object.assign(hecho, { accion: 'callar', motivo: 'baja' });
+    // 3-dic-2026 (Maikel): «las respuestas positivas deben generar un aviso inmediato». Los contactos de la
+    // recuperación de oportunidades casi siempre están en manual (wa-humano/modo-manual), donde el agente se
+    // calla sin avisar. Su primera respuesta tras el mensaje de recuperación avisa al móvil al momento.
+    if (A.tiene(c, 'recuperacion') && !A.tiene(c, 'recuperacion-respondio') && !opciones.simular) {
+      await A.etiquetar(c.id, ['recuperacion-respondio']).catch(function () {});
+      await avisar(c, 'RECUPERACIÓN · ha contestado al mensaje de recuperación: contéstale tú', '');
+    }
     if (A.tiene(c, 'wa-humano') && !A.tiene(c, 'agente-auto')) return Object.assign(hecho, { accion: 'callar', motivo: 'lo lleva Maikel' });
+    if (A.tiene(c, 'modo-manual')) return Object.assign(hecho, { accion: 'callar', motivo: 'modo manual: lo lleva Maikel' });
     if (A.tiene(c, 'wa-agente-off')) return Object.assign(hecho, { accion: 'callar', motivo: 'agente apagado en este contacto' });
     // Quien ya tiene cita habla con Maikel, no con el agente (Beatriz, 19-sep).
     // Con cita, lo lleva Maikel. Salvo (28-sep) que Maikel haya activado el agente para esta persona
@@ -564,7 +642,7 @@ async function atender(contactId, opciones) {
     // tiempo con ellos hasta que el agente vea que encajan.
     const copiloto = COPILOTO && !A.tiene(c, 'agente-auto') && !require('./_scoring.js').precualificar(c).si;
     if (humano && !copiloto && !A.tiene(c, 'agente-auto')) {
-      if (!opciones.simular) { await A.etiquetar(c.id, ['wa-humano']); await guardarEstado(c.id, Object.assign({}, estado, { candado: 0 })); }
+      if (!opciones.simular) { await A.etiquetar(c.id, ['wa-humano', 'modo-manual']); await guardarEstado(c.id, Object.assign({}, estado, { candado: 0 })); }
       return Object.assign(hecho, { accion: 'callar', motivo: 'Maikel ya está escribiendo en este hilo' });
     }
     // El reloj repasa cada pocos minutos los hilos cuyo último mensaje es del lead. En copiloto
@@ -583,7 +661,7 @@ async function atender(contactId, opciones) {
         return Object.assign(hecho, { accion: 'callar', motivo: 'tope de turnos: ya avisado' });
       }
       if (!opciones.simular) {
-        await A.etiquetar(c.id, ['wa-humano']);
+        await A.etiquetar(c.id, ['wa-humano', 'modo-manual']);
         await guardarEstado(c.id, Object.assign({}, estado, { candado: 0 }));
         await avisar(c, 'lleva ' + turnos + ' mensajes y no hay cita: te toca a ti', ultimo.body);
       }
@@ -607,7 +685,7 @@ async function atender(contactId, opciones) {
       // Un borrador no es un turno: el tope cuenta solo lo que el agente ha enviado de verdad
       // (con los borradores repetidos, Fran llegó al tope sin un solo mensaje del agente).
       await guardarEstado(c.id, { turnos: turnos, ultimo: new Date().toISOString(), candado: 0, borrador: idUltimo });
-      if (decision.accion === 'pasar') await A.etiquetar(c.id, ['wa-humano']);
+      if (decision.accion === 'pasar') await A.etiquetar(c.id, ['wa-humano', 'modo-manual']);
       else { try { await require('./_tratos.js').mover(c.id, 'conversacion', { nombre: c.contactName || c.firstName || '', email: c.email || '', telefono: c.phone || '', empresa: c.companyName || '', origen: 'WhatsApp', fuente: 'Copiloto de WhatsApp' }); } catch (e) { /* no bloquea */ } }
       await A.nota(c.id, 'COPILOTO DE WHATSAPP · ' + new Date().toLocaleString('es-ES', { timeZone: ZONA }) +
         '\nÉl: «' + String(ultimo.body).slice(0, 300) + '»' +
@@ -641,7 +719,7 @@ async function atender(contactId, opciones) {
     await guardarEstado(c.id, nuevoEstado);
 
     if (decision.accion === 'pasar') {
-      await A.etiquetar(c.id, ['wa-humano']);
+      await A.etiquetar(c.id, ['wa-humano', 'modo-manual']);
       await avisar(c, decision.detalle.motivo || 'te lo paso', ultimo.body);
       // Siguiente acción para Maikel con fecha: ahora si está en su horario, o
       // al empezar el siguiente (api/_horario.js).
@@ -779,4 +857,4 @@ async function avisar(c, motivo, texto) {
   } catch (e) { console.error('[agente] aviso:', e && e.message); }
 }
 
-module.exports = { variar: variar, mensajePersonalizado: mensajePersonalizado, opcionesTarde: opcionesTarde, atender: atender, decidir: decidir, turnosDe: turnosDe, fichaDe: fichaDe, SISTEMA: SISTEMA, MAX_TURNOS: MAX_TURNOS, reenganchar: reenganchar };
+module.exports = { frasesProhibidas: frasesProhibidas, variar: variar, mensajePersonalizado: mensajePersonalizado, opcionesTarde: opcionesTarde, atender: atender, decidir: decidir, turnosDe: turnosDe, fichaDe: fichaDe, SISTEMA: SISTEMA, MAX_TURNOS: MAX_TURNOS, reenganchar: reenganchar };

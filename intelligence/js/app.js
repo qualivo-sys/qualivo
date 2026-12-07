@@ -24,6 +24,7 @@
     { id: 'consultoria', txt: 'Consultoría de alto valor', desc: 'Proyectos grandes, ciclos largos y clientes que repiten', ico: 'b2b' },
     { id: 'fp', txt: 'Centro de FP', desc: 'Ciclos de grado medio y superior: alumnos, familias y visita al centro', ico: 'formacion' },
     { id: 'camakeup', txt: 'Academia de maquillaje', desc: 'Carrera presencial y online, masterclass gratis y llamada de asesoramiento', ico: 'formacion' },
+    { id: 'phiacademy', txt: 'Academia de microblading', desc: 'Microblading y micropigmentación: masterclass, sesión informativa y plaza reservada', ico: 'formacion' },
     { id: 'bsc', txt: 'Barcelona School of Creativity', desc: 'Versión sin agentes: el sistema puntúa y ordena, y llama siempre una persona', ico: 'formacion' },
     { id: 'creativa', txt: 'Escuela creativa', desc: 'Programas anuales de dirección de arte, copy, contenido y eventos: solicitud, reunión informativa, entrevista y matrícula', ico: 'formacion' },
     { id: 'aviacion', txt: 'Escuela de aviación', desc: 'TCP, azafata de tierra y despachador de vuelo', ico: 'formacion' },
@@ -451,7 +452,7 @@
   }
   // Modo real: generar mensaje, agente de WhatsApp y llamada de Raquel (real.js hace el resto)
   function accionesRealHtml(c) {
-    if (estado.cfg.cuenta) return ''; // cuentas de clientes: solo lectura
+    if (estado.cfg.cuenta) return estado.cfg.prontoResponder ? '<p class="gris" style="font-size:13px;padding:4px 0">Pronto podréis responder desde aquí.</p>' : ''; // cuentas de clientes: solo lectura
     if (estado.cfg.sinAgentes) return '<div data-bloque-real><div class="accion-real-caja"><div class="responder"><textarea class="ar-texto" rows="3" placeholder="Escribe tu respuesta a ' + esc(c.n.split(' ')[0]) + '…"></textarea><div class="pie acciones-real"><button class="btn btn-mini btn-primario" type="button" data-real="enviar" data-id="' + c.id + '">' + ico('whatsapp') + 'Enviar por WhatsApp</button><button class="btn btn-mini" type="button" data-real="enviar-correo" data-id="' + c.id + '">' + ico('correo') + 'Enviar por correo</button></div></div></div></div>';
     return '<div data-bloque-real><div class="pie acciones-real"><button class="btn btn-mini" type="button" data-real="redactar" data-id="' + c.id + '">' + ico('rayo') + 'Generar mensaje</button>' +
       (estado.sinTecno ? '' : '<button class="btn btn-mini" type="button" data-real="agente" data-id="' + c.id + '">' + ico('whatsapp') + 'Activar agente de WhatsApp</button>') +

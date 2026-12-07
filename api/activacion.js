@@ -12,7 +12,10 @@ const M = require('./_mensajes');
 const S = require('./_secuencias');
 
 const TOPE = 40;          // contactos procesados por ejecución
-const PARADAS = ['act-agendado', 'act-respondio', 'act-baja', 'act-fin', 'act-wa1-cancelado'];
+// 30-nov-2026 (plan comercial V1): modo manual único. «modo-manual» (y «wa-humano», que es lo que pone el
+// agente cuando Maikel coge el hilo) paran la cadencia y la llamada automática. Caso: Maica, 28-nov.
+const SIN_VOZ_AUTOMATICA = process.env.VOZ_AUTOMATICA !== '1';
+const PARADAS = ['act-agendado', 'act-respondio', 'act-baja', 'act-fin', 'act-wa1-cancelado', 'modo-manual', 'wa-humano'];
 // Solo para pruebas: CADENCIA_FINDE=1 deja correr los seguimientos en fin de semana.
 const FINDE_OK = process.env.CADENCIA_FINDE === '1';
 
@@ -108,6 +111,19 @@ function esLeadForm(contacto) {
 }
 
 // Qué paso toca. Devuelve null si no hay nada pendiente todavía.
+// Días laborables completos (sin fines de semana ni festivos) entre una fecha y hoy, sin contar el día de inicio.
+function diasLaborablesDesde(ms) {
+  const HH = require('./_horario.js');
+  if (!ms || !isFinite(ms)) return 0;
+  let n = 0;
+  const hoy = HH.madrid(Date.now()).fecha;
+  for (let t = ms + 864e5, i = 0; i < 40; t += 864e5, i++) {
+    if (HH.madrid(t).fecha > hoy) break;
+    if (HH.esLaborable(t)) n++;
+  }
+  return n;
+}
+
 function siguientePaso(contacto, minutos) {
   const hay = function (t) { return A.tiene(contacto, t); };
   // Lead A o B retenido para Maikel (29-sep): nada automático hasta que él lo suelte.
@@ -127,9 +143,12 @@ function siguientePaso(contacto, minutos) {
   // Llamada de Raquel que cayó fuera de su ventana (1-oct): sale en la siguiente.
   const prog = (contacto.tags || []).map(String).filter(function (x) { return /^act-voz1-prog-\d{12}$/.test(x); })[0];
   if (prog && !hay('act-voz1') && Date.now() >= require('./_horario.js').msDeSello(prog)) return { tipo: 'voz1', ruta: 'ruta-raquel', programada: true };
-  if (!hay('act-wa2') && hay('act-paso2') && desdeWa1 >= 24 * 60) return { tipo: 'wa2' };
-  if (!hay('act-wa3') && hay('act-wa2') && desdeWa1 >= 3 * 24 * 60) return { tipo: 'wa3' };
-  if (hay('act-wa3') && desdeWa1 >= 7 * 24 * 60) return { tipo: 'cerrar' };
+  // 2-dic-2026 (guion v2): seguimientos en días LABORABLES desde el primer WhatsApp: +2 (reunión con
+  // dos huecos), +5 (cierre) y se da por cerrado a los 7. Nunca dos mensajes el mismo día.
+  const lab = diasLaborablesDesde(Date.now() - desdeWa1 * 60000);
+  if (!hay('act-wa2') && hay('act-paso2') && lab >= 2) return { tipo: 'wa2' };
+  if (!hay('act-wa3') && hay('act-wa2') && lab >= 5 && minutosDesdeEtiqueta(contacto, 'act-wa2-h-') >= 20 * 60) return { tipo: 'wa3' };
+  if (hay('act-wa3') && lab >= 7) return { tipo: 'cerrar' };
   return null;
 }
 
@@ -442,6 +461,7 @@ async function handler(req, res) {
       } else if (paso.tipo === 'wa2' || paso.tipo === 'wa3') {
         if (WA_CADENCIA_PAUSADA) { continue; }
         if (!A.enVentana('whatsapp')) { resumen.esperando++; continue; }
+        if (paso.tipo === 'wa2') { try { datos.huecos = await require('./agendar.js').huecosLibres(2); } catch (e) { datos.huecos = []; } }
         let texto = paso.tipo === 'wa2' ? M.whatsappDia1(datos) : M.whatsappDia3(datos);
         // Regla de Maikel (22-sep): por la pasarela nunca el mismo texto dos
         // veces. Se reescribe para esta persona; si no se puede, este paso
@@ -469,16 +489,26 @@ async function handler(req, res) {
           // siguiente acción con fecha para el siguiente tramo (1-oct).
           const tel = c.phone || '';
           const texto = 'LLÁMALE · nivel A · ' + (c.firstName || c.contactName || '?') + (c.companyName ? ' · ' + c.companyName : '') +
-            '\nNo ha contestado al WhatsApp en 2 h. Le llama también el agente.' + (datos.fuga ? '\nDónde se le escapa: ' + datos.fuga : '') + (tel ? '\nTel ' + tel : '');
+            '\nNo ha contestado al WhatsApp en 2 h. Llámale tú desde tu móvil.' + (datos.fuga ? '\nDónde se le escapa: ' + datos.fuga : '') + (tel ? '\nTel ' + tel : '');
           if (HH.supervision(Date.now())) await require('./_aviso.js').movil(texto, { forzar: true });
           else await A.siguienteAccion(c, 'Llamar · nivel A sin respuesta', texto);
           await A.etiquetar(c.id, ['ruta-maikel']);
-          await A.nota(c.id, 'CADENCIA · nivel A sin respuesta a las 2 h: aviso a Maikel' + (HH.supervision(Date.now()) ? ' al móvil' : ' para el siguiente tramo de supervisión') + ' y, además, llamada del agente (18-nov).');
+          await A.nota(c.id, 'CADENCIA · nivel A sin respuesta a las 2 h: aviso a Maikel' + (HH.supervision(Date.now()) ? ' al móvil' : ' para el siguiente tramo de supervisión') + ' para que le llame él (guion v2, 2-dic: sin llamada automática).');
           resumen.aviso_a = (resumen.aviso_a || 0) + 1;
-          // 18-nov (Maikel): el agente llama igual; sigue al bloque de B y C.
         }
-        if (VOZ_PAUSADA || nivel === 'D' || !c.phone || A.tiene(c, 'sin-canal')) {
-          await A.etiquetar(c.id, ['act-paso2', 'ruta-solo-wa']);
+        // 2-dic-2026 (plan comercial V1 y guion v2): Raquel ya no llama sola a quien no contesta. A los B se
+        // les avisa a Maikel igual que a los A; C y D siguen solo por WhatsApp. Raquel llama en campañas
+        // revisadas o cuando el lead lo pide.
+        if (nivel === 'B' && c.phone) {
+          const tB = 'LLÁMALE · nivel B · ' + (c.firstName || c.contactName || '?') + (c.companyName ? ' · ' + c.companyName : '') +
+            '\nNo ha contestado al WhatsApp en 2 h.' + (datos.fuga ? '\nDónde se le escapa: ' + datos.fuga : '') + '\nTel ' + c.phone;
+          if (HH.supervision(Date.now())) await require('./_aviso.js').movil(tB, { forzar: true }).catch(function () {});
+          else await A.siguienteAccion(c, 'Llamar · nivel B sin respuesta', tB).catch(function () {});
+          await A.nota(c.id, 'CADENCIA · nivel B sin respuesta a las 2 h: aviso a Maikel para que le llame él (guion v2, 2-dic).').catch(function () {});
+          resumen.aviso_b = (resumen.aviso_b || 0) + 1;
+        }
+        if (SIN_VOZ_AUTOMATICA || VOZ_PAUSADA || nivel === 'D' || !c.phone || A.tiene(c, 'sin-canal')) {
+          await A.etiquetar(c.id, ['act-paso2', (nivel === 'A' || (nivel === 'B' && c.phone)) ? 'ruta-maikel' : 'ruta-solo-wa']);
           continue;
         }
         // B y C: llamada de Raquel. Fuera de su ventana (L-V 9:30-14:00 y
@@ -495,10 +525,10 @@ async function handler(req, res) {
         paso.ruta = 'ruta-raquel';
       }
       if (paso.tipo === 'voz1' || paso.tipo === 'voz2') {
-        if (VOZ_PAUSADA) {
-          // Llamada programada antes del 19-oct: se descarta y sigue solo WhatsApp.
+        if (VOZ_PAUSADA || SIN_VOZ_AUTOMATICA) {
+          // Llamada programada antes del 19-oct (o antes del 2-dic, cuando se quitó la llamada automática): se descarta y sigue solo WhatsApp.
           await A.etiquetar(c.id, ['act-' + paso.tipo, 'voz-pausada'].concat(paso.ruta ? ['act-paso2', 'ruta-solo-wa'] : []));
-          await A.nota(c.id, 'Llamada ' + paso.tipo + ' descartada: la voz está pausada (Twilio caído; Revenue Journey V3). Sigue solo WhatsApp.');
+          await A.nota(c.id, 'Llamada ' + paso.tipo + ' descartada: ' + (VOZ_PAUSADA ? 'la voz está pausada (Twilio caído; Revenue Journey V3)' : 'desde el 2-dic Raquel no llama sola a quien no contesta (guion v2)') + '. Sigue solo WhatsApp.');
           resumen.esperando++; continue;
         }
         if (!A.enVentana('voz')) { resumen.esperando++; continue; }

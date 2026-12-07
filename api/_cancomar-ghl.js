@@ -1,0 +1,195 @@
+// CANCOMAR (centro de formación marítima, Avilés): lectura de su subcuenta de GoHighLevel para
+// api/intelligence-cancomar.js. SOLO LECTURA: aquí solo hay llamadas GET.
+//
+// Variables: CANCOMAR_GHL_API_KEY (token privado de la subcuenta) · CANCOMAR_GHL_LOCATION_ID
+//            CANCOMAR_GHL_PIPELINE_ID (opcional; por defecto, el embudo «CANCOMAR · Formación marítima»)
+// Nunca devuelve teléfonos ni emails: el nombre sale como «Nombre I.».
+
+const GHL = 'https://services.leadconnectorhq.com';
+const VERSION = '2021-07-28';
+const PIPELINE_POR_DEFECTO = 'ZnE9VAi5B95eI8RH0DzV';
+const CAMPOS = ['curso', 'curso_familia', 'convocatoria', 'situacion', 'certificado_caduca', 'origen', 'estado_titulo', 'importe', 'importe_pagado'];
+
+let cacheCampos = null, cachePipeline = null;
+
+function configurada() { return !!(process.env.CANCOMAR_GHL_API_KEY && process.env.CANCOMAR_GHL_LOCATION_ID); }
+const loc = function () { return encodeURIComponent(process.env.CANCOMAR_GHL_LOCATION_ID); };
+
+async function get(ruta, version) {
+  for (let intento = 0; ; intento++) {
+    const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 12000);
+    let r;
+    try {
+      r = await fetch(GHL + ruta, { method: 'GET', signal: ctl.signal, headers: { Authorization: 'Bearer ' + process.env.CANCOMAR_GHL_API_KEY, Version: version || VERSION, Accept: 'application/json' } });
+    } finally { clearTimeout(t); }
+    if (r.status === 429 && intento < 3) { await new Promise(function (ok) { setTimeout(ok, 1200 * (intento + 1)); }); continue; }
+    const txt = await r.text();
+    if (!r.ok) throw new Error('GHL GET ' + ruta.split('?')[0] + ' → ' + r.status);
+    return txt ? JSON.parse(txt) : {};
+  }
+}
+
+async function campos() {
+  if (cacheCampos) return cacheCampos;
+  const d = await get('/locations/' + loc() + '/customFields?model=contact');
+  const porId = {};
+  (d.customFields || []).forEach(function (f) { porId[f.id] = String(f.fieldKey || '').replace(/^contact\./, ''); });
+  cacheCampos = porId;
+  return porId;
+}
+async function pipeline() {
+  if (cachePipeline) return cachePipeline;
+  const id = process.env.CANCOMAR_GHL_PIPELINE_ID || PIPELINE_POR_DEFECTO;
+  const d = await get('/opportunities/pipelines?locationId=' + loc());
+  const p = (d.pipelines || []).filter(function (x) { return x.id === id; })[0];
+  if (!p) throw new Error('No encuentro el embudo «CANCOMAR · Formación marítima» en la subcuenta');
+  cachePipeline = { id: p.id, nombre: p.name, stages: (p.stages || []).slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); }) };
+  return cachePipeline;
+}
+
+function corto(nombre, apellido) {
+  const limpio = function (s) { return String(s || '').replace(/prueba qualivo/i, '').trim(); };
+  let p = limpio(nombre).split(/\s+/).filter(Boolean);
+  const a = limpio(apellido).split(/\s+/).filter(Boolean);
+  if (p.length === 1 && a.length) p = p.concat(a);
+  if (!p.length) return /prueba/i.test(String(nombre) + ' ' + String(apellido)) ? 'Contacto de prueba' : 'Sin nombre';
+  // Si el nombre es un teléfono o un email, no se enseña
+  if (/[@\d]{4,}|@/.test(p[0])) return 'Sin nombre';
+  const cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); };
+  return cap(p[0]) + (p[1] && !/[@\d]/.test(p[1]) ? ' ' + p[1].charAt(0).toUpperCase() + '.' : '');
+}
+function texto(v) {
+  if (v == null) return '';
+  if (Array.isArray(v)) return v.join(', ');
+  return String(v).slice(0, 160);
+}
+
+async function leerTablero() {
+  const p = await pipeline();
+  const etapaDe = {}; p.stages.forEach(function (s, i) { etapaDe[s.id] = { i: i, n: String(s.name).trim() }; });
+  const ops = [];
+  for (let pagina = 1; pagina <= 5; pagina++) {
+    const d = await get('/opportunities/search?location_id=' + loc() + '&pipeline_id=' + p.id + '&limit=100&page=' + pagina);
+    (d.opportunities || []).forEach(function (o) { ops.push(o); });
+    if (!d.opportunities || d.opportunities.length < 100) break;
+  }
+  // Contactos recientes sin oportunidad en el embudo (p. ej. un WhatsApp que aún no ha creado la oportunidad)
+  let sueltos = [];
+  try {
+    const d = await get('/contacts/?locationId=' + loc() + '&limit=100');
+    const conOp = new Set(ops.map(function (o) { return o.contactId || (o.contact && o.contact.id); }));
+    sueltos = (d.contacts || []).filter(function (c) { return !conOp.has(c.id); });
+  } catch (e) { console.error('[cancomar] contactos', e.message); }
+
+  const porId = await campos();
+  const fichas = {};
+  const ids = Array.from(new Set(ops.map(function (o) { return o.contactId || (o.contact && o.contact.id); }).filter(Boolean)));
+  for (let i = 0; i < ids.length; i += 5) {
+    await Promise.all(ids.slice(i, i + 5).map(function (id) {
+      return get('/contacts/' + id).then(function (d) { fichas[id] = d.contact || {}; }).catch(function () { fichas[id] = {}; });
+    }));
+  }
+  sueltos.forEach(function (c) { fichas[c.id] = fichas[c.id] || c; });
+
+  function datosDe(c) {
+    const v = {}; (c.customFields || []).forEach(function (x) { const k = porId[x.id]; if (CAMPOS.indexOf(k) > -1) v[k] = texto(x.value != null ? x.value : x.fieldValue); });
+    const tags = (c.tags || []).map(function (t) { return String(t).slice(0, 40); });
+    return { v: v, tags: tags, prueba: tags.some(function (t) { return /^prueba$/i.test(t); }) || /prueba qualivo/i.test(String(c.firstName || '') + ' ' + String(c.lastName || '')) };
+  }
+  const contactos = ops.map(function (o) {
+    const cid = o.contactId || (o.contact && o.contact.id), c = fichas[cid] || {};
+    const x = datosDe(c), e = etapaDe[o.pipelineStageId] || { i: 0, n: 'Petición nueva' };
+    return {
+      id: o.id, contacto: cid || null, n: corto(c.firstName || (o.contact && o.contact.name) || o.name, c.lastName), etapa: e.i, etapaNombre: e.n,
+      estado: o.status || 'open', prueba: x.prueba, etiquetas: x.tags, campos: x.v,
+      creado: Date.parse(o.createdAt || c.dateAdded) || null, cambio: Date.parse(o.lastStageChangeAt || o.updatedAt) || null
+    };
+  });
+  const sinEmbudo = sueltos.map(function (c) {
+    const x = datosDe(c);
+    return { id: c.id, contacto: c.id, n: corto(c.firstName || c.contactName, c.lastName), etapa: -1, etapaNombre: 'Aún sin oportunidad en el embudo', estado: 'open', prueba: x.prueba, etiquetas: x.tags, campos: x.v, creado: Date.parse(c.dateAdded) || null, cambio: null };
+  });
+  return { generado: Date.now(), fuente: 'ghl', embudo: p.nombre, etapas: p.stages.map(function (s) { return s.name; }), contactos: contactos.concat(sinEmbudo) };
+}
+
+// ── Conversaciones (solo lectura) ──────────────────────────────────────────────
+// Necesita los permisos conversations.readonly y conversations/message.readonly en la integración privada.
+const CANAL = { TYPE_WHATSAPP: 'WhatsApp', TYPE_SMS: 'SMS', TYPE_EMAIL: 'Email', TYPE_CALL: 'Llamada', TYPE_PHONE: 'Mensajes', TYPE_FACEBOOK: 'Facebook', TYPE_INSTAGRAM: 'Instagram', TYPE_WEBCHAT: 'Chat web', TYPE_LIVE_CHAT: 'Chat web', TYPE_GMB: 'Google', TYPE_REVIEW: 'Reseña' };
+function canal(t) {
+  t = String(t || '');
+  if (CANAL[t]) return CANAL[t];
+  if (/WHATSAPP/.test(t)) return 'WhatsApp';
+  if (/EMAIL/.test(t)) return 'Email';
+  if (/SMS/.test(t)) return 'SMS';
+  if (/CALL|PHONE|VOICEMAIL/.test(t)) return 'Llamada';
+  if (/ACTIVITY|NO_SHOW|CUSTOM/.test(t)) return '';
+  return t.replace(/^TYPE_/, '').toLowerCase();
+}
+// Quita teléfonos y emails de cualquier texto que vaya a la lista (vista previa del último mensaje)
+function sinDatos(s) {
+  return String(s || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\+?\d[\d\s().-]{7,}\d/g, '[teléfono]');
+}
+function textoPlano(s) {
+  return String(s || '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<br\s*\/?>|<\/p>|<\/div>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+async function leerConversaciones() {
+  const d = await get('/conversations/search?locationId=' + loc() + '&limit=100&sort=desc&sortBy=last_message_date', '2021-04-15');
+  return (d.conversations || []).map(function (c) {
+    const tipo = canal(c.lastMessageType) || canal(c.type) || '';
+    const tags = (c.tags || []).map(String);
+    return {
+      id: c.id, contacto: c.contactId || null, n: corto(c.contactName || c.fullName || ''), canal: tipo,
+      ultimo: sinDatos(textoPlano(c.lastMessageBody || '')).slice(0, 140), direccion: c.lastMessageDirection || '',
+      cuando: Number(c.lastMessageDate) || Date.parse(c.lastMessageDate) || Number(c.dateUpdated) || null,
+      noLeidos: Number(c.unreadCount) || 0, prueba: tags.some(function (t) { return /^prueba$/i.test(t); }) || /prueba qualivo/i.test(String(c.contactName || c.fullName || ''))
+    };
+  }).sort(function (a, b) { return (b.cuando || 0) - (a.cuando || 0); });
+}
+
+function quien(m) {
+  if (m.direction !== 'outbound') return null;
+  const src = String(m.source || '').toLowerCase();
+  if (/workflow|campaign|bulk|trigger/.test(src)) return 'Workflow';
+  if (/\bai\b|bot|assistant|conversation_ai|agent/.test(src) || (m.meta && (m.meta.ai || m.meta.isAi))) return 'Asistente';
+  if (m.userId) return 'Persona del equipo';
+  if (src === 'api') return 'Asistente / integración';
+  if (src === 'app') return 'Persona del equipo';
+  return src ? src : null;
+}
+
+async function leerMensajes(id) {
+  if (!/^[A-Za-z0-9]{8,40}$/.test(String(id || ''))) throw new Error('Conversación no válida');
+  const d = await get('/conversations/' + id + '/messages?limit=100', '2021-04-15');
+  const ms = (d.messages && d.messages.messages) || d.messages || [];
+  return (Array.isArray(ms) ? ms : []).map(function (m) {
+    const tipo = String(m.messageType || '');
+    const actividad = /ACTIVITY|NO_SHOW/.test(tipo) || m.type === 28 || m.type === 25;
+    // Solo se mandan estos campos: nunca from/to/phone/email ni los adjuntos con datos de contacto
+    return {
+      id: m.id, cuando: Date.parse(m.dateAdded) || null, dir: actividad ? 'sistema' : (m.direction === 'outbound' ? 'sale' : 'entra'),
+      canal: canal(tipo), texto: textoPlano(m.body || (m.meta && m.meta.email && m.meta.email.subject) || '').slice(0, 4000),
+      quien: actividad ? null : quien(m), estado: m.status || '', adjuntos: (m.attachments || []).length
+    };
+  }).sort(function (a, b) { return (a.cuando || 0) - (b.cuando || 0); });
+}
+
+// Tablero con los mensajes de cada interesado (para la ficha y el apartado Conversaciones de la app)
+async function leerTableroCompleto() {
+  const t = await leerTablero();
+  let convs = [];
+  try { convs = await leerConversaciones(); } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
+  const porContacto = {};
+  convs.forEach(function (c) { if (c.contacto && !porContacto[c.contacto]) porContacto[c.contacto] = c; });
+  const objetivo = t.contactos.filter(function (c) { return c.contacto && porContacto[c.contacto]; }).slice(0, 60);
+  for (let i = 0; i < objetivo.length; i += 5) {
+    await Promise.all(objetivo.slice(i, i + 5).map(function (c) {
+      const cv = porContacto[c.contacto];
+      c.conversacion = cv.id; c.noLeidos = cv.noLeidos;
+      return leerMensajes(cv.id).then(function (ms) { c.mensajes = ms; }).catch(function () { c.mensajes = []; });
+    }));
+  }
+  return t;
+}
+
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes };

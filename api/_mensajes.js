@@ -24,8 +24,24 @@ function agenda(datos) {
   return q.length ? AGENDA + '?' + q.join('&') : AGENDA;
 }
 
+// 2-dic-2026: el nombre de pila no puede ser una marca ni una palabra genérica. Caso: en el formulario
+// escribió «Phiacademy/Formaciones Master Diana Barajas» y el WhatsApp salió con «Hola Phiacademy/formaciones».
+// Se salta lo que tenga barras, arrobas, cifras o palabras de negocio y se coge el primer nombre de persona;
+// si no hay ninguno fiable, se devuelve '' y el saludo sale sin nombre.
+const NO_NOMBRE = /^(dr|dra|sr|sra|d|dña|master|m[aá]ster|formaci[oó]n(es)?|academ\w*|escuela|escola|centro|cursos?|institut\w*|grupo|cl[ií]nica|estudio|school|info|admin|contacto|marketing|oficial|prueba|test|by|sl|sa|slu)\.?$/i;
 function nombreCorto(nombre) {
-  const n = String(nombre || '').trim().split(/\s+/)[0];
+  const palabras = String(nombre || '').trim().split(/\s+/).filter(Boolean);
+  const valida = function (w) { return w && !/[\/@\d_.]/.test(w) && w.length > 1 && !NO_NOMBRE.test(w) && !/^(de|del|la|las|los|el|y|e)$/i.test(w); };
+  const titulo = function (w) { return /^(dr|dra|sr|sra|d|dña)\.?$/i.test(w); };
+  let i = 0;
+  while (i < palabras.length && titulo(palabras[i])) i++;
+  let n = valida(palabras[i]) ? palabras[i] : '';
+  // Si la primera palabra es una marca, solo se acepta un nombre posterior con pinta de «Nombre Apellido».
+  if (!n) {
+    for (let k = i + 1; k < palabras.length - 1; k++) {
+      if (valida(palabras[k]) && /^[A-ZÁÉÍÓÚÑ]/.test(palabras[k]) && valida(palabras[k + 1]) && /^[A-ZÁÉÍÓÚÑ]/.test(palabras[k + 1])) { n = palabras[k]; break; }
+    }
+  }
   // 24-sep-2026: si el lead escribió su nombre en mayúsculas en el
   // formulario («CRISTINA»), antes se quedaba gritando (solo se ponía en
   // mayúscula la primera letra, sin bajar el resto). Se normaliza a Title Case.
@@ -178,23 +194,36 @@ function temaCorto(datos) {
 // mensajes cuentan una sola historia. El de ayer no se describe (no sabemos qué tema tocó el
 // primero, que lo escribe la IA), sin «15 minutos» y sin repetir la pregunta de agenda.
 // Con scoring bajo (precualificar) no se empuja la reunión: se pide un dato y luego el diagnóstico.
+// 2-dic-2026 · guion v2 de Raquel y WhatsApp (Notion, aprobado por Maikel): firma «Qualivo», sin «soy Maikel».
+// Fecha y hora de un hueco ISO en palabras: «el jueves 3 a las 10:00».
+function huecoTexto(iso) {
+  const d = new Date(iso);
+  const f = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+  const v = function (t) { return (f.filter(function (x) { return x.type === t; })[0] || {}).value || ''; };
+  return 'el ' + v('weekday') + ' ' + v('day') + ' a las ' + v('hour') + ':' + v('minute');
+}
+function dosHuecos(huecos) {
+  const h = (huecos || []).slice(0, 2).map(huecoTexto);
+  return h.length === 2 ? '¿Te va mejor ' + h[0] + ' o ' + h[1] + '?' : h.length === 1 ? '¿Te va bien ' + h[0] + '?' : '';
+}
+// Mensaje 2 (día laborable +2): vender la reunión con dos huecos reales.
 function whatsappDia1(datos) {
   const n = nombreCorto(datos.nombre);
-  if (datos.precualificar) {
-    return (n ? n + ', por' : 'Por') + ' si se te pasó mi mensaje de ayer: con saber más o menos cuántas peticiones os entran al mes y cuántas acabáis cerrando, ' +
-      'te digo si tiene sentido que lo veamos o no. Me vale un número aproximado.';
-  }
-  return (n ? n + ', te' : 'Te') + ' escribí ayer por lo del diagnóstico, por si se te pasó.\n\n' +
-    'Si me dices qué día te va bien, lo vemos con tu caso delante y te digo por dónde empezaría yo.';
+  const pregunta = dosHuecos(datos.huecos) || 'Si te encaja, elige tú la hora aquí: https://qualivo.io/agenda';
+  return 'Hola' + (n ? ' ' + n : '') + ', la idea es revisar con Maikel cómo está funcionando vuestra captación y ventas y ver qué tendría sentido mejorar primero. ' +
+    'Son 30 minutos por videollamada. ' + pregunta;
 }
+// Mensaje 3 (día laborable +5): cierre respetuoso.
 function whatsappDia3(datos) {
   const n = nombreCorto(datos.nombre);
-  if (datos.precualificar) {
-    return (n ? n + ', te' : 'Te') + ' dejo aquí el diagnóstico de tres minutos, para que veas por tu cuenta dónde se os escapa más negocio: qualivo.io/intelligence/diagnostico\n\n' +
-      'Si después quieres que lo miremos juntos, me dices. Y si ahora no es el momento, dímelo y no te escribo más.';
-  }
-  return (n ? n + ', por' : 'Por') + ' si te va mejor elegir tú la hora, aquí tienes mi agenda: qualivo.io/llamada\n\n' +
-    'Y si ahora no es el momento, dímelo sin problema y no te escribo más.';
+  return 'Hola' + (n ? ' ' + n : '') + ', cierro por aquí el seguimiento. Si más adelante queréis revisar vuestra captación y ventas, podéis escribirnos por aquí.';
+}
+// Mensaje 1 para encaje alto (inversión o volumen buenos al entrar): propone ya la reunión.
+function whatsappAlto(datos) {
+  const n = nombreCorto(datos.nombre);
+  const pregunta = dosHuecos(datos.huecos);
+  if (!pregunta) return '';
+  return 'Hola' + (n ? ' ' + n : '') + ', te escribimos desde Qualivo. Por lo que nos contaste, creo que tiene sentido revisar vuestro caso con Maikel en una videollamada de 30 minutos. ' + pregunta;
 }
 
 // Primer WhatsApp corto (Bloque 1, aprobado por Maikel el 1-oct-2026): su único
@@ -241,13 +270,18 @@ function arranqueCorto(ctx, fugaTxt) {
   if (c === 'fuera') return 'He visto que acabas de dejarnos tus datos y que marcaste ' + fugaTxt + '. Te dejo una pregunta por aquí y me contestas cuando puedas: ';
   return 'He visto que en el formulario marcaste ' + fugaTxt + '. Una pregunta rápida: ';
 }
+// Mensaje 1 (guion v2): una pregunta según lo que marcó, firmado por Qualivo.
+const PRIMERA = {
+  respuesta: 'Nos comentaste que queríais mejorar el tiempo de respuesta a las solicitudes. ¿Quién se encarga ahora de atenderlas?',
+  seguimiento: '¿Cómo hacéis el seguimiento de quienes piden información y no se matriculan a la primera?',
+  captacion: 'Nos comentaste que queríais mejorar la captación. ¿Os preocupa más el volumen de solicitudes o su calidad?',
+  web: 'Nos comentaste que queríais mejorar la web y los formularios. ¿Os llegan solicitudes por la web cada semana o casi todo entra por otros sitios?',
+  nolose: '¿En qué parte de vuestra captación o ventas crees que tenéis más margen de mejora?'
+};
 function whatsappCorto(datos, ctx) {
   const d = datos || {};
   const n = nombreCorto(d.nombre);
-  const s = String(d.sector || '').toLowerCase();
-  const v = /formaci|academia|escuela|curso/.test(s) ? CORTO.formacion : /salud|cl[ií]nica|dental|fisio|bienestar/.test(s) ? CORTO.clinicas : CORTO.otro;
-  const par = v[claveFugaCorta(d.fuga)];
-  return (n ? 'Hola ' + n + ', soy' : 'Hola, soy') + ' Maikel, de Qualivo. ' + arranqueCorto(ctx, par[0]) + par[1];
+  return 'Hola' + (n ? ' ' + n : '') + ', te escribimos desde Qualivo. ' + PRIMERA[claveFugaCorta(d.fuga)];
 }
 
 // Variante del A/B del primer WhatsApp, fija por contacto (mitad y mitad).
@@ -255,7 +289,8 @@ function varianteWa1(contactId) {
   let h = 0;
   const s = String(contactId || '');
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h % 2 === 0 ? 'corto' : 'largo';
+  // 2-dic-2026 (Maikel, guion v2): siempre el corto. El largo no contestó nadie (0 de 2 frente a 2 de 3).
+  return h >= 0 ? 'corto' : 'largo';
 }
 
 function envoltura(cuerpo) {
@@ -347,4 +382,4 @@ const EMAILS = [
   }
 ];
 
-module.exports = { AGENDA, agenda, emailBienvenida, nombreCorto, pregunta, whatsapp1, whatsappCorto, varianteWa1, CORTO, whatsappTrasApertura, whatsapp2, whatsapp3, whatsappDia1, whatsappDia3, temaCorto, ultimoMensaje, vocabularioDe, tipoFuga, EMAILS };
+module.exports = { huecoTexto, whatsappAlto, AGENDA, agenda, emailBienvenida, nombreCorto, pregunta, whatsapp1, whatsappCorto, varianteWa1, CORTO, whatsappTrasApertura, whatsapp2, whatsapp3, whatsappDia1, whatsappDia3, temaCorto, ultimoMensaje, vocabularioDe, tipoFuga, EMAILS };

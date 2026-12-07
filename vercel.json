@@ -147,6 +147,30 @@
   ],
   "redirects": [
     {
+      "source": "/diagnostico/",
+      "has": [
+        {
+          "type": "query",
+          "key": "paso",
+          "value": "agenda"
+        },
+        {
+          "type": "query",
+          "key": "utm_medium",
+          "value": "leadform"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "utm_content",
+          "value": "(CLI_.*|reformas.*)"
+        }
+      ],
+      "destination": "/formacion/agenda/",
+      "permanent": false
+    },
+    {
       "source": "/inicio/v2",
       "destination": "/",
       "permanent": true
@@ -286,6 +310,12 @@
     "api/meta-leadform.js": {
       "maxDuration": 60
     },
+    "api/cancomar-web.js": {
+      "maxDuration": 30
+    },
+    "api/cancomar-pedido.js": {
+      "maxDuration": 30
+    },
     "api/diagnostico.js": {
       "maxDuration": 60
     },
@@ -336,6 +366,9 @@
     },
     "api/nuria-circulo-activo.js": {
       "maxDuration": 300
+    },
+    "api/intelligence-cancomar.js": {
+      "maxDuration": 60
     }
   }
 }

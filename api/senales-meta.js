@@ -97,7 +97,8 @@ module.exports = async function handler(req, res) {
       // Se salta solo lo que sigue abierto en «Nuevo lead» o «En cadencia» sin más: ahí no hay nada que contar todavía.
       if (op.status === 'open' && /^nuevo|cadencia/i.test(nombreEtapa)) continue;
       // Reunión ya pasada: se mira la cita en GHL (no presentado → se mueve; celebrada → se marca).
-      if (op.status === 'open' && /reuni|confirmad/i.test(nombreEtapa)) {
+      // «Segunda reunión» también contiene «reunión», pero ya tuvo la primera: no es una cita pendiente de marcar (4-dic).
+      if (op.status === 'open' && /reuni|confirmad/i.test(nombreEtapa) && !/segunda/i.test(nombreEtapa)) {
         try {
           const rc = await revisarReunion(op, contactId, ghl, seco);
           if (rc) resumen[rc.lista].push(rc.dato);

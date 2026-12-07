@@ -48,6 +48,20 @@ const RESCATE_AUTOMATICO = false;
 // problema es nuestro y el aviso va a Maikel.
 const NO_CONECTO = /failed-to-connect|outbound-call-failed|sip.*(fail|error)|no-answer-machine|provider-fault|cannot-connect/i;
 
+const FRASES_BUZON = /pulse (el )?\d|marque (el )?\d|deje su mensaje|deja tu mensaje|despu[eé]s de la se[nñ]al|tras la se[nñ]al|buz[oó]n de voz|no est[aá] disponible|no puede atender|grabe su mensaje|fuera de cobertura|apagado o fuera|escuchar su mensaje|contestador/i;
+
+function esBuzonPorTranscripcion(transcript) {
+  const t = String(transcript || '');
+  if (!t) return false;
+  const lineasUsuario = t.split('\n')
+    .filter(function (l) { return /^\s*(user|customer|cliente)\s*:/i.test(l); })
+    .map(function (l) { return l.replace(/^\s*[^:]+:\s*/, '').trim(); })
+    .filter(Boolean);
+  if (lineasUsuario.length === 0) return true;
+  return lineasUsuario.every(function (l) { return FRASES_BUZON.test(l); }) ||
+    (lineasUsuario.join(' ').split(/\s+/).length < 60 && FRASES_BUZON.test(lineasUsuario.join(' ')));
+}
+
 function clasificar(informe) {
   const razon = String(informe.endedReason || '').toLowerCase();
   const seg = Number(informe.durationSeconds || 0);
@@ -62,6 +76,12 @@ function clasificar(informe) {
   // No contestar no es un fallo: es el motivo por el que existe la cadencia.
   if (/did-not-answer|busy|voicemail|no-answer/.test(razon)) {
     return { estado: 'sin_respuesta', motivo: razon };
+  }
+  // Buzón o menú de contestador que Vapi da por «conversación» (Angélica, 3-dic:
+  // «Para escuchar su mensaje, pulse 1…» quedó como «Raquel ha hablado con él»).
+  // Si en la transcripción no hay una persona hablando, es buzón.
+  if (esBuzonPorTranscripcion(informe.transcript)) {
+    return { estado: 'sin_respuesta', motivo: 'buzon_detectado' };
   }
   // Contestó y se cortó enseguida. Puede ser que colgara al oír un robot, o que
   // el agente se liara. No se puede distinguir desde aquí, y las dos merecen
@@ -314,7 +334,7 @@ module.exports = async function handler(req, res) {
     // o el trato está en negociación, el rescate automático no sale: se le
     // avisa y decide él. El 22-sep salió un «se nos ha cortado la llamada» a
     // David (ProAudio) en mitad de una conversación que llevaba Maikel.
-    if (tags.indexOf('wa-humano') !== -1 || tags.indexOf('act-agendado') !== -1 || tags.indexOf('act-cita-confirmada') !== -1) {
+    if (tags.indexOf('wa-humano') !== -1 || tags.indexOf('modo-manual') !== -1 || tags.indexOf('act-agendado') !== -1 || tags.indexOf('act-cita-confirmada') !== -1) {
       acciones.push('sin_rescate_lo_lleva_maikel');
       await avisar('Llamada de Raquel fallida' + (nombre ? ' — ' + nombre : '') + ' (sin mensaje automático: lo llevas tú)', '<p>La llamada ha terminado mal. No se le ha escrito porque el hilo lo llevas tú o ya tiene cita. Si quieres, escríbele.</p>');
       return res.status(200).json({ ok: true, estado: v.estado, acciones: acciones });
