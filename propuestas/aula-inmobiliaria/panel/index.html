@@ -151,6 +151,11 @@ td.bad,td.bad b{color:#B42318}
   <section id="t-llamadas" hidden><h2>Llamadas agendadas</h2><p class="sub">Reservas hechas desde el botón «Agenda tu llamada» de la landing.</p><div class="card tw"><table id="tl"></table></div></section>
 
   <section id="t-mat" hidden><h2>Matrículas</h2><p class="sub">Pedidos pagados en la web, tal como entran desde la tienda.</p>
+    <div class="fil" id="mfil"><label>Periodo <select id="m-per"><option value="mes">Este mes</option><option value="mesant">Mes pasado</option><option value="sem">Esta semana</option><option value="semant">Semana pasada</option><option value="d7">Últimos 7 días</option><option value="d30">Últimos 30 días</option><option value="todo">Todo</option><option value="fechas">Elegir fechas…</option></select></label>
+      <span id="m-fechas" hidden><label>Desde <input type="date" id="m-de"></label> <label>Hasta <input type="date" id="m-a"></label></span>
+      <div class="seg" id="m-agr" role="group" aria-label="Agrupar"><button data-g="dia">Por día</button><button data-g="sem">Por semana</button><button data-g="mes" class="on">Por mes</button></div></div>
+    <div class="kpis" id="mk"></div>
+    <div class="card tw" style="margin-top:16px"><h2>Evolución</h2><table id="mev"></table></div>
     <div class="g2" style="margin-top:0"><div class="card"><h2>Por comunidad</h2><div class="bars" id="bc"></div></div><div class="card"><h2>Por forma de pago</h2><div class="bars" id="bp"></div></div></div>
     <div class="card tw" style="margin-top:16px"><table id="tm"></table></div></section>
 
@@ -197,8 +202,8 @@ function pinta(){
   $("fun").innerHTML=D.etapas.map(function(e){var w=e.nombre==="Matrícula"||e.nombre==="Alumno";return '<div class="r'+(w?' won':'')+'"><span>'+esc(e.nombre)+'</span><div class="bar"><i style="width:'+(e.tratos.length/mx*100)+'%"></i></div><b>'+e.tratos.length+'</b></div>'}).join("");
   var cv=D.conversaciones.slice().sort(function(a,b){return (b.fecha||0)-(a.fecha||0)});
   $("rc").innerHTML=cv.length?cv.slice(0,5).map(function(c){return '<div class="row"><div class="av">'+ini(c.nombre)+'</div><div class="m"><b>'+esc(c.nombre)+'</b><span>'+(c.direccion==="inbound"?"":"Tú: ")+esc(c.ultimo)+'</span></div><div class="t">'+cuando(c.fecha)+(c.direccion==="inbound"?'<br><span class="pill o">Espera respuesta</span>':'')+'</div></div>'}).join(""):vacio("Todavía no ha escrito nadie por WhatsApp.");
-  var ms=D.matriculas.slice().sort(function(a,b){return new Date(isNaN(b.fecha)?b.fecha:Number(b.fecha))-new Date(isNaN(a.fecha)?a.fecha:Number(a.fecha))});
-  $("rm").innerHTML=ms.length?ms.slice(0,5).map(function(m){return '<div class="row"><div class="av">'+ini(m.nombre)+'</div><div class="m"><b>'+esc(m.nombre)+'</b><span>'+esc(m.comunidad)+' · '+esc(m.pago)+'</span></div><div class="t"><b style="color:#1B2140">'+eur(m.importe)+'</b><br>'+dia(m.fecha)+'</div></div>'}).join(""):vacio("Aún no hay matrículas registradas.");
+  var ms0=D.matriculas.slice().sort(function(a,b){return new Date(isNaN(b.fecha)?b.fecha:Number(b.fecha))-new Date(isNaN(a.fecha)?a.fecha:Number(a.fecha))});
+  $("rm").innerHTML=ms0.length?ms0.slice(0,5).map(function(m){return '<div class="row"><div class="av">'+ini(m.nombre)+'</div><div class="m"><b>'+esc(m.nombre)+'</b><span>'+esc(m.comunidad)+' · '+esc(m.pago)+'</span></div><div class="t"><b style="color:#1B2140">'+eur(m.importe)+'</b><br>'+dia(m.fecha)+'</div></div>'}).join(""):vacio("Aún no hay matrículas registradas.");
   var pr=D.llamadas.filter(function(l){return new Date(l.inicio)>new Date()});
   $("rl").innerHTML=pr.length?pr.slice(0,5).map(function(l){return '<div class="row"><div class="av">'+ini(l.nombre||l.titulo)+'</div><div class="m"><b>'+esc(l.nombre||l.titulo)+'</b><span>'+esc(l.comunidad||"")+'</span></div><div class="t">'+cuando(l.inicio)+'</div></div>'}).join(""):vacio("No hay llamadas agendadas.");
   // embudo
@@ -210,9 +215,9 @@ function pinta(){
   // llamadas
   $("tl").innerHTML='<tr><th>Cuándo</th><th>Persona</th><th>Comunidad</th><th>Teléfono</th><th>Estado</th></tr>'+(D.llamadas.length?D.llamadas.map(function(l){var p=new Date(l.inicio)<new Date();return '<tr><td><b>'+dia(l.inicio)+'</b> · '+new Date(l.inicio).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})+'</td><td>'+esc(l.nombre||l.titulo)+'</td><td>'+esc(l.comunidad||"—")+'</td><td>'+esc(l.telefono||"—")+'</td><td><span class="pill '+(p?'':'g')+'">'+(p?"Pasada":"Confirmada")+'</span></td></tr>'}).join(""):'<tr><td colspan="5">'+vacio("No hay llamadas agendadas todavía.")+'</td></tr>');
   // matrículas
-  function barras(id,campo){var o={};D.matriculas.forEach(function(m){o[m[campo]]=(o[m[campo]]||0)+1});var a=Object.keys(o).map(function(x){return [x,o[x]]}).sort(function(a,b){return b[1]-a[1]});var m=Math.max.apply(null,a.map(function(x){return x[1]}).concat([1]));
+  function barras(id,campo){var o={};matsF().forEach(function(m){o[m[campo]]=(o[m[campo]]||0)+1});var a=Object.keys(o).map(function(x){return [x,o[x]]}).sort(function(a,b){return b[1]-a[1]});var m=Math.max.apply(null,a.map(function(x){return x[1]}).concat([1]));
     $(id).innerHTML=a.length?a.map(function(x){return '<div class="r"><span>'+esc(x[0])+'</span><div class="bar"><i style="width:'+(x[1]/m*100)+'%"></i></div><b>'+x[1]+'</b></div>'}).join(""):vacio("Sin datos todavía.")}
-  barras("bc","comunidad"); barras("bp","pago");
+  barras("bc","comunidad"); barras("bp","pago"); var ms=matsF().sort(function(a,b){return fx(b.fecha)-fx(a.fecha)}); pintaMat();
   $("tm").innerHTML='<tr><th>Fecha</th><th>Alumno</th><th>Comunidad</th><th>Forma de pago</th><th>Cómo llegó</th><th class="n">Importe</th></tr>'+(ms.length?ms.map(function(m){return '<tr><td>'+dia(m.fecha)+'</td><td><b>'+esc(m.nombre)+'</b></td><td>'+esc(m.comunidad)+'</td><td>'+esc(m.pago)+'</td><td>'+esc(m.origen)+(m.campana?' · '+esc(m.campana):'')+'</td><td class="n">'+eur(m.importe)+'</td></tr>'}).join(""):'<tr><td colspan="6">'+vacio("Aún no hay matrículas.")+'</td></tr>');
 
   // publicidad
@@ -269,6 +274,28 @@ $("rep").addEventListener("submit",function(e){ e.preventDefault(); var t=$("rep
    .then(function(r){return r.json()}).then(function(j){ $("rep-b").disabled=false; if(!j.ok) throw 0; $("rep-t").value=""; $("rep-n").textContent="Enviado. Elena ya no contestará en esta conversación.";
      setTimeout(function(){ if(actual===c){ hilo(c); $("rep-n").textContent="Enviado. Elena ya no contestará en esta conversación."; } carga(); },2500); })
    .catch(function(){ $("rep-b").disabled=false; $("rep-n").textContent="No se ha podido enviar. Inténtalo de nuevo."; }); });
+// ---- Matrículas por periodo (pedido de Olga, 7-dic)
+var MF={per:"mes",agr:"mes",de:"",a:""};
+function fx(t){return (typeof t==="number"||/^\d{11,}$/.test(String(t)))?Number(t):new Date(t).getTime()}
+function d0(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
+function lunes(d){var x=d0(d),w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+function rango(){var n=new Date(),hoy=d0(n),f=new Date(hoy);f.setDate(f.getDate()+1);
+  switch(MF.per){case "mes":return [new Date(hoy.getFullYear(),hoy.getMonth(),1),f];case "mesant":return [new Date(hoy.getFullYear(),hoy.getMonth()-1,1),new Date(hoy.getFullYear(),hoy.getMonth(),1)];
+  case "sem":return [lunes(hoy),f];case "semant":var l=lunes(hoy),a=new Date(l);a.setDate(a.getDate()-7);return [a,l];
+  case "d7":var b=new Date(f);b.setDate(b.getDate()-7);return [b,f];case "d30":var c=new Date(f);c.setDate(c.getDate()-30);return [c,f];
+  case "fechas":var de=MF.de?new Date(MF.de+"T00:00:00"):new Date(0),ha=MF.a?new Date(MF.a+"T00:00:00"):new Date(hoy);ha.setDate(ha.getDate()+1);return [de,ha];
+  default:return [new Date(0),f]}}
+function matsF(){var r=rango();return (D&&D.matriculas||[]).filter(function(m){var t=fx(m.fecha);return t>=r[0].getTime()&&t<r[1].getTime()})}
+function clave(t){var d=new Date(t);if(MF.agr==="mes")return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(MF.agr==="sem")return ymd(lunes(d));return ymd(d0(d))}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function etq(k){if(MF.agr==="mes"){var p=k.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDateString("es-ES",{month:"long",year:"numeric"})}var d=new Date(k+"T12:00:00");if(MF.agr==="sem"){var e=new Date(d);e.setDate(e.getDate()+6);return "Semana del "+d.toLocaleDateString("es-ES",{day:"numeric",month:"short"})+" al "+e.toLocaleDateString("es-ES",{day:"numeric",month:"short"})}return d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short"})}
+function pintaMat(){var l=matsF(),n=l.length,e=l.reduce(function(a,m){return a+(Number(m.importe)||0)},0);
+  $("mk").innerHTML='<div class="kpi hl"><div class="l">Matrículas</div><div class="v">'+n+'</div><div class="n">en el periodo</div></div><div class="kpi"><div class="l">Ingresos</div><div class="v">'+eur(e)+'</div><div class="n">IVA incluido</div></div><div class="kpi"><div class="l">Importe medio</div><div class="v">'+(n?eur(Math.round(e/n)):"—")+'</div><div class="n">por matrícula</div></div>';
+  var g={};l.forEach(function(m){var k=clave(fx(m.fecha));g[k]=g[k]||{n:0,e:0};g[k].n++;g[k].e+=Number(m.importe)||0});var ks=Object.keys(g).sort().reverse();
+  $("mev").innerHTML='<tr><th>'+(MF.agr==="mes"?"Mes":MF.agr==="sem"?"Semana":"Día")+'</th><th class="n">Matrículas</th><th class="n">Ingresos</th></tr>'+(ks.length?ks.map(function(k){return '<tr><td>'+esc(etq(k))+'</td><td class="n">'+g[k].n+'</td><td class="n">'+eur(g[k].e)+'</td></tr>'}).join(""):'<tr><td colspan="3">'+vacio("No hay matrículas en este periodo.")+'</td></tr>')}
+$("m-per").addEventListener("change",function(){MF.per=this.value;$("m-fechas").hidden=MF.per!=="fechas";if(D)pinta()});
+$("m-de").addEventListener("change",function(){MF.de=this.value;if(D)pinta()});$("m-a").addEventListener("change",function(){MF.a=this.value;if(D)pinta()});
+$("m-agr").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;MF.agr=b.getAttribute("data-g");[].forEach.call(this.querySelectorAll("button"),function(x){x.classList.toggle("on",x===b)});if(D)pinta()});
 function pintaGoogle(G,P){
   var f1=function(x){return new Date(x+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"})}, n0=function(v){return new Intl.NumberFormat("es-ES").format(v||0)}, n1=function(v){return new Intl.NumberFormat("es-ES",{maximumFractionDigits:1}).format(v||0)}, e2=function(v){return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(v||0)};
   if(!G||!G.t30){ $("goo").innerHTML=""; $("tot").innerHTML=""; return; }
