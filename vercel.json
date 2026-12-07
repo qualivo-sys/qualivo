@@ -310,6 +310,12 @@
     "api/meta-leadform.js": {
       "maxDuration": 60
     },
+    "api/cancomar-web.js": {
+      "maxDuration": 30
+    },
+    "api/cancomar-pedido.js": {
+      "maxDuration": 30
+    },
     "api/diagnostico.js": {
       "maxDuration": 60
     },
