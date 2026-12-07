@@ -354,7 +354,7 @@ window.__aulaCargar(c);
   var cart = "https://www.aulainmobiliaria.com/carrito/?add-to-cart=" + v.prod + "&" + utm.join("&");
   var wa = "https://wa.me/34691289046?text=" + encodeURIComponent("Hola, quiero información del curso de Agente Inmobiliario" + (k === "resto" ? "" : " (" + v.name + ")") + ".");
   /* Calendario del CRM (HighLevel) */
-  var book = "https://api.leadconnectorhq.com/widget/booking/5JrVrVdfNbh8WsafzT6C?" + utm.join("&");
+  var book = "https://api.leadconnectorhq.com/widget/booking/7cen0Vpnp7Ij0oMA3mfX?" + utm.join("&");
   function ext(sel, url){ document.querySelectorAll(sel).forEach(function(a){ a.href = url; a.target = "_blank"; a.rel = "noopener"; }); }
   document.querySelectorAll("[data-cart]").forEach(function(a){ a.href = cart; });
   ext('a[data-track="abrir_whatsapp"]', wa); ext("[data-book]", book);
