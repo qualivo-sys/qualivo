@@ -321,3 +321,60 @@ Solo se quita el nombre y la coma que lo acompaña. El resto, exacto.
 **Ojo con *Re-entry* OFF en W0:** cada contacto entra **una sola vez en la vida**. Si su trato se cierra y vuelve a
 escribir meses después, W0 no le abre otro. Para eso haría falta *Re-entry* ON (el *Find Opportunity* ya evita
 duplicados). Lo dejo como pidió Maikel; se cambia en un clic.
+
+---
+
+## 6 · Documento 2 del cliente (7-dic, 10:51): base de conocimiento y catálogo maestro
+
+El documento 2 (40 respuestas) está en una **página privada de Notion de Maikel**. **No se copia al repositorio**:
+son políticas comerciales del cliente. El bloque P4 (Noa) le dice a Chrome que lo copie desde Notion a la base de
+conocimiento de Conversation AI, **solo las respuestas marcadas «se puede activar ya»**. Las de «siempre derivar» y
+«pendiente» entran como **reglas de derivación** en la instrucción de sistema.
+
+**Reglas nuevas en la instrucción de Noa (P4):**
+- No da precios, señales, fechas, plazas ni porcentajes que no vengan de datos validados.
+- No aprueba cambios de convocatoria, ausencias, retrasos, salidas anticipadas, descuentos ni devoluciones.
+- Deriva siempre: empresas y FUNDAE (al **departamento comercial**), devoluciones, tramitación del título (aviso a Formación), extranjeros con dudas de documentación, convalidaciones y consultas normativas.
+- Primero identifica el ámbito (profesional, recreo o empresa) y después el curso.
+- No vuelve a pedir documentación que ya tiene.
+- No pide el DNI para tramitarlo ella: la recepción automática de documentación queda **desactivada** hasta validar la seguridad.
+
+**Dudas para Maikel que salen del documento 2:**
+- **Gijón:** el documento sitúa la formación **en Avilés**, pero el valor `sedes_texto` dice «Avilés y Gijón», y la instrucción de Noa también lo decía; en la instrucción ya está corregido. ¿Qué papel tiene Gijón (oficina, prácticas, nada)? Hasta que se aclare, la v2 no usa `sedes_texto` en ningún mensaje.
+- **Derivación a «departamento comercial» y a «Formación»:** son dos destinos. Hoy hay un solo `aviso_email`. Propuesta: un segundo valor, `aviso_email_comercial`, y que W5 elija el destino por `motivo_derivacion` (Presupuesto de empresa, FUNDAE y descuentos → comercial; el resto → Formación). Falta que el cliente dé el buzón comercial. **No lo he añadido todavía** para no crear un valor sin dirección.
+- `motivo_derivacion` lleva ya en `cliente-v2.json` las opciones «FUNDAE», «Tramitación del título», «Extranjería», «Cambio de convocatoria» y «Descuento». El campo aún no existe en GHL, así que se crea con ellas al aplicar.
+
+### Propuesta: catálogo maestro (una sola fuente)
+
+El cliente quiere un único sitio fácil de mantener, sin duplicar entre Ágora, Qualivo, la web y el catálogo de
+WhatsApp.
+
+**Qué contiene**
+
+| Hoja | Una fila por | Columnas |
+|---|---|---|
+| **Cursos** | curso | código · denominación oficial · ámbito (profesional / recreo / empresa) · organismo · duración (horas) · modalidad · horario habitual · lugar · requisitos de acceso · documentación · atribuciones · precio · señal · fecha de la tarifa · renovación (régimen y validez) · trámites posteriores · enlace a la web · **validado (Sí/No)** · validado por · fecha de validación |
+| **Convocatorias** | convocatoria | código de convocatoria · código del curso · fechas · horario · lugar · plazas totales · **plazas libres** · estado (Abierta / Completa / Cerrada / Provisional) · PDF del calendario (enlace) · **ficha GHL (A-F)** · validado (Sí/No) |
+
+**Dónde vive y quién lo mantiene: recomendación para diciembre**
+
+**Una hoja de Google** («CANCOMAR · Catálogo maestro»), en el Drive del centro, editable **solo por Formación**
+(responsable: Inma), con lectura para Qualivo. Es lo más sencillo, no depende de Ágora ni de ningún desarrollo y el
+equipo ya sabe usarla. Regla: **solo lo que tenga «validado = Sí» llega a Noa o al cliente**.
+
+El **panel de Intelligence** puede ser la cara bonita más adelante (Fase 2-3), leyendo la misma hoja. No conviene
+empezar por él, porque haría falta construir la edición. **Ágora** queda como sistema de gestión del centro.
+Cuando tenga API o exportación, se puede cruzar con la hoja; hasta entonces no se integra.
+
+**Cómo alimenta a cada sitio**
+
+| Destino | Cómo, en diciembre | Más adelante |
+|---|---|---|
+| **Noa** (base de conocimiento) | Una pestaña «Para Noa» de la hoja, con una frase por curso validado, que Maikel o Chrome copian a la base de conocimiento cuando cambia (una vez por semana como mucho) | Importación automática si GHL lo permite (CSV o URL) |
+| **Valores de GHL** (`conv_X_*`) | Cuando Formación abre una convocatoria en la hoja (estado Abierta y ficha A-F), Automatización la copia a los valores con un script por API, que lee la hoja publicada como CSV y solo escribe `conv_X_*` | El mismo script, programado cada hora. Así «plazas libres» llega sola a GHL |
+| **Panel / Intelligence** | Lee la hoja (solo lectura) para las ocupaciones por convocatoria | Edición desde el panel |
+| **Web y catálogo de WhatsApp** | Sin cambios: siguen como están | La sesión web puede leer la misma hoja |
+
+**Lo que hace falta del cliente:** que rellene la hoja (la plantilla con las columnas de arriba la prepara Qualivo,
+vacía) con los cursos que tienen convocatoria en enero, y las tarifas de enero de 2027 cuando estén. Con 5 o 6
+cursos validados, Noa ya puede pasar de «derivo casi todo» a informar de verdad.

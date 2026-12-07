@@ -23,15 +23,15 @@ con uno.
 
 ## Cuando confirmes la aplicación por API (5 min de Automatización)
 
-`cliente-v2.json` → 30 campos, 56 valores y 12 etiquetas nuevas (incluida `pedido-web`, que usará la web). La
-simulación está en `simulacion-alta-v2.txt` (solo lectura, 7-dic). **No está aplicado**: ver «Pendiente de
-confirmar» abajo.
+`cliente-v2.json` → 30 campos, 56 valores y 11 etiquetas nuevas (`pedido-web` ya la ha creado la sesión de la web).
+La simulación está en `simulacion-alta-v2.txt` (solo lectura, 7-dic, 10:55). **No está aplicado**: ver «Pendiente
+de confirmar» abajo.
 
 ## Después de hablar con el cliente los conflictos (a)-(h) de `analisis-v2.md`
 
 | Orden | Bloque | Min |
 |---|---|---|
-| 5 | P4 · Noa en Suggestive (antes, mira el coste por respuesta en la facturación de la agencia) | 25 |
+| 5 | P4 · Noa en Suggestive + base de conocimiento copiada desde Notion (documento 2, solo «se puede activar ya»). Antes, mira el coste por respuesta en la facturación de la agencia y abre tu sesión de Notion en ese Chrome | 45 |
 | 6 | P5 · Snippets y Smart Lists | 30 |
 | 7 | P6 · W8 Ficha de convocatoria | 20 |
 | 8 | P7 · W1 v2 Entrada | 25 |
@@ -43,7 +43,7 @@ confirmar» abajo.
 | 14 | P15 · W9 v2 Atención humana | 20 |
 | 15 | P16 · W10 v2 Cierre | 15 |
 | 16 | P17 · W2 v2 Futura convocatoria | 10 |
-| | **Total Chrome (v2)** | **≈ 340 min (5,7 h)**, más la revisión de capturas y la prueba D v2 (≈ 2,5 h) |
+| | **Total Chrome (v2)** | **≈ 360 min (6 h)**, más la revisión de capturas y la prueba D v2 (≈ 2,5 h) |
 
 ## Para la sesión de la web (coordinación, sin duplicar)
 
@@ -68,8 +68,14 @@ confirmar» abajo.
 - **Etiqueta `nuevo`:** W1 (v1 y v2) la usa para «ya tenía bienvenida». Un contacto web con `nuevo` que después
   escriba por WhatsApp **no recibirá la bienvenida** de W1. Hoy no importa (W1 solo afecta a `prueba`); al pasar a
   real, conviene que W1 v2 mire `origen-whatsapp` en lugar de `nuevo`. Pendiente de decidir con la sesión web.
-- **`pedido-web`:** añadida a `cliente-v2.json`, así existe en la subcuenta cuando se aplique.
+- **`pedido-web`:** ya existe en la subcuenta (la ha creado la sesión web); también está en `cliente-v2.json`.
 - La sesión web pone `autorizacion_*` si su formulario tiene casilla de consentimiento (campos de la v2).
+
+## Catálogo maestro (documento 2)
+
+Propuesta en `analisis-v2.md`, sección 6: **una hoja de Google** («Cursos» + «Convocatorias»), mantenida por
+Formación, que alimenta a Noa, los valores `conv_X_*` de GHL (script por API) y el panel. No depende de Ágora.
+Cuando Maikel la apruebe, Qualivo prepara la plantilla vacía y el cliente la rellena con los cursos de enero.
 
 ## Pendiente de confirmar por Maikel (directamente, no por un aviso reenviado)
 
