@@ -90,18 +90,32 @@ async function ediciones(directos, diasVenta) {
       contactos('[registro ads]' + NBSP + d), contactos('[registro org]' + NBSP + d),
       total('asiste directo ' + d), total('check-in directo ' + d)
     ]);
+    // Si n8n no tiene los avisos de Funnelchat de esta edición, usamos la etiqueta de Kliking «[ingresa a comunidad] FECHA»
+    const entranKliking = (grupos && grupos.ediciones && grupos.ediciones[d]) ? null : await total('[ingresa a comunidad]' + NBSP + d).catch(function () { return null; });
     const personas = ads.concat(org);
     const ids = new Set(personas.map(function (p) { return p.id; }));
     const mails = new Set(personas.map(function (p) { return p.email; }).filter(Boolean));
     const m = meta ? meta.filter(function (x) { return x.dia >= v.captacion[0] && x.dia <= v.captacion[1]; }) : null;
     const sm = function (k) { return m ? m.reduce(function (s, x) { return s + x[k]; }, 0) : null; };
-    let vistas = null;
+    // Visualizaciones (no personas) y tiempo medio de cada vídeo, del reproductor de la web (Presto).
+    // Audio y clases 1-2: del domingo al sábado de la edición. La página clase-3 pone la grabación del último directo,
+    // y ese vídeo es el replay («clase 3») que se manda después del directo: se cuenta de miércoles a lunes.
+    // Las llamadas van una detrás de otra: el cortafuegos de la web corta si llegan muchas a la vez.
+    let vistas = null, tiempos = null;
     try {
       const vv = await CLASES.porVideo(N.sumaDias(d, -3), N.sumaDias(d, 3));
-      if (vv) { vistas = {}; vv.forEach(function (x) { const k = claseDe(x.titulo); if (k) vistas[k] = (vistas[k] || 0) + x.vistas; }); }
-    } catch (e) { vistas = null; }
-    // Replay del directo en Vimeo (clase 3): reproducciones del vídeo con la fecha del directo en el título
-    if (rep && rep.replays && rep.replays[d] != null) { vistas = vistas || {}; vistas.replay = rep.replays[d]; }
+      const vr = d <= hoy ? await CLASES.porVideo(d, N.sumaDias(d, 5)) : null;
+      if (vv) {
+        vistas = {}; const seg = {};
+        const suma = function (k, x) { vistas[k] = (vistas[k] || 0) + x.vistas; seg[k] = (seg[k] || 0) + x.vistas * (x.mediaSegundos || 0); };
+        vv.forEach(function (x) { const k = claseDe(x.titulo); if (k === 'audio' || k === 'clase1' || k === 'clase2') suma(k, x); });
+        const esDirecto = function (x) { const k = claseDe(x.titulo); return k === 'clase3' || k === 'directo' || /vimeo\.com/i.test(x.titulo); };
+        (vr || []).forEach(function (x) { if (esDirecto(x)) suma('replay', x); });
+        tiempos = {}; Object.keys(vistas).forEach(function (k) { tiempos[k] = vistas[k] ? Math.round(seg[k] / vistas[k]) : null; });
+      }
+    } catch (e) { vistas = null; tiempos = null; }
+    // Si el reproductor no tiene el replay (ediciones antiguas), reproducciones del vídeo en Vimeo
+    if ((!vistas || !vistas.replay) && rep && rep.replays && rep.replays[d]) { vistas = vistas || {}; vistas.replay = rep.replays[d]; if (tiempos) tiempos.replay = null; }
     let agenda = null;
     if (todas) {
       // Como las cuenta Nuria: por el día en que se agenda la cita (no el de la llamada), dentro de la ventana de venta.
@@ -128,8 +142,8 @@ async function ediciones(directos, diasVenta) {
       estado: hoy < v.captacion[0] ? 'sin empezar' : hoy <= v.captacion[1] ? 'captando' : hoy < d ? 'clases' : hoy <= v.venta[1] ? 'venta abierta' : 'cerrada',
       meta: m ? { gasto: sm('gasto'), impresiones: sm('impresiones'), clics: sm('clics'), landing: sm('landing'), registros: sm('registros') } : null,
       registros: { total: personas.length, ads: ads.length, org: org.length },
-      grupo: g ? { entran: g.entran, salen: g.salen, siguen: g.siguen } : null,
-      vistas: vistas,
+      grupo: g ? { entran: g.entran, salen: g.salen, siguen: g.siguen, fuente: 'funnelchat' } : (entranKliking ? { entran: entranKliking, salen: null, siguen: null, fuente: 'kliking' } : null),
+      vistas: vistas, tiempos: tiempos,
       directoAsistencia: { clicZoom: clicZoom, checkin: checkin },
       agenda: agenda,
       ventasVentana: enVentana ? { circulo: suma(enVentana.filter(function (x) { return x.puerta === 'El Círculo'; })), lanzamiento: suma(enVentana.filter(function (x) { return lanz(x) && !/11 pasos|joven/i.test(x.producto || ''); })), downsell: suma(enVentana.filter(function (x) { return lanz(x) && /11 pasos/i.test(x.producto || ''); })), todas: suma(enVentana) } : null,
