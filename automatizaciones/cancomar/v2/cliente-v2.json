@@ -490,7 +490,8 @@
     "renovado",
     "pregunta-sin-respuesta",
     "origen-antiguo-alumno",
-    "aviso-caducidad"
+    "aviso-caducidad",
+    "pedido-web"
   ],
   "calendario": false,
   "_nota": "v2 (7-dic-2026): revisión del cliente del 6-dic. Incluye TODO lo de v1 (el script solo crea lo que falta; nunca borra ni cambia opciones de campos ya creados). Ver v2/analisis-v2.md."

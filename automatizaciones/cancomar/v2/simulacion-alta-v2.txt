@@ -153,6 +153,7 @@ VISTA PREVIA (añade --aplicar) · subcuenta «CANCOMAR»
 · haría: crear etiqueta pregunta-sin-respuesta
 · haría: crear etiqueta origen-antiguo-alumno
 · haría: crear etiqueta aviso-caducidad
+· haría: crear etiqueta pedido-web
 · sin calendario (cliente.json → calendario: false)
 
 Hecho. Solo por interfaz: embudo «CANCOMAR · Formación marítima», workflows y, si toca, guardar la plantilla.

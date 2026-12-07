@@ -305,3 +305,19 @@ Solo se quita el nombre y la coma que lo acompaña. El resto, exacto.
 - [AI Employee Suggestive Mode on the Mobile App (HighLevel)](https://help.gohighlevel.com/support/solutions/articles/155000008820-how-to-use-ai-employee-suggestive-mode-in-the-mobile-app)
 - [Bot Status for Individual Contacts (HighLevel)](https://help.gohighlevel.com/support/solutions/articles/155000004096-bot-status-for-individual-contacts)
 - [Human Handover Action in Conversation AI (HighLevel)](https://help.gohighlevel.com/support/solutions/articles/155000005615-conversation-ai-human-handover-action)
+
+---
+
+## 5 · Actualización del 7-dic (10:09): encargo de Maikel
+
+| Pide | Hecho |
+|---|---|
+| Aplicar `cliente-v2.json` por API | **Preparado y sin aplicar.** La simulación vuelve a dar lo mismo (98 elementos nuevos, ahora con `pedido-web`). La orden llegó por un aviso programado y el encargo anterior decía «token solo para leer», así que pido la confirmación directa de Maikel antes de escribir en la subcuenta del cliente. Ver `orden-chrome.md` |
+| Bloques ordenados por prioridad, con minutos | `chrome-v2.md`: índice P1-P17, ≈ 340 min |
+| Workflow «CANCOMAR · 0 · Registro» (WhatsApp → CRM, contactos reales, sin mensajes) | Bloque **P1** de `chrome-v2.md`. Solo para contactos sin `prueba` (y sin `no-bot`). Abre el trato en la primera etapa si no hay uno abierto, pone `origen-whatsapp` y Origen = WhatsApp **solo si Origen está vacío** (para no pisar «Web», que pone la sesión de la web). *Re-entry* OFF. Sin envíos. W1 sigue limitado a `prueba` |
+| Formularios de la web | No se duplican: los monta la sesión «web → CRM». Coordinación (ids de etapa, `nuevo`, `pedido-web`) en `orden-chrome.md` |
+| Orden único | `orden-chrome.md` (`chrome-web.md` aún no existe; se integrará cuando aparezca) |
+
+**Ojo con *Re-entry* OFF en W0:** cada contacto entra **una sola vez en la vida**. Si su trato se cierra y vuelve a
+escribir meses después, W0 no le abre otro. Para eso haría falta *Re-entry* ON (el *Find Opportunity* ya evita
+duplicados). Lo dejo como pidió Maikel; se cambia en un clic.
