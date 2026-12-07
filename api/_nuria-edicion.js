@@ -66,7 +66,12 @@ async function citas(desde, hasta) {
 
 function claseDe(t) { t = String(t || ''); if (/audio/i.test(t)) return 'audio'; const m = /clase[_\s-]*(\d)/i.exec(t); if (m) return 'clase' + m[1]; if (/directo|grabaci/i.test(t)) return 'directo'; return null; }
 
+// Semanas sin edición de El Círculo (se paró la captación): no salen como columna y la gente que se registró
+// con su etiqueta cuenta en la edición anterior. 16-dic: la agencia pausó los anuncios el 4-dic a las 14:52 (masterclass del 14 al 16-dic).
+const SIN_EDICION = { '2026-12-16': '2026-12-09' };
+
 async function ediciones(directos, diasVenta) {
+  directos = directos.filter(function (d) { return !SIN_EDICION[d]; });
   const hoy = N.diaMadrid(new Date());
   const ini = N.sumaDias(directos[0], -12), fin = N.sumaDias(directos[directos.length - 1], diasVenta);
   const finReal = fin < hoy ? fin : hoy;
@@ -88,7 +93,8 @@ async function ediciones(directos, diasVenta) {
       venta: [d, N.sumaDias(d, diasVenta)]
     };
     const [ads, org, clicZoom, checkin] = await Promise.all([
-      contactos('[registro ads]' + NBSP + d), contactos('[registro org]' + NBSP + d),
+      Promise.all([d].concat(Object.keys(SIN_EDICION).filter(function (k) { return SIN_EDICION[k] === d; })).map(function (x) { return contactos('[registro ads]' + NBSP + x); })).then(function (L) { return [].concat.apply([], L); }),
+      Promise.all([d].concat(Object.keys(SIN_EDICION).filter(function (k) { return SIN_EDICION[k] === d; })).map(function (x) { return contactos('[registro org]' + NBSP + x); })).then(function (L) { return [].concat.apply([], L); }),
       total('asiste directo ' + d), total('check-in directo ' + d)
     ]);
     // Si n8n no tiene los avisos de Funnelchat de esta edición, usamos la etiqueta de Kliking «[ingresa a comunidad] FECHA»
