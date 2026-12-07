@@ -81,7 +81,12 @@ AL TERMINAR, RESUME
 - La hora del nuevo despliegue y su estado.
 ```
 
-Después de A, Integraciones comprueba desde fuera que los receptores ya no dicen 503: sin secreto deben responder 401.
+Comprobación desde fuera: no se puede hacer desde las sesiones de Claude, porque el cortafuegos de Vercel les pone un
+desafío (403 `x-vercel-mitigated: challenge`) en todo qualivo.io, también en la portada y en receptores que ya funcionan,
+como el de Meta. La comprobación real es el bloque E. **Si en E el formulario da error, o WooCommerce registra un 403 en
+la entrega**, mirar en Vercel → Firewall si se está desafiando al servidor de cancomar.es, y añadir una regla que
+permita `/api/cancomar-web/` y `/api/cancomar-pedido/`. Sin secreto, los receptores responden 401, y 503 si falta la
+configuración.
 
 ---
 
