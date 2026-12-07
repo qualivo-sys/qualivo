@@ -78,6 +78,22 @@ window.__aulaCargar(c);
 #aula-lp .cols small{color:var(--na);font-weight:600;font-size:12px}
 #aula-lp .cols h3{font-size:16px;color:var(--ink);font-weight:600;margin:4px 0 6px}
 #aula-lp .cols p{font-size:14.5px;line-height:1.55}
+#aula-lp .f3{grid-template-columns:repeat(3,1fr)}
+#aula-lp .f3 div{display:flex;gap:14px;align-items:flex-start;padding:0 26px}
+#aula-lp .f3 .fi{width:30px;height:30px;flex:none;color:var(--na);margin-top:2px}
+#aula-lp .f3 b{font-size:17px;font-weight:600;line-height:1.3}
+#aula-lp .recs .rt{font-weight:600;color:var(--ink);font-size:15.5px;line-height:1.4}
+#aula-lp .lead.wide{max-width:none}
+#aula-lp .nopre{margin-top:22px;font-size:19px;font-weight:600;color:var(--ink)}
+#aula-lp .acomp{margin-top:26px;background:var(--bg);border-left:4px solid var(--na);border-radius:4px;padding:20px 24px}
+#aula-lp .acomp h3{font-size:19px;font-weight:600;color:var(--ink);margin:0 0 6px}
+#aula-lp .acomp p{font-size:15.5px;margin:0}
+#aula-lp .faq summary b,#aula-lp .faq summary{font-weight:600}
+@media (max-width:860px){
+#aula-lp .f3{grid-template-columns:1fr;row-gap:16px}
+#aula-lp .f3 div,#aula-lp .f3 div:nth-child(3){border-left:0;padding:0}
+#aula-lp .nopre{font-size:17px}
+}
 #aula-lp details.tem{margin-top:26px}
 #aula-lp details.tem summary{cursor:pointer;font-weight:600;color:var(--ink);list-style:none;display:inline-flex;gap:8px;align-items:center;border-bottom:1.5px solid var(--ink);padding-bottom:2px}
 #aula-lp details.tem summary::-webkit-details-marker{display:none}
@@ -214,28 +230,23 @@ window.__aulaCargar(c);
 </div></section>
 
 <section class="facts"><div class="w">
-  <div class="fgrid">
-    <div><b>250 h</b><span>16 módulos, de derecho a marketing</span></div>
-    <div><b>+30 h</b><span>Operativa Inmobiliaria 360º incluida</span></div>
-    <div><b>3</b><span>diplomas al terminar</span></div>
-    <div><b>1 año</b><span>para completarlo, a tu ritmo</span></div>
+  <div class="fgrid f3">
+    <div><svg class="fi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9H4zM2 18h20"/></svg><p><b>Formación online</b><span>PDF descargable e imprimible</span></p></div>
+    <div><svg class="fi" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 7a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM16 10.5l5-3v9l-5-3z"/></svg><p><b>Clases grabadas</b><span>En vídeo</span></p></div>
+    <div><svg class="fi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 7v5l3 2"/></svg><p><b>250 horas</b><span>Plazo máximo de 1 año</span></p></div>
   </div>
   <div class="recs">
-    <p class="k">Formación reconocida por registros y colegios profesionales</p>
-    <div class="logos"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2025/07/API-Olga.webp" alt="API"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2021/12/aif-w.png" alt="AIF"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2021/08/aegai-w.png" alt="AEGAI"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2021/12/aicat-white.png" alt="AICAT"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2022/06/logo-api-profesional-footer.png" alt="API"></div>
+    <p class="rt">Acreditado y validado por el Registro Oficial de Agentes Inmobiliarios y el Colectivo API</p>
+    <div class="logos"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/2025/07/coapi.webp" alt="COAPI"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/logos/comunidad-madrid.svg" alt="Comunidad de Madrid"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/logos/junta-andalucia.svg" alt="Junta de Andalucía"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/logos/generalitat.svg" alt="Generalitat Valenciana"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/logos/registro-agents-catalunya.svg" alt="Registre d'agents immobiliaris de Catalunya"><img src="https://www.aulainmobiliaria.com/wp-content/uploads/logos/roaiib.png" alt="ROAIIB"></div>
   </div>
 </div></section>
 
 <section id="temario"><div class="w">
   <p class="k">Lo que te llevas</p>
-  <h2>Todo lo que mueve una operación inmobiliaria</h2>
-  <p class="lead">Formación desde cero hasta poder trabajar con seguridad jurídica, por cuenta propia o en una agencia.</p>
-  <div class="cols">
-    <div><small>01</small><h3>Derecho y contratos</h3><p>Propiedad, hipotecas, arrendamientos y derecho al consumo.</p></div>
-    <div><small>02</small><h3>Fiscalidad y valoración</h3><p>Los impuestos de cada operación y cómo valorar un inmueble.</p></div>
-    <div><small>03</small><h3>Promoción y marketing</h3><p>Promoción inmobiliaria, urbanismo y marketing para captar clientes.</p></div>
-    <div><small>04</small><h3>Registro y cumplimiento</h3><p>Registro de agentes, blanqueo de capitales y protección de datos.</p></div>
-  </div>
+  <h2>Fórmate desde cero para trabajar como agente inmobiliario</h2>
+  <p class="lead wide">Aprende a intermediar, asesorar y gestionar compraventas y alquileres. El curso combina teoría y práctica para que puedas empezar a trabajar por tu cuenta o incorporarte a una agencia inmobiliaria.</p>
+  <p class="nopre">No necesitas formación ni experiencia previa.</p>
+  <div class="acomp"><h3>Seguimos contigo después del curso</h3><p>En Aula Inmobiliaria seguimos resolviendo las dudas que te surjan en tus primeras operaciones y en tu día a día como agente inmobiliario.</p></div>
   <details class="tem"><summary>Ver los 16 módulos del temario</summary>
     <ol><li>Derecho de la propiedad</li><li>Derecho inmobiliario hipotecario</li><li>Arrendamientos urbanos y rústicos</li><li>Derecho tributario inmobiliario · fiscalidad inmobiliaria</li><li>Derecho a la vivienda. Legislación estatal y autonómica</li><li>La promoción inmobiliaria</li><li>Marketing inmobiliario</li><li>Valoraciones inmobiliarias</li><li>Derecho urbanístico</li><li>Derecho profesional. Actividad profesional y derecho al consumo</li><li>El Registro de agentes inmobiliarios</li><li>Edificios: Código Técnico de la Edificación y su régimen jurídico</li><li>El derecho de la protección de datos</li><li>Prevención de blanqueo de capitales</li><li>Derecho civil autonómico (*)</li><li>Anexos: legislación actualizada</li></ol>
     <p>(*) Obligatorio si resides en Cataluña, País Vasco, Navarra, Baleares, Galicia o Aragón: estudias solo el de tu comunidad.</p>
@@ -261,12 +272,12 @@ window.__aulaCargar(c);
   <h2>Qué incluye tu matrícula</h2>
   <div class="box">
     <ul>
-      <li><svg><use href="#ok"/></svg><span>Curso de Agente Inmobiliario: 250 h y 16 módulos, con temario en PDF descargable, clases grabadas y casos prácticos</span></li>
-      <li><svg><use href="#ok"/></svg><span>Operativa Inmobiliaria 360º: 30 h de formación práctica en vídeo, sin coste adicional</span></li>
-      <li><svg><use href="#ok"/></svg><span>3 diplomas: Agente Inmobiliario, Prevención de blanqueo de capitales y Protección de datos</span></li>
-      <li><svg><use href="#ok"/></svg><span>Reconocido por el Registro de Agentes Inmobiliarios donde está implantado, el COAPI de Madrid y AEGAI</span></li>
-      <li><svg><use href="#ok"/></svg><span>Soporte docente por email y chat del campus, durante el curso y al terminarlo</span></li>
-      <li><svg><use href="#ok"/></svg><span>Sin cuota de ingreso en AEGAI al finalizar</span></li>
+      <li><svg><use href="#ok"/></svg><span>Curso online de Agente Inmobiliario de <b>250 h</b>, para completar en un máximo de <b>1 año</b>, con PDF descargable e imprimible.</span></li>
+      <li><svg><use href="#ok"/></svg><span><b>Operativa Inmobiliaria 360º</b>, con 30 h de práctica y clases grabadas en vídeo.</span></li>
+      <li><svg><use href="#ok"/></svg><span><b>3 diplomas</b> de Agente Inmobiliario, Prevención de Blanqueo de Capitales y Protección de Datos.</span></li>
+      <li><svg><use href="#ok"/></svg><span><b>Diplomas en PDF con firma digital y Código Seguro de Verificación (CSV)</b> para comprobar en línea la autenticidad de cada diploma.</span></li>
+      <li><svg><use href="#ok"/></svg><span>Formación reconocida por el Registro de Agentes Inmobiliarios donde está implantado y por el Colegio de APIs.</span></li>
+      <li><svg><use href="#ok"/></svg><span><b>Durante y después del curso</b>, te ayudamos a resolver las dudas de tu día a día.</span></li>
     </ul>
     <aside>
       <b>390 €</b><span>IVA incluido · pago único o a plazos con Aplazame</span>
@@ -280,11 +291,13 @@ window.__aulaCargar(c);
 <section class="beige" id="dudas"><div class="w faqg">
   <div><p class="k">Antes de decidir</p><h2>Las dudas más habituales</h2></div>
   <div class="faq">
-    <details><summary>¿Necesito estudios o experiencia previa?</summary><p>No. No hay requisitos previos para estudiar el curso y no hace falta acreditar ninguna titulación para empezar.</p></details>
-    <details><summary>¿Me sirve para inscribirme en el registro de mi comunidad?</summary><p>Los requisitos dependen de cada comunidad autónoma. Según la información publicada por Aula Inmobiliaria, al terminar puedes inscribirte en los registros de Andalucía, Cataluña, País Vasco, Madrid y Navarra. Si tienes dudas sobre tu caso, te lo confirmamos antes de matricularte.</p></details>
-    <details><summary>¿Vivo en Cataluña, me sirve este curso?</summary><p>Si resides en Cataluña estudias además el módulo de Derecho civil catalán. Escríbenos y te confirmamos qué necesitas para el registro de agentes de Cataluña.</p></details>
-    <details><summary>¿Cuánto tiempo tengo y hay horarios?</summary><p>Son 250 horas y tienes hasta un año para completarlas. No hay horarios ni fecha de inicio: empiezas en cuanto tienes acceso al Campus Virtual.</p></details>
-    <details><summary>¿Puedo pagarlo a plazos o bonificarlo?</summary><p>Sí, a plazos con Aplazame; el diploma se emite cuando el curso está pagado del todo. Si trabajas con contrato en una empresa, puede que lo pague ella con su crédito de formación: hay que consultarlo antes de comprar.</p></details>
+    <details><summary><span id="q1">¿El diploma me sirve para inscribirme en el AICAT?</span></summary><p><span id="a1">Sí. Acredita la formación que exige el Registro de Agentes Inmobiliarios de Cataluña. Al terminar, te enviamos una guía para tramitar el alta.</span></p></details>
+    <details><summary>¿Puedo hacer el curso sin experiencia previa?</summary><p>Sí. El curso está pensado para empezar desde cero. No necesitas estudios específicos ni experiencia en el sector.</p></details>
+    <details><summary>¿Cómo se estudia y cuánto tiempo tengo?</summary><p>Es 100 % online, con PDF descargables y clases grabadas en vídeo. Estudias a tu ritmo y tienes hasta un año para terminar.</p></details>
+    <details><summary>¿Hay examen final?</summary><p>No. Haces un test por módulo y apruebas con un 50 % de aciertos.</p></details>
+    <details><summary>¿Puedo pagar a plazos? ¿El curso es bonificable?</summary><p>Sí, puedes pagar a plazos con <b>Aplázame</b>. El curso es bonificable y la bonificación la tramita tu empresa, a través de Recursos Humanos o de su gestoría.</p></details>
+    <details><summary>¿Cuándo recibiré el diploma y cómo puedo verificarlo?</summary><p>Habitualmente, entre 2 y 5 días después de finalizar el curso. Lo recibirás en PDF con firma digital y <b>código CSV</b> para verificar su autenticidad. Si pagas con Aplázame, lo emitimos cuando el curso esté totalmente pagado.</p></details>
+    <details><summary>¿Puedo consultaros dudas después de terminar el curso?</summary><p>Sí. Seguimos acompañándote y resolviendo las dudas que te surjan en tus primeras operaciones y en tu día a día como agente inmobiliario.</p></details>
   </div>
 </div></section>
 
@@ -331,6 +344,7 @@ window.__aulaCargar(c);
   };
   if (!V[k]) k = "resto"; var v = V[k];
   document.getElementById("vname").textContent = v.vname;
+  if (k === "valencia") { var q1 = document.getElementById("q1"), a1 = document.getElementById("a1"); if (q1 && a1) { q1.textContent = "¿El diploma me sirve para inscribirme en el RAICV?"; a1.textContent = "Sí. Acredita la formación que exige el Registro de Agentes de Intermediación Inmobiliaria de la Comunitat Valenciana. Al terminar, te enviamos una guía para tramitar el alta."; } }
   if (v.vid) { var vb = document.querySelector("#aula-lp .video"); if (vb) { vb.removeAttribute("role"); vb.innerHTML = '<iframe src="https://player.vimeo.com/video/' + v.vid + '?dnt=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Vídeo de presentación del curso" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>'; } }
   if (k !== "resto") document.getElementById("eyebrow").textContent = "Curso online · Agente Inmobiliario · " + v.name;
 
