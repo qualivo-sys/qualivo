@@ -13,6 +13,7 @@
 const N = require('./_nuria-semana.js');
 const CLASES = require('./_nuria-clases.js');
 const GRUPOS = require('./_nuria-grupos.js');
+const GRUPOS_FOTO = require('./_nuria-grupos-foto.json');
 const VIMEO = require('./_nuria-vimeo.js');
 const NBSP = '\u00a0';
 const LOC = function () { return process.env.NURIA_GHL_LOCATION_ID; };
@@ -91,7 +92,7 @@ async function ediciones(directos, diasVenta) {
       total('asiste directo ' + d), total('check-in directo ' + d)
     ]);
     // Si n8n no tiene los avisos de Funnelchat de esta edición, usamos la etiqueta de Kliking «[ingresa a comunidad] FECHA»
-    const entranKliking = (grupos && grupos.ediciones && grupos.ediciones[d]) ? null : await total('[ingresa a comunidad]' + NBSP + d).catch(function () { return null; });
+    const entranKliking = (GRUPOS_FOTO.ediciones[d] || (grupos && grupos.ediciones && grupos.ediciones[d])) ? null : await total('[ingresa a comunidad]' + NBSP + d).catch(function () { return null; });
     const personas = ads.concat(org);
     const ids = new Set(personas.map(function (p) { return p.id; }));
     const mails = new Set(personas.map(function (p) { return p.email; }).filter(Boolean));
@@ -142,7 +143,8 @@ async function ediciones(directos, diasVenta) {
       estado: hoy < v.captacion[0] ? 'sin empezar' : hoy <= v.captacion[1] ? 'captando' : hoy < d ? 'clases' : hoy <= v.venta[1] ? 'venta abierta' : 'cerrada',
       meta: m ? { gasto: sm('gasto'), impresiones: sm('impresiones'), clics: sm('clics'), landing: sm('landing'), registros: sm('registros') } : null,
       registros: { total: personas.length, ads: ads.length, org: org.length },
-      grupo: g ? { entran: g.entran, salen: g.salen, siguen: g.siguen, fuente: 'funnelchat' } : (entranKliking ? { entran: entranKliking, salen: null, siguen: null, fuente: 'kliking' } : null),
+      // 1) estadísticas de Funnelchat del grupo de la edición (foto); 2) avisos de n8n; 3) etiqueta de Kliking
+      grupo: GRUPOS_FOTO.ediciones[d] ? Object.assign({ fuente: 'funnelchat', foto: GRUPOS_FOTO.fecha }, GRUPOS_FOTO.ediciones[d]) : g ? { entran: g.entran, salen: g.salen, siguen: g.siguen, fuente: 'n8n' } : (entranKliking ? { entran: entranKliking, salen: null, siguen: null, fuente: 'kliking' } : null),
       vistas: vistas, tiempos: tiempos,
       directoAsistencia: { clicZoom: clicZoom, checkin: checkin },
       agenda: agenda,
