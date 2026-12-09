@@ -81,6 +81,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       <a href="#edicion">El Círculo por edición</a>
       <a href="#captacion">Captación (Meta)</a>
       <a href="#calidad">Anuncios: citas y ventas</a>
+      <a href="#masterclass">Semana del Sueño (14-16 dic)</a>
       <a href="#vsl">VSL</a>
       <a href="#ventas">Ventas</a>
       <a href="#comercial">Closers y setters</a>
@@ -377,6 +378,47 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     }).catch(fallo);
   }
 
+  // ---------- MASTERCLASS «SEMANA DEL SUEÑO» ----------
+  function vMasterclass() {
+    cargando('Semana del Sueño');
+    pedir('masterclass', '').then(function (d) {
+      var m = d.meta ? d.meta.total : null, g = m ? m.gasto * ivaF() : null, R = d.registros;
+      var est = { captando: 'captando', directos: 'directos en curso', 'venta abierta': 'venta abierta', cerrada: 'cerrada' }[d.estado] || d.estado;
+      var h = cabecera(d.nombre, 'Masterclass del ' + dia(d.dias[0]) + ' al ' + dia(d.dias[2]) + ' · captación desde el ' + dia(d.inicioCaptacion) + ' · ' + est, '');
+      h += kpis([
+        ['Inversión' + (st.iva ? ' (con IVA)' : ''), eur(g), 'campañas «161226» de Meta'],
+        ['Inscritas', num(R.total), num(R.ads) + ' anuncios · ' + num(R.org) + ' orgánico'],
+        ['Nuevas en la base', num(R.nuevos), pc(R.nuevos, R.total, 0) + ' · el resto ya estaban en Kliking'],
+        ['Coste por inscrita', eur(g && R.ads ? g / R.ads : null, 2), 'anuncios · ' + eur(g && R.nuevos ? g / R.nuevos : null, 2) + ' por inscrita nueva']
+      ]);
+      // Recorrido
+      var max = R.total || 1, c = d.citas || {}, v = d.venta ? d.venta.deRegistradas : null;
+      var paso = function (l, sub, n, base, txt) { return '<div class="lab">' + l + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="bar"><i style="width:' + (n ? Math.max(0.4, n / max * 100) : 0) + '%"></i></div><div class="val">' + (n == null ? '—' : num(n)) + '<small>' + (txt != null ? txt : (n != null && base ? pc(n, base, 0) : '')) + '</small></div>'; };
+      var f = '<div class="fun"><div class="fase">Captación</div>' + paso('Se inscriben', num(R.ads) + ' anuncios · ' + num(R.org) + ' orgánico', R.total, null, eur(g) + ' de inversión') +
+        '<div class="fase">Directos por Zoom</div>' + d.asistencia.map(function (x, i) { return paso('Día ' + (i + 1), dia(x.dia) + ' · entran por el enlace con seguimiento', d.hoy >= x.dia ? x.personas : null, R.total, d.hoy >= x.dia ? null : 'aún no'); }).join('') +
+        '<div class="fase">Llamadas y venta · ' + dia(d.dias[0]) + ' al ' + dia(d.cierreVenta) + '</div>' +
+        paso('Reservan llamada', 'personas inscritas', d.citas ? c.agendadas : null, R.total, d.citas ? null : 'desde el día 1') + paso('Hacen la llamada', '', d.citas ? c.hechas : null, c.agendadas) +
+        (d.hoy < d.dias[0] ? paso('Compran', '', null, null, 'desde el día 1') : paso('Compran', v ? eur(v.facturacion) : '', v ? v.compras : null, c.hechas, v && c.hechas ? pc(v.compras, c.hechas, 0) + ' de las llamadas hechas' : '')) + '</div>';
+      h += tarjeta('El recorrido de la masterclass', 'cada barra, sobre las inscritas', f);
+      if (d.meta) {
+        var md = porDia(d.meta.porDia), hasta = d.hoy < d.dias[2] ? d.hoy : d.dias[2];
+        h += '<div class="grid2" style="margin-top:12px">' + tarjeta('Inversión por día', 'Meta, campañas «161226»', barras(serieDias(d.inicioCaptacion, hasta, md, 'gasto').map(function (x) { x.v = x.v * ivaF(); return x; }), { fmt: function (x) { return eur(x); } })) +
+          tarjeta('Registros por día', 'según Meta', barras(serieDias(d.inicioCaptacion, hasta, md, 'registros'))) + '</div>';
+        h += '<h2>Por campaña de Meta</h2><div class="card tabla"><table><tr><th>Campaña</th><th>Inversión</th><th>Registros</th><th>€/registro</th><th>CTR</th><th>Conversión landing</th></tr>' +
+          d.meta.porCampana.map(function (x) { var gx = x.gasto * ivaF(); return '<tr><td class="txt" title="' + esc(x.completo) + '">' + esc(x.nombre) + '</td><td>' + eur(gx) + '</td><td>' + num(x.registros) + '</td><td>' + eur(x.registros ? gx / x.registros : null, 2) + '</td><td>' + pc(x.clics, x.imp, 2) + '</td><td>' + pc(x.registros, x.landing, 1) + '</td></tr>'; }).join('') + '</table></div>';
+      }
+      var tab = function (L, nombre) {
+        return '<div class="card tabla"><table><tr><th>' + nombre + '</th><th>Inscritas</th><th>Nuevas</th><th>Reservan llamada</th><th>Hechas</th><th>Compran</th></tr>' +
+          L.map(function (x) { return '<tr><td class="txt">' + esc(x.nombre) + '</td><td>' + num(x.registros) + '</td><td>' + num(x.nuevos) + ' <small>(' + pc(x.nuevos, x.registros, 0) + ')</small></td><td>' + num(x.citas) + '</td><td>' + num(x.hechas) + '</td><td>' + num(x.ventas) + '</td></tr>'; }).join('') + '</table></div>';
+      };
+      h += '<h2>Por landing de entrada</h2>' + tab(d.porLanding, 'Landing (primera visita)');
+      h += '<h2>Por campaña de origen</h2>' + tab(d.porCampanaKliking, 'Campaña (la que guarda Kliking)');
+      if (d.venta && d.venta.porProducto.length) h += '<h2>Ventas por producto</h2><div class="card tabla"><table><tr><th>Producto</th><th>Compras</th><th>Facturación</th></tr>' + d.venta.porProducto.map(function (x) { return '<tr><td class="txt">' + esc(x.producto) + '</td><td>' + num(x.compras) + '</td><td>' + eur(x.facturacion) + '</td></tr>'; }).join('') + '</table></div>';
+      h += '<p class="nota"><b>Cómo se cuenta:</b> inscritas = personas con la etiqueta de registro de la masterclass en Kliking (anuncios y orgánico); «nuevas» = dadas de alta en Kliking desde el ' + dia(d.inicioCaptacion) + '. <b>Directos:</b> personas que entran al Zoom de cada día por el enlace con seguimiento de los emails y WhatsApp (quien entra por otro enlace no cuenta). <b>Llamadas:</b> citas reservadas por inscritas desde el día 1. <b>Ventas:</b> hoja de ventas de Nuria, de inscritas, del ' + dia(d.dias[0]) + ' al ' + dia(d.cierreVenta) + ' (cierre provisional). La landing y la campaña son las de la primera visita que guarda Kliking: quien ya estaba en la base sale con su origen antiguo.</p>';
+      app.innerHTML = h; enlazar();
+    }).catch(fallo);
+  }
+
   // ---------- VSL ----------
   function vVsl() {
     var r = rango(); cargando('VSL');
@@ -446,7 +488,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
   }
 
   // ---------- navegación ----------
-  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, calidad: vCalidad, vsl: vVsl, ventas: vVentas, comercial: vComercial };
+  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, calidad: vCalidad, masterclass: vMasterclass, vsl: vVsl, ventas: vVentas, comercial: vComercial };
   function ruta() {
     var v = (location.hash || '#edicion').slice(1); if (!VISTAS[v]) v = 'edicion';
     Array.prototype.forEach.call(document.querySelectorAll('#menu a'), function (a) { var on = a.getAttribute('href') === '#' + v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

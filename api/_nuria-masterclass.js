@@ -1,0 +1,146 @@
+// Intelligence de Nuria · masterclass «Semana del Sueño» (14, 15 y 16 de diciembre de 2026).
+// Junta, solo con recuentos (ningún nombre, email ni teléfono sale de aquí):
+//   - Meta: campañas con «161226» en el nombre (gasto, impresiones, clics, visitas a la landing y registros), por campaña y por día;
+//   - Kliking: personas con la etiqueta de registro de la masterclass (anuncios y orgánico), cuántas son nuevas y cuántas ya estaban en la base,
+//     y la landing por la que entraron por primera vez;
+//   - asistencia a cada directo: etiqueta «asiste masterclass día N · 2026-12-14» (enlace qualivo.io/api/nuria-zoom/?d=N&a={{contact.id}});
+//   - citas reservadas desde el día 1 y ventas de la hoja desde el día 1 hasta el cierre, de las personas registradas;
+//   - calidad por campaña: registros, citas, llamadas hechas y ventas de cada campaña.
+
+const N = require('./_nuria-semana.js');
+const LOC = function () { return process.env.NURIA_GHL_LOCATION_ID; };
+const espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+const MC = {
+  nombre: 'Semana del Sueño',
+  codigoMeta: '161226',
+  inicioCaptacion: '2026-12-04',
+  dias: ['2026-12-14', '2026-12-15', '2026-12-16'],
+  cierreVenta: '2026-12-22',          // provisional: el valor «webinar cierre carrito» de Kliking está PENDIENTE
+  etiquetas: { ads: '14-12-2026 [registro webinar] ads', org: '14-12-2026 [registro webinar] org' },
+  asistencia: function (n) { return 'asiste masterclass día ' + n + ' · 2026-12-14'; }
+};
+
+async function personas(tag, tipo) {
+  const out = [];
+  for (let page = 1; page <= 20; page++) {
+    const r = await N.ghl('/contacts/search', { cuerpo: { locationId: LOC(), pageLimit: 500, page: page, filters: [{ field: 'tags', operator: 'eq', value: tag }] } });
+    (r.contacts || []).forEach(function (c) {
+      const a = c.attributionSource || {};
+      let lp = 'Sin dato'; try { lp = new URL(a.url).pathname.replace(/\/$/, '') || '/'; } catch (e) { }
+      out.push({ id: c.id, tipo: tipo, email: c.email ? String(c.email).toLowerCase() : null, alta: N.diaMadrid(new Date(c.dateAdded)), lp: lp, camp: a.campaign || '', tags: c.tags || [] });
+    });
+    if (!r.contacts || r.contacts.length < 500) break;
+    await espera(250);
+  }
+  return out;
+}
+
+function accion(x, t) { return (x.actions || []).filter(function (a) { return a.action_type === t; }).reduce(function (s, a) { return s + Number(a.value || 0); }, 0); }
+async function meta(desde, hasta) {
+  const token = process.env.NURIA_META_TOKEN, cuenta = process.env.NURIA_META_CUENTA;
+  if (!token || !cuenta) return null;
+  const q = new URLSearchParams({ access_token: token, level: 'campaign', fields: 'campaign_name,spend,impressions,inline_link_clicks,actions', time_increment: '1', time_range: JSON.stringify({ since: desde, until: hasta }), filtering: JSON.stringify([{ field: 'campaign.name', operator: 'CONTAIN', value: MC.codigoMeta }]), limit: '500' });
+  let url = 'https://graph.facebook.com/v21.0/' + cuenta + '/insights?' + q;
+  const out = [];
+  while (url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('Meta ' + r.status);
+    const d = await r.json();
+    (d.data || []).forEach(function (x) { out.push({ dia: x.date_start, campana: x.campaign_name, gasto: Number(x.spend || 0), imp: Number(x.impressions || 0), clics: Number(x.inline_link_clicks || 0), landing: accion(x, 'landing_page_view'), registros: accion(x, 'complete_registration') }); });
+    url = d.paging && d.paging.next;
+  }
+  return out;
+}
+
+function corto(c) { return String(c || '').replace(/^\W+/, '').replace(/\s*\[REGISTROS\]\[ESPAÑA\]\s*\[SEMANA DUERME BIEN\]/i, '').replace(/\s+/g, ' ').trim(); }
+
+async function masterclass() {
+  const hoy = N.diaMadrid(new Date());
+  const finMeta = hoy < MC.dias[2] ? hoy : MC.dias[2];
+  const [M, ads, org, ventas] = await Promise.all([
+    meta(MC.inicioCaptacion, finMeta).catch(function () { return null; }),
+    personas(MC.etiquetas.ads, 'ads'),
+    personas(MC.etiquetas.org, 'org'),
+    N.ventasHoja(MC.dias[0]).catch(function () { return null; })
+  ]);
+  const P = ads.concat(org);
+  const ids = new Set(P.map(function (p) { return p.id; }));
+  const mails = new Set(P.map(function (p) { return p.email; }).filter(Boolean));
+
+  // Asistencia por día (etiquetas del enlace de Zoom con seguimiento)
+  const asistencia = MC.dias.map(function (d, i) { return { dia: d, personas: P.filter(function (p) { return p.tags.indexOf(MC.asistencia(i + 1)) >= 0; }).length }; });
+
+  // Citas reservadas desde el día 1 por personas registradas
+  let citas = null;
+  if (hoy >= MC.dias[0]) {
+    citas = { agendadas: 0, hechas: 0, noShow: 0, canceladas: 0, pendientes: 0 };
+    const cals = ((await N.ghl('/calendars/?locationId=' + LOC(), { version: '2021-04-15' })).calendars || []);
+    const a = Date.parse(MC.dias[0] + 'T00:00:00+01:00'), b = Date.parse(N.sumaDias(MC.cierreVenta, 30) + 'T23:59:59+01:00');
+    const por = {};
+    for (const c of cals) {
+      const ev = (await N.ghl('/calendars/events?locationId=' + LOC() + '&calendarId=' + c.id + '&startTime=' + a + '&endTime=' + b, { version: '2021-04-15' })).events || [];
+      ev.forEach(function (e) {
+        const creada = N.diaMadrid(new Date(e.dateAdded || e.startTime));
+        if (!ids.has(e.contactId) || e.appointmentStatus === 'invalid' || creada < MC.dias[0] || creada > MC.cierreVenta) return;
+        (por[e.contactId] = por[e.contactId] || []).push(e.appointmentStatus || '');
+      });
+      await espera(150);
+    }
+    Object.keys(por).forEach(function (k) {
+      const L = por[k]; citas.agendadas++;
+      if (L.indexOf('showed') >= 0) citas.hechas++; else if (L.indexOf('noshow') >= 0) citas.noShow++; else if (L.indexOf('cancelled') >= 0) citas.canceladas++; else citas.pendientes++;
+    });
+    citas._por = por;
+  }
+
+  // Ventas de la hoja desde el día 1 hasta el cierre: todas, y las de personas registradas
+  let venta = null;
+  if (ventas) {
+    const enVentana = ventas.filter(function (v) { return v.dia >= MC.dias[0] && v.dia <= MC.cierreVenta; });
+    const deRegistradas = enVentana.filter(function (v) { return v.email && mails.has(v.email); });
+    const suma = function (L) { return { compras: L.length, facturacion: L.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: L.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) }; };
+    const porProd = {}; deRegistradas.forEach(function (v) { const k = v.producto || 'Sin producto'; const o = porProd[k] = porProd[k] || { producto: k, compras: 0, facturacion: 0 }; o.compras++; o.facturacion += v.importe || 0; });
+    venta = { todas: suma(enVentana), deRegistradas: suma(deRegistradas), porProducto: Object.keys(porProd).map(function (k) { return porProd[k]; }), _mails: deRegistradas.map(function (v) { return v.email; }) };
+  }
+
+  // Captación: totales, por día y por campaña
+  const tot = { gasto: 0, imp: 0, clics: 0, landing: 0, registros: 0 };
+  const porDia = {}, porCamp = {};
+  (M || []).forEach(function (x) {
+    ['gasto', 'imp', 'clics', 'landing', 'registros'].forEach(function (k) { tot[k] += x[k]; });
+    const d = porDia[x.dia] = porDia[x.dia] || { dia: x.dia, gasto: 0, registros: 0 }; d.gasto += x.gasto; d.registros += x.registros;
+    const c = porCamp[x.campana] = porCamp[x.campana] || { nombre: corto(x.campana), completo: x.campana, gasto: 0, imp: 0, clics: 0, landing: 0, registros: 0 };
+    ['gasto', 'imp', 'clics', 'landing', 'registros'].forEach(function (k) { c[k] += x[k]; });
+  });
+
+  // Calidad por campaña de Kliking (UTM de la primera visita) y por landing
+  const citasDe = citas && citas._por ? citas._por : {};
+  const vendidas = new Set(venta ? venta._mails : []);
+  const agrupa = function (clave, minimo) {
+    const o = {};
+    P.forEach(function (p) {
+      const k = clave(p) || 'Sin dato';
+      const t = o[k] = o[k] || { nombre: k, registros: 0, nuevos: 0, citas: 0, hechas: 0, ventas: 0 };
+      t.registros++; if (p.alta >= MC.inicioCaptacion) t.nuevos++;
+      const cs = citasDe[p.id]; if (cs) { t.citas++; if (cs.indexOf('showed') >= 0) t.hechas++; }
+      if (p.email && vendidas.has(p.email)) t.ventas++;
+    });
+    return Object.keys(o).map(function (k) { return o[k]; }).filter(function (t) { return t.registros >= (minimo || 1); }).sort(function (a, b) { return b.registros - a.registros; });
+  };
+  if (citas) delete citas._por;
+  if (venta) delete venta._mails;
+
+  return {
+    generado: Date.now(), hoy: hoy, nombre: MC.nombre, dias: MC.dias, inicioCaptacion: MC.inicioCaptacion, cierreVenta: MC.cierreVenta,
+    estado: hoy < MC.dias[0] ? 'captando' : hoy <= MC.dias[2] ? 'directos' : hoy <= MC.cierreVenta ? 'venta abierta' : 'cerrada',
+    meta: M ? { total: tot, porDia: Object.keys(porDia).sort().map(function (k) { return porDia[k]; }), porCampana: Object.keys(porCamp).map(function (k) { return porCamp[k]; }).sort(function (a, b) { return b.gasto - a.gasto; }) } : null,
+    registros: { total: P.length, ads: ads.length, org: org.length, nuevos: P.filter(function (p) { return p.alta >= MC.inicioCaptacion; }).length },
+    asistencia: asistencia,
+    citas: citas, venta: venta,
+    porLanding: agrupa(function (p) { return p.lp; }, 10),
+    porCampanaKliking: agrupa(function (p) { return p.camp && !/\{\{/.test(p.camp) ? corto(p.camp) : 'Sin dato'; }, 10)
+  };
+}
+
+module.exports = { masterclass: masterclass, MC: MC };

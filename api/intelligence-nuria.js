@@ -55,6 +55,8 @@ const EMBC = require('./_nuria-embudo-circulo.js');
 const EDIC = require('./_nuria-edicion.js');
 const PANEL = require('./_nuria-panel.js');
 const CAL = require('./_nuria-calidad.js');
+const MASTER = require('./_nuria-masterclass.js');
+let cacheMaster = null;
 const cacheCal = {};   // calidad del lead por anuncio: { [n]: { t, datos } }, 3 h
 const cachePanel = {};   // secciones del panel: { [seccion|desde|hasta]: { t, datos } }, 30 min
 const RING = require('./_nuria-ringover.js');
@@ -503,6 +505,15 @@ module.exports = async function (req, res) {
       return res.status(200).json(cachePanel[k].datos);
     } catch (e) {
       return res.status(502).json({ error: 'No se han podido leer los datos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+  if (accion === 'masterclass') {
+    // Masterclass «Semana del Sueño» (14 al 16-dic): captación, asistencia por día, citas y ventas. Se guarda 20 min.
+    try {
+      if (!cacheMaster || Date.now() - cacheMaster.t > 1200000 || String((req.query && req.query.fresco) || '') === '1') cacheMaster = { t: Date.now(), datos: await MASTER.masterclass() };
+      return res.status(200).json(cacheMaster.datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se han podido montar los datos de la masterclass: ' + String(e.message || e).slice(0, 80) });
     }
   }
   if (accion === 'calidad') {
