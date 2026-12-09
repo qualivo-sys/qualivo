@@ -82,6 +82,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       <a href="#captacion">Captación (Meta)</a>
       <a href="#calidad">Anuncios: citas y ventas</a>
       <a href="#masterclass">Semana del Sueño (14-16 dic)</a>
+      <a href="#ciclo">Ciclo de compra</a>
       <a href="#vsl">VSL</a>
       <a href="#ventas">Ventas</a>
       <a href="#comercial">Closers y setters</a>
@@ -419,6 +420,45 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     }).catch(fallo);
   }
 
+  // ---------- CICLO DE COMPRA (diagrama de flujo) ----------
+  var cargarSankey = null;
+  function libSankey() {
+    if (cargarSankey) return cargarSankey;
+    var js = function (u) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); };
+    cargarSankey = js('https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js').then(function () { return js('https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js'); });
+    return cargarSankey;
+  }
+  function vCiclo() {
+    var hoy = new Date(), meses = [];
+    for (var i = 0; i < 4; i++) { var x = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1); meses.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); }
+    st.cicloMes = st.cicloMes || meses[1];
+    var NOM = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    var nm = function (m) { return NOM[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4); };
+    cargando('Ciclo de compra');
+    Promise.all([pedir('ciclo', '&mes=' + st.cicloMes), libSankey()]).then(function (R) {
+      var d = R[0], t = d.total;
+      var ctrl = '<div role="group" aria-label="Mes">' + meses.map(function (m) { return '<button class="btn" type="button" data-cm="' + m + '" aria-pressed="' + (st.cicloMes === m) + '">' + nm(m) + '</button>'; }).join('') + '</div>';
+      var h = cabecera('Ciclo de compra', 'El camino de cada venta de ' + nm(st.cicloMes) + ', de su primer registro a la compra', ctrl);
+      h += kpis([['Ventas', num(t.ventas), eur(t.facturacion)], ['Con llamada antes', pc(t.conLlamada, t.ventas, 0), num(t.conLlamada) + ' ventas'], ['Pasan por El Círculo', pc(t.porCirculo, t.ventas, 0), 'en las 3 semanas antes de comprar'], ['Del registro a la compra', t.diasMediana != null ? t.diasMediana + ' días' : '—', 'mediana · ' + num(t.base) + ' venían de la base (+2 meses)']]);
+      h += tarjeta('De dónde vienen y qué hacen antes de comprar', 'grosor = número de ventas · pasa el ratón por cada flujo', d.links.length ? '<div style="overflow-x:auto"><svg id="sk" style="min-width:820px;width:100%"></svg></div>' : '<p class="nota">Sin ventas en este mes.</p>');
+      h += '<p class="nota"><b>Cómo se cuenta:</b> cada venta de la hoja de ventas del mes, con su ficha de Kliking. <b>Entrada:</b> su primer registro en Kliking (si fue más de 2 meses antes de comprar, «Base de contactos»). <b>Antes de comprar:</b> si en las 3 semanas previas se registró en una edición de El Círculo o en la masterclass, o vio el VSL. <b>Llamada:</b> una cita marcada como «asistió» en esas 3 semanas. Las ventas sin email o sin ficha en Kliking salen como «Sin ficha».</p>';
+      app.innerHTML = h; enlazar();
+      Array.prototype.forEach.call(app.querySelectorAll('[data-cm]'), function (b) { b.onclick = function () { st.cicloMes = b.getAttribute('data-cm'); ruta(); }; });
+      if (!d.links.length) return;
+      var W = 1040, H = Math.max(420, 26 * Object.keys(d.columnas).length), cs = getComputedStyle(document.documentElement);
+      var acc = (cs.getPropertyValue('--a') || '#257de0').trim(), ink = (cs.getPropertyValue('--ink') || '#222').trim();
+      var nodes = Object.keys(d.columnas).map(function (n) { return { name: n, col: d.columnas[n] }; });
+      var sk = d3.sankey().nodeId(function (x) { return x.name; }).nodeAlign(function (x) { return x.col; }).nodeWidth(14).nodePadding(14).extent([[8, 10], [W - 8, H - 10]]);
+      var g = sk({ nodes: nodes, links: d.links.map(function (l) { return Object.assign({}, l); }) });
+      var svg = d3.select('#sk').attr('viewBox', [0, 0, W, H]);
+      svg.append('g').selectAll('path').data(g.links).join('path').attr('d', d3.sankeyLinkHorizontal()).attr('fill', 'none').attr('stroke', function (l) { return /^Compra/.test(l.target.name) ? (cs.getPropertyValue('--s4') || '#f2a600').trim() : acc; }).attr('stroke-opacity', 0.28).attr('stroke-width', function (l) { return Math.max(1, l.width); })
+        .append('title').text(function (l) { return l.source.name + ' → ' + l.target.name + ': ' + l.value + ' ventas · ' + Math.round(l.eur).toLocaleString('es-ES') + ' €'; });
+      var nd = svg.append('g').selectAll('g').data(g.nodes).join('g');
+      nd.append('rect').attr('x', function (x) { return x.x0; }).attr('y', function (x) { return x.y0; }).attr('width', function (x) { return x.x1 - x.x0; }).attr('height', function (x) { return Math.max(2, x.y1 - x.y0); }).attr('rx', 3).attr('fill', function (x) { return /^Compra/.test(x.name) ? (cs.getPropertyValue('--s4') || '#f2a600').trim() : acc; });
+      nd.append('text').attr('x', function (x) { return x.x0 < W / 2 ? x.x1 + 6 : x.x0 - 6; }).attr('y', function (x) { return (x.y0 + x.y1) / 2; }).attr('dy', '.35em').attr('text-anchor', function (x) { return x.x0 < W / 2 ? 'start' : 'end'; }).attr('font-size', 12.5).attr('fill', ink).text(function (x) { return x.name + ' · ' + x.value; });
+    }).catch(fallo);
+  }
+
   // ---------- VSL ----------
   function vVsl() {
     var r = rango(); cargando('VSL');
@@ -488,7 +528,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
   }
 
   // ---------- navegación ----------
-  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, calidad: vCalidad, masterclass: vMasterclass, vsl: vVsl, ventas: vVentas, comercial: vComercial };
+  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, calidad: vCalidad, masterclass: vMasterclass, ciclo: vCiclo, vsl: vVsl, ventas: vVentas, comercial: vComercial };
   function ruta() {
     var v = (location.hash || '#edicion').slice(1); if (!VISTAS[v]) v = 'edicion';
     Array.prototype.forEach.call(document.querySelectorAll('#menu a'), function (a) { var on = a.getAttribute('href') === '#' + v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });

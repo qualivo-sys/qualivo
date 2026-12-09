@@ -56,6 +56,8 @@ const EDIC = require('./_nuria-edicion.js');
 const PANEL = require('./_nuria-panel.js');
 const CAL = require('./_nuria-calidad.js');
 const MASTER = require('./_nuria-masterclass.js');
+const CICLO = require('./_nuria-ciclo.js');
+const cacheCiclo = {};
 let cacheMaster = null;
 const cacheCal = {};   // calidad del lead por anuncio: { [n]: { t, datos } }, 3 h
 const cachePanel = {};   // secciones del panel: { [seccion|desde|hasta]: { t, datos } }, 30 min
@@ -505,6 +507,19 @@ module.exports = async function (req, res) {
       return res.status(200).json(cachePanel[k].datos);
     } catch (e) {
       return res.status(502).json({ error: 'No se han podido leer los datos: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+  if (accion === 'ciclo') {
+    // Ciclo de compra: camino de cada venta del mes (entrada → embudo previo → llamada → producto). Se guarda 3 h.
+    try {
+      const mes = String((req.query && req.query.mes) || '');
+      if (!/^\d{4}-\d{2}$/.test(mes)) return res.status(400).json({ error: 'Falta el mes (AAAA-MM)' });
+      const desde = mes + '-01', fin = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0)).toISOString().slice(0, 10);
+      const c = cacheCiclo[mes];
+      if (!c || Date.now() - c.t > 3 * 3600000 || String((req.query && req.query.fresco) || '') === '1') cacheCiclo[mes] = { t: Date.now(), datos: await CICLO.ciclo(desde, fin) };
+      return res.status(200).json(cacheCiclo[mes].datos);
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido montar el ciclo de compra: ' + String(e.message || e).slice(0, 80) });
     }
   }
   if (accion === 'masterclass') {
