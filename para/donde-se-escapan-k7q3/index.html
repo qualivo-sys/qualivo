@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¿Dónde se te escapan los clientes? · Qualivo</title>
+<meta name="description" content="En un minuto: dónde se pierden los clientes entre el anuncio y la venta, y cuánto te cuesta de verdad cada reunión.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts/g.css">
+<style>
+:root{
+  --lila:#EFECFB; --ink:#08090C; --tq:#27BDB1; --tq-d:#0E7C74; --menta:#B7F0EA;
+  --txt:#101319; --gris:#7A7C82; --linea:#DCD8EE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:#fff;font-family:Montserrat,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* Contenedor tipo historia */
+.deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.s{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;
+   display:flex;flex-direction:column;justify-content:center;padding:96px 24px 88px;max-width:100%}
+.s>.in{width:100%;max-width:520px;margin:0 auto}
+.dark{background:var(--ink);color:#fff}
+.light{background:var(--lila);color:var(--txt)}
+.menta{background:var(--menta);color:#04231F}
+
+/* Barra superior fija */
+.top{position:fixed;inset:0 0 auto 0;z-index:20;padding:12px 16px 0;pointer-events:none}
+.bars{display:flex;gap:4px}
+.bars i{flex:1;height:3px;border-radius:3px;background:rgba(127,127,127,.35);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:var(--tq);transition:width .45s ease}
+.bars i.done b{width:100%}
+.logo{margin-top:12px;height:22px;display:block;transition:opacity .3s}
+.logo.w{opacity:1}.logo.k{opacity:0;position:absolute;top:27px;left:16px}
+body.on-light .logo.w{opacity:0} body.on-light .logo.k{opacity:1}
+body.on-light .bars i{background:rgba(8,9,12,.15)}
+
+/* Botón siguiente */
+.next{position:fixed;left:16px;bottom:16px;z-index:20;width:44px;height:44px;border-radius:12px;
+      border:1.5px solid rgba(255,255,255,.55);display:grid;place-items:center;transition:border-color .3s, color .3s}
+body.on-light .next{border-color:rgba(8,9,12,.4);color:var(--ink)}
+.next svg{width:18px;height:18px}
+body.last .next{opacity:0;pointer-events:none}
+
+/* Tipografía */
+.tag{display:inline-block;background:var(--tq);color:#04231F;font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:9px 14px;border-radius:6px}
+.kicker{font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--tq-d)}
+.dark .kicker{color:var(--tq)}
+h1,h2{font-weight:900;letter-spacing:-.02em;line-height:1.02;text-transform:uppercase}
+h1{font-size:clamp(40px,11.5vw,64px);margin:20px 0 18px}
+h2{font-size:clamp(30px,8.6vw,46px);margin:12px 0 14px}
+h1 .t,h2 .t{color:var(--tq)}
+.light h2 .t,.menta h2 .t{color:var(--tq-d)}
+.lead{font-size:17px;line-height:1.5;opacity:.9}
+.hint{font-size:14px;color:var(--gris);margin-top:8px}
+.dark .hint{color:#A9ABB2}
+.nota{font-size:12px;line-height:1.45;color:var(--gris);margin-top:18px}
+.center{text-align:center}
+
+/* 1 · Portada con lienzo animado */
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.s1 .in{position:relative;z-index:1}
+.swipe{position:absolute;left:0;right:0;bottom:28px;z-index:1;text-align:center;font-weight:600;font-size:14px;letter-spacing:.04em}
+.swipe .dot{display:block;width:8px;height:8px;margin:0 auto 10px;border-radius:50%;background:var(--tq);animation:up 1.6s ease-in-out infinite}
+@keyframes up{0%{transform:translateY(14px);opacity:0}40%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+
+/* 2 · Pregunta rápida */
+.opts{display:grid;gap:10px;margin-top:22px}
+.opt{text-align:left;padding:18px 20px;border-radius:14px;background:#fff;color:var(--txt);font-weight:800;font-size:17px;
+     border:2px solid transparent;transition:transform .15s,border-color .2s,background .2s}
+.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--tq-d);background:var(--menta)}
+.resp{margin-top:18px;font-size:16px;line-height:1.5;min-height:72px;opacity:0;transform:translateY(8px);transition:.35s}
+.resp.show{opacity:1;transform:none}
+
+/* 3 · Dato */
+.big{font-weight:900;font-size:clamp(88px,30vw,150px);line-height:.9;letter-spacing:-.04em;color:var(--tq)}
+.big small{font-size:.36em;color:#fff;letter-spacing:-.02em}
+.bar{height:14px;border-radius:14px;background:#23262D;margin:22px 0 10px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--tq);border-radius:14px;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+
+/* 4 · Viaje de un lead */
+.steps{margin-top:16px;display:grid;gap:8px}
+.step{display:grid;grid-template-columns:44px 1fr;align-items:start;text-align:left;width:100%;
+      background:#fff;border-radius:14px;padding:12px 14px;transition:background .2s}
+.step .n{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--tq);font-weight:900;display:grid;place-items:center;font-size:15px}
+.step .t1{font-weight:800;font-size:16px;line-height:32px;color:var(--txt)}
+.step .t2{grid-column:2;font-size:14.5px;line-height:1.45;color:var(--txt);max-height:0;overflow:hidden;opacity:0;transition:max-height .35s,opacity .3s,margin .3s}
+.step.open{background:var(--menta)}
+.step.open .t2{max-height:90px;opacity:1;margin-top:2px}
+
+/* 5 · Calculadora */
+.calc{margin-top:18px;background:#fff;border-radius:18px;padding:20px;color:var(--txt)}
+.fld{margin-bottom:18px}
+.fld label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:14px}
+.fld output{font-weight:900;font-size:20px;color:var(--tq-d)}
+input[type=range]{width:100%;margin-top:10px;accent-color:var(--tq-d);height:28px}
+.res{border-top:1px solid var(--linea);padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.res span{font-weight:800;font-size:14px;line-height:1.3}
+.res strong{font-weight:900;font-size:clamp(34px,10vw,44px);color:var(--ink);white-space:nowrap}
+
+/* 6 · Tarjetas que se giran */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.card{perspective:800px;height:150px}
+.card:last-child{grid-column:1/-1;height:120px}
+.ci{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.card.flip .ci{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}
+.f{background:#16181F;color:#fff;border:1.5px solid #2A2D36}
+.f .q{font-size:30px;font-weight:900;color:var(--tq)}
+.f .l{font-weight:800;font-size:16px;line-height:1.2}
+.b{background:#fff;color:var(--txt);transform:rotateY(180deg);font-size:14.5px;line-height:1.45;justify-content:center}
+.b b{display:block;font-weight:900;color:var(--tq-d);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+
+/* 7 · Cierre */
+.cta{display:block;text-align:center;margin-top:26px;background:var(--tq);color:#04231F;font-weight:900;font-size:17px;
+     padding:18px 22px;border-radius:999px;text-decoration:none;transition:transform .15s}
+.cta:active{transform:scale(.98)}
+.cta2{display:block;text-align:center;margin-top:12px;color:#fff;font-weight:700;font-size:15px;padding:14px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;text-decoration:none}
+.firma{display:flex;gap:12px;align-items:center;margin-top:26px}
+.firma img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.firma p{font-size:14px;line-height:1.4;color:#C9CBD1}
+.firma p b{color:#fff}
+
+/* Aparición por pantalla */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.s.vis .rv{opacity:1;transform:none}
+.s.vis .rv:nth-child(2){transition-delay:.08s}.s.vis .rv:nth-child(3){transition-delay:.16s}
+.s.vis .rv:nth-child(4){transition-delay:.24s}.s.vis .rv:nth-child(5){transition-delay:.32s}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .rv{opacity:1;transform:none}
+}
+@media (min-width:700px){ .s{padding-top:110px} }
+</style>
+</head>
+<body>
+
+<div class="top" aria-hidden="true">
+  <div class="bars" id="bars"></div>
+  <img class="logo w" src="img/qualivo-logo-blanco.png" alt="">
+  <img class="logo k" src="img/qualivo-logo.png" alt="">
+</div>
+<button class="next" id="next" aria-label="Siguiente pantalla">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+</button>
+
+<main class="deck" id="deck">
+
+  <!-- 1 · Portada -->
+  <section class="s s1 dark" data-tone="dark" aria-label="Portada">
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <div class="in center">
+      <span class="tag rv">Diagnóstico · 1 minuto</span>
+      <h1 class="rv">¿Dónde se te<br><span class="t">escapan los clientes?</span></h1>
+      <p class="lead rv">Del anuncio a la venta hay seis pasos. En uno de ellos se te va la gente. Te ayudamos a ver cuál.</p>
+    </div>
+    <div class="swipe"><span class="dot"></span>Desliza hacia arriba</div>
+  </section>
+
+  <!-- 2 · Pregunta rápida -->
+  <section class="s light" data-tone="light" aria-label="Pregunta rápida">
+    <div class="in">
+      <p class="kicker rv">Pregunta rápida</p>
+      <h2 class="rv">De cada 10 personas que te piden información, <span class="t">¿cuántas acaban comprando?</span></h2>
+      <div class="opts rv" role="group" aria-label="Respuestas">
+        <button class="opt" data-r="Bien. Entonces ya tienes medio diagnóstico hecho. Lo siguiente es saber en qué paso se queda el resto.">Lo sé con exactitud</button>
+        <button class="opt" data-r="Como la mayoría. «Más o menos» suele esconder el paso donde se pierde la gente. Sigue y lo buscamos.">Más o menos</button>
+        <button class="opt" data-r="No pasa nada. Es la respuesta más honesta, y no eres el único. Mira la siguiente pantalla.">Ni idea</button>
+      </div>
+      <p class="resp" id="resp" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 3 · Dato propio -->
+  <section class="s dark" data-tone="dark" aria-label="El dato">
+    <div class="in">
+      <p class="kicker rv">Lo que nos contestan</p>
+      <div class="big rv"><span id="cnt">0</span><small> de 56</small></div>
+      <div class="bar rv"><b id="barfill"></b></div>
+      <p class="lead rv">personas que rellenaron nuestro formulario eligieron <b>«No lo sé»</b> cuando les preguntamos dónde se les escapan los clientes.</p>
+      <p class="nota rv">Respuestas al formulario de Qualivo entre el 15 de septiembre y el 27 de octubre de 2026.</p>
+    </div>
+  </section>
+
+  <!-- 4 · El viaje de un lead -->
+  <section class="s light" data-tone="light" aria-label="El viaje de un lead">
+    <div class="in">
+      <p class="kicker rv">El viaje de un lead</p>
+      <h2 class="rv">Seis pasos. <span class="t">Toca cada uno.</span></h2>
+      <div class="steps rv" id="steps">
+        <button class="step" aria-expanded="false"><span class="n">1</span><span class="t1">El anuncio</span><span class="t2">Se pierde cuando promete una cosa y luego encuentra otra.</span></button>
+        <button class="step" aria-expanded="false"><span class="n">2</span><span class="t1">La landing</span><span class="t2">Se pierde cuando no responde a lo que buscaba en tres segundos.</span></button>
+        <button class="step" aria-expanded="false"><span class="n">3</span><span class="t1">El formulario</span><span class="t2">Se pierde cuando no filtra y te llena la agenda de quien no encaja.</span></button>
+        <button class="step" aria-expanded="false"><span class="n">4</span><span class="t1">El CRM</span><span class="t2">Se pierde cuando nadie se entera de que ha entrado alguien.</span></button>
+        <button class="step" aria-expanded="false"><span class="n">5</span><span class="t1">El primer contacto</span><span class="t2">Se pierde cuando nadie le llama mientras todavía se acuerda de ti.</span></button>
+        <button class="step" aria-expanded="false"><span class="n">6</span><span class="t1">El seguimiento</span><span class="t2">Se pierde cuando deja de contestar y nadie vuelve a escribirle.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Calculadora -->
+  <section class="s menta" data-tone="light" aria-label="Calculadora">
+    <div class="in">
+      <p class="kicker rv">Haz la cuenta</p>
+      <h2 class="rv">¿Cuánto te cuesta <span class="t">cada reunión?</span></h2>
+      <p class="lead rv">No cada contacto. Cada reunión que se celebró de verdad.</p>
+      <div class="calc rv">
+        <div class="fld">
+          <label for="inv">Inversión en anuncios al mes <output id="invO">1.500 €</output></label>
+          <input type="range" id="inv" min="300" max="10000" step="100" value="1500">
+        </div>
+        <div class="fld">
+          <label for="reu">Reuniones celebradas al mes <output id="reuO">10</output></label>
+          <input type="range" id="reu" min="1" max="100" step="1" value="10">
+        </div>
+        <div class="res"><span>Te cuesta cada reunión</span><strong id="res">150 €</strong></div>
+      </div>
+      <p class="nota rv">La cuenta se hace en tu móvil. No guardamos nada.</p>
+    </div>
+  </section>
+
+  <!-- 6 · Qué miramos -->
+  <section class="s dark" data-tone="dark" aria-label="Qué miramos en el diagnóstico">
+    <div class="in">
+      <p class="kicker rv">En el diagnóstico</p>
+      <h2 class="rv">Esto es lo <span class="t">que miramos</span></h2>
+      <p class="hint rv">Toca cada tarjeta.</p>
+      <div class="cards rv" id="cards">
+        <button class="card" aria-label="Tus números"><div class="ci"><div class="f"><span class="q">01</span><span class="l">Tus números</span></div><div class="b"><b>01</b>Inversión, contactos, reuniones y ventas del último mes, juntos.</div></div></button>
+        <button class="card" aria-label="Dónde se pierde"><div class="ci"><div class="f"><span class="q">02</span><span class="l">Dónde se pierde</span></div><div class="b"><b>02</b>El paso del viaje donde más gente se te queda.</div></div></button>
+        <button class="card" aria-label="El plan"><div class="ci"><div class="f"><span class="q">03</span><span class="l">El plan, por escrito</span></div><div class="b"><b>03</b>Qué cambiar primero. Te lo quedas por escrito en 24 horas.</div></div></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Cierre -->
+  <section class="s dark" data-tone="dark" aria-label="Reservar">
+    <div class="in">
+      <p class="kicker rv">Siguiente paso</p>
+      <h2 class="rv">30 minutos con <span class="t">tus números delante</span></h2>
+      <p class="lead rv">Revisamos tu captación del anuncio a la venta y te decimos por dónde empezar. Si no te podemos ayudar, te lo decimos.</p>
+      <a class="cta rv" href="https://qualivo.io/diagnostico/?utm_source=landing&amp;utm_medium=interactiva&amp;utm_campaign=donde-se-escapan">Reservar mi diagnóstico →</a>
+      <a class="cta2 rv" href="#" id="volver">Volver a empezar</a>
+      <div class="firma rv"><img src="img/maikel.jpg" alt=""><p><b>Maikel Echevarría</b><br>Qualivo</p></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.s')];
+  const bars = document.getElementById('bars');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Barra de progreso
+  slides.forEach(() => { const i = document.createElement('i'); i.appendChild(document.createElement('b')); bars.appendChild(i); });
+  const segs = [...bars.children];
+  let cur = 0;
+  const setCur = (k) => {
+    cur = k;
+    segs.forEach((s, j) => s.classList.toggle('done', j <= k));
+    document.body.classList.toggle('on-light', slides[k].dataset.tone === 'light');
+    document.body.classList.toggle('last', k === slides.length - 1);
+  };
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => {
+      if (e.isIntersecting && e.intersectionRatio > .55) {
+        const k = slides.indexOf(e.target);
+        e.target.classList.add('vis');
+        setCur(k);
+        if (e.target.querySelector('#cnt')) countUp();
+      }
+    });
+  }, { root: deck, threshold: [.55] });
+  slides.forEach(s => io.observe(s));
+  setCur(0); slides[0].classList.add('vis');
+
+  const go = (k) => slides[Math.max(0, Math.min(slides.length - 1, k))].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  document.getElementById('next').addEventListener('click', () => go(cur + 1));
+  document.getElementById('volver').addEventListener('click', (e) => { e.preventDefault(); go(0); });
+  addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  });
+
+  // Pregunta rápida
+  const resp = document.getElementById('resp');
+  document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+    resp.classList.remove('show'); resp.textContent = b.dataset.r;
+    requestAnimationFrame(() => resp.classList.add('show'));
+  }));
+
+  // Contador 23 de 56
+  let counted = false;
+  function countUp() {
+    if (counted) return; counted = true;
+    const el = document.getElementById('cnt'), target = 23, t0 = performance.now(), dur = reduce ? 0 : 1300;
+    document.getElementById('barfill').style.width = (23 / 56 * 100) + '%';
+    const tick = (t) => {
+      const p = dur ? Math.min(1, (t - t0) / dur) : 1;
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // Pasos del viaje
+  document.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => {
+    const o = b.classList.toggle('open'); b.setAttribute('aria-expanded', o);
+  }));
+
+  // Calculadora
+  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
+  const inv = document.getElementById('inv'), reu = document.getElementById('reu');
+  const calc = () => {
+    document.getElementById('invO').textContent = fmt(+inv.value);
+    document.getElementById('reuO').textContent = reu.value;
+    document.getElementById('res').textContent = fmt(Math.round(inv.value / reu.value));
+  };
+  inv.addEventListener('input', calc); reu.addEventListener('input', calc); calc();
+
+  // Tarjetas
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => c.classList.toggle('flip')));
+
+  // Lienzo de la portada: líneas que fluyen hacia un punto (el embudo)
+  const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+  let W, H, dpr;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  const N = 26;
+  const draw = (t) => {
+    cx.clearRect(0, 0, W, H);
+    const fx = W / 2, fy = H * 0.82;
+    for (let i = 0; i < N; i++) {
+      const sx = (i + .5) / N * W * 1.6 - W * .3;
+      const ph = t / 2600 + i * .37;
+      cx.beginPath();
+      cx.moveTo(sx, -20);
+      const c1x = sx + Math.sin(ph) * 40, c1y = H * .35;
+      const c2x = fx + (sx - fx) * .25, c2y = H * .62;
+      cx.bezierCurveTo(c1x, c1y, c2x, c2y, fx, fy);
+      const a = .10 + .22 * (0.5 + 0.5 * Math.sin(ph * 1.3));
+      cx.strokeStyle = `rgba(39,189,177,${a})`;
+      cx.lineWidth = 1.2;
+      cx.stroke();
+      // partícula que baja por la línea
+      const p = ((t / 3800) + i * .13) % 1, q = 1 - p;
+      const x = q*q*q*sx + 3*q*q*p*c1x + 3*q*p*p*c2x + p*p*p*fx;
+      const y = q*q*q*-20 + 3*q*q*p*c1y + 3*q*p*p*c2y + p*p*p*fy;
+      cx.beginPath(); cx.arc(x, y, 2.2, 0, 6.283);
+      cx.fillStyle = `rgba(183,240,234,${.25 + .6 * p})`; cx.fill();
+    }
+    const g = cx.createRadialGradient(fx, fy, 0, fx, fy, 90);
+    g.addColorStop(0, 'rgba(39,189,177,.55)'); g.addColorStop(1, 'rgba(39,189,177,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(fx, fy, 90, 0, 6.283); cx.fill();
+    // velo para que el texto se lea
+    const v = cx.createLinearGradient(0, H * .3, 0, H * .7);
+    v.addColorStop(0, 'rgba(8,9,12,0)'); v.addColorStop(.5, 'rgba(8,9,12,.55)'); v.addColorStop(1, 'rgba(8,9,12,0)');
+    cx.fillStyle = v; cx.fillRect(0, 0, W, H);
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

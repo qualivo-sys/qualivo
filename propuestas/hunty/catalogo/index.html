@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Hunty · simulación del catálogo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/deck.css">
+<style>
+/* Simulación para Hunty (9-dic-2026): catálogo real de monterías leído de hunty.es → anuncio dinámico → parecidas → landing. Los cazadores y sus visitas son simulados. */
+html,body{overflow-x:clip}
+.cw{max-width:1180px;margin-inline:auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:grid;gap:44px}
+.cw > *{min-width:0}
+.hd{display:grid;gap:12px}
+.hd h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,52px);line-height:1.04;letter-spacing:-.015em;max-width:20ch}
+.hd p{color:var(--muted);font-size:18px;max-width:64ch}
+.tag{justify-self:start;font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:4px 9px;color:var(--muted);background:var(--surface)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kp div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.kp b{font-family:var(--serif);font-size:clamp(28px,3.6vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.kp span{font-size:13.5px;color:var(--muted)}
+.kp div:first-child{background:var(--f700);border-color:var(--f700);color:#fff}
+.kp div:first-child span{color:#BFE3B6}
+.sec{display:grid;gap:16px}
+.sec > *{min-width:0}
+.sec .t{display:grid;gap:6px}
+.sec .t small{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.sec h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3vw,34px);line-height:1.1}
+.sec .t p{color:var(--muted);max-width:70ch}
+/* filtros */
+.fl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fl label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);min-width:150px;flex:1 1 150px}
+.fl select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.fl .n{flex:2 1 220px;font-size:14px;color:var(--ink-2);align-self:center}
+.fl .n b{font-family:var(--serif);font-size:24px;margin-right:4px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cd{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
+.cd:hover{box-shadow:var(--shadow)}
+.cd[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:-1px}
+.cd .im{aspect-ratio:16/10;overflow:hidden;position:relative;background:var(--line)}
+.cd .im img{width:100%;height:100%;object-fit:cover;display:block}
+.cd .im span{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;background:rgba(12,33,9,.8);color:#fff;border-radius:6px;padding:2px 7px}
+.cd .bd{padding:10px 12px 12px;display:grid;gap:3px;align-content:start}
+.cd .bd b{font-size:15px;line-height:1.25}
+.cd .bd small{color:var(--muted);font-size:12.5px}
+.cd .pr{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+.cd .pr strong{font-size:16px;color:var(--f700)}
+.cd .pr em{font-style:normal;font-size:12px;font-weight:600;color:var(--accent)}
+.more{justify-self:center;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer}
+/* simulación */
+.sim{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:1080px){.sim{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.sim{grid-template-columns:minmax(0,1fr)}}
+.st{display:grid;gap:10px}
+.st > *{min-width:0}
+.st .lb{display:flex;gap:10px;align-items:center}
+.st .lb i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--f700);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:14px}
+.st .lb div{display:grid;line-height:1.25}
+.st .lb b{font-size:15px}
+.st .lb small{color:var(--muted);font-size:12.5px}
+.box{background:#fff;color:#111;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13px}
+.bar{display:flex;gap:5px;align-items:center;padding:7px 9px;background:#ECEFEA;border-bottom:1px solid #dfe3dc}
+.bar i{width:8px;height:8px;border-radius:50%;background:#cfd4cb;flex:none}
+.bar span{font-family:var(--mono);font-size:10.5px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;margin-left:4px}
+.fi{padding:12px;display:grid;gap:6px}
+.fi h4{font-family:var(--serif);font-size:18px;margin:0;line-height:1.15}
+.fi .row{display:flex;justify-content:space-between;color:#444}
+.fi .btn{background:#2C7C24;color:#fff;border-radius:8px;padding:8px;text-align:center;font-weight:700}
+.code{font-family:var(--mono);font-size:11px;line-height:1.55;background:#0C2109;color:#BFE3B6;padding:10px 12px;overflow-x:auto;white-space:pre}
+.ig .h{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.ig .av{width:26px;height:26px;border-radius:50%;background:#2C7C24;color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+.ig .h b{display:block;font-size:12.5px}
+.ig .h small{color:#777;font-size:11px}
+.ig .img{position:relative;aspect-ratio:1/1;overflow:hidden;background:#222}
+.ig .img img{width:100%;height:100%;object-fit:cover;display:block}
+.ig .ov{position:absolute;inset:auto 0 0 0;padding:12px;background:linear-gradient(180deg,transparent,rgba(8,24,8,.9));color:#fff}
+.ig .ov small{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#BFE3B6;font-weight:700}
+.ig .ov b{display:block;font-size:17px;line-height:1.15;margin:2px 0}
+.ig .ov span{font-size:12px;opacity:.9}
+.ig .cta{display:flex;justify-content:space-between;padding:9px 11px;font-weight:700;color:#0a58ca;border-top:1px solid #eee}
+.car{display:flex;gap:6px;overflow-x:auto;padding:8px}
+.car div{flex:0 0 128px;border:1px solid #eee;border-radius:8px;overflow:hidden;font-size:11px;line-height:1.3}
+.car img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.car p{margin:0;padding:6px}
+.car b{display:block;font-size:11.5px}
+.lh{background:linear-gradient(160deg,#173D14,#0E260C);color:#fff;padding:14px;display:grid;gap:4px}
+.lh small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#BFE3B6;font-weight:700}
+.lh b{font-family:var(--serif);font-size:18px;line-height:1.15}
+.lh span{font-size:12px;opacity:.85}
+.lr{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid #eef0ec}
+.lr img{width:56px;height:42px;object-fit:cover;border-radius:6px}
+.lr b{display:block;font-size:12.5px;line-height:1.2}
+.lr small{font-size:11px;color:#666}
+.lr strong{font-size:12.5px;color:#1A4A15;white-space:nowrap}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:3px}
+.rules b{font-size:14.5px}
+.rules p{font-size:13.5px;color:var(--muted);margin:0}
+.ft{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Presentación">
+  <div class="in">
+    <div class="brand"><img src="../assets/logo-white.svg" alt="Hunty" width="75" height="18"><span class="x">×</span><span class="qv">Qualivo</span><span class="by">9-dic-2026</span></div>
+    <div class="links"><a href="./" aria-current="page">Catálogo</a><a href="../landing-dinamica/">Landing</a></div>
+  </div>
+</nav>
+<main class="cw">
+  <header class="hd">
+    <span class="tag">Simulación · fichas reales de hunty.es del 9-dic-2026 · cazadores y visitas inventados</span>
+    <h1>Vuestras monterías, convertidas en anuncios que siguen a cada cazador</h1>
+    <p>Hemos leído todas las monterías publicadas en hunty.es. Con las que tienen fecha y precio montamos el catálogo de Meta. Elige una ficha y verás qué pasaría si un cazador la mira y no reserva.</p>
+    <div class="kp" id="kp"></div>
+  </header>
+
+  <section class="sec" aria-labelledby="h-cat">
+    <div class="t"><small>1 · El catálogo</small><h2 id="h-cat">Lo que recibiría Meta, con filtros como los del buscador</h2><p>Cada ficha va con el mismo identificador que ya envía vuestro píxel. La imagen es de banco según la especie principal: en el catálogo real usaríamos las fotos que aprobéis.</p></div>
+    <div class="fl">
+      <label for="f-p">Provincia<select id="f-p"></select></label>
+      <label for="f-m">Mes<select id="f-m"><option value="">Todos</option><option value="2026-12">Diciembre</option><option value="2027-01">Enero</option><option value="2027-02">Febrero</option><option value="2027-03">Marzo</option></select></label>
+      <label for="f-e">Precio del puesto<select id="f-e"><option value="0">Cualquiera</option><option value="300">Hasta 300 €</option><option value="500">Hasta 500 €</option><option value="1000">Hasta 1.000 €</option></select></label>
+      <div class="n" id="cnt" aria-live="polite"></div>
+    </div>
+    <div class="gr" id="gr"></div>
+    <button class="more" id="more" type="button">Ver más monterías</button>
+  </section>
+
+  <section class="sec" aria-labelledby="h-sim">
+    <div class="t"><small>2 · Simulación</small><h2 id="h-sim">Un cazador mira <span id="sn">esta montería</span> y no reserva</h2><p>Toca cualquier ficha del catálogo para cambiar la simulación. El cazador es inventado; la ficha, el precio, la fecha y las parecidas son reales.</p></div>
+    <div class="sim" id="sim"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-rg">
+    <div class="t"><small>3 · Reglas</small><h2 id="h-rg">Lo que nunca hace el catálogo</h2></div>
+    <div class="rules">
+      <div><b>Anunciar lo que ya pasó</b><p>Cada ficha sale del catálogo el día de la montería. Con vuestro listado diario, también cuando se llena.</p></div>
+      <div><b>Usar fotos no aprobadas</b><p>Solo imágenes del banco que aprobéis: finca, especie viva y cazadores en el puesto.</p></div>
+      <div><b>Perseguir sin límite</b><p>Como máximo 2 o 3 impactos por semana y fuera quien ya ha reservado.</p></div>
+      <div><b>Gastar sin permiso</b><p>Tope diario de gasto y cada pieza nueva aprobada antes de salir.</p></div>
+    </div>
+  </section>
+
+  <footer class="ft">
+    <p>Simulación preparada por Qualivo para Hunty. Nombres de finca, lugares, fechas, precios y reservas: hunty.es, leídos el 9-dic-2026; pueden haber cambiado. Se han dejado fuera las monterías con «precio a consultar».</p>
+    <p>Inventado: el cazador, sus visitas y los días entre pasos. Las imágenes son de banco. No se ha tocado ninguna cuenta de Meta ni se ha publicado ningún anuncio.</p>
+  </footer>
+</main>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fd=d=>{const [,m,dd]=d.split('-').map(Number);return dd+' '+MES[m-1]};
+const fdl=d=>{const [,m,dd]=d.split('-').map(Number);return dd+' de '+MESL[m-1]};
+const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const IMG=it=>{const s=it.s||[];const set=s.includes('Gamo')?['coto','ciervo']:s.includes('Ciervo')?['ciervo','coto','monteria','prefooter']:s.includes('Jabalí')?['espera','monteria','prefooter']:['monteria','prefooter','ciervo'];return '../assets/'+set[hash(it.id)%set.length]+'.jpg'};
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+let D=[];
+try{D=await (await fetch('../assets/catalogo-monterias.json')).json()}catch(e){$('#cnt').textContent='No se ha podido cargar el catálogo.';return}
+const provs=[...new Set(D.map(d=>d.p))].sort((a,b)=>D.filter(x=>x.p===b).length-D.filter(x=>x.p===a).length);
+$('#kp').innerHTML=`<div><b>${D.length}</b><span>monterías en el catálogo</span></div><div><b>${provs.length}</b><span>provincias</span></div><div><b>${D.filter(d=>d.k).length}</b><span>con número interno en el píxel, ya cuadradas</span></div><div><b>${D.filter(d=>d.d<'2027-01').length}</b><span>todavía en diciembre</span></div>`;
+$('#f-p').innerHTML='<option value="">Todas</option>'+provs.map(p=>`<option>${esc(p)}</option>`).join('');
+let lim=12, sel=null;
+function list(){const p=$('#f-p').value,m=$('#f-m').value,e=+$('#f-e').value;return D.filter(d=>(!p||d.p===p)&&(!m||d.d.startsWith(m))&&(!e||d.e<=e))}
+function card(d){return `<button type="button" class="cd" data-id="${esc(d.id)}" aria-pressed="${sel&&sel.id===d.id}"><div class="im"><img src="${IMG(d)}" alt="" loading="lazy"><span>${fd(d.d)}</span></div><div class="bd"><b>${esc(d.n)}</b><small>${esc(d.m)} (${esc(d.p)})</small><div class="pr"><strong>${eur(d.e)}</strong><em>Simular →</em></div></div></button>`}
+function render(){const L=list();$('#cnt').innerHTML=`<b>${L.length}</b> monterías encajan`;$('#gr').innerHTML=L.slice(0,lim).map(card).join('');$('#more').hidden=L.length<=lim}
+['#f-p','#f-m','#f-e'].forEach(s=>$(s).addEventListener('change',()=>{lim=12;render()}));
+$('#more').onclick=()=>{lim+=12;render()};
+$('#gr').onclick=e=>{const b=e.target.closest('.cd');if(!b)return;sel=D.find(d=>d.id===b.dataset.id);render();sim();$('#h-sim').scrollIntoView({behavior:'smooth',block:'start'})};
+function sim(){
+  const d=sel; $('#sn').textContent=d.n;
+  const pmax=Math.max(300,Math.ceil(d.e*1.3/50)*50);
+  let par=D.filter(x=>x.id!==d.id&&x.p===d.p&&x.e<=pmax&&x.d>=d.d).slice(0,6);
+  if(par.length<3)par=par.concat(D.filter(x=>x.id!==d.id&&x.p!==d.p&&x.e<=pmax&&x.d>=d.d&&!par.includes(x)).slice(0,6-par.length));
+  const url=`hunty.es/monterias?provincia=${slug(d.p)}&precio_max=${pmax}`;
+  const lp=D.filter(x=>x.p===d.p&&x.e<=pmax&&x.d>=d.d);
+  const evt=`fbq('track','ViewContent',{\n  content_ids:['${d.id}'],\n  content_type:'product',\n  value:${d.r??0}, currency:'EUR'\n})`;
+  $('#sim').innerHTML=`
+  <div class="st"><div class="lb"><i>1</i><div><b>Día 0 · mira la ficha</b><small>Llega desde Google, la ve dos veces y se va</small></div></div>
+    <div class="box"><div class="bar"><i></i><i></i><i></i><span>hunty.es${esc(d.u)}</span></div>
+    <div class="fi"><h4>Montería ${esc(d.n)}</h4><div class="row"><span>${esc(d.m)} (${esc(d.p)})</span><span>${fdl(d.d)}</span></div><div class="row"><span>Precio del puesto</span><b>${eur(d.e)}</b></div><div class="btn">Reservar${d.r?' por '+eur(d.r):''}</div></div>
+    <div class="code">${esc(evt)}</div></div></div>
+  <div class="st"><div class="lb"><i>2</i><div><b>Día 1 · le sale su montería</b><small>Anuncio dinámico en Instagram</small></div></div>
+    <div class="box ig"><div class="h"><span class="av">H</span><div><b>hunty</b><small>Publicidad</small></div></div><div class="img"><img src="${IMG(d)}" alt=""><div class="ov"><small>La que estuviste mirando</small><b>${esc(d.n)} · ${fd(d.d)}</b><span>${esc(d.m)} · ${eur(d.e)} el puesto</span></div></div><div class="cta"><span>Ver la ficha</span><span>›</span></div></div></div>
+  <div class="st"><div class="lb"><i>3</i><div><b>Día 3 · si no vuelve, parecidas</b><small>Misma zona, precio parecido, fecha posterior</small></div></div>
+    <div class="box ig"><div class="h"><span class="av">H</span><div><b>hunty</b><small>Publicidad</small></div></div><div class="car">${par.map(x=>`<div><img src="${IMG(x)}" alt=""><p><b>${esc(x.n)}</b>${fd(x.d)} · ${eur(x.e)}</p></div>`).join('')}</div><div class="cta"><span>Ver monterías en ${esc(d.p)}</span><span>›</span></div></div></div>
+  <div class="st"><div class="lb"><i>4</i><div><b>Clic · landing ya filtrada</b><small>${lp.length} monterías en ${esc(d.p)} hasta ${eur(pmax)}</small></div></div>
+    <div class="box"><div class="bar"><i></i><i></i><i></i><span>${esc(url)}</span></div><div class="lh"><small>Temporada 2026-2027</small><b>Monterías en ${esc(d.p)} hasta ${eur(pmax)}</b><span>Mismo precio que el organizador · reserva con señal</span></div>
+    ${lp.slice(0,5).map(x=>`<div class="lr"><img src="${IMG(x)}" alt=""><div><b>${esc(x.n)}</b><small>${esc(x.m)} · ${fd(x.d)}</small></div><strong>${eur(x.e)}</strong></div>`).join('')}</div></div>`;
+}
+sel=D.find(d=>d.d>='2027-01'&&d.e<=500&&d.p==='Cáceres')||D[0];
+render();sim();
+})();
+</script>
+</body>
+</html>

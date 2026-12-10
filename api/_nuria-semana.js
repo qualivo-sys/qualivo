@@ -167,6 +167,9 @@ function fechaHoja(v) {
   if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
   return null;
 }
+// Precio de lista del producto principal (fila «Precio del Producto Principal» del Excel de métricas)
+const PRECIO_LISTA = { pfd: 2200 };
+
 async function ventasHoja(desde) {
   const hoja = process.env.NURIA_VENTAS_HOJA;
   const t = hoja ? await tokenGoogle() : null;

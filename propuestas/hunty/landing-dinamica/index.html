@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Hunty · landing dinámica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../assets/deck.css">
+<style>
+/* Propuesta para Hunty (11-dic-2026): landing dinámica sobre su buscador. Fase 1 = enlaces con filtros que ya funcionan; fase 2 = cabecera adaptativa que monta su equipo técnico. */
+html,body{overflow-x:clip}
+.cw{max-width:1180px;margin-inline:auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:grid;gap:48px}
+.cw > *{min-width:0}
+.hd{display:grid;gap:12px}
+.hd h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,50px);line-height:1.05;letter-spacing:-.015em;max-width:21ch}
+.hd p{color:var(--muted);font-size:18px;max-width:66ch}
+.tag{justify-self:start;font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:4px 9px;color:var(--muted);background:var(--surface)}
+.ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.ph{grid-template-columns:minmax(0,1fr)}}
+.ph div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px}
+.ph div:first-child{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ph small{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.ph b{font-family:var(--serif);font-size:21px;line-height:1.15}
+.ph p{color:var(--muted);font-size:14.5px;margin:0}
+.sec{display:grid;gap:16px}
+.sec > *{min-width:0}
+.sec .t{display:grid;gap:6px}
+.sec .t small{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.sec h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,3vw,34px);line-height:1.1}
+.sec .t p{color:var(--muted);max-width:72ch}
+.fl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fl label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);flex:1 1 170px}
+.fl select,.fl input{font:inherit;font-size:14.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.go{display:inline-flex;align-items:center;gap:8px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 14px;text-decoration:none;white-space:nowrap}
+/* navegador */
+.br{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;color:#1b2418;box-shadow:var(--shadow-lg)}
+.br .bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#ECEFEA;border-bottom:1px solid #dfe3dc}
+.br .bar i{width:10px;height:10px;border-radius:50%;background:#cfd4cb;flex:none}
+.br .bar span{margin-left:6px;font-family:var(--mono);font-size:11px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#1A4A15}
+.nav img{height:16px}
+.nav span{color:#cfe8c8;font-size:12px}
+.hero{position:relative;color:#fff;min-height:250px;display:grid;align-items:end;overflow:hidden;background:#0C2109}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,5,.1),rgba(6,18,5,.85))}
+.hero .in{position:relative;z-index:1;padding:22px;display:grid;gap:8px}
+.hero small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#BFE3B6;font-weight:700}
+.hero h3{font-family:var(--serif);font-size:clamp(24px,3.4vw,36px);line-height:1.08;margin:0;max-width:22ch}
+.hero p{margin:0;font-size:14px;color:rgba(255,255,255,.88)}
+.new{outline:2px dashed #E8641B;outline-offset:-6px;position:relative}
+.new::before{content:"NUEVO";position:absolute;right:12px;top:10px;z-index:2;font-family:var(--mono);font-size:10px;font-weight:700;background:#E8641B;color:#fff;border-radius:4px;padding:2px 6px}
+.ben{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#e3e7df}
+@media (max-width:640px){.ben{grid-template-columns:minmax(0,1fr)}}
+.ben div{background:#F4F6F2;padding:12px 16px;display:grid;gap:2px}
+.ben b{font-size:14px}
+.ben span{font-size:12.5px;color:#55604f}
+.wa{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:1px solid #eef0ec}
+.wa span{font-size:13.5px;color:#333}
+.wa b{background:#25D366;color:#073b1a;border-radius:99px;padding:7px 14px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid #eef0ec}
+.chips span{font-size:12px;font-weight:600;border-radius:99px;padding:4px 10px;background:#2C7C24;color:#fff}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:14px 16px 18px}
+.rc{border:1px solid #e6e9e3;border-radius:10px;overflow:hidden;font-size:12.5px}
+.rc img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.rc div{padding:8px 10px;display:grid;gap:2px}
+.rc b{font-size:13.5px}
+.rc small{color:#666}
+.rc strong{color:#1A4A15}
+.empty{padding:20px 16px;color:#444}
+.cap{font-size:13px;color:var(--muted)}
+/* reglas */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+td{padding:10px 14px;border-top:1px solid var(--line-2);vertical-align:top}
+td.m{font-family:var(--mono);font-size:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.cp{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.spec{grid-template-columns:minmax(0,1fr)}}
+.spec div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.spec b{font-size:15.5px}
+.spec p{margin:0;color:var(--muted);font-size:14px}
+.spec code{font-family:var(--mono);font-size:12px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.ft{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Presentación">
+  <div class="in">
+    <div class="brand"><img src="../assets/logo-white.svg" alt="Hunty" width="75" height="18"><span class="x">×</span><span class="qv">Qualivo</span><span class="by">11-dic-2026</span></div>
+    <div class="links"><a href="../catalogo/">Catálogo</a><a href="./" aria-current="page">Landing</a></div>
+  </div>
+</nav>
+<main class="cw">
+  <header class="hd">
+    <span class="tag">Propuesta · filtros probados en hunty.es el 10-dic-2026 · monterías reales · fotos del banco de stock de Hunty</span>
+    <h1>Cada anuncio aterriza en vuestro buscador, ya filtrado y con su titular</h1>
+    <p>Vuestro buscador ya filtra por zona, precio y fechas desde la dirección web. Lo aprovechamos en dos fases: la primera funciona hoy sin tocar nada; la segunda añade una cabecera que se adapta al anuncio.</p>
+    <div class="ph">
+      <div><small>Fase 1 · desde ya</small><b>Enlaces con los filtros puestos</b><p>Cada anuncio lleva a vuestro buscador filtrado por zona, precio y mes, con su etiqueta de campaña. Sin desarrollo.</p></div>
+      <div><small>Fase 2 · con vuestro equipo técnico</small><b>Cabecera que habla del anuncio</b><p>Encima de los resultados, un titular, tres motivos para reservar y el WhatsApp de Clara, generados a partir de los mismos filtros.</p></div>
+    </div>
+  </header>
+
+  <section class="sec" aria-labelledby="h-sim">
+    <div class="t"><small>1 · Pruébalo</small><h2 id="h-sim">Elige un anuncio y mira dónde aterriza</h2><p>La cabecera marcada como nueva es la fase 2. Debajo, los resultados son vuestras monterías reales para esos filtros. El botón abre la búsqueda de verdad en hunty.es (fase 1).</p></div>
+    <div class="fl">
+      <label for="s-z">Zona<select id="s-z"></select></label>
+      <label for="s-p">Precio del puesto<select id="s-p"><option value="">Cualquiera</option><option value="300">Hasta 300 €</option><option value="500">Hasta 500 €</option></select></label>
+      <label for="s-m">Mes<select id="s-m"><option value="">Toda la temporada</option><option value="2026-12">Diciembre</option><option value="2027-01">Enero</option><option value="2027-02">Febrero</option></select></label>
+      <a class="go" id="go" href="#" target="_blank" rel="noopener">Abrir en hunty.es ↗</a>
+    </div>
+    <div class="br">
+      <div class="bar"><i></i><i></i><i></i><span id="u"></span></div>
+      <div class="nav"><img src="../assets/logo-white.svg" alt="Hunty"><span>Monterías · Recechos · Esperas · Club</span></div>
+      <div class="new">
+        <div class="hero"><img id="hi" alt=""><div class="in"><small id="hk"></small><h3 id="ht"></h3><p id="hs"></p></div></div>
+        <div class="ben"><div><b>Mismo precio que el organizador</b><span>Sin recargos por reservar en Hunty</span></div><div><b>Reserva con señal</b><span id="bs">Pagas una parte y el resto el día de la montería</span></div><div><b>Club Hunty Prime</b><span>Descuento en todas las jornadas</span></div></div>
+        <div class="wa"><span>¿Dudas con la mancha, el cupo o la fecha? Te contestamos al momento.</span><b>Escribir por WhatsApp</b></div>
+      </div>
+      <div class="chips" id="ch"></div>
+      <div class="res" id="rs"></div>
+    </div>
+    <p class="cap">Las monterías son las publicadas en hunty.es el 9-dic. La fase 2 es una propuesta de diseño: los textos los ajustamos con vosotros.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-map">
+    <div class="t"><small>2 · Fase 1</small><h2 id="h-map">Los enlaces de los anuncios, ya probados</h2><p><span id="nmap"></span> combinaciones de zona, precio y mes con al menos 6 monterías disponibles. Cada enlace lleva la etiqueta de campaña para saber qué anuncio trae cada reserva.</p></div>
+    <div class="fl"><label for="f-z">Filtrar por zona<select id="f-z"></select></label></div>
+    <div class="tw"><table><thead><tr><th>Anuncio</th><th>Monterías</th><th>Etiqueta (utm_content)</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-sp">
+    <div class="t"><small>3 · Fase 2</small><h2 id="h-sp">Qué hay que montar en hunty.es</h2><p>Los resultados y los filtros ya existen. Solo se añade la cabecera y un evento del píxel.</p></div>
+    <div class="spec">
+      <div><b>1 · Leer los filtros que ya usa el buscador</b><p><code>address</code> (provincia o comunidad), <code>modalities[]</code>, <code>price_max</code>, <code>start_date</code> y <code>end_date</code>. No hace falta ningún parámetro nuevo.</p></div>
+      <div><b>2 · Componer el titular</b><p>«Monterías» + «de {mes}» si hay fechas + «en {zona}» + «hasta {precio} €» si hay precio. Debajo: «{n} monterías encajan con lo que buscas».</p></div>
+      <div><b>3 · Imagen de cabecera</b><p>Una foto del banco de stock según la especie más frecuente en los resultados, o una fija por modalidad.</p></div>
+      <div><b>4 · Tres motivos y WhatsApp</b><p>Mismo precio que el organizador, reserva con señal y Club Prime. El botón abre el WhatsApp de Clara con un mensaje que incluye la búsqueda.</p></div>
+      <div><b>5 · Evento del píxel en la búsqueda</b><p><code>fbq('track','Search',{content_ids:[ids de los resultados],search_string:titular})</code> con los mismos ids que el catálogo. Así Meta también puede perseguir a quien busca y no abre ninguna ficha.</p></div>
+      <div><b>6 · Sin tocar el SEO</b><p>Las búsquedas con filtros siguen fuera de Google (robots.txt ya lo hace). La cabecera solo aparece cuando llegan filtros.</p></div>
+    </div>
+  </section>
+
+  <footer class="ft">
+    <p>Preparado por Qualivo para Hunty. Filtros comprobados en hunty.es el 10-dic-2026: zona por provincia o comunidad, precio máximo y rango de fechas. El número de monterías de cada enlace sale del catálogo del 9-dic y cambia cada día.</p>
+    <p>Fotos: banco de stock de Hunty. La cabecera de la fase 2 es un diseño propuesto; no está en hunty.es.</p>
+  </footer>
+</main>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL={'2026-12':'diciembre','2027-01':'enero','2027-02':'febrero'};
+const eur=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const fd=d=>{const [,m,dd]=d.split('-').map(Number);return dd+' '+MES[m-1]};
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const CCAA={'Albacete':'Castilla-La Mancha','Ciudad Real':'Castilla-La Mancha','Cuenca':'Castilla-La Mancha','Guadalajara':'Castilla-La Mancha','Toledo':'Castilla-La Mancha','Cáceres':'Extremadura','Badajoz':'Extremadura','Huelva':'Andalucía','Sevilla':'Andalucía','Córdoba':'Andalucía','Jaén':'Andalucía','Granada':'Andalucía','Almería':'Andalucía','Málaga':'Andalucía','Cádiz':'Andalucía'};
+let C=[],L=[],B={};
+try{[C,L,B]=await Promise.all(['catalogo-monterias','enlaces-landing','banco-stock'].map(f=>fetch('../assets/'+f+'.json').then(r=>r.json())))}catch(e){$('#rs').innerHTML='<p class="empty">No se han podido cargar los datos.</p>';return}
+C=C.filter(c=>c.d>='2026-12-11');
+const img=(id,sp)=>{const k=(sp||[]).includes('Ciervo')?'ciervo':(sp||[]).includes('Gamo')?'gamo':(sp||[]).includes('Muflón')?'muflon':'jabali';const pool=(B[k]||[]).concat(B.montero||[]);return 'https://lh3.googleusercontent.com/d/'+pool[hash(id)%pool.length]+'=w800'};
+const zonas=[...new Set(L.map(l=>l.zona))];
+$('#s-z').innerHTML=zonas.map(z=>`<option>${esc(z)}</option>`).join('');
+$('#f-z').innerHTML='<option value="">Todas</option>'+zonas.map(z=>`<option>${esc(z)}</option>`).join('');
+$('#s-z').value='Extremadura';$('#s-p').value='500';$('#s-m').value='2027-01';
+function link(z,p,m){
+  const isC=['Castilla-La Mancha','Extremadura','Andalucía'].includes(z);
+  const a=isC?{formattedAddress:z+', España',administrativeAreaLevel1:z}:{formattedAddress:z+', España',administrativeAreaLevel2:z,administrativeAreaLevel1:CCAA[z]||''};
+  const q=new URLSearchParams();q.set('address',JSON.stringify(a));q.set('address_line',isC?z+', España':z);q.append('modalities[]','monteria');
+  if(p)q.set('price_max',p);
+  if(m){const [y,mm]=m.split('-').map(Number);q.set('start_date',m==='2026-12'?'2026-12-11':m+'-01');q.set('end_date',m+'-'+String(new Date(y,mm,0).getDate()).padStart(2,'0'))}
+  const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'-');
+  q.set('utm_source','meta');q.set('utm_medium','paid');q.set('utm_campaign','captacion_monterias');q.set('utm_content','mont_'+slug(z)+(p?'_'+p:'')+(m?'_'+MESL[m].slice(0,3):''));
+  return 'https://hunty.es/busca-tu-jornada-de-caza?'+q.toString();
+}
+function sim(){
+  const z=$('#s-z').value,p=+$('#s-p').value||0,m=$('#s-m').value;
+  const isC=['Castilla-La Mancha','Extremadura','Andalucía'].includes(z);
+  const R=C.filter(c=>(isC?CCAA[c.p]===z:c.p===z)&&(!p||c.e<=p)&&(!m||c.d.startsWith(m))).sort((a,b)=>a.d.localeCompare(b.d));
+  const u=link(z,p,m);$('#go').href=u;$('#u').textContent=u.replace('https://','');
+  $('#ht').textContent='Monterías'+(m?' de '+MESL[m]:'')+' en '+z+(p?' hasta '+p+' €':'');
+  $('#hk').textContent='Temporada 2026-2027';
+  $('#hs').textContent=R.length+(R.length===1?' montería encaja':' monterías encajan')+' con lo que buscas';
+  const sp={};R.forEach(r=>(r.s||[]).forEach(s=>sp[s]=(sp[s]||0)+1));
+  $('#hi').src=img(z+p+m,Object.keys(sp).sort((a,b)=>sp[b]-sp[a]).slice(0,1).length&&sp['Ciervo']?['Ciervo']:['Jabalí']);
+  $('#ch').innerHTML=['Montería',z,p?'Hasta '+p+' €':'',m?MESL[m]:''].filter(Boolean).map(c=>`<span>${esc(c)}</span>`).join('');
+  $('#rs').innerHTML=R.length?R.slice(0,8).map(r=>`<div class="rc"><img src="${img(r.id,r.s)}" alt="" loading="lazy"><div><b>${esc(r.n)}</b><small>${esc(r.m)} (${esc(r.p)}) · ${fd(r.d)}</small><strong>${eur(r.e)}</strong></div></div>`).join(''):'<p class="empty">No hay monterías con estos filtros. En la fase 2, aquí aparecería «Guarda esta búsqueda y te avisamos».</p>';
+}
+['#s-z','#s-p','#s-m'].forEach(s=>$(s).addEventListener('change',sim));
+function table(){
+  const z=$('#f-z').value;const rows=L.filter(l=>!z||l.zona===z);
+  $('#nmap').textContent=L.length;
+  $('#tb').innerHTML=rows.map((l,i)=>`<tr><td>${esc(l.titulo_anuncio)}</td><td class="n">${l.monterias}</td><td class="m">${esc(l.utm_content)}</td><td><button class="cp" type="button" data-u="${esc(l.url)}">Copiar enlace</button> <a class="cp" href="${esc(l.url)}" target="_blank" rel="noopener">Abrir</a></td></tr>`).join('');
+}
+$('#f-z').addEventListener('change',table);
+$('#tb').addEventListener('click',async e=>{const b=e.target.closest('button[data-u]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.u);b.textContent='Copiado'}catch(_){b.textContent='Cópialo con Abrir'}setTimeout(()=>b.textContent='Copiar enlace',1600)});
+sim();table();
+})();
+</script>
+</body>
+</html>

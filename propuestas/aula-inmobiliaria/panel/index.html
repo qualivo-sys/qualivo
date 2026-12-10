@@ -156,7 +156,8 @@ td.bad,td.bad b{color:#B42318}
       <div class="seg" id="m-agr" role="group" aria-label="Agrupar"><button data-g="dia">Por día</button><button data-g="sem">Por semana</button><button data-g="mes" class="on">Por mes</button></div></div>
     <div class="kpis" id="mk"></div>
     <div class="card tw" style="margin-top:16px"><h2>Evolución</h2><table id="mev"></table></div>
-    <div class="g2" style="margin-top:0"><div class="card"><h2>Por comunidad</h2><div class="bars" id="bc"></div></div><div class="card"><h2>Por forma de pago</h2><div class="bars" id="bp"></div></div></div>
+    <div class="card" style="margin-top:16px"><h2>Cómo llegaron</h2><div class="bars" id="bo"></div></div>
+    <div class="g2" style="margin-top:16px"><div class="card"><h2>Por comunidad</h2><div class="bars" id="bc"></div></div><div class="card"><h2>Por forma de pago</h2><div class="bars" id="bp"></div></div></div>
     <div class="card tw" style="margin-top:16px"><table id="tm"></table></div></section>
 
   <section id="t-pub" hidden><div class="fil" id="fil" hidden><label>Periodo <select id="f-per"></select></label><div class="seg" id="f-pla" role="group" aria-label="Plataforma"><button data-p="todo" class="on">Todo junto</button><button data-p="meta">Meta</button><button data-p="google">Google</button><button data-p="bing">Bing</button></div></div><div id="mes" hidden></div><div id="tot"></div><div id="metab"><h2>Publicidad en Meta</h2><p class="sub" id="pub-sub"></p>
@@ -217,7 +218,7 @@ function pinta(){
   // matrículas
   function barras(id,campo){var o={};matsF().forEach(function(m){o[m[campo]]=(o[m[campo]]||0)+1});var a=Object.keys(o).map(function(x){return [x,o[x]]}).sort(function(a,b){return b[1]-a[1]});var m=Math.max.apply(null,a.map(function(x){return x[1]}).concat([1]));
     $(id).innerHTML=a.length?a.map(function(x){return '<div class="r"><span>'+esc(x[0])+'</span><div class="bar"><i style="width:'+(x[1]/m*100)+'%"></i></div><b>'+x[1]+'</b></div>'}).join(""):vacio("Sin datos todavía.")}
-  barras("bc","comunidad"); barras("bp","pago"); var ms=matsF().sort(function(a,b){return fx(b.fecha)-fx(a.fecha)}); pintaMat();
+  barras("bo","origen"); barras("bc","comunidad"); barras("bp","pago"); var ms=matsF().sort(function(a,b){return fx(b.fecha)-fx(a.fecha)}); pintaMat();
   $("tm").innerHTML='<tr><th>Fecha</th><th>Alumno</th><th>Comunidad</th><th>Forma de pago</th><th>Cómo llegó</th><th class="n">Importe</th></tr>'+(ms.length?ms.map(function(m){return '<tr><td>'+dia(m.fecha)+'</td><td><b>'+esc(m.nombre)+'</b></td><td>'+esc(m.comunidad)+'</td><td>'+esc(m.pago)+'</td><td>'+esc(m.origen)+(m.campana?' · '+esc(m.campana):'')+'</td><td class="n">'+eur(m.importe)+'</td></tr>'}).join(""):'<tr><td colspan="6">'+vacio("Aún no hay matrículas.")+'</td></tr>');
 
   // publicidad
