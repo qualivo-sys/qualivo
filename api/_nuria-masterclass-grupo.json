@@ -1,0 +1,19 @@
+{
+  "foto": "2026-12-10T11:45:00Z",
+  "fuente": "Funnelchat · campaña 29153 «Semana Duerme Bien Ahora - Diciembre 2026»",
+  "grupos": 1,
+  "porDia": [
+    { "dia": "2026-12-04", "clics": 1, "entran": 0, "salen": 0 },
+    { "dia": "2026-12-05", "clics": 88, "entran": 76, "salen": 2 },
+    { "dia": "2026-12-06", "clics": 113, "entran": 98, "salen": 3 },
+    { "dia": "2026-12-07", "clics": 92, "entran": 76, "salen": 4 },
+    { "dia": "2026-12-08", "clics": 207, "entran": 146, "salen": 4 },
+    { "dia": "2026-12-09", "clics": 195, "entran": 137, "salen": 8 },
+    { "dia": "2026-12-10", "clics": 66, "entran": 47, "salen": 4 }
+  ],
+  "anteriores": [
+    { "edicion": "Julio 2026", "clics": 2614, "entran": 1909 },
+    { "edicion": "Junio 2026", "clics": 2676, "entran": 2070 },
+    { "edicion": "Mayo 2026", "clics": 3370, "entran": 2518 }
+  ]
+}
