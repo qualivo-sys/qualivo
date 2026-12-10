@@ -167,6 +167,9 @@ function fechaHoja(v) {
   if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
   return null;
 }
+// Precio de lista del producto principal (fila «Precio del Producto Principal» del Excel de métricas)
+const PRECIO_LISTA = { pfd: 2200 };
+
 async function ventasHoja(desde) {
   const hoja = process.env.NURIA_VENTAS_HOJA;
   const t = hoja ? await tokenGoogle() : null;
@@ -177,7 +180,10 @@ async function ventasHoja(desde) {
   return filas.map(function (f) {
     const dia = fechaHoja(f[0]);
     const fuente = String(f[2] || '').trim();
-    return { dia: dia, closer: String(f[1] || '').trim().replace(/^Goria\b/, 'Gloria'), puerta: FUENTE_VENTA[fuente.toLowerCase()] || (fuente || 'Sin fuente'), fuente: fuente, email: String(f[4] || '').trim().toLowerCase(), producto: String(f[6] || '').trim(), importe: Number(f[13]) || 0, cobrado: Number(f[14]) || 0 };
+    const producto = String(f[6] || '').trim();
+    // Venta de Por Fin Duermo sin importe en la hoja: se cuenta a precio de lista, como hace el Excel de métricas (ventas × precio)
+    const sinImporte = !(Number(f[13]) > 0) && PRECIO_LISTA[producto.toLowerCase()];
+    return { dia: dia, closer: String(f[1] || '').trim().replace(/^Goria\b/, 'Gloria'), puerta: FUENTE_VENTA[fuente.toLowerCase()] || (fuente || 'Sin fuente'), fuente: fuente, email: String(f[4] || '').trim().toLowerCase(), producto: producto, importe: sinImporte ? PRECIO_LISTA[producto.toLowerCase()] : (Number(f[13]) || 0), cobrado: Number(f[14]) || 0, importeEstimado: !!sinImporte };
   }).filter(function (v) { return v.dia && v.dia >= desde; });
 }
 
