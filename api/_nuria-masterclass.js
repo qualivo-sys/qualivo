@@ -5,9 +5,12 @@
 //     y la landing por la que entraron por primera vez;
 //   - asistencia a cada directo: etiqueta «asiste masterclass día N · 2026-12-14» (enlace qualivo.io/api/nuria-zoom/?d=N&a={{contact.id}});
 //   - citas reservadas desde el día 1 y ventas de la hoja desde el día 1 hasta el cierre, de las personas registradas;
-//   - calidad por campaña: registros, citas, llamadas hechas y ventas de cada campaña.
+//   - calidad por campaña: registros, citas, llamadas hechas y ventas de cada campaña;
+//   - grupo de WhatsApp de la masterclass: foto de Funnelchat (_nuria-masterclass-grupo.json; Funnelchat no tiene API desde aquí);
+//   - emails de campaña de Kliking de la masterclass (envío, entregados, abiertos, clics, fallos). Los de los workflows no salen por la API.
 
 const N = require('./_nuria-semana.js');
+const GRUPO = require('./_nuria-masterclass-grupo.json');
 const LOC = function () { return process.env.NURIA_GHL_LOCATION_ID; };
 const espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
@@ -53,16 +56,39 @@ async function meta(desde, hasta) {
   return out;
 }
 
+// Emails de campaña de Kliking de la masterclass: los que llevan «14-12-2026» en el nombre, o los programados desde el inicio de la
+// captación que hablan de la semana, el directo o el replay (sin los de El Círculo). Solo recuentos.
+async function emails() {
+  const r = await N.ghl('/emails/schedule?locationId=' + LOC() + '&limit=50&showStats=true', {});
+  const ini = Date.parse(MC.inicioCaptacion + 'T00:00:00+01:00');
+  return (r.schedules || []).filter(function (x) {
+    if (x.deleted || x.archived || x.status === 'draft') return false;
+    const n = String(x.name || '');
+    if (/c[ií]rculo/i.test(n)) return false;
+    const cuando = Date.parse(x.dateScheduled || x.nextProcessingOn || x.createdAt || 0);
+    return /14-12-2026/.test(n) || (cuando >= ini && /semana|sue[ñn]o|directo|replay|masterclass/i.test(n));
+  }).map(function (x) {
+    const hecho = x.status === 'complete';
+    return {
+      nombre: x.name, asunto: x.subject || '', estado: hecho ? 'enviado' : x.status === 'active' ? 'programado' : x.status,
+      envio: x.dateScheduled || x.nextProcessingOn || null,
+      total: hecho ? (x.totalCount || 0) : null, entregados: hecho ? (x.delivered || 0) : null,
+      abiertos: hecho ? (x.opened || 0) : null, clics: hecho ? (x.clicked || 0) : null, fallos: x.failed || 0
+    };
+  }).sort(function (a, b) { return String(a.envio).localeCompare(String(b.envio)); });
+}
+
 function corto(c) { return String(c || '').replace(/^\W+/, '').replace(/\s*\[REGISTROS\]\[ESPAÑA\]\s*\[SEMANA DUERME BIEN\]/i, '').replace(/\s+/g, ' ').trim(); }
 
 async function masterclass() {
   const hoy = N.diaMadrid(new Date());
   const finMeta = hoy < MC.dias[2] ? hoy : MC.dias[2];
-  const [M, ads, org, ventas] = await Promise.all([
+  const [M, ads, org, ventas, E] = await Promise.all([
     meta(MC.inicioCaptacion, finMeta).catch(function () { return null; }),
     personas(MC.etiquetas.ads, 'ads'),
     personas(MC.etiquetas.org, 'org'),
-    N.ventasHoja(MC.dias[0]).catch(function () { return null; })
+    N.ventasHoja(MC.dias[0]).catch(function () { return null; }),
+    emails().catch(function () { return null; })
   ]);
   const P = ads.concat(org);
   const ids = new Set(P.map(function (p) { return p.id; }));
@@ -137,7 +163,11 @@ async function masterclass() {
     meta: M ? { total: tot, porDia: Object.keys(porDia).sort().map(function (k) { return porDia[k]; }), porCampana: Object.keys(porCamp).map(function (k) { return porCamp[k]; }).sort(function (a, b) { return b.gasto - a.gasto; }) } : null,
     registros: { total: P.length, ads: ads.length, org: org.length, nuevos: P.filter(function (p) { return p.alta >= MC.inicioCaptacion; }).length },
     asistencia: asistencia,
-    citas: citas, venta: venta,
+    citas: citas, venta: venta, emails: E,
+    grupo: (function () {
+      const t = GRUPO.porDia.reduce(function (a, x) { a.clics += x.clics; a.entran += x.entran; a.salen += x.salen; return a; }, { clics: 0, entran: 0, salen: 0 });
+      return { foto: GRUPO.foto, grupos: GRUPO.grupos, total: Object.assign(t, { siguen: t.entran - t.salen }), porDia: GRUPO.porDia, anteriores: GRUPO.anteriores };
+    })(),
     porLanding: agrupa(function (p) { return p.lp; }, 10),
     porCampanaKliking: agrupa(function (p) { return p.camp && !/\{\{/.test(p.camp) ? corto(p.camp) : 'Sin dato'; }, 10)
   };

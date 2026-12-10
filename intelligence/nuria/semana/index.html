@@ -408,6 +408,27 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         h += '<h2>Por campaña de Meta</h2><div class="card tabla"><table><tr><th>Campaña</th><th>Inversión</th><th>Registros</th><th>€/registro</th><th>CTR</th><th>Conversión landing</th></tr>' +
           d.meta.porCampana.map(function (x) { var gx = x.gasto * ivaF(); return '<tr><td class="txt" title="' + esc(x.completo) + '">' + esc(x.nombre) + '</td><td>' + eur(gx) + '</td><td>' + num(x.registros) + '</td><td>' + eur(x.registros ? gx / x.registros : null, 2) + '</td><td>' + pc(x.clics, x.imp, 2) + '</td><td>' + pc(x.registros, x.landing, 1) + '</td></tr>'; }).join('') + '</table></div>';
       }
+      if (d.grupo) {
+        var G = d.grupo, T = G.total, gd = {}; G.porDia.forEach(function (x) { gd[x.dia] = x; });
+        var hastaG = d.hoy < d.dias[2] ? d.hoy : d.dias[2];
+        h += '<h2>Grupo de WhatsApp</h2>' + kpis([
+          ['Clics en el enlace', num(T.clics), 'del enlace de invitación al grupo'],
+          ['Entran al grupo', num(T.entran), pc(T.entran, T.clics, 0) + ' de los clics'],
+          ['Siguen dentro', num(T.siguen), num(T.salen) + ' han salido (' + pc(T.salen, T.entran, 1) + ')'],
+          ['Inscritas en el grupo', pc(T.siguen, R.total, 0), 'siguen dentro ÷ inscritas en Kliking']
+        ]);
+        h += '<div class="grid2" style="margin-top:12px">' + tarjeta('Entran al grupo por día', 'Funnelchat', barras(serieDias(d.inicioCaptacion, hastaG, gd, 'entran'))) +
+          tarjeta('Ediciones anteriores', 'personas que entraron al grupo en toda la edición', '<div class="tabla"><table><tr><th>Edición</th><th>Clics</th><th>Entran</th></tr>' + G.anteriores.map(function (x) { return '<tr><td class="txt">' + esc(x.edicion) + '</td><td>' + num(x.clics) + '</td><td>' + num(x.entran) + '</td></tr>'; }).join('') + '<tr><td class="txt"><b>Diciembre (en curso)</b></td><td>' + num(T.clics) + '</td><td>' + num(T.entran) + '</td></tr></table></div>') + '</div>';
+        h += '<p class="nota">Foto de Funnelchat del ' + dia(G.foto.slice(0, 10)) + ' a las ' + new Date(G.foto).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) + '. Funnelchat no envía los datos solos: se actualiza a mano cada día.</p>';
+      }
+      if (d.emails && d.emails.length) {
+        var fh = function (x) { return x ? new Date(x).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }) : '—'; };
+        h += '<h2>Emails de campaña</h2><div class="card tabla"><table><tr><th>Email</th><th>Envío</th><th>Entregados</th><th>Abiertos</th><th>Clics</th><th>Fallos</th></tr>' +
+          d.emails.map(function (x) {
+            var env = x.estado === 'enviado';
+            return '<tr><td class="txt" title="' + esc(x.nombre) + '">' + esc(x.asunto || x.nombre) + '</td><td>' + fh(x.envio) + (env ? '' : ' <small>(' + esc(x.estado) + ')</small>') + '</td><td>' + (env ? num(x.entregados) : '—') + '</td><td>' + (env ? num(x.abiertos) + ' <small>(' + pc(x.abiertos, x.entregados, 1) + ')</small>' : '—') + '</td><td>' + (env ? num(x.clics) + ' <small>(' + pc(x.clics, x.abiertos, 1) + ' de los que abren)</small>' : '—') + '</td><td>' + num(x.fallos) + '</td></tr>';
+          }).join('') + '</table></div><p class="nota">Emails de campaña de Kliking de la masterclass. Los recordatorios de los workflows de la agencia (emails y WhatsApp) no dan estadísticas por la API: se miden con la asistencia a cada directo.</p>';
+      }
       var tab = function (L, nombre) {
         return '<div class="card tabla"><table><tr><th>' + nombre + '</th><th>Inscritas</th><th>Nuevas</th><th>Reservan llamada</th><th>Hechas</th><th>Compran</th></tr>' +
           L.map(function (x) { return '<tr><td class="txt">' + esc(x.nombre) + '</td><td>' + num(x.registros) + '</td><td>' + num(x.nuevos) + ' <small>(' + pc(x.nuevos, x.registros, 0) + ')</small></td><td>' + num(x.citas) + '</td><td>' + num(x.hechas) + '</td><td>' + num(x.ventas) + '</td></tr>'; }).join('') + '</table></div>';
