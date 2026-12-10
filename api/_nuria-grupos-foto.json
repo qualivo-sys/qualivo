@@ -1,11 +1,13 @@
 {
-  "fecha": "2026-12-07T11:30Z",
+  "fecha": "2026-12-10T16:40Z",
   "fuente": "Funnelchat · estadísticas de cada grupo de la campaña «El Círculo - Grupo Privado» (entradas y salidas acumuladas; siguen = miembros hoy)",
   "nota": "Funnelchat retiró los webhooks de campaña: desde el 19-nov n8n no recibe avisos. Esta foto la actualiza el agente de Nuria con el conector de Funnelchat.",
   "ediciones": {
-    "2026-11-18": { "grupo": "El Círculo - Grupo Privado #4", "entran": 981, "salen": 531, "siguen": 453 },
-    "2026-11-25": { "grupo": "El Círculo - Grupo Privado #5", "entran": 717, "salen": 356, "siguen": 364 },
-    "2026-12-02": { "grupo": "El Círculo - Grupo Privado #6", "entran": 518, "salen": 229, "siguen": 289 },
-    "2026-12-09": { "grupo": "El Círculo - Grupo Privado #7", "entran": 591, "salen": 104, "siguen": 488 }
+    "2026-11-04": { "grupo": "El Círculo - Grupo Privado #2", "entran": 994, "salen": 573, "siguen": 425 },
+    "2026-11-11": { "grupo": "El Círculo - Grupo Privado #3", "entran": 964, "salen": 541, "siguen": 426 },
+    "2026-11-18": { "grupo": "El Círculo - Grupo Privado #4", "entran": 973, "salen": 528, "siguen": 447 },
+    "2026-11-25": { "grupo": "El Círculo - Grupo Privado #5", "entran": 715, "salen": 357, "siguen": 359 },
+    "2026-12-02": { "grupo": "El Círculo - Grupo Privado #6", "entran": 518, "salen": 235, "siguen": 283 },
+    "2026-12-09": { "grupo": "El Círculo - Grupo Privado #7", "entran": 597, "salen": 174, "siguen": 424 }
   }
 }
