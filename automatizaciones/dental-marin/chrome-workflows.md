@@ -4,6 +4,8 @@
 Chrome: lleva la subcuenta, lo que no se toca, los clics, los textos completos, el filtro `prueba`, que quede en
 *Draft* y cuándo parar. Por eso las reglas se repiten en todos los bloques.
 
+**Versión 2 (4-dic): un embudo y un número de WhatsApp por centro, en la misma subcuenta.** Patraix (Jesús) y Torrent tienen cada uno su embudo, su recepción y su WhatsApp; Carlos y Lorena ven los dos. El bloque 1 ya está hecho.
+
 **Antes de pegar:** sesión abierta en `https://app.qualivo.io` como Maikel. Un bloque por conversación de Chrome, en
 este orden: **1 (subcuenta) → 2 (embudo) → 3 (usuarios, solo cuando la clínica pase los emails) → 4.1 … 4.8**.
 4.2 y 4.8 necesitan 4.4 y 4.7 creados para elegirlos en «Remove from Workflow»: si se hacen antes, se completa al final.
@@ -81,11 +83,11 @@ AL TERMINAR, DEVUELVE A MAIKEL
 - Confirma: no has copiado el token, no has usado plantilla, no has pagado ni borrado nada.
 ```
 
-## Bloque 2 · Embudo «Marín · Pacientes nuevos»
+## Bloque 2 · Dos embudos, uno por centro
 
 ```text
 ERES: un asistente que configura GoHighLevel (marca blanca «Qualivo», https://app.qualivo.io) en el Chrome de Maikel.
-TAREA DE ESTE BLOQUE: crear el embudo «Marín · Pacientes nuevos» con sus 8 etapas (comprobar primero que no existe).
+TAREA DE ESTE BLOQUE: dejar un embudo por centro: renombrar «Marín · Pacientes nuevos» a «Marín · Patraix (Jesús)» y crear «Marín · Torrent», los dos con las mismas 8 etapas.
 
 DÓNDE TRABAJAS — SOLO en la subcuenta «Marín Clínica Dental».
 - Antes de empezar, pregunta a Maikel el ID de la subcuenta (lo devolvió el bloque 1; no es secreto) y abre: https://app.qualivo.io/v2/location/<ID>/dashboard
@@ -107,9 +109,8 @@ PARA Y PREGUNTA A MAIKEL (no lo resuelvas tú) si:
 
 PASOS
 1. Menú izquierdo → «Opportunities» → pestaña «Pipelines».
-2. Busca «Marín · Pacientes nuevos».
-   - Si existe: abre «Edit» (lápiz) SOLO para mirar y comprueba que las etapas son exactamente las 8 de abajo, en ese orden. Cierra con «Cancel». Si alguna no coincide, NO la cambies: apunta la diferencia y avisa.
-   - Si NO existe: «+ Create new pipeline» → nombre exacto: Marín · Pacientes nuevos → añade con «+ Add stage», en este orden y con estos textos exactos:
+2. Busca «Marín · Pacientes nuevos» (ya existe, con 8 etapas y un trato de prueba). Abre «Edit» (lápiz) y cambia SOLO el nombre a: Marín · Patraix (Jesús) → Save. No toques sus etapas.
+3. «+ Create new pipeline» → nombre exacto: Marín · Torrent → añade con «+ Add stage», en este orden y con estos textos exactos:
        1. Petición nueva
        2. Contactado
        3. Cita agendada
@@ -118,11 +119,13 @@ PASOS
        6. Aceptado
        7. Más adelante
        8. Perdido
-     Deja la visibilidad por defecto → «Create»/«Save».
-3. Si GHL ha creado un embudo de ejemplo, déjalo como está (no lo borres).
+     → «Create»/«Save».
+4. Visibilidad: si el embudo tiene una opción de qué usuarios lo ven («Visible to» / «Pipeline visibility»), apúntala pero NO la cambies todavía: los usuarios aún no existen.
+5. Si GHL ha creado un embudo de ejemplo, déjalo como está (no lo borres).
 
 AL TERMINAR, DEVUELVE A MAIKEL
-- Si el embudo existía o lo has creado, y la lista de las 8 etapas tal como se ven en pantalla.
+- Nombres de los dos embudos y la lista de etapas de cada uno, tal como se ven en pantalla.
+- Si existe la opción de visibilidad por usuario y dónde está.
 - Confirma: no has borrado, no has pagado, no has enviado nada.
 ```
 
@@ -154,7 +157,7 @@ DATOS: los emails de los usuarios NO están en este documento. Pídeselos a Maik
 
 USUARIOS
 | Usuario | Role | Permisos |
-| Carlos (dirección) | User | Todo lo de Contacts, Conversations, Opportunities, Tasks, Dashboard y Reporting. |
+| Carlos Cuevas (dirección) | User | Todo lo de Contacts, Conversations, Opportunities, Tasks, Dashboard y Reporting. |
 | Lorena (coordinación) | User | Contacts, Conversations, Opportunities, Tasks, Dashboard. |
 | Recepción Patraix | User | Contacts, Conversations, Opportunities, Tasks. Activa «Only assigned data» (solo ve lo asignado). |
 | Recepción Torrent | User | Contacts, Conversations, Opportunities, Tasks. Activa «Only assigned data». |
@@ -211,6 +214,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
 
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
+
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
 CREAR EL WORKFLOW
@@ -230,8 +237,11 @@ ACCIONES
    - «Web»: el trigger es «Formulario web» → «Add Contact Tag» origen-web · Origen = Web
    - None (WhatsApp) → «Add Contact Tag» origen-whatsapp · Origen = WhatsApp
    (Si no se puede distinguir por trigger, pon solo origen-whatsapp / Origen = WhatsApp y apúntalo.)
-9. «If/Else» con el nombre «Sede»: «Patraix» = campo Sede is Patraix → «Add Contact Tag» sede-patraix · «Torrent» = campo Sede is Torrent → «Add Contact Tag» sede-torrent · None → sigue sin etiqueta.
-10. «Create/Update Opportunity»: Pipeline = Marín · Pacientes nuevos · Stage = Petición nueva · Opportunity name = {{contact.name}} · {{contact.tratamiento}} · Status = Open · «Allow duplicate opportunities» = OFF.
+9. «If/Else» con el nombre «Sede» (cada campaña y cada formulario de Meta va asociado a su centro y rellena el campo Sede):
+   - «Patraix» = campo Sede is Patraix → «Add Contact Tag» sede-patraix → «Create/Update Opportunity»: Pipeline = Marín · Patraix (Jesús) · Stage = Petición nueva · Opportunity name = {{contact.name}} · {{contact.tratamiento}} · Status = Open · «Allow duplicate opportunities» = OFF → «Assign To User» = Recepción Patraix (si el usuario aún no existe, deja la acción sin usuario y apúntalo).
+   - «Torrent» = campo Sede is Torrent → «Add Contact Tag» sede-torrent → lo mismo con Pipeline = Marín · Torrent y «Assign To User» = Recepción Torrent.
+   - None (sin sede: escribió por WhatsApp sin campaña) → si entró por el número de un centro y la interfaz deja saberlo, usa esa sede; si no, «Add Task» → «Asignar centro a {{contact.first_name}}» para Lorena, sin trato todavía.
+10. (Quitado: el trato se crea en el paso 9, en el embudo de su centro.)
 11. «Send Internal Notification» → «Email» → To: «Custom email» = {{custom_values.aviso_email}} (inserta el custom value; NO escribas una dirección) · Subject: Nueva petición: {{contact.name}} ({{contact.sede}}) · cuerpo exacto:
 {{contact.name}} · {{contact.phone}}
 Tratamiento: {{contact.tratamiento}} · Sede: {{contact.sede}} · Prefiere: {{contact.cuando_puede}} · Financiación: {{contact.interes_financiacion}}
@@ -245,7 +255,7 @@ Para darte cita para la primera visita, ¿te viene mejor por la mañana o por la
    - Rama None (fuera de horario) → «Send SMS» con este texto exacto:
 ¡Hola! Gracias por escribir a {{custom_values.negocio_nombre}}. Ahora mismo estamos fuera de horario y te contestamos en cuanto abramos.
 Si quieres, dinos ya si te viene mejor por la mañana o por la tarde, y en qué centro (Patraix o Torrent), y lo miramos a primera hora.
-14. «Update Opportunity» → Pipeline Marín · Pacientes nuevos · Stage = Contactado.
+14. → ETAPA: Contactado (bloque «ETAPA SEGÚN SEDE»).
 NO pongas precios, ofertas ni promesas de resultado en ningún mensaje.
 
 PESTAÑA «Settings» DEL WORKFLOW: Time zone = Europe/Madrid (o «Account time zone» si ya es Europe/Madrid) · Allow re-entry = OFF · Stop on response = OFF (el propio trigger es una respuesta). Save.
@@ -297,6 +307,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
 
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
+
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
 CREAR EL WORKFLOW
@@ -309,7 +323,7 @@ TRIGGER
 
 ACCIONES
 5. «Remove from Workflow» → Marín · 4 · Sin respuesta (si aún no existe, deja la acción sin elegir y apúntalo).
-6. «Update Opportunity» → Pipeline Marín · Pacientes nuevos · Stage = Cita agendada.
+6. → ETAPA: Cita agendada (bloque «ETAPA SEGÚN SEDE»).
 7. Bloque «¿Lo lleva una persona?».
 8. ⏰ SIN ESPERA (en las dos ramas el mismo texto) → «Send SMS» con este texto exacto:
 ¡Hecho, {{contact.first_name}}! Te esperamos el {{contact.fecha_cita}} a las {{contact.hora_cita}} en {{custom_values.negocio_nombre}} {{contact.sede}}.
@@ -377,6 +391,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 1: acción «If/Else» con el nombre «¿En horario?». Rama «En horario»: (Current day of week is Monday, Tuesday, Wednesday, Thursday or Friday) AND (Current time is between 09:00 and 19:59). Rama None: acción «Wait» → «Time window» (o «Advanced window»): días Mon–Fri, de 09:00 a 09:15 → y después continúa con lo mismo que la rama «En horario».
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
+
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
 
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
@@ -447,6 +465,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
 
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
+
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
 CREAR EL WORKFLOW
@@ -455,7 +477,8 @@ CREAR EL WORKFLOW
 3. Save.
 
 TRIGGER
-4. «Add New Trigger» → «Pipeline Stage Changed» → Pipeline = Marín · Pacientes nuevos · Stage = Contactado. FILTRO DE PRUEBA. Nombre: «Pasa a Contactado».
+4. «Add New Trigger» → «Pipeline Stage Changed» → Pipeline = Marín · Patraix (Jesús) · Stage = Contactado. FILTRO DE PRUEBA. Nombre: «Patraix · Contactado».
+4b. Otro trigger igual con Pipeline = Marín · Torrent. Nombre: «Torrent · Contactado».
 
 ACCIONES
 5. «Wait» → 1 day.
@@ -475,7 +498,7 @@ Contesta a este email o escríbenos por WhatsApp y te buscamos un hueco.
 9. «Wait» → 4 days (día 7).
 10. Bloque «¿Lo lleva una persona?» → ⏰ (con espera) → «Send SMS» con este texto exacto (el último):
 Te escribimos por última vez para no molestarte. Si más adelante quieres venir a vernos, escríbenos por aquí y te damos cita.
-11. «Wait» → 3 days → «Add Contact Tag» sin-respuesta → «Update Opportunity» → Stage = Más adelante.
+11. «Wait» → 3 days → «Add Contact Tag» sin-respuesta → ETAPA: Más adelante (bloque «ETAPA SEGÚN SEDE»).
 NO añadas más mensajes.
 
 PESTAÑA «Settings» DEL WORKFLOW: Time zone = Europe/Madrid (o «Account time zone» si ya es Europe/Madrid) · Allow re-entry = OFF · Stop on response = ON (si contesta, sale del workflow). Save.
@@ -525,6 +548,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 1: acción «If/Else» con el nombre «¿En horario?». Rama «En horario»: (Current day of week is Monday, Tuesday, Wednesday, Thursday or Friday) AND (Current time is between 09:00 and 19:59). Rama None: acción «Wait» → «Time window» (o «Advanced window»): días Mon–Fri, de 09:00 a 09:15 → y después continúa con lo mismo que la rama «En horario».
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
+
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
 
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
@@ -589,6 +616,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 1: acción «If/Else» con el nombre «¿En horario?». Rama «En horario»: (Current day of week is Monday, Tuesday, Wednesday, Thursday or Friday) AND (Current time is between 09:00 and 19:59). Rama None: acción «Wait» → «Time window» (o «Advanced window»): días Mon–Fri, de 09:00 a 09:15 → y después continúa con lo mismo que la rama «En horario».
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
+
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
 
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
@@ -663,6 +694,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
 
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
+
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
 CREAR EL WORKFLOW
@@ -671,7 +706,8 @@ CREAR EL WORKFLOW
 3. Save.
 
 TRIGGER
-4. «Add New Trigger» → «Pipeline Stage Changed» → Pipeline = Marín · Pacientes nuevos · Stage = Presupuesto entregado. FILTRO DE PRUEBA. Nombre: «Presupuesto entregado».
+4. «Add New Trigger» → «Pipeline Stage Changed» → Pipeline = Marín · Patraix (Jesús) · Stage = Presupuesto entregado. FILTRO DE PRUEBA. Nombre: «Patraix · Presupuesto».
+4b. Otro trigger igual con Pipeline = Marín · Torrent. Nombre: «Torrent · Presupuesto».
 
 ACCIONES
 5. «Add Contact Tag» → presupuesto-pendiente · «Update Contact Field» → Estado presupuesto = Pendiente.
@@ -682,7 +718,7 @@ Hola de nuevo, {{contact.first_name}} 😊 Si quieres, te llamamos y repasamos j
 8. «Wait» → 4 days (día 7) → Bloque «¿Lo lleva una persona?» → ⏰ → «Send SMS» con este texto exacto (el último):
 Te escribimos por última vez sobre tu presupuesto para no molestarte. Cuando quieras retomarlo, escríbenos por aquí y lo vemos.
 9. «Add Task» → Title = Llamar a {{contact.first_name}}: presupuesto sin respuesta (día 7) · Due = hoy.
-10. «Wait» → 3 days → «Update Opportunity» → Stage = Más adelante.
+10. «Wait» → 3 days → ETAPA: Más adelante (bloque «ETAPA SEGÚN SEDE»).
 Si el paciente contesta en cualquier momento, sale del workflow (Stop on response) y lo lleva recepción.
 
 PESTAÑA «Settings» DEL WORKFLOW: Time zone = Europe/Madrid (o «Account time zone» si ya es Europe/Madrid) · Allow re-entry = OFF · Stop on response = ON. Save.
@@ -732,6 +768,10 @@ BLOQUE ⏰ «¿En horario?» (lunes a viernes, 9:00 a 20:00, Europe/Madrid; se a
 - Opción 2, si el If/Else no ofrece día y hora: una sola acción «Wait» → «Time window»: días Mon–Fri, de 09:00 a 20:00. Apunta que has usado la opción 2.
 Donde ponga «⏰ SIN ESPERA» no se espera: rama «En horario» → un mensaje, rama None → otro mensaje (te los doy los dos).
 
+BLOQUE «ETAPA SEGÚN SEDE» (donde ponga «→ ETAPA: X»): acción «If/Else» con el nombre «Sede»: rama «Patraix» = Contact Tag includes sede-patraix → «Update Opportunity» → Pipeline «Marín · Patraix (Jesús)» · Stage = X · rama «Torrent» = Contact Tag includes sede-torrent → «Update Opportunity» → Pipeline «Marín · Torrent» · Stage = X · rama None → sin acción.
+
+NÚMERO DE WHATSAPP POR SEDE: cada centro tiene su número. En cada «Send SMS», si la acción deja elegir el número de origen («From number»), pon una rama «Sede» (como la de arriba) y en cada una el mismo texto con el número de su centro. Si no deja elegirlo, deja el número por defecto y apúntalo: se ajusta al conectar los dos números.
+
 BLOQUE «¿Lo lleva una persona?» (antes de cada envío): acción «If/Else» con ese nombre. Rama «Sí»: Contact Tag includes «no-bot» → sin acciones (fin). Rama None → sigue con lo que viene después.
 
 CREAR EL WORKFLOW
@@ -745,7 +785,7 @@ TRIGGER
 ACCIONES
 5. «Remove from Workflow» → Marín · 4 · Sin respuesta y Marín · 7 · Presupuesto (si no existen aún, deja la acción sin elegir y apúntalo).
 6. «Remove Contact Tag» → presupuesto-pendiente · «Update Contact Field» → Estado presupuesto = Aceptado.
-7. «Update Opportunity» → Pipeline Marín · Pacientes nuevos · Stage = Aceptado · Status = Won (si lo pide).
+7. → ETAPA: Aceptado (bloque «ETAPA SEGÚN SEDE»), con Status = Won si lo pide.
 8. Bloque «¿Lo lleva una persona?» → ⏰ (con espera) → «Send SMS» con este texto exacto:
 ¡Gracias por tu confianza, {{contact.first_name}}! Ya tienes todo en marcha con {{custom_values.negocio_nombre}}. Cualquier duda antes de empezar, escríbenos por aquí.
 NO pidas reseñas en este workflow: se piden al terminar el tratamiento, no al aceptarlo.

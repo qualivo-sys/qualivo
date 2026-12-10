@@ -65,6 +65,16 @@ Mismo sistema que CANCOMAR (`automatizaciones/cancomar/`): valores, campos y eti
 
 ---
 
+## Cambio del 4-dic · un embudo y un WhatsApp por centro
+
+La clínica trabaja con **un WhatsApp por centro** (cada recepción con su móvil), así que se queda **una sola subcuenta** con:
+
+- **Dos embudos** con las mismas 8 etapas: «Marín · Patraix (Jesús)» (el que existía, renombrado) y «Marín · Torrent».
+- **Reparto automático** en W1: cada campaña y formulario va asociado a su centro (campo `sede`), el trato se crea en el embudo de su centro y se asigna a su recepción. Sin sede → tarea para asignarla.
+- **Cada recepción ve solo lo suyo** (usuarios con «solo lo asignado»); Carlos y Lorena ven los dos.
+- **Dos números de WhatsApp**, uno por centro. Pendiente de confirmar con Wazzap si admite dos números en la misma subcuenta y elegir el número de origen en cada envío. Si no: API oficial de WhatsApp (los dos números en la misma subcuenta) o, como último recurso, segunda subcuenta creada desde una plantilla (snapshot) de esta.
+- Campos, etiquetas y valores no cambian. Cambian los bloques 2 y 4.x de `chrome-workflows.md` (versión 2).
+
 ## Decisión: una subcuenta para los dos centros
 
 **Una sola subcuenta «Marín Clínica Dental»**, con la sede como campo (`sede`) y etiqueta (`sede-patraix` /
