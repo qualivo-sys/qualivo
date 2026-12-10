@@ -45,8 +45,9 @@ def construir(l):
           "¿Te cuento en 15 minutos lo que veo desde fuera?\n\n"
           f"{PIE}")
     b2 = (f"{saludo}\n\nUn ejemplo concreto: a una escuela de formación le conectamos cada "
-          "euro de anuncios con la matrícula final. Salieron unos diez euros en matrículas "
-          "por cada euro invertido.\n\n"
+          "euro de anuncios con la matrícula final, para que supieran qué campaña les traía "
+          "alumnos y cuál no.\n\n"
+          # 10-dic: quitada la cifra «diez euros por cada euro» (sin permiso escrito del cliente).
           f"¿Lo miramos para {emp}? Quince minutos y te digo si hay algo que rascar.\n\n"
           f"{PIE}")
     b3 = (f"{saludo}\n\nÚltimo correo, prometido. Si tuvieras que apostar dónde pierde más "
