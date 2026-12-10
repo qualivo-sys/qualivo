@@ -181,10 +181,10 @@ async function ventasHoja(desde) {
     const dia = fechaHoja(f[0]);
     const fuente = String(f[2] || '').trim();
     const producto = String(f[6] || '').trim();
-    // Venta de Por Fin Duermo sin importe en la hoja: se cuenta a precio de lista, como hace el Excel de métricas (ventas × precio)
-    const sinImporte = !(Number(f[13]) > 0) && PRECIO_LISTA[producto.toLowerCase()];
-    return { dia: dia, closer: String(f[1] || '').trim().replace(/^Goria\b/, 'Gloria'), puerta: FUENTE_VENTA[fuente.toLowerCase()] || (fuente || 'Sin fuente'), fuente: fuente, email: String(f[4] || '').trim().toLowerCase(), producto: producto, importe: sinImporte ? PRECIO_LISTA[producto.toLowerCase()] : (Number(f[13]) || 0), cobrado: Number(f[14]) || 0, importeEstimado: !!sinImporte };
-  }).filter(function (v) { return v.dia && v.dia >= desde; });
+    const importe = Number(f[13]) || 0, cobrado = Number(f[14]) || 0;
+    // Importe puesto a 0 y nada cobrado = devolución (en el Excel van en rojo): no es venta. Importe vacío o 0 pero cobrado > 0: se toma lo cobrado.
+    return { dia: dia, closer: String(f[1] || '').trim().replace(/^Goria\b/, 'Gloria'), puerta: FUENTE_VENTA[fuente.toLowerCase()] || (fuente || 'Sin fuente'), fuente: fuente, email: String(f[4] || '').trim().toLowerCase(), producto: producto, importe: importe > 0 ? importe : cobrado, cobrado: cobrado, devolucion: (f[13] === 0 || String(f[13]).trim() === '0') && !(cobrado > 0) };
+  }).filter(function (v) { return v.dia && v.dia >= desde && !v.devolucion; });
 }
 
 // Costes fijos del mes para el CAC (comercial, agencia, otros), pestaña «COSTES» de la
