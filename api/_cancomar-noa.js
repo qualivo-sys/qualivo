@@ -81,7 +81,7 @@ function sistema(cat, ahora) {
     '',
     '# Salida (formato exacto)',
     'Primero el texto del mensaje de WhatsApp, en español, listo para enviar. Sin comillas ni notas para el equipo. Nunca dejes corchetes ni datos sin rellenar.',
-    'Después, en una línea aparte al final: ETAPA: <nombre exacto de la etapa> | MOTIVO: <frase corta para el equipo>'
+    'Después, en una línea aparte al final: ETAPA: <nombre exacto de la etapa> | MOTIVO: <frase corta para el equipo> | DERIVAR: <sí si la conversación debe pasar a una persona del equipo (lo pide, o es reclamación, devolución, pago, convalidación, caso especial, matrícula o algo que no sabes); no en otro caso>'
   ].join('\n');
 }
 
@@ -113,14 +113,15 @@ async function sugerir(mensajes, nombre, etapaActual) {
   if (!texto) throw new Error('SIN_TEXTO');
   const ETAPAS = ['Nuevo contacto', 'Interesado', 'Información facilitada', 'Solicitud de matrícula', 'Futura convocatoria', 'Pendiente de respuesta', 'No interesado', 'Cerrado'];
   let cuerpo = texto, etapa = '', motivo = '';
-  const m = texto.match(/\n?\s*ETAPA:\s*([^|\n]+?)\s*(?:\|\s*MOTIVO:\s*([^\n]+))?\s*$/i);
+  const der = /\|\s*DERIVAR:\s*s[ií]/i.test(texto);
+  const m = texto.replace(/\s*\|\s*DERIVAR:[^\n]*$/i, '').match(/\n?\s*ETAPA:\s*([^|\n]+?)\s*(?:\|\s*MOTIVO:\s*([^\n]+))?\s*$/i);
   if (m) {
     cuerpo = texto.slice(0, m.index).trim();
     const e = m[1].trim().replace(/[.«»"]/g, '');
     etapa = ETAPAS.filter(function (x) { return x.toLowerCase() === e.toLowerCase(); })[0] || '';
     motivo = (m[2] || '').trim();
   }
-  return { texto: cuerpo.replace(/^["«]|["»]$/g, '').trim(), etapa: etapa, motivo: motivo };
+  return { texto: cuerpo.replace(/^["«]|["»]$/g, '').trim(), etapa: etapa, motivo: motivo, derivar: der };
 }
 
 module.exports = { sugerir: sugerir, catalogo: catalogo };

@@ -120,7 +120,7 @@
       ghl: r.contacto || undefined,
       origen: origen,
       _ficha: { campos: f, etiquetas: (r.etiquetas || []).slice(), alta: r.creado, cambio: r.cambio, etapa: r.etapa >= 0 ? r.etapaNombre : 'Sin trato en el embudo' },
-      agente: (function () { const t = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); }); return t.indexOf('no-bot') >= 0 ? 'excluido' : t.indexOf('atencion-humana') >= 0 ? 'pausado' : 'activo'; })(),
+      agente: (function () { const t = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); }); return t.indexOf('no-bot') >= 0 ? 'excluido' : t.indexOf('atencion-humana') >= 0 ? 'pausado' : t.indexOf('noa-auto') >= 0 ? 'auto' : 'activo'; })(),
       etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
       creado: hace(r.creado, ahora), act: hace((ult && ult.cuando) || r.cambio || r.creado, ahora), toque: salidas.length ? hace(salidas[salidas.length - 1].cuando, ahora) : null,
       fin: e.fin || undefined,
@@ -166,7 +166,7 @@
           ['Certificado caduca', f.certificado_caduca ? fecha(Date.parse(f.certificado_caduca)) || f.certificado_caduca : ''],
           ['Estado del título', f.estado_titulo], ['Importe', f.importe ? f.importe + ' €' : ''], ['Pagado', f.importe_pagado ? f.importe_pagado + ' €' : ''],
           ['Cómo llegó', c.origen || f.origen], ['Etapa', fi.etapa], ['Alta en el CRM', fecha(fi.alta)], ['Último cambio de etapa', fecha(fi.cambio)],
-          ['Noa', c.agente === 'pausado' ? 'Pausada (la lleváis vosotras)' : c.agente === 'excluido' ? 'Excluido siempre' : 'Propone respuestas (fase 1)']
+          ['Noa', c.agente === 'pausado' ? 'Pausada (la lleváis vosotras)' : c.agente === 'excluido' ? 'Excluido siempre' : c.agente === 'auto' ? 'Responde sola' : 'Propone respuestas (fase 1)']
         ];
         const tags = (fi.etiquetas || []).filter(function (t) { return !/^prueba$/i.test(t); });
         return '<div class="form-real tarjeta"><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px">' +
@@ -177,9 +177,15 @@
       responderHtml: function (c) {
         if (!c.ghl) return '';
         const ag = c.agente || 'activo';
-        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + (ag === 'activo' ? '#eef5fc' : 'var(--fondo,#f4f5f7)') + '">' +
-          '<span style="font-size:13px"><b>Noa:</b> ' + (ag === 'activo' ? 'solo propone respuestas (fase 1) · todavía no escribe sola a nadie' : ag === 'pausado' ? 'pausada con esta persona · la lleváis vosotras y no recibirá nada automático' : 'nunca escribe a este número (excluido)') + '</span>' +
-          (ag === 'excluido' ? '' : '<button class="btn btn-mini" type="button" data-cc-agente="' + esc(c.id) + '" data-activo="' + (ag === 'activo' ? '0' : '1') + '">' + (ag === 'activo' ? 'Pausar con esta persona' : 'Reactivar') + '</button>') + '</div>';
+        const btn = function (txt, attr, prim) { return '<button class="btn btn-mini' + (prim ? ' btn-primario' : '') + '" type="button" ' + attr + '>' + txt + '</button>'; };
+        const est = {
+          auto: ['🤖 <b>Noa responde sola</b> a esta persona · contesta a cada mensaje en unos minutos', '#e9f8f0', btn('Desactivar', 'data-cc-noa="' + esc(c.id) + '" data-auto="0"')],
+          activo: ['<b>Noa:</b> solo propone respuestas (fase 1) · no escribe sola', '#eef5fc', btn('🤖 Activar: que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true) + btn('Pausar', 'data-cc-agente="' + esc(c.id) + '" data-activo="0"')],
+          pausado: ['<b>Noa:</b> pausada con esta persona · la lleváis vosotras', 'var(--fondo,#f4f5f7)', btn('Reactivar', 'data-cc-agente="' + esc(c.id) + '" data-activo="1"') + btn('🤖 Que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true)],
+          excluido: ['<b>Noa:</b> nunca escribe a este número (excluido)', 'var(--fondo,#f4f5f7)', '']
+        }[ag];
+        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + est[1] + '">' +
+          '<span style="font-size:13px">' + est[0] + '</span><span style="display:flex;gap:6px">' + est[2] + '</span></div>';
         return interruptor + '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Noa propone, vosotras revisáis y enviáis. Sale por el WhatsApp del centro.</span>' +
           '<span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-cc-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button><button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
@@ -234,6 +240,29 @@
         QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
       });
   }
+  // Noa responde sola con una persona (etiqueta noa-auto): al activarla, contesta ya si hay algo pendiente
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cc-noa]');
+    if (!b) return;
+    const c = QV.contacto ? QV.contacto(b.getAttribute('data-cc-noa')) : null;
+    if (!c || !c.ghl) return;
+    const auto = b.getAttribute('data-auto') === '1';
+    if (auto && !window.confirm('Noa responderá sola a ' + c.n + ' por el WhatsApp del centro: ahora, si tiene algo pendiente, y a cada mensaje que escriba.\n\n¿Activar?')) return;
+    b.disabled = true; b.textContent = auto ? 'Noa está leyendo la conversación…' : 'Desactivando…';
+    fetch(API + '?accion=noa', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contacto: c.ghl, auto: auto }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
+      .then(function (x) {
+        c.agente = auto ? (x.derivada ? 'pausado' : 'auto') : 'activo';
+        QV.pintarVista && QV.pintarVista();
+        const n = c.n.split(' ')[0];
+        if (!auto) QV.aviso('Noa ya no responde sola a ' + n, 'check');
+        else if (x.respondida) QV.aviso('Noa ha respondido a ' + n + (x.etapa ? ' y la ha movido a «' + x.etapa + '»' : '') + (x.derivada ? '. La ha pasado al equipo.' : '. Seguirá respondiendo.'), 'check');
+        else QV.aviso('Noa activada con ' + n + '. ' + (x.por === 'lo último ya es nuestro' ? 'No hay nada pendiente: responderá cuando escriba.' : 'Responderá cuando escriba.'), 'check');
+        setTimeout(function () { cargar(true, true); }, 2500);
+      })
+      .catch(function (err) { QV.pintarVista && QV.pintarVista(); QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
+  });
+
   // Pausar o activar el asistente con una persona (etiqueta atencion-humana en GHL)
   document.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('[data-cc-agente]');

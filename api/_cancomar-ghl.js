@@ -71,6 +71,27 @@ async function delConCuerpo(ruta, cuerpo) {
   return {};
 }
 
+// Etiquetas de un contacto de esta subcuenta (comprueba la subcuenta). Devuelve sus etiquetas tras el cambio.
+async function etiquetas(contactId, poner, quitar) {
+  const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
+  if (c.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID) throw new Error('CONTACTO');
+  const ruta = '/contacts/' + encodeURIComponent(contactId) + '/tags';
+  if (quitar && quitar.length) await delConCuerpo(ruta, { tags: quitar });
+  if (poner && poner.length) await post(ruta, { tags: poner });
+  const t = (c.tags || []).map(function (x) { return String(x).toLowerCase(); }).filter(function (x) { return (quitar || []).indexOf(x) < 0; });
+  return t.concat(poner || []);
+}
+
+// Trato abierto de un contacto en el embudo de CANCOMAR (o null)
+async function tratoDe(contactId) {
+  const p = await pipeline();
+  const d = await get('/opportunities/search?location_id=' + loc() + '&pipeline_id=' + encodeURIComponent(p.id) + '&contact_id=' + encodeURIComponent(contactId) + '&limit=5');
+  const o = (d.opportunities || [])[0];
+  if (!o) return null;
+  const st = p.stages.filter(function (s) { return s.id === o.pipelineStageId; })[0];
+  return { id: o.id, etapa: st ? st.name : '' };
+}
+
 // Pausa (activo=false) o activa el asistente con un contacto de esta subcuenta
 async function agente(contactId, activo) {
   const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
@@ -212,7 +233,7 @@ async function leerConversaciones() {
       id: c.id, contacto: c.contactId || null, n: corto(c.contactName || c.fullName || ''), canal: tipo,
       ultimo: sinDatos(textoPlano(c.lastMessageBody || '')).slice(0, 140), direccion: c.lastMessageDirection || '',
       cuando: Number(c.lastMessageDate) || Date.parse(c.lastMessageDate) || Number(c.dateUpdated) || null,
-      noLeidos: Number(c.unreadCount) || 0, prueba: tags.some(function (t) { return /^prueba$/i.test(t); }) || /prueba qualivo/i.test(String(c.contactName || c.fullName || ''))
+      tags: tags.map(function (t) { return t.toLowerCase(); }), noLeidos: Number(c.unreadCount) || 0, prueba: tags.some(function (t) { return /^prueba$/i.test(t); }) || /prueba qualivo/i.test(String(c.contactName || c.fullName || ''))
     };
   }).sort(function (a, b) { return (b.cuando || 0) - (a.cuando || 0); });
 }
@@ -277,4 +298,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones };

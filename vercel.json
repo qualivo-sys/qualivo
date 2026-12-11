@@ -298,6 +298,10 @@
     {
       "path": "/api/nuria-circulo-activo/",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cancomar-noa-reloj/",
+      "schedule": "*/2 * * * *"
     }
   ],
   "functions": {
@@ -368,6 +372,9 @@
       "maxDuration": 300
     },
     "api/intelligence-cancomar.js": {
+      "maxDuration": 60
+    },
+    "api/cancomar-noa-reloj.js": {
       "maxDuration": 60
     }
   }

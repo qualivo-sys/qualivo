@@ -9,6 +9,7 @@
 //   POST /api/intelligence-cancomar/?accion=mover  { id, etapa }  → cambia de etapa un trato de su embudo (no envía nada)
 //   POST /api/intelligence-cancomar/?accion=enviar { contacto, texto } → envía por el WhatsApp del centro lo que escribe el equipo
 //   POST /api/intelligence-cancomar/?accion=sugerir { contacto } → Noa propone una respuesta (no envía nada)
+//   POST /api/intelligence-cancomar/?accion=noa { contacto, auto } → Noa responde sola con esa persona (auto=true: etiqueta noa-auto y contesta ya si hay algo pendiente)
 //   POST /api/intelligence-cancomar/?accion=agente { contacto, activo } → pausa/activa el asistente con ese contacto (etiqueta atencion-humana)
 //
 // Variables: INTELLIGENCE_CLAVE_CANCOMAR (contraseña de la página) · CANCOMAR_GHL_API_KEY + CANCOMAR_GHL_LOCATION_ID
@@ -18,6 +19,7 @@
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_cancomar', env: 'INTELLIGENCE_CLAVE_CANCOMAR', sal: 'cancomar-intelligence|' });
 const G = require('./_cancomar-ghl.js');
 const NOA = require('./_cancomar-noa.js');
+const AUTO = require('./_cancomar-noa-auto.js');
 
 const CACHE_MS = 60000;
 const CACHE_CONV_MS = 30000;
@@ -92,6 +94,25 @@ module.exports = async function handler(req, res) {
         if (e.message === 'SIN_CLAVE') return res.status(503).json({ error: 'Falta conectar el asistente (clave de IA).' });
         console.error('[intel-cancomar] sugerir', e.message);
         return res.status(502).json({ error: 'Noa no ha podido preparar la respuesta. Prueba otra vez.' });
+      }
+    }
+    if (req.method === 'POST' && accion === 'noa') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || typeof b.auto !== 'boolean') return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const tags = await G.etiquetas(contacto, [], []);
+        if (tags.indexOf('no-bot') >= 0) return res.status(400).json({ error: 'Este número está excluido: Noa nunca le escribe.' });
+        if (!b.auto) { await G.etiquetas(contacto, [], ['noa-auto']); cache = null; console.log('[intel-cancomar] noa-auto OFF', contacto); return res.status(200).json({ ok: true, auto: false }); }
+        await G.etiquetas(contacto, ['noa-auto'], ['atencion-humana']);
+        cache = null; cacheConv = null; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; });
+        console.log('[intel-cancomar] noa-auto ON', contacto);
+        let r = { hecho: false, por: '' };
+        try { r = await AUTO.responder(contacto, 'activar'); } catch (e) { console.error('[intel-cancomar] noa responder', e.message); r = { hecho: false, por: 'error' }; }
+        return res.status(200).json({ ok: true, auto: true, respondida: !!r.hecho, por: r.por || '', etapa: r.etapa || '', derivada: !!r.derivada });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        throw e;
       }
     }
     if (req.method === 'POST' && accion === 'agente') {
