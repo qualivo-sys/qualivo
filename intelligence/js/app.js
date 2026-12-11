@@ -432,7 +432,7 @@
     if (d.tel) l.push(a('tel:' + d.tel, ico('voz') + 'Llamar'));
     if (d.email) l.push(a('mailto:' + d.email, ico('correo') + esc(d.email)));
     if (d.web) l.push(a(/^https?:/.test(d.web) ? d.web : 'https://' + d.web, ico('web') + 'Web', true));
-    if (d.ghl) l.push(a(d.ghl, real ? 'Abrir en GHL' : 'Abrir en el CRM', true));
+    if (d.ghl && !estado.cfg.cuenta) l.push(a(d.ghl, real ? 'Abrir en GHL' : 'Abrir en el CRM', true)); // en las cuentas de clientes no: no entran en GHL
     return l.length ? '<div class="contacto-real">' + l.join('') + '</div>' : '';
   }
   // En la demo, «lo que respondió en el formulario» sale de los datos del propio contacto.
