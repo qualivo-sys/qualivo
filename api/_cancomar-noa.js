@@ -75,13 +75,18 @@ function sistema(cat, ahora) {
     '# Catálogo de cursos (web cancomar.es, en directo)',
     cat || '(no se ha podido leer el catálogo: no des precios ni detalles de cursos; ofrece que el equipo le informe)',
     '',
-    '# Salida',
-    'Devuelve SOLO el texto del mensaje de WhatsApp, en español, listo para enviar. Sin comillas, sin notas para el equipo, sin explicar qué has hecho. Nunca dejes corchetes ni datos sin rellenar.'
+    '# Etapa del embudo',
+    'Además propones en qué etapa debería estar esta persona DESPUÉS de enviar tu respuesta. Etapas (usa el nombre exacto): Nuevo contacto · Interesado (ha dicho qué curso quiere) · Información facilitada (ya se le ha dado información del curso, o se la das en tu respuesta) · Solicitud de matrícula (pide matricularse) · Plaza reservada · Matrícula en tramitación · Matrícula confirmada · Futura convocatoria (quiere el curso pero espera a una fecha) · Pendiente de respuesta · No interesado (lo dice claramente) · Cerrado.',
+    'No propongas Plaza reservada, Matrícula en tramitación ni Matrícula confirmada: eso lo decide el equipo al verificar plazas, documentación y pago.',
+    '',
+    '# Salida (formato exacto)',
+    'Primero el texto del mensaje de WhatsApp, en español, listo para enviar. Sin comillas ni notas para el equipo. Nunca dejes corchetes ni datos sin rellenar.',
+    'Después, en una línea aparte al final: ETAPA: <nombre exacto de la etapa> | MOTIVO: <frase corta para el equipo>'
   ].join('\n');
 }
 
 // mensajes: [{ dir: 'entra'|'sale'|'sistema', texto, cuando }] (de _cancomar-ghl.leerMensajes)
-async function sugerir(mensajes, nombre) {
+async function sugerir(mensajes, nombre, etapaActual) {
   const clave = process.env.ANTHROPIC_API_KEY;
   if (!clave) throw new Error('SIN_CLAVE');
   const ms = (mensajes || []).filter(function (m) { return m.dir !== 'sistema' && m.texto; }).slice(-30);
@@ -90,7 +95,7 @@ async function sugerir(mensajes, nombre) {
   const ultimoEntra = ms.filter(function (m) { return m.dir === 'entra'; }).pop();
   const pedido = 'Conversación de WhatsApp hasta ahora (la más reciente al final):\n\n' + hilo +
     '\n\n' + (ultimoEntra ? 'Redacta la siguiente respuesta de CANCOMAR.' : 'La última palabra la tiene CANCOMAR: redacta un mensaje breve de seguimiento, solo si tiene sentido.') +
-    (nombre ? ' Su nombre de pila: ' + nombre + '.' : '');
+    (nombre ? ' Su nombre de pila: ' + nombre + '.' : '') + (etapaActual ? ' Etapa actual en el CRM: ' + etapaActual + '.' : '');
   const cat = await catalogo();
   const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 25000);
   let r;
@@ -106,7 +111,16 @@ async function sugerir(mensajes, nombre) {
   const d = await r.json();
   const texto = (d.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('').trim();
   if (!texto) throw new Error('SIN_TEXTO');
-  return texto.replace(/^["«]|["»]$/g, '').trim();
+  const ETAPAS = ['Nuevo contacto', 'Interesado', 'Información facilitada', 'Solicitud de matrícula', 'Futura convocatoria', 'Pendiente de respuesta', 'No interesado', 'Cerrado'];
+  let cuerpo = texto, etapa = '', motivo = '';
+  const m = texto.match(/\n?\s*ETAPA:\s*([^|\n]+?)\s*(?:\|\s*MOTIVO:\s*([^\n]+))?\s*$/i);
+  if (m) {
+    cuerpo = texto.slice(0, m.index).trim();
+    const e = m[1].trim().replace(/[.«»"]/g, '');
+    etapa = ETAPAS.filter(function (x) { return x.toLowerCase() === e.toLowerCase(); })[0] || '';
+    motivo = (m[2] || '').trim();
+  }
+  return { texto: cuerpo.replace(/^["«]|["»]$/g, '').trim(), etapa: etapa, motivo: motivo };
 }
 
 module.exports = { sugerir: sugerir, catalogo: catalogo };

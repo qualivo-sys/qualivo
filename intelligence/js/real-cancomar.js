@@ -90,6 +90,19 @@
     return dias < 45 ? 'en ' + dias + ' días' : 'en ' + Math.round(dias / 30) + ' meses';
   }
   const DE = { entra: 'c', sale: 'a' };
+  // De dónde viene cada persona, en palabras del equipo
+  function origenDe(tg, f, tieneWa) {
+    const o = String(f.origen || '').toLowerCase(), sit = String(f.situacion || '').toLowerCase();
+    const alumno = tg.indexOf('alumno') >= 0 || tg.indexOf('antiguo-alumno') >= 0 || /antiguo|ex ?alumn/.test(o + ' ' + sit);
+    let base = '';
+    if (tg.indexOf('pedido-web') >= 0 || /tienda|pedido|compra/.test(o)) base = '🛒 Compra en la web';
+    else if (tg.indexOf('origen-web') >= 0 || /web|formul/.test(o)) base = '🌐 Formulario web';
+    else if (/tel[eé]f|llam/.test(o)) base = '📞 Teléfono';
+    else if (/empresa|armador|naviera/.test(o)) base = '🏢 Empresa';
+    else if (/meta|facebook|instagram|anuncio/.test(o)) base = '📣 Redes sociales';
+    else if (tg.indexOf('origen-whatsapp') >= 0 || /whats/.test(o) || tieneWa) base = '💬 WhatsApp';
+    return alumno ? '🎓 Antiguo alumno' + (base ? ' · ' + base : '') : base;
+  }
   function aContacto(r, ahora) {
     const f = r.campos || {}, e = etapaDe(r);
     const ms = (r.mensajes || []).filter(function (m) { return m.dir !== 'sistema' && (m.texto || m.adjuntos); });
@@ -97,12 +110,15 @@
     const salidas = ms.filter(function (m) { return m.dir === 'sale'; });
     const ult = ms[ms.length - 1];
     const cad = caducaTxt(f.certificado_caduca, ahora);
-    const rol = [f.situacion, f.estado_titulo].filter(Boolean).join(' · ') || (r.prueba ? 'Contacto de prueba' : 'Interesado');
+    const tg = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); });
+    const origen = origenDe(tg, f, tieneWa);
+    const rol = [origen, f.situacion, f.estado_titulo].filter(Boolean).join(' · ') || (r.prueba ? 'Contacto de prueba' : 'Interesado');
     return {
       id: r.id, n: r.n + (r.prueba ? ' (PRUEBA)' : ''), rol: rol, emp: '', seg: 'persona', ciudad: '—',
       prod: f.curso || f.curso_familia || 'Curso sin indicar', orig: fuenteDe(f.origen, tieneWa), canal: tieneWa || !ms.length ? 'wa' : (ms[0].canal === 'Email' ? 'email' : 'wa'),
       etapa: e.etapa, valor: num(f.importe), tel: '', email: '', web: '',
       ghl: r.contacto || undefined,
+      origen: origen,
       _ficha: { campos: f, etiquetas: (r.etiquetas || []).slice(), alta: r.creado, cambio: r.cambio, etapa: r.etapa >= 0 ? r.etapaNombre : 'Sin trato en el embudo' },
       agente: (function () { const t = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); }); return t.indexOf('no-bot') >= 0 ? 'excluido' : t.indexOf('atencion-humana') >= 0 ? 'pausado' : 'activo'; })(),
       etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
@@ -149,7 +165,7 @@
           ['Curso', f.curso], ['Familia de cursos', f.curso_familia], ['Situación', f.situacion], ['Convocatoria', f.convocatoria],
           ['Certificado caduca', f.certificado_caduca ? fecha(Date.parse(f.certificado_caduca)) || f.certificado_caduca : ''],
           ['Estado del título', f.estado_titulo], ['Importe', f.importe ? f.importe + ' €' : ''], ['Pagado', f.importe_pagado ? f.importe_pagado + ' €' : ''],
-          ['Origen', f.origen], ['Etapa', fi.etapa], ['Alta en el CRM', fecha(fi.alta)], ['Último cambio de etapa', fecha(fi.cambio)],
+          ['Cómo llegó', c.origen || f.origen], ['Etapa', fi.etapa], ['Alta en el CRM', fecha(fi.alta)], ['Último cambio de etapa', fecha(fi.cambio)],
           ['Asistente', c.agente === 'pausado' ? 'Pausado (la lleváis vosotras)' : c.agente === 'excluido' ? 'Excluido siempre' : 'Activo']
         ];
         const tags = (fi.etiquetas || []).filter(function (t) { return !/^prueba$/i.test(t); });
@@ -240,15 +256,31 @@
     const c = QV.contacto ? QV.contacto(id) : null;
     if (!c || !c.ghl) return;
     const html = b.innerHTML; b.disabled = true; b.textContent = 'Noa está escribiendo…';
-    fetch(API + '?accion=sugerir', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contacto: c.ghl }) })
+    fetch(API + '?accion=sugerir', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contacto: c.ghl, etapa: c.etapaId || '' }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
       .then(function (x) {
         b.disabled = false; b.innerHTML = html;
         const ta = document.querySelector('[data-cc-texto="' + id + '"]');
         if (ta) { ta.value = x.texto; ta.focus(); ta.style.height = Math.min(320, ta.scrollHeight + 4) + 'px'; }
+        const caja = ta && ta.parentNode;
+        const vieja = caja && caja.querySelector('.cc-propuesta'); if (vieja) vieja.remove();
+        if (caja && x.etapa && x.etapa !== c.etapaId) {
+          const d = document.createElement('div');
+          d.className = 'cc-propuesta';
+          d.style.cssText = 'display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px;padding:8px 10px;border-radius:10px;background:#eef5fc;border:1px solid #c9dcf0;font-size:13px';
+          d.innerHTML = '<span>✨ <b>Noa propone moverla a «' + esc(x.etapa) + '»</b>' + (x.motivo ? '<br><span class="gris">' + esc(x.motivo) + '</span>' : '') + '</span>' +
+            '<button class="btn btn-mini btn-primario" type="button" data-cc-aplicar="' + esc(id) + '" data-etapa="' + esc(x.etapa) + '">Aplicar</button>';
+          caja.insertBefore(d, ta.nextSibling);
+        }
         QV.aviso('Respuesta sugerida por Noa: revísala y edítala antes de enviar.', 'info');
       })
       .catch(function (err) { b.disabled = false; b.innerHTML = html; QV.aviso(err.message, 'alerta'); });
+  });
+
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cc-aplicar]');
+    if (!b) return;
+    moverEtapa(b.getAttribute('data-cc-aplicar'), b.getAttribute('data-etapa'));
   });
 
   // Responder por WhatsApp desde el panel: siempre con confirmación

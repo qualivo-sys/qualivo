@@ -83,9 +83,9 @@ module.exports = async function handler(req, res) {
       if (!/^[A-Za-z0-9]{8,40}$/.test(contacto)) return res.status(400).json({ error: 'Datos no válidos.' });
       try {
         const h = await G.mensajesDeContacto(contacto);
-        const texto = await NOA.sugerir(h.mensajes, h.nombre);
-        console.log('[intel-cancomar] sugerencia para', contacto, '(' + texto.length + ' caracteres)');
-        return res.status(200).json({ ok: true, texto: texto });
+        const sg = await NOA.sugerir(h.mensajes, h.nombre, String(cuerpo(req).etapa || '').slice(0, 60));
+        console.log('[intel-cancomar] sugerencia para', contacto, '(' + sg.texto.length + ' caracteres, etapa ' + (sg.etapa || '—') + ')');
+        return res.status(200).json({ ok: true, texto: sg.texto, etapa: sg.etapa, motivo: sg.motivo });
       } catch (e) {
         if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
         if (e.message === 'SIN_MENSAJES') return res.status(400).json({ error: 'Aún no hay mensajes con esta persona.' });
