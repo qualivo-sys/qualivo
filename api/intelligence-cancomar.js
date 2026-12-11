@@ -8,6 +8,7 @@
 //   GET  /api/intelligence-cancomar/?accion=conversacion&id=…[&fresco=1]    → mensajes de una conversación
 //   POST /api/intelligence-cancomar/?accion=mover  { id, etapa }  → cambia de etapa un trato de su embudo (no envía nada)
 //   POST /api/intelligence-cancomar/?accion=enviar { contacto, texto } → envía por el WhatsApp del centro lo que escribe el equipo
+//   POST /api/intelligence-cancomar/?accion=agente { contacto, activo } → pausa/activa el asistente con ese contacto (etiqueta atencion-humana)
 //
 // Variables: INTELLIGENCE_CLAVE_CANCOMAR (contraseña de la página) · CANCOMAR_GHL_API_KEY + CANCOMAR_GHL_LOCATION_ID
 // Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de CANCOMAR) y «enviar»
@@ -72,6 +73,22 @@ module.exports = async function handler(req, res) {
         if (e.message === 'ETAPA') return res.status(400).json({ error: 'Esa etapa no existe en vuestro embudo.' });
         if (e.message === 'TRATO') return res.status(404).json({ error: 'Ese trato no es de vuestro embudo.' });
         if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM no tiene permiso para mover tratos.' });
+        throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'agente') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || typeof b.activo !== 'boolean') return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        await G.agente(contacto, b.activo);
+        cache = null;
+        console.log('[intel-cancomar] agente', b.activo ? 'activado' : 'pausado', contacto);
+        return res.status(200).json({ ok: true, activo: b.activo });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        if (e.message === 'NOBOT') return res.status(400).json({ error: 'Este número está excluido: el asistente nunca le escribe.' });
+        if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM no tiene permiso para cambiar etiquetas.' });
         throw e;
       }
     }

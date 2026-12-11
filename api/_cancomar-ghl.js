@@ -1,7 +1,8 @@
 // CANCOMAR (centro de formación marítima, Avilés): lectura de su subcuenta de GoHighLevel para
 // api/intelligence-cancomar.js. Todo es GET salvo dos escrituras: moverTrato (cambiar de etapa un trato
 // de su embudo, sin enviar nada a nadie) y enviarWhatsApp (un mensaje que escribe el equipo desde el panel,
-// a un contacto de su subcuenta, por el WhatsApp del centro).
+// a un contacto de su subcuenta, por el WhatsApp del centro) y agente (pausar o activar el asistente con un
+// contacto: pone o quita la etiqueta «atencion-humana», la que miran todos los workflows antes de escribir).
 //
 // Variables: CANCOMAR_GHL_API_KEY (token privado de la subcuenta) · CANCOMAR_GHL_LOCATION_ID
 //            CANCOMAR_GHL_PIPELINE_ID (opcional; por defecto, el embudo «CANCOMAR · Formación marítima»)
@@ -58,6 +59,28 @@ async function enviarWhatsApp(contactId, texto) {
   if (!c.phone) throw new Error('SIN_TELEFONO');
   const r = await post('/conversations/messages', { type: 'SMS', contactId: contactId, message: texto }, '2021-04-15');
   return { ok: true, mensaje: r.messageId || r.id || null };
+}
+
+async function delConCuerpo(ruta, cuerpo) {
+  const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 12000);
+  let r;
+  try {
+    r = await fetch(GHL + ruta, { method: 'DELETE', signal: ctl.signal, headers: { Authorization: 'Bearer ' + process.env.CANCOMAR_GHL_API_KEY, Version: VERSION, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  } finally { clearTimeout(t); }
+  if (!r.ok) throw new Error('GHL DELETE ' + ruta.split('?')[0] + ' → ' + r.status);
+  return {};
+}
+
+// Pausa (activo=false) o activa el asistente con un contacto de esta subcuenta
+async function agente(contactId, activo) {
+  const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
+  if (c.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID) throw new Error('CONTACTO');
+  const tags = (c.tags || []).map(function (x) { return String(x).toLowerCase(); });
+  if (tags.indexOf('no-bot') >= 0) throw new Error('NOBOT');
+  const ruta = '/contacts/' + encodeURIComponent(contactId) + '/tags';
+  if (activo) await delConCuerpo(ruta, { tags: ['atencion-humana'] });
+  else await post(ruta, { tags: ['atencion-humana'] });
+  return { activo: !!activo };
 }
 
 async function put(ruta, cuerpo) {
@@ -244,4 +267,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente };

@@ -103,6 +103,7 @@
       prod: f.curso || f.curso_familia || 'Curso sin indicar', orig: fuenteDe(f.origen, tieneWa), canal: tieneWa || !ms.length ? 'wa' : (ms[0].canal === 'Email' ? 'email' : 'wa'),
       etapa: e.etapa, valor: num(f.importe), tel: '', email: '', web: '',
       ghl: r.contacto || undefined,
+      agente: (function () { const t = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); }); return t.indexOf('no-bot') >= 0 ? 'excluido' : t.indexOf('atencion-humana') >= 0 ? 'pausado' : 'activo'; })(),
       etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
       creado: hace(r.creado, ahora), act: hace((ult && ult.cuando) || r.cambio || r.creado, ahora), toque: salidas.length ? hace(salidas[salidas.length - 1].cuando, ahora) : null,
       fin: e.fin || undefined,
@@ -140,7 +141,11 @@
       moverFichas: true,
       responderHtml: function (c) {
         if (!c.ghl) return '';
-        return '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
+        const ag = c.agente || 'activo';
+        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + (ag === 'activo' ? 'var(--verde-bg)' : 'var(--fondo,#f4f5f7)') + '">' +
+          '<span style="font-size:13px"><b>Asistente automático:</b> ' + (ag === 'activo' ? 'activo con esta persona' : ag === 'pausado' ? 'pausado · la lleváis vosotras' : 'desactivado siempre (número excluido)') + '</span>' +
+          (ag === 'excluido' ? '' : '<button class="btn btn-mini" type="button" data-cc-agente="' + esc(c.id) + '" data-activo="' + (ag === 'activo' ? '0' : '1') + '">' + (ag === 'activo' ? 'Pausar' : 'Activar') + '</button>') + '</div>';
+        return interruptor + '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px"><span class="gris" style="font-size:12px">Sale por el WhatsApp del centro y le llega al momento.</span>' +
           '<button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></div></div>';
       },
@@ -194,6 +199,20 @@
         QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
       });
   }
+  // Pausar o activar el asistente con una persona (etiqueta atencion-humana en GHL)
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cc-agente]');
+    if (!b) return;
+    const c = QV.contacto ? QV.contacto(b.getAttribute('data-cc-agente')) : null;
+    if (!c || !c.ghl) return;
+    const activo = b.getAttribute('data-activo') === '1';
+    b.disabled = true; b.textContent = activo ? 'Activando…' : 'Pausando…';
+    fetch(API + '?accion=agente', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contacto: c.ghl, activo: activo }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
+      .then(function () { c.agente = activo ? 'activo' : 'pausado'; QV.pintarVista && QV.pintarVista(); QV.aviso(activo ? 'Asistente activado con ' + c.n.split(' ')[0] : 'Asistente pausado con ' + c.n.split(' ')[0] + ': no le escribirá nada automático', 'check'); })
+      .catch(function (err) { b.disabled = false; b.textContent = activo ? 'Activar' : 'Pausar'; QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
+  });
+
   // Responder por WhatsApp desde el panel: siempre con confirmación
   let enviando = false;
   document.addEventListener('click', function (e) {
