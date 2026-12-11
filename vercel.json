@@ -143,6 +143,21 @@
           "value": "attachment; filename=\"a11pasos-diciembre.ics\""
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.hunty.es"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -377,5 +392,27 @@
     "api/cancomar-noa-reloj.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.hunty.es"
+        }
+      ],
+      "destination": "/propuestas/hunty/panel/"
+    },
+    {
+      "source": "/assets/panel.enc.json",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.hunty.es"
+        }
+      ],
+      "destination": "/propuestas/hunty/assets/panel.enc.json"
+    }
+  ]
 }
