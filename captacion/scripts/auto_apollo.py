@@ -100,6 +100,15 @@ def main():
     rangos = ["1,4"] if micro else ["5,10", "11,50"]
     if micro:
         pref = "m"
+    # --presencial (Maikel 11-dic «Sí, amplíalo»): academias presenciales de más de 15 personas con anuncios. Va con --edu.
+    pres = "--presencial" in sys.argv
+    if pres:
+        pref, rangos, mult = "p", ["11,20", "21,50", "51,200"], 8
+    FUERA_P = re.compile(r"autoescuela|auto escuela|guarder|infantil|escuela infantil|colegio|universidad|universitat|gimnasio|gym|"
+                         r"crossfit|dental|clinica|danza|baile|musica|conservatori|surf|equitaci|golf|tenis|padel|natacion|nataci|"
+                         # 11-dic, revisión a mano de la primera tanda: cámaras, fondos públicos, editoriales y colegios fuera
+                         r"c[aá]mara|fondo|publicaci|editorial|cuadernos|british school|international school|agraria|centro integrado|"
+                         r"energ|diversidad", re.I)
     if edu:
         FAMILIAS = EDU
         NO_ICP = re.compile(NO_ICP.pattern.replace("|empleo", ""), re.I)
@@ -108,7 +117,17 @@ def main():
     env_dom = {e.split("@")[1] for e in env if "@" in e}
     estado = load("apollo_orgs_vistas.json", {"vistas": [], "pagina": {}})
     vistas = set(estado["vistas"])
+    vistas_p = set(estado.get("vistas_p", []))
     cred = 0
+    import glob
+    rev_dom = set()
+    for g in glob.glob(os.path.join(S, "*revelados*.json")):
+        try:
+            for x in json.load(open(g)):
+                d = (x.get("dom") or (x.get("email") or "@").split("@")[1] or "").lower()
+                if d: rev_dom.add(d)
+        except Exception:
+            pass
 
     # 1-2. empresas nuevas
     orgs = {}
@@ -121,7 +140,7 @@ def main():
         print(f"dominios de la lista {dlist}: {len(orgs)}")
     # Modo --edu: primero el ranking por volumen probable de leads (bin/universo_edu.py), de arriba abajo.
     rank_p = os.path.join(S, "edu_universo.json")
-    if edu and not micro and not dlist and os.path.exists(rank_p):
+    if edu and not micro and not pres and not dlist and os.path.exists(rank_p):
         minp = int(os.environ.get("EDU_MIN_PUNTOS", "3"))
         # Del ranking no se descarta por "vista" (antes se buscaba solo CEO/fundador): se descarta lo ya revelado.
         import glob
@@ -157,6 +176,14 @@ def main():
                 es_escuela = re.search(r"education|e-learning|elearning|training|coaching|higher|educaci|formaci", o.get("industry") or "", re.I) or \
                     re.search(r"escuela|escola|academ|formaci|master|oposic|school|campus|institut|curso|learning|training|educa|idioma|language|bootcamp|estudios", (o.get("name") or "") + " " + dom, re.I)
                 claves = " ".join(o.get("keywords") or [])
+                if pres:
+                    # las vistas de antes se descartaron por no ser online: aquí solo cuentan las de este modo
+                    malo = (not oid or not dom or oid in vistas_p or dom in env_dom or dom in rev_dom or not es_escuela
+                            or NO_ICP.search(o.get("name") or "") or FUERA_P.search((o.get("name") or "") + " " + dom)
+                            or (o.get("estimated_num_employees") or 0) < 16)
+                    if malo:
+                        vistas_p.add(oid); continue
+                    orgs[oid] = dom; vistas_p.add(oid); continue
                 if not oid or not dom or oid in vistas or dom in env_dom or NO_ICP.search(o.get("name") or "") or (micro and not es_escuela) \
                         or (edu and not es_online(o.get("name") or "", dom, o.get("industry") or "", claves)):
                     vistas.add(oid); continue
@@ -189,6 +216,9 @@ def main():
         rank = lambda t: 0 if re.search(r"ceo|founder|fundador|director general|directora general|gerente|owner|propietari|socio|director acad|directora acad|director de la escuela|directora de la escuela", (t or "").lower()) else 1
         for p in sorted(r.get("people") or [], key=lambda p: rank(p.get("title"))):
             on = (p.get("organization") or {}).get("name")
+            if pres and re.search(r"recruit|mechanic|technical|rr\.? ?hh|m[eé]dico|product|content|social media|communic|careers|empleabil|"
+                                  r"teacher|course director|data|administraci[oó]n en|events", (p.get("title") or "").lower()):
+                continue
             if not p.get("has_email") or on in ya or re.search(r"\bcto\b|technology|sistemas|financ|rrhh|recursos humanos|human resources|it\b|ingenier", (p.get("title") or "").lower()):
                 continue
             ya.add(on); ids.append(p["id"])
@@ -217,7 +247,7 @@ def main():
         if not e: por = "sin email"
         elif r["email_status"] != "verified": por = "no verificado"
         elif e.split("@")[1] != (r["dom"] or "").lower(): por = "dominio cruzado"
-        elif (r["emp"] or 0) > 50: por = "mas de 50"
+        elif (r["emp"] or 0) > (200 if pres else 50): por = "demasiado grande"
         elif e in env: por = "ya contactado"
         else:
             # 26-nov: enviados_reales no tiene los cargados antes de que existiera; Smartlead es la verdad
@@ -234,6 +264,7 @@ def main():
     fich = os.path.join(S, (f"auto_edu_{hoy}_{time.strftime('%H%M')}_ok.json" if edu else f"auto_{hoy}_ok.json"))
     json.dump(ok, open(fich, "w"), ensure_ascii=False, indent=1)
     estado["vistas"] = sorted(vistas)
+    estado["vistas_p"] = sorted(vistas_p)
     json.dump(estado, open(os.path.join(S, "apollo_orgs_vistas.json"), "w"))
     print(f"revelados: {len(filas)} | pasan filtros: {len(ok)} | caidas: {caidas} | creditos: {cred}")
     if not ok:
