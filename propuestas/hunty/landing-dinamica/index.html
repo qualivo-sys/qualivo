@@ -176,7 +176,7 @@ function link(z,p,m){
   if(p)q.set('price_max',p);
   if(m){const [y,mm]=m.split('-').map(Number);q.set('start_date',m==='2026-12'?'2026-12-11':m+'-01');q.set('end_date',m+'-'+String(new Date(y,mm,0).getDate()).padStart(2,'0'))}
   const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,'-');
-  q.set('utm_source','meta');q.set('utm_medium','paid');q.set('utm_campaign','captacion_monterias');q.set('utm_content','mont_'+slug(z)+(p?'_'+p:'')+(m?'_'+MESL[m].slice(0,3):''));
+  q.set('utm_source','meta');q.set('utm_medium','paid_social');q.set('utm_campaign','captacion_monterias');q.set('utm_content','mont_'+slug(z)+(p?'_'+p:'')+(m?'_'+MESL[m].slice(0,3):''));
   return 'https://hunty.es/busca-tu-jornada-de-caza?'+q.toString();
 }
 function sim(){
