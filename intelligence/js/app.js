@@ -514,7 +514,7 @@
         '<p class="pregunta-guia" style="margin:18px 0 8px">Últimos 30 días</p>' +
         '<div class="kpis">' + kpis().map(function (k) {
           return '<div class="kpi' + (dest.indexOf(k.id) >= 0 ? ' destacado' : '') + '"><span title="' + esc(k.l) + '">' + esc(k.l) + '</span><strong>' + k.v + '</strong><em class="' + (k.clase || '') + '">' + esc(k.em || '') + '</em></div>';
-        }).join('') + '</div>' +
+        }).join('') + '</div>' + (cfg.resumenExtra ? cfg.resumenExtra(estado) : '') +
         '<div class="rejilla r-21" style="margin-top:14px">' +
           '<div class="tarjeta"><h3>Requieren atención <span class="sub">¿Dónde hay que actuar ahora?</span></h3><div class="lista" style="margin-top:8px">' + (at.slice(0, 6).map(filaContacto).join('') || '<p class="vacio">Nada urgente.</p>') + '</div>' +
           (at.length > 6 ? '<button class="btn btn-fantasma btn-mini" data-vista="oportunidades" style="margin-top:6px">Ver las ' + at.length + '</button>' : '') + '</div>' +

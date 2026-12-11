@@ -173,6 +173,30 @@
       columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
       moverFichas: true,
       fichaTitulo: 'Todo lo que sabemos de esta persona',
+      // Fico (11-dic): cuántas peticiones entran por cada canal, para ver si la web funciona
+      resumenExtra: function (E) {
+        const cs = (E.contactos || []).filter(function (c) { return !(c.s && c.s.prueba); });
+        const canal = function (c) { const o = String(c.origen || '').replace(/^🎓 Antiguo alumno · ?/, ''); return o || 'Sin dato'; };
+        const ahoraMs = Date.now(), MES = 30 * 86400000;
+        const grupos = {}, grupos30 = {};
+        cs.forEach(function (c) {
+          const k = canal(c); grupos[k] = (grupos[k] || 0) + 1;
+          const alta = c._ficha && c._ficha.alta;
+          if (alta && ahoraMs - alta < MES) grupos30[k] = (grupos30[k] || 0) + 1;
+        });
+        const orden = ['💬 WhatsApp', '🌐 Formulario web', '🛒 Compra en la web', '📞 Teléfono', '🏢 Empresa', '📣 Redes sociales', 'Sin dato'];
+        const total30 = Object.keys(grupos30).reduce(function (a, k) { return a + grupos30[k]; }, 0) || 0;
+        const max = Math.max.apply(null, orden.map(function (k) { return grupos30[k] || 0; }).concat([1]));
+        const filas = orden.filter(function (k) { return grupos[k] || k === '🌐 Formulario web' || k === '🛒 Compra en la web' || k === '📞 Teléfono'; }).map(function (k) {
+          const n = grupos30[k] || 0;
+          return '<div style="display:grid;grid-template-columns:170px 1fr 90px;align-items:center;gap:12px;padding:6px 0;border-bottom:1px dashed var(--borde)">' +
+            '<span style="font-size:13.5px">' + esc(k) + '</span><span style="height:12px;background:var(--fondo,#eef1f5);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(n / max * 100) + '%;background:#1b5a8f;border-radius:99px"></i></span>' +
+            '<b style="text-align:right;font-size:14px">' + n + ' <span class="gris" style="font-weight:500;font-size:12px">' + (total30 ? Math.round(n / total30 * 100) : 0) + '%</span></b></div>';
+        }).join('');
+        const alumnos = cs.filter(function (c) { return /Antiguo alumno/.test(c.origen || ''); }).length;
+        return '<div class="tarjeta" style="margin-top:14px"><h3>Peticiones por canal <span class="sub">Últimos 30 días · ' + total30 + ' peticiones</span></h3><div style="margin-top:8px">' + filas + '</div>' +
+          '<p class="gris" style="font-size:12px;margin-top:8px">' + (alumnos ? alumnos + ' son antiguos alumnos. ' : 'Los antiguos alumnos se reconocerán al cruzar con vuestra base de alumnos. ') + 'Las llamadas aparecerán aquí cuando se registren como alta por teléfono.</p></div>';
+      },
       fichaHtml: function (c) {
         const fi = c._ficha || { campos: {}, etiquetas: [] }, f = fi.campos || {};
         const fecha = function (t) { return t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
