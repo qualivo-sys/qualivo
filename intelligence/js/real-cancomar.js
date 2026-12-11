@@ -54,14 +54,17 @@
   // Etapas de GHL → recorrido del sector (0 fuente · 1 petición · 2 contactado · 3 espera · 4 plaza · 5 matrícula · 6 renovación)
   function etapaDe(r) {
     const n = String(r.etapaNombre || '').toLowerCase();
-    if (/matricul/.test(n)) return { etapa: 5, fin: 'ganado' };
+    // Etapas v2 (las de su documento)
+    if (/no interesad|cerrad/.test(n) || r.estado === 'lost') return { etapa: 1, fin: 'perdido' };
+    if (/confirmada/.test(n) || r.estado === 'won') return { etapa: 5, fin: 'ganado' };
+    if (/solicitud de matr|plaza|tramitaci/.test(n)) return { etapa: 4 };
+    if (/futura|espera|fecha/.test(n)) return { etapa: 3 };
+    if (/pendiente de respuesta/.test(n)) return { etapa: 2, fin: 'perdido', luego: true };
+    if (/interesado|informaci|contactad/.test(n)) return { etapa: 2 };
     if (/renovaci/.test(n)) return { etapa: 6, fin: 'ganado' };
-    if (/plaza/.test(n)) return { etapa: 4 };
-    if (/espera|fecha/.test(n)) return { etapa: 3 };
-    if (/contactad/.test(n)) return { etapa: 2 };
     if (/m[aá]s adelante/.test(n)) return { etapa: 2, fin: 'perdido', luego: true };
-    if (/perdid/.test(n) || r.estado === 'lost') return { etapa: 1, fin: 'perdido' };
-    if (r.estado === 'won') return { etapa: 5, fin: 'ganado' };
+    if (/perdid/.test(n)) return { etapa: 1, fin: 'perdido' };
+    if (/matricul/.test(n)) return { etapa: 5, fin: 'ganado' };
     return { etapa: 1 };
   }
   // Origen de GHL → fuente (campaña) del sector
@@ -129,6 +132,7 @@
       vozAuto: false, // sin llamadas simuladas: aquí solo lo que pasó de verdad
       prontoResponder: true, // debajo del chat: «Pronto podréis responder desde aquí» (sin botón de enviar)
       historias: null, historiaDefecto: null, campanas: campanas, contactos: contactos,
+      vistasExtra: [{ id: 'montaje', txt: 'Lo montado', ico: 'rayo' }].concat(base.vistasExtra || []),
       columnasCrm: d.etapas || [],
       mesDatos: { respuestaAntes: 0, respuestaAhora: 0, agendadas: contactos.filter(function (c) { return c.etapa >= 4; }).length },
       t: Object.assign({}, base.t, { comercial: 'admisiones', Comercial: 'Admisiones' }),
@@ -156,11 +160,12 @@
   }
   function montar(d, silencioso) {
     datos = d;
+    QV.montajeCancomar = QV.montajeCancomar || {}; QV.montajeCancomar.datos = d;
     const cfg = construir(d);
     window.QV_SECTORES.cancomarReal = cfg;
     const acc = $('#acceso'); if (acc) acc.hidden = true;
     const est = QV.estado || {};
-    const vista = silencioso && est.vista ? est.vista : 'resumen';
+    const vista = silencioso && est.vista ? est.vista : 'montaje';
     const sel = silencioso ? est.convSel : null;
     return QV.iniciar({ sector: 'cancomarReal', empresa: 'CANCOMAR', objetivo: 'seguimiento', vista: vista }).then(function () {
       // Quién envió cada saliente (asistente, workflow o persona), para la ficha y Conversaciones
