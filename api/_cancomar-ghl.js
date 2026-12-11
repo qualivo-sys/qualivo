@@ -76,12 +76,14 @@ async function usuarios() {
   if (cacheUsuarios && Date.now() - cacheUsuarios.t < 600000) return cacheUsuarios.lista;
   const d = await get('/users/?locationId=' + loc());
   const lista = (d.users || []).filter(function (u) { return !u.deleted; }).map(function (u) {
-    return { id: u.id, nombre: String((u.firstName || '') + ' ' + (u.lastName || '')).replace(/\s*CANCOMAR\s*/i, ' ').trim() || 'Usuario' };
+    return { id: u.id, nombre: String((u.firstName || '') + ' ' + (u.lastName || '')).replace(/\s*CANCOMAR\s*/i, ' ').trim() || 'Usuario', _email: String(u.email || '') };
   }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
   const nombres = {}; lista.forEach(function (u) { nombres[u.id] = u.nombre; });
   cacheUsuarios = { t: Date.now(), lista: lista, nombres: nombres };
-  return lista;
+  return lista.map(function (u) { return { id: u.id, nombre: u.nombre }; });
 }
+// Solo para el servidor (envío de la contraseña personal): con el email de cada usuario
+async function usuariosConEmail() { await usuarios(); return cacheUsuarios.lista.slice(); }
 
 // Cambia el propietario de un trato de su embudo (usuario '' = sin asignar) y lo pone también en el contacto
 async function propietario(id, usuario) {
@@ -322,4 +324,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, propietario: propietario };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario };

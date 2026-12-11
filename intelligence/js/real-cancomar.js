@@ -403,8 +403,22 @@
     if (u) mostrarUsuarios();
   });
   function mostrarUsuarios() {
-    const txt = sesion.usuarios.map(function (x) { return x.nombre + ': ' + (x.clave || '—'); }).join('\n');
-    window.alert('Contraseñas personales del panel (cada persona entra con la suya y queda registrado quién hace cada cosa):\n\n' + txt + '\n\nDáselas a cada una por separado. Si cambias la contraseña general en Vercel, cambian todas.');
+    fetch(API + '?accion=destinatarios-claves', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (x) {
+        const ds = (x.destinatarios || []);
+        const lista = ds.map(function (d) { const u = sesion.usuarios.filter(function (y) { return y.id === d.id; })[0]; return '· ' + d.nombre + ' (' + (d.email || 'sin email') + ')' + (u && u.clave ? ': ' + u.clave : ''); }).join('\n');
+        if (!window.confirm('Contraseñas personales del panel:\n\n' + lista + '\n\n¿Enviar ahora a cada una SU contraseña por email, en un correo aparte para cada persona?')) return;
+        QV.aviso('Enviando los correos…', 'info');
+        return fetch(API + '?accion=enviar-claves', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+          .then(function (r) { return r.json().then(function (y) { if (!r.ok) throw new Error(y.error || ('Error ' + r.status)); return y; }); })
+          .then(function (y) {
+            const ok = y.resultado.filter(function (z) { return z.ok; }).map(function (z) { return z.nombre; });
+            const mal = y.resultado.filter(function (z) { return !z.ok; }).map(function (z) { return z.nombre; });
+            QV.aviso('Enviado a: ' + (ok.join(', ') || 'nadie') + (mal.length ? '. No ha salido a: ' + mal.join(', ') : ''), mal.length ? 'alerta' : 'check');
+          });
+      })
+      .catch(function (err) { QV.aviso('No se han podido enviar: ' + err.message, 'alerta'); });
   }
   document.addEventListener('change', function (e) {
     const s = e.target.closest && e.target.closest('[data-cc-etapa]');
