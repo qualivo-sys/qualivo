@@ -166,7 +166,7 @@
           ['Certificado caduca', f.certificado_caduca ? fecha(Date.parse(f.certificado_caduca)) || f.certificado_caduca : ''],
           ['Estado del título', f.estado_titulo], ['Importe', f.importe ? f.importe + ' €' : ''], ['Pagado', f.importe_pagado ? f.importe_pagado + ' €' : ''],
           ['Cómo llegó', c.origen || f.origen], ['Etapa', fi.etapa], ['Alta en el CRM', fecha(fi.alta)], ['Último cambio de etapa', fecha(fi.cambio)],
-          ['Asistente', c.agente === 'pausado' ? 'Pausado (la lleváis vosotras)' : c.agente === 'excluido' ? 'Excluido siempre' : 'Activo']
+          ['Noa', c.agente === 'pausado' ? 'Pausada (la lleváis vosotras)' : c.agente === 'excluido' ? 'Excluido siempre' : 'Propone respuestas (fase 1)']
         ];
         const tags = (fi.etiquetas || []).filter(function (t) { return !/^prueba$/i.test(t); });
         return '<div class="form-real tarjeta"><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px">' +
@@ -177,9 +177,9 @@
       responderHtml: function (c) {
         if (!c.ghl) return '';
         const ag = c.agente || 'activo';
-        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + (ag === 'activo' ? 'var(--verde-bg)' : 'var(--fondo,#f4f5f7)') + '">' +
-          '<span style="font-size:13px"><b>Asistente automático:</b> ' + (ag === 'activo' ? 'activo con esta persona' : ag === 'pausado' ? 'pausado · la lleváis vosotras' : 'desactivado siempre (número excluido)') + '</span>' +
-          (ag === 'excluido' ? '' : '<button class="btn btn-mini" type="button" data-cc-agente="' + esc(c.id) + '" data-activo="' + (ag === 'activo' ? '0' : '1') + '">' + (ag === 'activo' ? 'Pausar' : 'Activar') + '</button>') + '</div>';
+        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + (ag === 'activo' ? '#eef5fc' : 'var(--fondo,#f4f5f7)') + '">' +
+          '<span style="font-size:13px"><b>Noa:</b> ' + (ag === 'activo' ? 'solo propone respuestas (fase 1) · todavía no escribe sola a nadie' : ag === 'pausado' ? 'pausada con esta persona · la lleváis vosotras y no recibirá nada automático' : 'nunca escribe a este número (excluido)') + '</span>' +
+          (ag === 'excluido' ? '' : '<button class="btn btn-mini" type="button" data-cc-agente="' + esc(c.id) + '" data-activo="' + (ag === 'activo' ? '0' : '1') + '">' + (ag === 'activo' ? 'Pausar con esta persona' : 'Reactivar') + '</button>') + '</div>';
         return interruptor + '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Noa propone, vosotras revisáis y enviáis. Sale por el WhatsApp del centro.</span>' +
           '<span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-cc-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button><button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
@@ -244,8 +244,8 @@
     b.disabled = true; b.textContent = activo ? 'Activando…' : 'Pausando…';
     fetch(API + '?accion=agente', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contacto: c.ghl, activo: activo }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
-      .then(function () { c.agente = activo ? 'activo' : 'pausado'; QV.pintarVista && QV.pintarVista(); QV.aviso(activo ? 'Asistente activado con ' + c.n.split(' ')[0] : 'Asistente pausado con ' + c.n.split(' ')[0] + ': no le escribirá nada automático', 'check'); })
-      .catch(function (err) { b.disabled = false; b.textContent = activo ? 'Activar' : 'Pausar'; QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
+      .then(function () { c.agente = activo ? 'activo' : 'pausado'; QV.pintarVista && QV.pintarVista(); QV.aviso(activo ? 'Noa reactivada con ' + c.n.split(' ')[0] : 'Noa pausada con ' + c.n.split(' ')[0] + ': no recibirá nada automático', 'check'); })
+      .catch(function (err) { b.disabled = false; b.textContent = activo ? 'Reactivar' : 'Pausar con esta persona'; QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
   });
 
   // Noa sugiere una respuesta (fase 1): rellena el cuadro, no envía nada
