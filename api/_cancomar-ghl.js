@@ -200,7 +200,9 @@ function quien(m) {
   if (/workflow|campaign|bulk|trigger/.test(src)) return 'Workflow';
   if (/\bai\b|bot|assistant|conversation_ai|agent/.test(src) || (m.meta && (m.meta.ai || m.meta.isAi))) return 'Asistente';
   if (m.userId) return 'Persona del equipo';
-  if (src === 'api') return 'Asistente / integración';
+  if (m.workflowId) return 'Workflow';
+  // En CANCOMAR, «api» sin workflow es lo que el equipo escribe desde el móvil del centro (lo sincroniza Wazzap) o desde el panel
+  if (src === 'api') return 'Equipo';
   if (src === 'app') return 'Persona del equipo';
   return src ? src : null;
 }
