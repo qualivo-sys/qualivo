@@ -7,9 +7,11 @@
 //   GET  /api/intelligence-cancomar/?accion=conversaciones[&fresco=1]       → lista de conversaciones
 //   GET  /api/intelligence-cancomar/?accion=conversacion&id=…[&fresco=1]    → mensajes de una conversación
 //   POST /api/intelligence-cancomar/?accion=mover  { id, etapa }  → cambia de etapa un trato de su embudo (no envía nada)
+//   POST /api/intelligence-cancomar/?accion=enviar { contacto, texto } → envía por el WhatsApp del centro lo que escribe el equipo
 //
 // Variables: INTELLIGENCE_CLAVE_CANCOMAR (contraseña de la página) · CANCOMAR_GHL_API_KEY + CANCOMAR_GHL_LOCATION_ID
-// Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de CANCOMAR). Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
+// Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de CANCOMAR) y «enviar»
+// (un mensaje escrito y confirmado por una persona del equipo; como mucho 40 cada 10 minutos). Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
 
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_cancomar', env: 'INTELLIGENCE_CLAVE_CANCOMAR', sal: 'cancomar-intelligence|' });
 const G = require('./_cancomar-ghl.js');
@@ -18,6 +20,7 @@ const CACHE_MS = 60000;
 const CACHE_CONV_MS = 30000;
 let cache = null, cacheConv = null;
 const cacheMsg = {};
+let envios = [];
 
 async function tablero(fresco) {
   if (!cache || fresco || Date.now() - cache.t > CACHE_MS) cache = { t: Date.now(), d: await G.leerTableroCompleto() };
@@ -69,6 +72,26 @@ module.exports = async function handler(req, res) {
         if (e.message === 'ETAPA') return res.status(400).json({ error: 'Esa etapa no existe en vuestro embudo.' });
         if (e.message === 'TRATO') return res.status(404).json({ error: 'Ese trato no es de vuestro embudo.' });
         if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM no tiene permiso para mover tratos.' });
+        throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'enviar') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || ''), texto = String(b.texto || '').trim();
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || !texto) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (texto.length > 1500) return res.status(400).json({ error: 'El mensaje es demasiado largo (máximo 1.500 caracteres).' });
+      envios = envios.filter(function (t) { return Date.now() - t < 600000; });
+      if (envios.length >= 40) return res.status(429).json({ error: 'Demasiados envíos seguidos. Espera unos minutos.' });
+      try {
+        await G.enviarWhatsApp(contacto, texto);
+        envios.push(Date.now());
+        cache = null; cacheConv = null; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; });
+        console.log('[intel-cancomar] enviado a', contacto, '(' + texto.length + ' caracteres)');
+        return res.status(200).json({ ok: true });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        if (e.message === 'SIN_TELEFONO') return res.status(400).json({ error: 'Este contacto no tiene teléfono en el CRM.' });
+        if (/conversations\/messages → 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM aún no tiene permiso para enviar mensajes. Lo estamos activando.' });
         throw e;
       }
     }

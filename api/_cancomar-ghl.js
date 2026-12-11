@@ -1,6 +1,7 @@
 // CANCOMAR (centro de formación marítima, Avilés): lectura de su subcuenta de GoHighLevel para
-// api/intelligence-cancomar.js. Todo es GET salvo UNA escritura: moverTrato (cambiar de etapa un trato
-// de su embudo, sin enviar nada a nadie).
+// api/intelligence-cancomar.js. Todo es GET salvo dos escrituras: moverTrato (cambiar de etapa un trato
+// de su embudo, sin enviar nada a nadie) y enviarWhatsApp (un mensaje que escribe el equipo desde el panel,
+// a un contacto de su subcuenta, por el WhatsApp del centro).
 //
 // Variables: CANCOMAR_GHL_API_KEY (token privado de la subcuenta) · CANCOMAR_GHL_LOCATION_ID
 //            CANCOMAR_GHL_PIPELINE_ID (opcional; por defecto, el embudo «CANCOMAR · Formación marítima»)
@@ -38,6 +39,27 @@ async function campos() {
   cacheCampos = porId;
   return porId;
 }
+async function post(ruta, cuerpo, version) {
+  const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 15000);
+  let r;
+  try {
+    r = await fetch(GHL + ruta, { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + process.env.CANCOMAR_GHL_API_KEY, Version: version || VERSION, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  } finally { clearTimeout(t); }
+  const txt = await r.text();
+  if (!r.ok) throw new Error('GHL POST ' + ruta.split('?')[0] + ' → ' + r.status);
+  return txt ? JSON.parse(txt) : {};
+}
+
+// Envía por el WhatsApp del centro (proveedor de la subcuenta, Wazzap) un mensaje escrito por el equipo.
+// Comprueba antes que el contacto es de esta subcuenta. Nunca se llama sin que una persona lo pida.
+async function enviarWhatsApp(contactId, texto) {
+  const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
+  if (c.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID) throw new Error('CONTACTO');
+  if (!c.phone) throw new Error('SIN_TELEFONO');
+  const r = await post('/conversations/messages', { type: 'SMS', contactId: contactId, message: texto }, '2021-04-15');
+  return { ok: true, mensaje: r.messageId || r.id || null };
+}
+
 async function put(ruta, cuerpo) {
   const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 12000);
   let r;
@@ -217,4 +239,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp };

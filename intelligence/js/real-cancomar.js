@@ -2,7 +2,7 @@
  * Pide la contraseña, lee /api/intelligence-cancomar/?accion=tablero (solo con sesión) y monta la MISMA
  * interfaz que su demo (sector «cancomar» + vista Alumnos) con los interesados reales de su subcuenta de GHL,
  * con sus conversaciones dentro de cada ficha y en el apartado Conversaciones.
- * No envía mensajes. Sí deja mover un trato de etapa (arrastrando la tarjeta en Recorrido o con el
+ * Deja responder por WhatsApp (lo escribe y lo confirma una persona del equipo) y mover un trato de etapa (arrastrando la tarjeta en Recorrido o con el
  * selector de la ficha): solo cambia la etapa en su embudo de GHL. En el código no hay ni un dato real. */
 (function () {
   'use strict';
@@ -102,6 +102,7 @@
       id: r.id, n: r.n + (r.prueba ? ' (PRUEBA)' : ''), rol: rol, emp: '', seg: 'persona', ciudad: '—',
       prod: f.curso || f.curso_familia || 'Curso sin indicar', orig: fuenteDe(f.origen, tieneWa), canal: tieneWa || !ms.length ? 'wa' : (ms[0].canal === 'Email' ? 'email' : 'wa'),
       etapa: e.etapa, valor: num(f.importe), tel: '', email: '', web: '',
+      ghl: r.contacto || undefined,
       etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
       creado: hace(r.creado, ahora), act: hace((ult && ult.cuando) || r.cambio || r.creado, ahora), toque: salidas.length ? hace(salidas[salidas.length - 1].cuando, ahora) : null,
       fin: e.fin || undefined,
@@ -132,11 +133,17 @@
     return Object.assign({}, base, {
       id: 'cancomarReal', nombre: 'CANCOMAR · datos reales', real: true, cuenta: 'cancomar', _ok: false,
       vozAuto: false, // sin llamadas simuladas: aquí solo lo que pasó de verdad
-      prontoResponder: true, // debajo del chat: «Pronto podréis responder desde aquí» (sin botón de enviar)
+      prontoResponder: true, // si no hay responderHtml (contacto sin ficha en GHL), «Pronto podréis responder desde aquí»
       historias: null, historiaDefecto: null, campanas: campanas, contactos: contactos,
       vistasExtra: [{ id: 'montaje', txt: 'Lo montado', ico: 'rayo' }].concat(base.vistasExtra || []),
       columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
       moverFichas: true,
+      responderHtml: function (c) {
+        if (!c.ghl) return '';
+        return '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px"><span class="gris" style="font-size:12px">Sale por el WhatsApp del centro y le llega al momento.</span>' +
+          '<button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></div></div>';
+      },
       moverEtapa: moverEtapa,
       selectorEtapa: function (c) {
         if (!c.etapaId) return '';
@@ -187,6 +194,30 @@
         QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
       });
   }
+  // Responder por WhatsApp desde el panel: siempre con confirmación
+  let enviando = false;
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cc-enviar]');
+    if (!b || enviando) return;
+    const id = b.getAttribute('data-cc-enviar');
+    const c = QV.contacto ? QV.contacto(id) : null;
+    const ta = document.querySelector('[data-cc-texto="' + id + '"]');
+    const texto = ta ? ta.value.trim() : '';
+    if (!c || !c.ghl) return;
+    if (!texto) { QV.aviso('Escribe el mensaje antes de enviarlo.', 'alerta'); return; }
+    if (!window.confirm('Se enviará a ' + c.n + ' por el WhatsApp del centro:\n\n«' + texto + '»\n\n¿Enviar?')) return;
+    enviando = true; b.disabled = true; b.textContent = 'Enviando…';
+    fetch(API + '?accion=enviar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contacto: c.ghl, texto: texto }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
+      .then(function () {
+        enviando = false;
+        if (ta) ta.value = '';
+        b.disabled = false; b.textContent = 'Enviar por WhatsApp';
+        QV.aviso('Enviado a ' + c.n.split(' ')[0] + '. Aparecerá en la conversación en unos segundos.', 'check');
+        setTimeout(function () { cargar(true, true); }, 3000);
+      })
+      .catch(function (err) { enviando = false; b.disabled = false; b.textContent = 'Enviar por WhatsApp'; QV.aviso('No se ha enviado: ' + err.message, 'alerta'); });
+  });
   document.addEventListener('change', function (e) {
     const s = e.target.closest && e.target.closest('[data-cc-etapa]');
     if (s) moverEtapa(s.getAttribute('data-cc-etapa'), s.value);
