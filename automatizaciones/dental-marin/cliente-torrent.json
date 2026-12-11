@@ -1,0 +1,193 @@
+{
+  "nombre": "Marín Clínica Dental · Torrent",
+  "embudo": "Marín · Torrent",
+  "env": {
+    "token": "DENTALMARIN_TORRENT_GHL_API_KEY",
+    "location": "DENTALMARIN_TORRENT_GHL_LOCATION_ID"
+  },
+  "ficha": {
+    "city": "Valencia",
+    "state": "Valencia",
+    "website": "https://dentalmarin.es"
+  },
+  "valores": {
+    "negocio_nombre": "Marín Clínica Dental",
+    "persona_nombre": "Lorena",
+    "asistente_nombre": "Clara",
+    "sedes_texto": "Patraix (Valencia) y Torrent",
+    "sede_patraix_nombre": "Marín Clínica Dental Patraix",
+    "sede_torrent_nombre": "Marín Clínica Dental Torrent",
+    "sede_patraix_direccion": "PENDIENTE",
+    "sede_torrent_direccion": "PENDIENTE",
+    "horario_texto": "PENDIENTE",
+    "horario_equipo_texto": "PENDIENTE",
+    "enlace_web": "https://dentalmarin.es",
+    "enlace_resenas_patraix": "PENDIENTE",
+    "enlace_resenas_torrent": "PENDIENTE",
+    "registro_sanitario_patraix": "PENDIENTE",
+    "registro_sanitario_torrent": "PENDIENTE",
+    "financiacion_texto": "PENDIENTE",
+    "aviso_email": "env:DENTALMARIN_AVISO_EMAIL",
+    "direccion_postal": "Plaza de Jesús, 6 B, 46007 Valencia"
+  },
+  "campos": [
+    [
+      "tratamiento",
+      "Tratamiento",
+      "SINGLE_OPTIONS",
+      [
+        "Limpieza y revisión",
+        "Blanqueamiento",
+        "Implantes",
+        "Prótesis",
+        "Ortodoncia",
+        "Carillas",
+        "Otro"
+      ]
+    ],
+    [
+      "sede",
+      "Sede",
+      "SINGLE_OPTIONS",
+      [
+        "Patraix",
+        "Torrent"
+      ]
+    ],
+    [
+      "cuando_puede",
+      "Cuando puede",
+      "SINGLE_OPTIONS",
+      [
+        "Mañanas",
+        "Tardes",
+        "Indiferente"
+      ]
+    ],
+    [
+      "interes_financiacion",
+      "Interes financiacion",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No",
+        "No lo sé"
+      ]
+    ],
+    [
+      "fecha_cita",
+      "Fecha cita",
+      "DATE"
+    ],
+    [
+      "hora_cita",
+      "Hora cita",
+      "TEXT"
+    ],
+    [
+      "importe_presupuesto",
+      "Importe presupuesto",
+      "MONETORY"
+    ],
+    [
+      "fecha_presupuesto",
+      "Fecha presupuesto",
+      "DATE"
+    ],
+    [
+      "estado_presupuesto",
+      "Estado presupuesto",
+      "SINGLE_OPTIONS",
+      [
+        "Pendiente",
+        "Aceptado",
+        "Rechazado"
+      ]
+    ],
+    [
+      "id_clinic",
+      "Id clinic",
+      "TEXT"
+    ],
+    [
+      "origen",
+      "Origen",
+      "SINGLE_OPTIONS",
+      [
+        "Meta formulario",
+        "Web",
+        "WhatsApp",
+        "Teléfono",
+        "Reactivación",
+        "Recomendación"
+      ]
+    ],
+    [
+      "campana",
+      "Campana",
+      "TEXT"
+    ],
+    [
+      "consentimiento_comunicaciones",
+      "Consentimiento comunicaciones",
+      "SINGLE_OPTIONS",
+      [
+        "Sí",
+        "No"
+      ]
+    ],
+    [
+      "utm_source",
+      "Utm source",
+      "TEXT"
+    ],
+    [
+      "utm_campaign",
+      "Utm campaign",
+      "TEXT"
+    ],
+    [
+      "click_id",
+      "Click id",
+      "TEXT"
+    ],
+    [
+      "landing",
+      "Landing",
+      "TEXT"
+    ],
+    [
+      "comentarios",
+      "Comentarios",
+      "LARGE_TEXT"
+    ]
+  ],
+  "etiquetas": [
+    "prueba",
+    "nuevo",
+    "no-bot",
+    "origen-meta",
+    "origen-web",
+    "origen-whatsapp",
+    "origen-telefono",
+    "origen-reactivacion",
+    "sede-patraix",
+    "sede-torrent",
+    "trat-limpieza",
+    "trat-blanqueamiento",
+    "trat-implantes",
+    "trat-protesis",
+    "trat-ortodoncia",
+    "trat-carillas",
+    "pide-persona",
+    "pregunta-financiacion",
+    "cita-confirmada",
+    "no-vino",
+    "presupuesto-pendiente",
+    "aceptado",
+    "sin-respuesta",
+    "mas-adelante",
+    "reactivar"
+  ],
+  "calendario": false
+}
