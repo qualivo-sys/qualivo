@@ -247,6 +247,16 @@ async function leerMensajes(id) {
 }
 
 // Tablero con los mensajes de cada interesado (para la ficha y el apartado Conversaciones de la app)
+// Mensajes de la conversación de un contacto de esta subcuenta (para que Noa sugiera respuesta)
+async function mensajesDeContacto(contactId) {
+  const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
+  if (c.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID) throw new Error('CONTACTO');
+  const d = await get('/conversations/search?locationId=' + loc() + '&contactId=' + encodeURIComponent(contactId), '2021-04-15');
+  const cv = (d.conversations || [])[0];
+  if (!cv) return { nombre: String(c.firstName || '').split(' ')[0], mensajes: [] };
+  return { nombre: String(c.firstName || '').split(' ')[0], mensajes: await leerMensajes(cv.id) };
+}
+
 async function leerTableroCompleto() {
   const t = await leerTablero();
   let convs = [];
@@ -267,4 +277,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto };

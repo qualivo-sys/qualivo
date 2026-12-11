@@ -8,6 +8,7 @@
 //   GET  /api/intelligence-cancomar/?accion=conversacion&id=…[&fresco=1]    → mensajes de una conversación
 //   POST /api/intelligence-cancomar/?accion=mover  { id, etapa }  → cambia de etapa un trato de su embudo (no envía nada)
 //   POST /api/intelligence-cancomar/?accion=enviar { contacto, texto } → envía por el WhatsApp del centro lo que escribe el equipo
+//   POST /api/intelligence-cancomar/?accion=sugerir { contacto } → Noa propone una respuesta (no envía nada)
 //   POST /api/intelligence-cancomar/?accion=agente { contacto, activo } → pausa/activa el asistente con ese contacto (etiqueta atencion-humana)
 //
 // Variables: INTELLIGENCE_CLAVE_CANCOMAR (contraseña de la página) · CANCOMAR_GHL_API_KEY + CANCOMAR_GHL_LOCATION_ID
@@ -16,6 +17,7 @@
 
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_cancomar', env: 'INTELLIGENCE_CLAVE_CANCOMAR', sal: 'cancomar-intelligence|' });
 const G = require('./_cancomar-ghl.js');
+const NOA = require('./_cancomar-noa.js');
 
 const CACHE_MS = 60000;
 const CACHE_CONV_MS = 30000;
@@ -74,6 +76,22 @@ module.exports = async function handler(req, res) {
         if (e.message === 'TRATO') return res.status(404).json({ error: 'Ese trato no es de vuestro embudo.' });
         if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM no tiene permiso para mover tratos.' });
         throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'sugerir') {
+      const contacto = String(cuerpo(req).contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto)) return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const h = await G.mensajesDeContacto(contacto);
+        const texto = await NOA.sugerir(h.mensajes, h.nombre);
+        console.log('[intel-cancomar] sugerencia para', contacto, '(' + texto.length + ' caracteres)');
+        return res.status(200).json({ ok: true, texto: texto });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        if (e.message === 'SIN_MENSAJES') return res.status(400).json({ error: 'Aún no hay mensajes con esta persona.' });
+        if (e.message === 'SIN_CLAVE') return res.status(503).json({ error: 'Falta conectar el asistente (clave de IA).' });
+        console.error('[intel-cancomar] sugerir', e.message);
+        return res.status(502).json({ error: 'Noa no ha podido preparar la respuesta. Prueba otra vez.' });
       }
     }
     if (req.method === 'POST' && accion === 'agente') {

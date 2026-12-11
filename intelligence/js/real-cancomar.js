@@ -103,6 +103,7 @@
       prod: f.curso || f.curso_familia || 'Curso sin indicar', orig: fuenteDe(f.origen, tieneWa), canal: tieneWa || !ms.length ? 'wa' : (ms[0].canal === 'Email' ? 'email' : 'wa'),
       etapa: e.etapa, valor: num(f.importe), tel: '', email: '', web: '',
       ghl: r.contacto || undefined,
+      _ficha: { campos: f, etiquetas: (r.etiquetas || []).slice(), alta: r.creado, cambio: r.cambio, etapa: r.etapa >= 0 ? r.etapaNombre : 'Sin trato en el embudo' },
       agente: (function () { const t = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); }); return t.indexOf('no-bot') >= 0 ? 'excluido' : t.indexOf('atencion-humana') >= 0 ? 'pausado' : 'activo'; })(),
       etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
       creado: hace(r.creado, ahora), act: hace((ult && ult.cuando) || r.cambio || r.creado, ahora), toque: salidas.length ? hace(salidas[salidas.length - 1].cuando, ahora) : null,
@@ -137,8 +138,26 @@
       prontoResponder: true, // si no hay responderHtml (contacto sin ficha en GHL), «Pronto podréis responder desde aquí»
       historias: null, historiaDefecto: null, campanas: campanas, contactos: contactos,
       vistasExtra: [{ id: 'montaje', txt: 'Lo montado', ico: 'rayo' }].concat(base.vistasExtra || []),
+      vistasOcultas: ['anuncios'].concat(base.vistasOcultas || []), // sin anuncios por ahora: solo lo que tienen
       columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
       moverFichas: true,
+      fichaTitulo: 'Todo lo que sabemos de esta persona',
+      fichaHtml: function (c) {
+        const fi = c._ficha || { campos: {}, etiquetas: [] }, f = fi.campos || {};
+        const fecha = function (t) { return t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+        const filas = [
+          ['Curso', f.curso], ['Familia de cursos', f.curso_familia], ['Situación', f.situacion], ['Convocatoria', f.convocatoria],
+          ['Certificado caduca', f.certificado_caduca ? fecha(Date.parse(f.certificado_caduca)) || f.certificado_caduca : ''],
+          ['Estado del título', f.estado_titulo], ['Importe', f.importe ? f.importe + ' €' : ''], ['Pagado', f.importe_pagado ? f.importe_pagado + ' €' : ''],
+          ['Origen', f.origen], ['Etapa', fi.etapa], ['Alta en el CRM', fecha(fi.alta)], ['Último cambio de etapa', fecha(fi.cambio)],
+          ['Asistente', c.agente === 'pausado' ? 'Pausado (la lleváis vosotras)' : c.agente === 'excluido' ? 'Excluido siempre' : 'Activo']
+        ];
+        const tags = (fi.etiquetas || []).filter(function (t) { return !/^prueba$/i.test(t); });
+        return '<div class="form-real tarjeta"><div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px">' +
+          filas.map(function (x) { return '<span class="gris">' + esc(x[0]) + '</span><b style="font-weight:600">' + (x[1] ? esc(x[1]) : '<span class="gris" style="font-weight:400">—</span>') + '</b>'; }).join('') + '</div>' +
+          (tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + tags.map(function (t) { return '<span class="pill" style="background:var(--fondo,#eef1f5)">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+          '<p class="gris" style="font-size:11.5px;margin-top:10px">El teléfono y el email no se muestran aquí: los tenéis en el WhatsApp del centro.</p></div>';
+      },
       responderHtml: function (c) {
         if (!c.ghl) return '';
         const ag = c.agente || 'activo';
@@ -146,8 +165,8 @@
           '<span style="font-size:13px"><b>Asistente automático:</b> ' + (ag === 'activo' ? 'activo con esta persona' : ag === 'pausado' ? 'pausado · la lleváis vosotras' : 'desactivado siempre (número excluido)') + '</span>' +
           (ag === 'excluido' ? '' : '<button class="btn btn-mini" type="button" data-cc-agente="' + esc(c.id) + '" data-activo="' + (ag === 'activo' ? '0' : '1') + '">' + (ag === 'activo' ? 'Pausar' : 'Activar') + '</button>') + '</div>';
         return interruptor + '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px"><span class="gris" style="font-size:12px">Sale por el WhatsApp del centro y le llega al momento.</span>' +
-          '<button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></div></div>';
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Noa propone, vosotras revisáis y enviáis. Sale por el WhatsApp del centro.</span>' +
+          '<span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-cc-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button><button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
       },
       moverEtapa: moverEtapa,
       selectorEtapa: function (c) {
@@ -211,6 +230,25 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
       .then(function () { c.agente = activo ? 'activo' : 'pausado'; QV.pintarVista && QV.pintarVista(); QV.aviso(activo ? 'Asistente activado con ' + c.n.split(' ')[0] : 'Asistente pausado con ' + c.n.split(' ')[0] + ': no le escribirá nada automático', 'check'); })
       .catch(function (err) { b.disabled = false; b.textContent = activo ? 'Activar' : 'Pausar'; QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
+  });
+
+  // Noa sugiere una respuesta (fase 1): rellena el cuadro, no envía nada
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cc-sugerir]');
+    if (!b) return;
+    const id = b.getAttribute('data-cc-sugerir');
+    const c = QV.contacto ? QV.contacto(id) : null;
+    if (!c || !c.ghl) return;
+    const html = b.innerHTML; b.disabled = true; b.textContent = 'Noa está escribiendo…';
+    fetch(API + '?accion=sugerir', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contacto: c.ghl }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
+      .then(function (x) {
+        b.disabled = false; b.innerHTML = html;
+        const ta = document.querySelector('[data-cc-texto="' + id + '"]');
+        if (ta) { ta.value = x.texto; ta.focus(); ta.style.height = Math.min(320, ta.scrollHeight + 4) + 'px'; }
+        QV.aviso('Respuesta sugerida por Noa: revísala y edítala antes de enviar.', 'info');
+      })
+      .catch(function (err) { b.disabled = false; b.innerHTML = html; QV.aviso(err.message, 'alerta'); });
   });
 
   // Responder por WhatsApp desde el panel: siempre con confirmación
