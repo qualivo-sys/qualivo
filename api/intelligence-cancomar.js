@@ -6,17 +6,51 @@
 //   GET  /api/intelligence-cancomar/?accion=tablero[&fresco=1]  → interesados y su etapa (401 sin sesión)
 //   GET  /api/intelligence-cancomar/?accion=conversaciones[&fresco=1]       → lista de conversaciones
 //   GET  /api/intelligence-cancomar/?accion=conversacion&id=…[&fresco=1]    → mensajes de una conversación
+//   POST /api/intelligence-cancomar/?accion=mover  { id, etapa }  → cambia de etapa un trato de su embudo (no envía nada)
+//   POST /api/intelligence-cancomar/?accion=enviar { contacto, texto } → envía por el WhatsApp del centro lo que escribe el equipo
+//   POST /api/intelligence-cancomar/?accion=sugerir { contacto } → Noa propone una respuesta (no envía nada)
+//   POST /api/intelligence-cancomar/?accion=noa { contacto, auto } → Noa responde sola con esa persona (auto=true: etiqueta noa-auto y contesta ya si hay algo pendiente)
+//   POST /api/intelligence-cancomar/?accion=agente { contacto, activo } → pausa/activa el asistente con ese contacto (etiqueta atencion-humana)
 //
 // Variables: INTELLIGENCE_CLAVE_CANCOMAR (contraseña de la página) · CANCOMAR_GHL_API_KEY + CANCOMAR_GHL_LOCATION_ID
-// Reglas: SOLO LECTURA (solo GET en GHL). Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
+// Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de CANCOMAR) y «enviar»
+// (un mensaje escrito y confirmado por una persona del equipo; como mucho 40 cada 10 minutos). Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
 
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_cancomar', env: 'INTELLIGENCE_CLAVE_CANCOMAR', sal: 'cancomar-intelligence|' });
+const crypto = require('crypto');
+
+// Usuarios: cada persona del equipo (usuarios de su subcuenta de GHL) entra con SU contraseña, que se deriva de
+// la contraseña general (INTELLIGENCE_CLAVE_CANCOMAR) y de su id: no se guarda en ningún sitio y, si se cambia la
+// general, cambian todas. La contraseña general es la de administración (Maikel): ve todo y las personales.
+const COOKIE_U = 'qi_cancomar_u', DURACION_U = 12 * 3600;
+function semilla() { const c = process.env.INTELLIGENCE_CLAVE_CANCOMAR || ''; return c ? crypto.createHash('sha256').update('cancomar-usuarios|' + c).digest() : null; }
+function clavePersonal(id) {
+  const h = crypto.createHmac('sha256', semilla()).update('clave|' + id).digest('hex');
+  const P = ['ancla', 'faro', 'puerto', 'quilla', 'proa', 'popa', 'boya', 'nudo', 'vela', 'timon', 'marea', 'rumbo', 'muelle', 'brujula', 'ola', 'costa'];
+  return P[parseInt(h.slice(0, 2), 16) % 16] + '-' + P[parseInt(h.slice(2, 4), 16) % 16] + '-' + (100 + parseInt(h.slice(4, 8), 16) % 900);
+}
+function firmaU(exp, id) { return crypto.createHmac('sha256', semilla()).update('sesion|' + exp + '|' + id).digest('hex'); }
+function cookieU(id) { const exp = Math.floor(Date.now() / 1000) + DURACION_U; return COOKIE_U + '=' + encodeURIComponent(exp + '.' + id + '.' + firmaU(exp, id)) + '; Path=/api; Max-Age=' + DURACION_U + '; HttpOnly; Secure; SameSite=Strict'; }
+function usuarioDe(req) {
+  if (!semilla()) return null;
+  const raw = String((req.headers && req.headers.cookie) || '');
+  const m = raw.split(/;\s*/).filter(function (x) { return x.indexOf(COOKIE_U + '=') === 0; })[0];
+  if (!m) return null;
+  const v = decodeURIComponent(m.slice(COOKIE_U.length + 1)).split('.');
+  if (v.length !== 3 || !(Number(v[0]) > Math.floor(Date.now() / 1000))) return null;
+  const a = Buffer.from(v[2]), b = Buffer.from(firmaU(v[0], v[1]));
+  return a.length === b.length && crypto.timingSafeEqual(a, b) ? v[1] : null;
+}
+function igualClave(a, b) { const h = function (x) { return crypto.createHash('sha256').update(String(x)).digest(); }; return crypto.timingSafeEqual(h(a), h(b)); }
 const G = require('./_cancomar-ghl.js');
+const NOA = require('./_cancomar-noa.js');
+const AUTO = require('./_cancomar-noa-auto.js');
 
 const CACHE_MS = 60000;
 const CACHE_CONV_MS = 30000;
 let cache = null, cacheConv = null;
 const cacheMsg = {};
+let envios = [];
 
 async function tablero(fresco) {
   if (!cache || fresco || Date.now() - cache.t > CACHE_MS) cache = { t: Date.now(), d: await G.leerTableroCompleto() };
@@ -47,14 +81,128 @@ module.exports = async function handler(req, res) {
   if (req.method === 'POST' && accion === 'entrar') {
     const ip = S.ipDe(req);
     if (S.bloqueada(ip)) return res.status(429).json({ error: 'Demasiados intentos. Prueba dentro de 15 minutos.' });
-    if (!S.claveCorrecta(String(cuerpo(req).clave || '').slice(0, 200))) { S.fallo(ip); return res.status(401).json({ error: 'Contraseña incorrecta.' }); }
-    res.setHeader('Set-Cookie', S.cookieSesion());
-    return res.status(200).json({ ok: true });
+    const intento = String(cuerpo(req).clave || '').trim().slice(0, 200);
+    if (S.claveCorrecta(intento)) { res.setHeader('Set-Cookie', [S.cookieSesion(), COOKIE_U + '=; Path=/api; Max-Age=0; HttpOnly; Secure; SameSite=Strict']); return res.status(200).json({ ok: true, admin: true }); }
+    let quien = null;
+    try { quien = (await G.usuarios()).filter(function (u) { return igualClave(intento.toLowerCase(), clavePersonal(u.id)); })[0] || null; } catch (e) { quien = null; }
+    if (!quien) { S.fallo(ip); return res.status(401).json({ error: 'Contraseña incorrecta.' }); }
+    res.setHeader('Set-Cookie', [cookieU(quien.id), S.cookieBorrar()]);
+    console.log('[intel-cancomar] entra', quien.nombre);
+    return res.status(200).json({ ok: true, usuario: quien });
   }
-  if (req.method === 'POST' && accion === 'salir') { res.setHeader('Set-Cookie', S.cookieBorrar()); return res.status(200).json({ ok: true }); }
-  if (!S.valida(req)) return res.status(401).json({ error: 'Sin sesión.' });
+  if (req.method === 'POST' && accion === 'salir') { res.setHeader('Set-Cookie', [S.cookieBorrar(), COOKIE_U + '=; Path=/api; Max-Age=0; HttpOnly; Secure; SameSite=Strict']); return res.status(200).json({ ok: true }); }
+  const admin = S.valida(req), yo = admin ? null : usuarioDe(req);
+  if (!admin && !yo) return res.status(401).json({ error: 'Sin sesión.' });
   if (!G.configurada()) return res.status(503).json({ error: 'Falta conectar la subcuenta de GHL (CANCOMAR_GHL_API_KEY y CANCOMAR_GHL_LOCATION_ID).' });
   try {
+    if (req.method === 'POST' && accion === 'mover') {
+      const b = cuerpo(req);
+      const id = String(b.id || ''), etapa = String(b.etapa || '').slice(0, 80);
+      if (!/^[A-Za-z0-9]{8,40}$/.test(id) || !etapa) return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const r = await G.moverTrato(id, etapa);
+        cache = null; cacheConv = null;
+        console.log('[intel-cancomar] mover', id, '→', r.etapa);
+        return res.status(200).json({ ok: true, etapa: r.etapa });
+      } catch (e) {
+        if (e.message === 'ETAPA') return res.status(400).json({ error: 'Esa etapa no existe en vuestro embudo.' });
+        if (e.message === 'TRATO') return res.status(404).json({ error: 'Ese trato no es de vuestro embudo.' });
+        if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM no tiene permiso para mover tratos.' });
+        throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'sugerir') {
+      const contacto = String(cuerpo(req).contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto)) return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const h = await G.mensajesDeContacto(contacto);
+        const sg = await NOA.sugerir(h.mensajes, h.nombre, String(cuerpo(req).etapa || '').slice(0, 60));
+        console.log('[intel-cancomar] sugerencia para', contacto, '(' + sg.texto.length + ' caracteres, etapa ' + (sg.etapa || '—') + ')');
+        return res.status(200).json({ ok: true, texto: sg.texto, etapa: sg.etapa, motivo: sg.motivo });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        if (e.message === 'SIN_MENSAJES') return res.status(400).json({ error: 'Aún no hay mensajes con esta persona.' });
+        if (e.message === 'SIN_CLAVE') return res.status(503).json({ error: 'Falta conectar el asistente (clave de IA).' });
+        console.error('[intel-cancomar] sugerir', e.message);
+        return res.status(502).json({ error: 'Noa no ha podido preparar la respuesta. Prueba otra vez.' });
+      }
+    }
+    if (accion === 'yo') {
+      const us = await G.usuarios();
+      const lista = us.map(function (u) { return admin ? { id: u.id, nombre: u.nombre, clave: clavePersonal(u.id) } : { id: u.id, nombre: u.nombre }; });
+      return res.status(200).json({ admin: admin, usuario: yo ? (us.filter(function (u) { return u.id === yo; })[0] || { id: yo, nombre: 'Equipo' }) : null, usuarios: lista });
+    }
+    if (req.method === 'POST' && accion === 'propietario') {
+      const b = cuerpo(req);
+      const id = String(b.id || ''), usuario = String(b.usuario || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(id) || (usuario && !/^[A-Za-z0-9]{8,40}$/.test(usuario))) return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        await G.propietario(id, usuario);
+        cache = null;
+        console.log('[intel-cancomar] propietario', id, '→', usuario || 'sin asignar', 'por', yo || 'admin');
+        return res.status(200).json({ ok: true });
+      } catch (e) {
+        if (e.message === 'TRATO') return res.status(404).json({ error: 'Ese trato no es de vuestro embudo.' });
+        if (e.message === 'USUARIO') return res.status(400).json({ error: 'Ese usuario no existe.' });
+        throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'noa') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || typeof b.auto !== 'boolean') return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const tags = await G.etiquetas(contacto, [], []);
+        if (tags.indexOf('no-bot') >= 0) return res.status(400).json({ error: 'Este número está excluido: Noa nunca le escribe.' });
+        if (!b.auto) { await G.etiquetas(contacto, [], ['noa-auto']); cache = null; console.log('[intel-cancomar] noa-auto OFF', contacto); return res.status(200).json({ ok: true, auto: false }); }
+        await G.etiquetas(contacto, ['noa-auto'], ['atencion-humana']);
+        cache = null; cacheConv = null; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; });
+        console.log('[intel-cancomar] noa-auto ON', contacto);
+        let r = { hecho: false, por: '' };
+        try { r = await AUTO.responder(contacto, 'activar'); } catch (e) { console.error('[intel-cancomar] noa responder', e.message); r = { hecho: false, por: 'error' }; }
+        return res.status(200).json({ ok: true, auto: true, respondida: !!r.hecho, por: r.por || '', etapa: r.etapa || '', derivada: !!r.derivada });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'agente') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || typeof b.activo !== 'boolean') return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        await G.agente(contacto, b.activo);
+        cache = null;
+        console.log('[intel-cancomar] agente', b.activo ? 'activado' : 'pausado', contacto);
+        return res.status(200).json({ ok: true, activo: b.activo });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        if (e.message === 'NOBOT') return res.status(400).json({ error: 'Este número está excluido: el asistente nunca le escribe.' });
+        if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM no tiene permiso para cambiar etiquetas.' });
+        throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'enviar') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || ''), texto = String(b.texto || '').trim();
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || !texto) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (texto.length > 1500) return res.status(400).json({ error: 'El mensaje es demasiado largo (máximo 1.500 caracteres).' });
+      envios = envios.filter(function (t) { return Date.now() - t < 600000; });
+      if (envios.length >= 40) return res.status(429).json({ error: 'Demasiados envíos seguidos. Espera unos minutos.' });
+      try {
+        await G.enviarWhatsApp(contacto, texto, yo || undefined);
+        envios.push(Date.now());
+        cache = null; cacheConv = null; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; });
+        console.log('[intel-cancomar] enviado a', contacto, '(' + texto.length + ' caracteres)');
+        return res.status(200).json({ ok: true });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        if (e.message === 'SIN_TELEFONO') return res.status(400).json({ error: 'Este contacto no tiene teléfono en el CRM.' });
+        if (/conversations\/messages → 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM aún no tiene permiso para enviar mensajes. Lo estamos activando.' });
+        throw e;
+      }
+    }
+    if (req.method !== 'GET') return res.status(405).json({ error: 'Método no permitido.' });
     const fresco = req.query && req.query.fresco === '1';
     if (accion === 'conversaciones') return res.status(200).json(await conversaciones(fresco));
     if (accion === 'conversacion') {

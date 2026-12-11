@@ -432,7 +432,7 @@
     if (d.tel) l.push(a('tel:' + d.tel, ico('voz') + 'Llamar'));
     if (d.email) l.push(a('mailto:' + d.email, ico('correo') + esc(d.email)));
     if (d.web) l.push(a(/^https?:/.test(d.web) ? d.web : 'https://' + d.web, ico('web') + 'Web', true));
-    if (d.ghl) l.push(a(d.ghl, real ? 'Abrir en GHL' : 'Abrir en el CRM', true));
+    if (d.ghl && !estado.cfg.cuenta) l.push(a(d.ghl, real ? 'Abrir en GHL' : 'Abrir en el CRM', true)); // en las cuentas de clientes no: no entran en GHL
     return l.length ? '<div class="contacto-real">' + l.join('') + '</div>' : '';
   }
   // En la demo, «lo que respondió en el formulario» sale de los datos del propio contacto.
@@ -452,6 +452,7 @@
   }
   // Modo real: generar mensaje, agente de WhatsApp y llamada de Raquel (real.js hace el resto)
   function accionesRealHtml(c) {
+    if (estado.cfg.cuenta && estado.cfg.selectorEtapa) return estado.cfg.selectorEtapa(c) + (estado.cfg.responderHtml ? estado.cfg.responderHtml(c) : estado.cfg.prontoResponder ? '<p class="gris" style="font-size:13px;padding:4px 0">Pronto podréis responder desde aquí.</p>' : '');
     if (estado.cfg.cuenta) return estado.cfg.prontoResponder ? '<p class="gris" style="font-size:13px;padding:4px 0">Pronto podréis responder desde aquí.</p>' : ''; // cuentas de clientes: solo lectura
     if (estado.cfg.sinAgentes) return '<div data-bloque-real><div class="accion-real-caja"><div class="responder"><textarea class="ar-texto" rows="3" placeholder="Escribe tu respuesta a ' + esc(c.n.split(' ')[0]) + '…"></textarea><div class="pie acciones-real"><button class="btn btn-mini btn-primario" type="button" data-real="enviar" data-id="' + c.id + '">' + ico('whatsapp') + 'Enviar por WhatsApp</button><button class="btn btn-mini" type="button" data-real="enviar-correo" data-id="' + c.id + '">' + ico('correo') + 'Enviar por correo</button></div></div></div></div>';
     return '<div data-bloque-real><div class="pie acciones-real"><button class="btn btn-mini" type="button" data-real="redactar" data-id="' + c.id + '">' + ico('rayo') + 'Generar mensaje</button>' +
@@ -467,7 +468,7 @@
       return '<div class="columna" data-etapa-crm="' + esc(id) + '"><h4><span>' + esc(txt) + '</span><span class="gris-2">' + cs.length + '</span></h4>' +
         (nota ? '<p class="gris" style="font-size:11px;margin:-4px 0 8px">' + esc(nota) + '</p>' : '') +
         cs.map(function (c) {
-          return '<div class="chipc"' + (estado.cfg.cuenta ? '' : ' draggable="true" data-mover="' + c.id + '"') + ' data-abrir="' + c.id + '"><b>' + esc(c.n) + '</b><span>' + pillPrio(c.x.prio) + '<em style="font-style:normal">' + M.euros(c.valor) + '</em></span></div>';
+          return '<div class="chipc"' + (estado.cfg.cuenta && !(estado.cfg.moverFichas && c.etapaId) ? '' : ' draggable="true" data-mover="' + c.id + '"') + ' data-abrir="' + c.id + '"><b>' + esc(c.n) + '</b><span>' + pillPrio(c.x.prio) + '<em style="font-style:normal">' + M.euros(c.valor) + '</em></span></div>';
         }).join('') + '</div>';
     };
     return (estado.cfg.cuenta ? '' : col('', 'Sin trato en el CRM', sin, 'Arrástralo a una etapa para crearle el trato')) +
@@ -513,7 +514,7 @@
         '<p class="pregunta-guia" style="margin:18px 0 8px">Últimos 30 días</p>' +
         '<div class="kpis">' + kpis().map(function (k) {
           return '<div class="kpi' + (dest.indexOf(k.id) >= 0 ? ' destacado' : '') + '"><span title="' + esc(k.l) + '">' + esc(k.l) + '</span><strong>' + k.v + '</strong><em class="' + (k.clase || '') + '">' + esc(k.em || '') + '</em></div>';
-        }).join('') + '</div>' +
+        }).join('') + '</div>' + (cfg.resumenExtra ? cfg.resumenExtra(estado) : '') +
         '<div class="rejilla r-21" style="margin-top:14px">' +
           '<div class="tarjeta"><h3>Requieren atención <span class="sub">¿Dónde hay que actuar ahora?</span></h3><div class="lista" style="margin-top:8px">' + (at.slice(0, 6).map(filaContacto).join('') || '<p class="vacio">Nada urgente.</p>') + '</div>' +
           (at.length > 6 ? '<button class="btn btn-fantasma btn-mini" data-vista="oportunidades" style="margin-top:6px">Ver las ' + at.length + '</button>' : '') + '</div>' +
@@ -654,7 +655,7 @@
       const lado = con.map(function (c) {
         const u = c.conv[c.conv.length - 1];
         const qui = u.quien ? u.quien + ': ' : u.de === 'c' ? '' : u.de === 'h' ? (cfg.persona || 'Equipo') + ': ' : estado.sinTecno ? 'Automático: ' : 'Agente: ';
-        return '<div class="conv-el" data-conv="' + c.id + '" aria-current="' + (c.id === estado.convSel) + '"><div class="l1"><b>' + esc(c.n) + '</b><time>' + M.fechaCorta(u.t, estado.ahora) + '</time></div><p>' + esc(qui + u.texto) + '</p><div class="l3">' + pillPrio(c.x.prio) + '<span class="pill t-gris">' + esc(M.ESTADOS[c.x.nba.estado]) + '</span></div></div>';
+        return '<div class="conv-el" data-conv="' + c.id + '" aria-current="' + (c.id === estado.convSel) + '"><div class="l1"><b>' + esc(c.n) + '</b><time>' + M.fechaCorta(u.t, estado.ahora) + '</time></div><p>' + esc(qui + u.texto) + '</p><div class="l3">' + (estado.cfg.cuenta && c.origen ? '<span class="pill" style="background:#eef5fc;color:#1b5a8f">' + esc(c.origen) + '</span>' + (c.etapaTxt ? '<span class="pill t-gris">' + esc(c.etapaTxt) + '</span>' : '') + '<span class="pill" style="background:' + (c.propietarioTxt ? '#f3eefc;color:#5b3a99' : '#fff4e5;color:#8a5a00') + '">' + (c.propietarioTxt ? '👤 ' + esc(c.propietarioTxt.split(' ')[0]) : 'Sin asignar') + '</span>' : pillPrio(c.x.prio) + '<span class="pill t-gris">' + esc(M.ESTADOS[c.x.nba.estado]) + '</span>') + '</div></div>';
       }).join('');
       let hilo = '<p class="vacio">Sin conversaciones.</p>';
       if (sel) {
@@ -700,7 +701,7 @@
         '<div class="rejilla r-2"><div class="tarjeta"><h3>Últimos 30 días <span class="sub">% que pasa de la etapa anterior</span></h3><div class="embudo" style="margin-top:12px">' + filas + '</div></div>' +
         '<div class="tarjeta"><h3>Fugas, de mayor a menor</h3><div class="tabla-caja" style="margin-top:10px;border:0"><table class="tabla"><thead><tr><th>Fuga</th><th class="num">Hoy</th><th class="num">Bien hecho</th><th class="num">Al mes</th></tr></thead><tbody>' + tablaFugas + '</tbody></table></div>' +
         (peor ? '<p class="gris" style="font-size:12.5px;margin-top:10px">La mayor: <b style="color:var(--tinta)">' + esc((nombres[peor.a.id] || {}).exp || '') + '</b>.</p>' : '') + '</div></div>' +
-        (cfg.sinColumnas ? '' : '<p class="pregunta-guia" style="margin:20px 0 8px">' + (cfg.cuenta ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· las etapas se cambian en GHL</span>' : cfg.columnasCrm && cfg.columnasCrm.length ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa en GHL</span>' : 'Hoy en el sistema, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa</span>') + '</p><div class="columnas columnas-crm">' + cols + '</div>');
+        (cfg.sinColumnas ? '' : '<p class="pregunta-guia" style="margin:20px 0 8px">' + (cfg.cuenta && !cfg.moverFichas ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· las etapas se cambian en GHL</span>' : cfg.columnasCrm && cfg.columnasCrm.length ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa en GHL</span>' : 'Hoy en el sistema, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa</span>') + '</p><div class="columnas columnas-crm">' + cols + '</div>');
     },
 
     senales: function () {
@@ -816,7 +817,7 @@
       '<div class="ficha-cuerpo">' +
         '<div><p class="bloque-t">Inteligencia</p>' + scoresHtml(x) + '</div>' +
         '<div><p class="bloque-t">Por qué</p><div class="porque-caja">' + esc(x.porque) + '</div></div>' +
-        '<div><p class="bloque-t">Lo que respondió en el formulario</p>' + (estado.cfg.cuenta ? '<div class="form-real tarjeta"><p class="gris" style="font-size:13px">Se inscribió con nombre, correo y móvil. Origen: ' + esc(c.rol.split(' · ')[0]) + '.</p></div>' : estado.cfg.real ? '<div class="form-real tarjeta" data-form-real="' + c.id + '"><p class="gris" style="font-size:13px">Cargando…</p></div>' : formularioDemoHtml(c)) + '</div>' +
+        '<div><p class="bloque-t">' + (estado.cfg.fichaTitulo || 'Lo que respondió en el formulario') + '</p>' + (estado.cfg.cuenta ? (estado.cfg.fichaHtml ? estado.cfg.fichaHtml(c) : '<div class="form-real tarjeta"><p class="gris" style="font-size:13px">Se inscribió con nombre, correo y móvil. Origen: ' + esc(c.rol.split(' · ')[0]) + '.</p></div>') : estado.cfg.real ? '<div class="form-real tarjeta" data-form-real="' + c.id + '"><p class="gris" style="font-size:13px">Cargando…</p></div>' : formularioDemoHtml(c)) + '</div>' +
         '<div><p class="bloque-t">Siguiente mejor acción</p><div class="nba-caja' + (nba.tipo === 'humano' ? ' humano' : '') + '"><h3>' + ico(icoAccion(nba.tipo)) + esc(nba.accion) + '</h3><p>' + esc(nba.por) + '</p>' +
           '<div class="pie"><span class="estado-ag ' + (nba.estado === 'humano' || nba.estado === 'escalado' ? 'humano' : nba.estado) + '"><i></i>' + esc(nba.quien) + ' · ' + esc(M.ESTADOS[nba.estado]) + '</span><span style="flex:1"></span>' +
           '<button class="btn btn-mini" type="button" data-reunion="' + c.id + '">Preparar la reunión</button>' +
