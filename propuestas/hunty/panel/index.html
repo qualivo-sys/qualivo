@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Hunty · panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
+<style>
+/* Acceso con contraseña al panel de Hunty. El contenido va cifrado (AES-GCM, clave derivada con PBKDF2) y solo se descifra en el navegador con la contraseña. */
+:root{--bg:#0C130C;--card:#152015;--ink:#EDF3EA;--muted:#9FB29C;--lime:#4CC34C;--line:#26342A;--bad:#FF8A80;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+.gate{min-height:100%;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+form{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;gap:14px}
+.pill{justify-self:start;font-weight:800;font-size:14px;background:#0C130C;border-radius:99px;padding:5px 12px}
+.pill span{color:var(--lime);font-weight:500}
+h1{margin:0;font-size:26px;line-height:1.1}
+p{margin:0;color:var(--muted);font-size:14.5px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+input{font:inherit;font-size:16px;color:var(--ink);background:#0C130C;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus{outline:none;border-color:var(--lime)}
+button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;background:var(--lime);color:#0C130C;padding:13px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.app{display:none;height:100%;grid-template-rows:auto 1fr}
+.app.on{display:grid}
+.bar{display:flex;align-items:center;gap:6px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:#080D08;border-bottom:1px solid var(--line);overflow-x:auto}
+.bar b{font-size:14px;margin-right:8px;white-space:nowrap}
+.bar b span{color:var(--lime)}
+.bar button{background:transparent;color:var(--muted);font-size:14px;font-weight:700;padding:7px 12px;border-radius:9px;white-space:nowrap}
+.bar button[aria-selected="true"]{background:var(--card);color:var(--ink)}
+iframe{border:0;width:100%;height:100%;background:#F3F4EF}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form id="f">
+    <span class="pill">HUNTY <span>× Qualivo</span></span>
+    <h1>Panel de anuncios y recorrido</h1>
+    <p>Panel de anuncios, recorrido con retargeting, catálogo, landing y plan, con datos de vuestra cuenta de Meta. Introduce la contraseña que os hemos enviado.</p>
+    <label for="pw">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button id="go" type="submit">Entrar</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+<div class="app" id="app">
+  <div class="bar" role="tablist"><b>Hunty <span>× Qualivo</span></b><button role="tab" data-v="panel" aria-selected="true">Panel de anuncios</button><button role="tab" data-v="recorrido" aria-selected="false">Recorrido y retargeting</button><button role="tab" data-v="catalogo" aria-selected="false">Catálogo</button><button role="tab" data-v="landing" aria-selected="false">Landing</button><button role="tab" data-v="plan" aria-selected="false">Plan y medición</button></div>
+  <iframe id="fr" title="Contenido"></iframe>
+</div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let P=null;
+async function open(pw){
+  const blob=await (await fetch('../assets/panel.enc.json',{cache:'no-store'})).json();
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(blob.s),iterations:blob.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.i)},key,b64(blob.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const EXT={catalogo:'../catalogo/',landing:'../landing-dinamica/'};
+function show(v){if(EXT[v]){$('#fr').removeAttribute('srcdoc');$('#fr').src=EXT[v]}else{if(!P[v])v='panel';$('#fr').removeAttribute('src');$('#fr').srcdoc=P[v]}document.querySelectorAll('.bar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();$('#go').disabled=true;$('#err').textContent='';
+  try{P=await open($('#pw').value);$('#gate').style.display='none';$('#app').classList.add('on');show(location.hash.slice(1)||'panel')}
+  catch(err){$('#err').textContent='La contraseña no es correcta.'}
+  $('#go').disabled=false;
+});
+document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){location.hash=b.dataset.v;show(b.dataset.v)}});
+})();
+</script>
+</body>
+</html>
