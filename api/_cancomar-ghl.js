@@ -13,7 +13,7 @@ const VERSION = '2021-07-28';
 const PIPELINE_POR_DEFECTO = 'ZnE9VAi5B95eI8RH0DzV';
 const CAMPOS = ['curso', 'curso_familia', 'convocatoria', 'situacion', 'certificado_caduca', 'origen', 'estado_titulo', 'importe', 'importe_pagado'];
 
-let cacheCampos = null, cachePipeline = null;
+let cacheCampos = null, cachePipeline = null, cacheUsuarios = null;
 
 function configurada() { return !!(process.env.CANCOMAR_GHL_API_KEY && process.env.CANCOMAR_GHL_LOCATION_ID); }
 const loc = function () { return encodeURIComponent(process.env.CANCOMAR_GHL_LOCATION_ID); };
@@ -53,11 +53,11 @@ async function post(ruta, cuerpo, version) {
 
 // Envía por el WhatsApp del centro (proveedor de la subcuenta, Wazzap) un mensaje escrito por el equipo.
 // Comprueba antes que el contacto es de esta subcuenta. Nunca se llama sin que una persona lo pida.
-async function enviarWhatsApp(contactId, texto) {
+async function enviarWhatsApp(contactId, texto, userId) {
   const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
   if (c.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID) throw new Error('CONTACTO');
   if (!c.phone) throw new Error('SIN_TELEFONO');
-  const r = await post('/conversations/messages', { type: 'SMS', contactId: contactId, message: texto }, '2021-04-15');
+  const r = await post('/conversations/messages', Object.assign({ type: 'SMS', contactId: contactId, message: texto }, userId ? { userId: userId } : {}), '2021-04-15');
   return { ok: true, mensaje: r.messageId || r.id || null };
 }
 
@@ -69,6 +69,30 @@ async function delConCuerpo(ruta, cuerpo) {
   } finally { clearTimeout(t); }
   if (!r.ok) throw new Error('GHL DELETE ' + ruta.split('?')[0] + ' → ' + r.status);
   return {};
+}
+
+// Usuarios de la subcuenta (el equipo de CANCOMAR): id y nombre. Sin emails ni teléfonos.
+async function usuarios() {
+  if (cacheUsuarios && Date.now() - cacheUsuarios.t < 600000) return cacheUsuarios.lista;
+  const d = await get('/users/?locationId=' + loc());
+  const lista = (d.users || []).filter(function (u) { return !u.deleted; }).map(function (u) {
+    return { id: u.id, nombre: String((u.firstName || '') + ' ' + (u.lastName || '')).replace(/\s*CANCOMAR\s*/i, ' ').trim() || 'Usuario' };
+  }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  const nombres = {}; lista.forEach(function (u) { nombres[u.id] = u.nombre; });
+  cacheUsuarios = { t: Date.now(), lista: lista, nombres: nombres };
+  return lista;
+}
+
+// Cambia el propietario de un trato de su embudo (usuario '' = sin asignar) y lo pone también en el contacto
+async function propietario(id, usuario) {
+  const p = await pipeline();
+  const o = ((await get('/opportunities/' + encodeURIComponent(id))) || {}).opportunity || {};
+  if (o.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID || o.pipelineId !== p.id) throw new Error('TRATO');
+  if (usuario && !(await usuarios()).some(function (u) { return u.id === usuario; })) throw new Error('USUARIO');
+  await put('/opportunities/' + encodeURIComponent(id), { assignedTo: usuario || null });
+  const cid = o.contactId || (o.contact && o.contact.id);
+  if (cid) { try { await put('/contacts/' + encodeURIComponent(cid), { assignedTo: usuario || null }); } catch (e) { /* el trato ya está */ } }
+  return { id: id, usuario: usuario || null };
 }
 
 // Etiquetas de un contacto de esta subcuenta (comprueba la subcuenta). Devuelve sus etiquetas tras el cambio.
@@ -192,7 +216,7 @@ async function leerTablero() {
     const x = datosDe(c), e = etapaDe[o.pipelineStageId] || { i: 0, n: 'Petición nueva' };
     return {
       id: o.id, contacto: cid || null, n: corto(c.firstName || (o.contact && o.contact.name) || o.name, c.lastName), etapa: e.i, etapaNombre: e.n,
-      estado: o.status || 'open', prueba: x.prueba, etiquetas: x.tags, campos: x.v,
+      estado: o.status || 'open', propietario: o.assignedTo || null, prueba: x.prueba, etiquetas: x.tags, campos: x.v,
       creado: Date.parse(o.createdAt || c.dateAdded) || null, cambio: Date.parse(o.lastStageChangeAt || o.updatedAt) || null
     };
   });
@@ -243,7 +267,7 @@ function quien(m) {
   const src = String(m.source || '').toLowerCase();
   if (/workflow|campaign|bulk|trigger/.test(src)) return 'Workflow';
   if (/\bai\b|bot|assistant|conversation_ai|agent/.test(src) || (m.meta && (m.meta.ai || m.meta.isAi))) return 'Asistente';
-  if (m.userId) return 'Persona del equipo';
+  if (m.userId) return (cacheUsuarios && cacheUsuarios.nombres[m.userId]) || 'Persona del equipo';
   if (m.workflowId) return 'Workflow';
   // En CANCOMAR, «api» sin workflow es lo que el equipo escribe desde el móvil del centro (lo sincroniza Wazzap) o desde el panel
   if (src === 'api') return 'Equipo';
@@ -298,4 +322,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, propietario: propietario };

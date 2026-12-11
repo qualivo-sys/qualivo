@@ -12,6 +12,13 @@
   const API = '/api/intelligence-cancomar/';
   const MIN = 60000;
   let datos = null, reloj = null;
+  let sesion = { admin: false, usuario: null, usuarios: [] };
+  let filtroProp = (function () { try { return localStorage.getItem('qi_cc_filtro') || 'todos'; } catch (e) { return 'todos'; } })();
+  const nombreUsuario = function (id) { const u = sesion.usuarios.filter(function (x) { return x.id === id; })[0]; return u ? u.nombre : ''; };
+  function leerSesion() {
+    return fetch(API + '?accion=yo', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (x) { if (x) sesion = x; if (sesion.admin && filtroProp === 'mios') filtroProp = 'todos'; }).catch(function () { /* sin usuarios: sigue */ });
+  }
 
   function caja(html) {
     $('#app').hidden = true; $('#inicio').hidden = true;
@@ -48,7 +55,7 @@
         if (r.status === 401) { pantallaClave(); return null; }
         return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('Error ' + r.status)); return d; });
       })
-      .then(function (d) { return d && QV.cargarSector('cancomar').then(function () { montar(d, silencioso); }); })
+      .then(function (d) { return d && Promise.all([QV.cargarSector('cancomar'), silencioso && sesion.usuarios.length ? null : leerSesion()]).then(function () { montar(d, silencioso); }); })
       .catch(function (err) { if (silencioso && datos) { QV.aviso && QV.aviso('No se ha podido actualizar: ' + err.message, 'alerta'); return; } pantallaClave(err.message); });
   }
 
@@ -118,6 +125,7 @@
       prod: f.curso || f.curso_familia || 'Curso sin indicar', orig: fuenteDe(f.origen, tieneWa), canal: tieneWa || !ms.length ? 'wa' : (ms[0].canal === 'Email' ? 'email' : 'wa'),
       etapa: e.etapa, valor: num(f.importe), tel: '', email: '', web: '',
       ghl: r.contacto || undefined,
+      propietario: r.propietario || '', propietarioTxt: r.propietario ? (nombreUsuario(r.propietario) || 'Asignado') : '',
       origen: origen,
       _ficha: { campos: f, etiquetas: (r.etiquetas || []).slice(), alta: r.creado, cambio: r.cambio, etapa: r.etapa >= 0 ? r.etapaNombre : 'Sin trato en el embudo' },
       agente: (function () { const t = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); }); return t.indexOf('no-bot') >= 0 ? 'excluido' : t.indexOf('atencion-humana') >= 0 ? 'pausado' : t.indexOf('noa-auto') >= 0 ? 'auto' : 'activo'; })(),
@@ -142,7 +150,14 @@
   function construir(d) {
     const base = window.QV_SECTORES.cancomar;
     const ahora = Date.now();
-    const contactos = (d.contactos || []).map(function (r) { return aContacto(r, ahora); });
+    const yoId = sesion.usuario && sesion.usuario.id;
+    const filtrados = (d.contactos || []).filter(function (r) {
+      if (filtroProp === 'mios') return r.propietario === yoId;
+      if (filtroProp === 'sin') return !r.propietario;
+      if (filtroProp.indexOf('u:') === 0) return r.propietario === filtroProp.slice(2);
+      return true;
+    });
+    const contactos = filtrados.map(function (r) { return aContacto(r, ahora); });
     const campanas = base.campanas.map(function (c) {
       const suyos = contactos.filter(function (k) { return k.orig === c.id; });
       // Sin cuenta de anuncios conectada: inversión 0 (no se inventa)
@@ -195,7 +210,11 @@
         if (!c.etapaId) return '';
         return '<label class="gris" style="display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0">Etapa en el CRM' +
           '<select data-cc-etapa="' + esc(c.id) + '" style="flex:1;min-width:0;height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)">' +
-          (d.etapas || []).map(function (n) { return '<option' + (n === c.etapaId ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>';
+          (d.etapas || []).map(function (n) { return '<option' + (n === c.etapaId ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
+          (sesion.usuarios.length ? '<label class="gris" style="display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0 6px">Propietario' +
+          '<select data-cc-prop="' + esc(c.id) + '" style="flex:1;min-width:0;height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)">' +
+          '<option value="">Sin asignar</option>' + sesion.usuarios.map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === c.propietario ? ' selected' : '') + '>' + esc(u.nombre) + (sesion.usuario && u.id === sesion.usuario.id ? ' (yo)' : '') + '</option>'; }).join('') + '</select>' +
+          (sesion.usuario && c.propietario !== sesion.usuario.id ? '<button class="btn btn-mini" type="button" data-cc-mio="' + esc(c.id) + '">Para mí</button>' : '') + '</label>' : '');
       },
       mesDatos: { respuestaAntes: 0, respuestaAhora: 0, agendadas: contactos.filter(function (c) { return c.etapa >= 4; }).length },
       t: Object.assign({}, base.t, { comercial: 'admisiones', Comercial: 'Admisiones' }),
@@ -336,6 +355,33 @@
       })
       .catch(function (err) { enviando = false; b.disabled = false; b.textContent = 'Enviar por WhatsApp'; QV.aviso('No se ha enviado: ' + err.message, 'alerta'); });
   });
+  function cambiarPropietario(id, usuario) {
+    const c = QV.contacto ? QV.contacto(id) : null;
+    if (!c || c.propietario === usuario) return;
+    const antes = [c.propietario, c.propietarioTxt];
+    c.propietario = usuario; c.propietarioTxt = usuario ? nombreUsuario(usuario) : '';
+    QV.pintarVista && QV.pintarVista();
+    fetch(API + '?accion=propietario', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, usuario: usuario }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
+      .then(function () { QV.aviso(usuario ? c.n.split(' ')[0] + ' ahora es de ' + c.propietarioTxt : c.n.split(' ')[0] + ' queda sin asignar', 'check'); cargar(true, true); })
+      .catch(function (err) { c.propietario = antes[0]; c.propietarioTxt = antes[1]; QV.pintarVista && QV.pintarVista(); QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
+  }
+  document.addEventListener('change', function (e) {
+    const sp = e.target.closest && e.target.closest('[data-cc-prop]');
+    if (sp) { cambiarPropietario(sp.getAttribute('data-cc-prop'), sp.value); return; }
+    const sf = e.target.closest && e.target.closest('[data-cc-filtro]');
+    if (sf) { filtroProp = sf.value; try { localStorage.setItem('qi_cc_filtro', filtroProp); } catch (er) { /* nada */ } if (datos) montar(datos, true); return; }
+  });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cc-mio]');
+    if (b && sesion.usuario) cambiarPropietario(b.getAttribute('data-cc-mio'), sesion.usuario.id);
+    const u = e.target.closest && e.target.closest('[data-cc-usuarios]');
+    if (u) mostrarUsuarios();
+  });
+  function mostrarUsuarios() {
+    const txt = sesion.usuarios.map(function (x) { return x.nombre + ': ' + (x.clave || '—'); }).join('\n');
+    window.alert('Contraseñas personales del panel (cada persona entra con la suya y queda registrado quién hace cada cosa):\n\n' + txt + '\n\nDáselas a cada una por separado. Si cambias la contraseña general en Vercel, cambian todas.');
+  }
   document.addEventListener('change', function (e) {
     const s = e.target.closest && e.target.closest('[data-cc-etapa]');
     if (s) moverEtapa(s.getAttribute('data-cc-etapa'), s.value);
@@ -365,8 +411,10 @@
     });
   }
   function pintarBarra() {
-    const chip = $('#chipSector'); if (chip && datos) chip.textContent = 'CANCOMAR · datos reales · ' + M.hora(datos.generado);
-    const b = $('#demoBotones'); if (b) b.innerHTML = '<button class="btn" type="button" data-cc="actualizar">Actualizar</button><button class="btn" type="button" data-cc="salir">Salir</button>';
+    const chip = $('#chipSector'); if (chip && datos) chip.textContent = 'CANCOMAR · ' + (sesion.usuario ? sesion.usuario.nombre : sesion.admin ? 'administración' : 'datos reales') + ' · ' + M.hora(datos.generado);
+    const opts = [['todos', 'Todos los leads']].concat(sesion.usuario ? [['mios', 'Los míos']] : []).concat([['sin', 'Sin asignar']]).concat(sesion.usuarios.filter(function (u) { return !sesion.usuario || u.id !== sesion.usuario.id; }).map(function (u) { return ['u:' + u.id, 'De ' + u.nombre]; }));
+    const filtro = sesion.usuarios.length ? '<select data-cc-filtro class="btn" style="padding:0 10px">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === filtroProp ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' : '';
+    const b = $('#demoBotones'); if (b) b.innerHTML = filtro + (sesion.admin ? '<button class="btn" type="button" data-cc-usuarios>Usuarios</button>' : '') + '<button class="btn" type="button" data-cc="actualizar">Actualizar</button><button class="btn" type="button" data-cc="salir">Salir</button>';
     const sel = $('#selSector'); if (sel) sel.innerHTML = '<option value="cancomarReal" selected>CANCOMAR · datos reales</option>';
   }
   document.addEventListener('click', function (e) {
