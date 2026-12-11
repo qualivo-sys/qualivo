@@ -228,7 +228,10 @@ async function leerTableroCompleto() {
   try { convs = await leerConversaciones(); t.totalConversaciones = convs.length; } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
   const porContacto = {};
   convs.forEach(function (c) { if (c.contacto && !porContacto[c.contacto]) porContacto[c.contacto] = c; });
-  const objetivo = t.contactos.filter(function (c) { return c.contacto && porContacto[c.contacto]; }).slice(0, 60);
+  // Las 60 conversaciones más recientes (la de prueba, siempre), para que lo último que ha entrado tenga sus mensajes
+  const objetivo = t.contactos.filter(function (c) { return c.contacto && porContacto[c.contacto]; })
+    .sort(function (a, b) { return (b.prueba ? 1 : 0) - (a.prueba ? 1 : 0) || (porContacto[b.contacto].cuando || 0) - (porContacto[a.contacto].cuando || 0); })
+    .slice(0, 60);
   for (let i = 0; i < objetivo.length; i += 5) {
     await Promise.all(objetivo.slice(i, i + 5).map(function (c) {
       const cv = porContacto[c.contacto];
