@@ -143,6 +143,21 @@
           "value": "attachment; filename=\"a11pasos-diciembre.ics\""
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.hunty.es"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -300,8 +315,8 @@
       "schedule": "0 6 * * *"
     },
     {
-      "path": "/api/cancomar-noa-reloj/",
-      "schedule": "*/2 * * * *"
+      "path": "/api/nuria-seo-blog/",
+      "schedule": "*/15 * * * *"
     }
   ],
   "functions": {
@@ -374,8 +389,30 @@
     "api/intelligence-cancomar.js": {
       "maxDuration": 60
     },
-    "api/cancomar-noa-reloj.js": {
+    "api/nuria-seo-blog.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.hunty.es"
+        }
+      ],
+      "destination": "/propuestas/hunty/panel/"
+    },
+    {
+      "source": "/assets/panel.enc.json",
+      "has": [
+        {
+          "type": "host",
+          "value": "panel.hunty.es"
+        }
+      ],
+      "destination": "/propuestas/hunty/assets/panel.enc.json"
+    }
+  ]
 }
