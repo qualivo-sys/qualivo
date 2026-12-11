@@ -6,9 +6,10 @@
 //   GET  /api/intelligence-cancomar/?accion=tablero[&fresco=1]  → interesados y su etapa (401 sin sesión)
 //   GET  /api/intelligence-cancomar/?accion=conversaciones[&fresco=1]       → lista de conversaciones
 //   GET  /api/intelligence-cancomar/?accion=conversacion&id=…[&fresco=1]    → mensajes de una conversación
+//   POST /api/intelligence-cancomar/?accion=mover  { id, etapa }  → cambia de etapa un trato de su embudo (no envía nada)
 //
 // Variables: INTELLIGENCE_CLAVE_CANCOMAR (contraseña de la página) · CANCOMAR_GHL_API_KEY + CANCOMAR_GHL_LOCATION_ID
-// Reglas: SOLO LECTURA (solo GET en GHL). Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
+// Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de CANCOMAR). Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
 
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_cancomar', env: 'INTELLIGENCE_CLAVE_CANCOMAR', sal: 'cancomar-intelligence|' });
 const G = require('./_cancomar-ghl.js');
@@ -55,6 +56,23 @@ module.exports = async function handler(req, res) {
   if (!S.valida(req)) return res.status(401).json({ error: 'Sin sesión.' });
   if (!G.configurada()) return res.status(503).json({ error: 'Falta conectar la subcuenta de GHL (CANCOMAR_GHL_API_KEY y CANCOMAR_GHL_LOCATION_ID).' });
   try {
+    if (req.method === 'POST' && accion === 'mover') {
+      const b = cuerpo(req);
+      const id = String(b.id || ''), etapa = String(b.etapa || '').slice(0, 80);
+      if (!/^[A-Za-z0-9]{8,40}$/.test(id) || !etapa) return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const r = await G.moverTrato(id, etapa);
+        cache = null; cacheConv = null;
+        console.log('[intel-cancomar] mover', id, '→', r.etapa);
+        return res.status(200).json({ ok: true, etapa: r.etapa });
+      } catch (e) {
+        if (e.message === 'ETAPA') return res.status(400).json({ error: 'Esa etapa no existe en vuestro embudo.' });
+        if (e.message === 'TRATO') return res.status(404).json({ error: 'Ese trato no es de vuestro embudo.' });
+        if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM no tiene permiso para mover tratos.' });
+        throw e;
+      }
+    }
+    if (req.method !== 'GET') return res.status(405).json({ error: 'Método no permitido.' });
     const fresco = req.query && req.query.fresco === '1';
     if (accion === 'conversaciones') return res.status(200).json(await conversaciones(fresco));
     if (accion === 'conversacion') {

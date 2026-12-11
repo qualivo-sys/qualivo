@@ -2,7 +2,8 @@
  * Pide la contraseña, lee /api/intelligence-cancomar/?accion=tablero (solo con sesión) y monta la MISMA
  * interfaz que su demo (sector «cancomar» + vista Alumnos) con los interesados reales de su subcuenta de GHL,
  * con sus conversaciones dentro de cada ficha y en el apartado Conversaciones.
- * Solo lectura: no envía mensajes ni mueve oportunidades. En el código no hay ni un dato real. */
+ * No envía mensajes. Sí deja mover un trato de etapa (arrastrando la tarjeta en Recorrido o con el
+ * selector de la ficha): solo cambia la etapa en su embudo de GHL. En el código no hay ni un dato real. */
 (function () {
   'use strict';
   const QV = window.QV, M = QV.motor;
@@ -101,6 +102,7 @@
       id: r.id, n: r.n + (r.prueba ? ' (PRUEBA)' : ''), rol: rol, emp: '', seg: 'persona', ciudad: '—',
       prod: f.curso || f.curso_familia || 'Curso sin indicar', orig: fuenteDe(f.origen, tieneWa), canal: tieneWa || !ms.length ? 'wa' : (ms[0].canal === 'Email' ? 'email' : 'wa'),
       etapa: e.etapa, valor: num(f.importe), tel: '', email: '', web: '',
+      etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
       creado: hace(r.creado, ahora), act: hace((ult && ult.cuando) || r.cambio || r.creado, ahora), toque: salidas.length ? hace(salidas[salidas.length - 1].cuando, ahora) : null,
       fin: e.fin || undefined,
       f: { caduca: cad || undefined },
@@ -133,7 +135,15 @@
       prontoResponder: true, // debajo del chat: «Pronto podréis responder desde aquí» (sin botón de enviar)
       historias: null, historiaDefecto: null, campanas: campanas, contactos: contactos,
       vistasExtra: [{ id: 'montaje', txt: 'Lo montado', ico: 'rayo' }].concat(base.vistasExtra || []),
-      columnasCrm: d.etapas || [],
+      columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
+      moverFichas: true,
+      moverEtapa: moverEtapa,
+      selectorEtapa: function (c) {
+        if (!c.etapaId) return '';
+        return '<label class="gris" style="display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0">Etapa en el CRM' +
+          '<select data-cc-etapa="' + esc(c.id) + '" style="flex:1;min-width:0;height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)">' +
+          (d.etapas || []).map(function (n) { return '<option' + (n === c.etapaId ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>';
+      },
       mesDatos: { respuestaAntes: 0, respuestaAhora: 0, agendadas: contactos.filter(function (c) { return c.etapa >= 4; }).length },
       t: Object.assign({}, base.t, { comercial: 'admisiones', Comercial: 'Admisiones' }),
       veredictoAnuncio: function () { return { id: 'organico', txt: 'Sin inversión', tono: 't-gris', por: 'Sin cuenta de anuncios conectada: aquí solo cuentan las peticiones reales de esta fuente.' }; },
@@ -158,6 +168,30 @@
       }
     });
   }
+  // Mover un trato de etapa: se pinta al momento y se guarda en GHL; si falla, vuelve a su sitio
+  let moviendo = false;
+  function moverEtapa(id, etapa) {
+    const c = QV.contacto ? QV.contacto(id) : null;
+    if (!c || !etapa || c.etapaId === etapa || moviendo) return;
+    const antes = { etapaId: c.etapaId, etapaTxt: c.etapaTxt };
+    c.etapaId = etapa; c.etapaTxt = etapa;
+    moviendo = true;
+    QV.pintarTodo();
+    fetch(API + '?accion=mover', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, etapa: etapa }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
+      .then(function () { moviendo = false; QV.aviso('Movido a «' + etapa + '»', 'check'); return cargar(true, true); })
+      .catch(function (err) {
+        moviendo = false;
+        c.etapaId = antes.etapaId; c.etapaTxt = antes.etapaTxt;
+        QV.pintarTodo();
+        QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
+      });
+  }
+  document.addEventListener('change', function (e) {
+    const s = e.target.closest && e.target.closest('[data-cc-etapa]');
+    if (s) moverEtapa(s.getAttribute('data-cc-etapa'), s.value);
+  });
+
   function montar(d, silencioso) {
     datos = d;
     QV.montajeCancomar = QV.montajeCancomar || {}; QV.montajeCancomar.datos = d;

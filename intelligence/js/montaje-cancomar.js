@@ -98,7 +98,7 @@
   function vista() {
     const d = (QV.montajeCancomar && QV.montajeCancomar.datos) || { contactos: [], etapas: [] };
     const reales = (d.contactos || []).filter(function (c) { return !c.prueba; });
-    const conWa = reales.filter(function (c) { return (c.mensajes || []).some(function (m) { return m.dir !== 'sistema'; }); }).length;
+    const conWa = d.totalConversaciones || reales.filter(function (c) { return (c.mensajes || []).some(function (m) { return m.dir !== 'sistema'; }); }).length;
     const etapas = d.etapas || [];
     const porEtapa = etapas.map(function (n) { return { n: n, k: reales.filter(function (c) { return c.etapaNombre === n; }).length }; });
     const maxE = Math.max.apply(null, porEtapa.map(function (e) { return e.k; }).concat([1]));
@@ -114,7 +114,7 @@
         '<p class="mj-sub">Todo lo que entra por WhatsApp y por la web queda en un solo sitio, con su ficha y su etapa. Los mensajes ya llevan vuestros textos. Y nadie recibe nada automático hasta que lo aprobéis.</p>' +
         '<div class="mj-kpis">' +
           kpi(reales.length, 'personas en el CRM', 'en directo') +
-          kpi(conWa, 'con conversación de WhatsApp', 'todas guardadas') +
+          kpi(conWa, 'conversaciones guardadas', 'WhatsApp y web') +
           kpi(etapas.length || 11, 'etapas, las vuestras', '') +
           kpi(12, 'automatizaciones montadas', 'en pruebas') +
           kpi(0, 'mensajes automáticos a alumnos', 'hasta que lo aprobéis') +
@@ -135,7 +135,7 @@
         '<div class="mj-col">' +
           '<div class="mj-sal"><b>' + ico('chat') + ' Noa propone</b><span>la respuesta con vuestros textos y vuestra base de conocimiento</span></div>' +
           '<div class="mj-sal"><b>' + ico('persona') + ' Vosotras enviáis</b><span>revisáis y enviáis desde el móvil o el CRM</span></div>' +
-          '<div class="mj-sal"><b>' + ico('resumen') + ' Este panel</b><span>quién ha escrito, en qué etapa está y qué falta</span></div>' +
+          '<div class="mj-sal"><b>' + ico('resumen') + ' Este panel</b><span>quién ha escrito y en qué etapa está; aquí movéis cada ficha de etapa</span></div>' +
         '</div>' +
       '</div>' +
 

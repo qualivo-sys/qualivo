@@ -214,7 +214,8 @@
     const est = QV.estado;
     const c = (est.contactos || []).filter(function (x) { return x.id === contactId; })[0];
     const etapa = (est.cfg.columnasCrm || []).filter(function (x) { return x.id === etapaId; })[0];
-    if (est.cfg.cuenta || !c || !etapa || c.etapaId === etapaId) return;
+    if (est.cfg.cuenta) { if (est.cfg.moverEtapa && c && etapa && c.etapaId !== etapaId) est.cfg.moverEtapa(contactId, etapaId); return; }
+    if (!c || !etapa || c.etapaId === etapaId) return;
     const antes = { etapaId: c.etapaId, etapaTxt: c.etapaTxt };
     c.etapaId = etapaId; c.etapaTxt = etapa.txt;
     QV.pintarTodo();

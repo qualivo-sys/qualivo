@@ -1,5 +1,6 @@
 // CANCOMAR (centro de formación marítima, Avilés): lectura de su subcuenta de GoHighLevel para
-// api/intelligence-cancomar.js. SOLO LECTURA: aquí solo hay llamadas GET.
+// api/intelligence-cancomar.js. Todo es GET salvo UNA escritura: moverTrato (cambiar de etapa un trato
+// de su embudo, sin enviar nada a nadie).
 //
 // Variables: CANCOMAR_GHL_API_KEY (token privado de la subcuenta) · CANCOMAR_GHL_LOCATION_ID
 //            CANCOMAR_GHL_PIPELINE_ID (opcional; por defecto, el embudo «CANCOMAR · Formación marítima»)
@@ -37,6 +38,30 @@ async function campos() {
   cacheCampos = porId;
   return porId;
 }
+async function put(ruta, cuerpo) {
+  const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 12000);
+  let r;
+  try {
+    r = await fetch(GHL + ruta, { method: 'PUT', signal: ctl.signal, headers: { Authorization: 'Bearer ' + process.env.CANCOMAR_GHL_API_KEY, Version: VERSION, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  } finally { clearTimeout(t); }
+  const txt = await r.text();
+  if (!r.ok) throw new Error('GHL PUT ' + ruta.split('?')[0] + ' → ' + r.status);
+  return txt ? JSON.parse(txt) : {};
+}
+
+// Mueve un trato de su embudo a otra etapa (por nombre). Comprueba antes que el trato es de esta
+// subcuenta y de este embudo. No toca nada más del trato ni del contacto.
+async function moverTrato(id, etapaNombre) {
+  const p = await pipeline();
+  const st = p.stages.filter(function (s) { return s.name === etapaNombre; })[0];
+  if (!st) throw new Error('ETAPA');
+  const o = ((await get('/opportunities/' + encodeURIComponent(id))) || {}).opportunity || {};
+  if (o.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID || o.pipelineId !== p.id) throw new Error('TRATO');
+  if (o.pipelineStageId === st.id) return { id: id, etapa: st.name, igual: true };
+  await put('/opportunities/' + encodeURIComponent(id), { pipelineId: p.id, pipelineStageId: st.id });
+  return { id: id, etapa: st.name };
+}
+
 async function pipeline() {
   if (cachePipeline) return cachePipeline;
   const id = process.env.CANCOMAR_GHL_PIPELINE_ID || PIPELINE_POR_DEFECTO;
@@ -178,7 +203,7 @@ async function leerMensajes(id) {
 async function leerTableroCompleto() {
   const t = await leerTablero();
   let convs = [];
-  try { convs = await leerConversaciones(); } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
+  try { convs = await leerConversaciones(); t.totalConversaciones = convs.length; } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
   const porContacto = {};
   convs.forEach(function (c) { if (c.contacto && !porContacto[c.contacto]) porContacto[c.contacto] = c; });
   const objetivo = t.contactos.filter(function (c) { return c.contacto && porContacto[c.contacto]; }).slice(0, 60);
@@ -192,4 +217,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato };

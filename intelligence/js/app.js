@@ -452,6 +452,7 @@
   }
   // Modo real: generar mensaje, agente de WhatsApp y llamada de Raquel (real.js hace el resto)
   function accionesRealHtml(c) {
+    if (estado.cfg.cuenta && estado.cfg.selectorEtapa) return estado.cfg.selectorEtapa(c) + (estado.cfg.prontoResponder ? '<p class="gris" style="font-size:13px;padding:4px 0">Pronto podréis responder desde aquí.</p>' : '');
     if (estado.cfg.cuenta) return estado.cfg.prontoResponder ? '<p class="gris" style="font-size:13px;padding:4px 0">Pronto podréis responder desde aquí.</p>' : ''; // cuentas de clientes: solo lectura
     if (estado.cfg.sinAgentes) return '<div data-bloque-real><div class="accion-real-caja"><div class="responder"><textarea class="ar-texto" rows="3" placeholder="Escribe tu respuesta a ' + esc(c.n.split(' ')[0]) + '…"></textarea><div class="pie acciones-real"><button class="btn btn-mini btn-primario" type="button" data-real="enviar" data-id="' + c.id + '">' + ico('whatsapp') + 'Enviar por WhatsApp</button><button class="btn btn-mini" type="button" data-real="enviar-correo" data-id="' + c.id + '">' + ico('correo') + 'Enviar por correo</button></div></div></div></div>';
     return '<div data-bloque-real><div class="pie acciones-real"><button class="btn btn-mini" type="button" data-real="redactar" data-id="' + c.id + '">' + ico('rayo') + 'Generar mensaje</button>' +
@@ -467,7 +468,7 @@
       return '<div class="columna" data-etapa-crm="' + esc(id) + '"><h4><span>' + esc(txt) + '</span><span class="gris-2">' + cs.length + '</span></h4>' +
         (nota ? '<p class="gris" style="font-size:11px;margin:-4px 0 8px">' + esc(nota) + '</p>' : '') +
         cs.map(function (c) {
-          return '<div class="chipc"' + (estado.cfg.cuenta ? '' : ' draggable="true" data-mover="' + c.id + '"') + ' data-abrir="' + c.id + '"><b>' + esc(c.n) + '</b><span>' + pillPrio(c.x.prio) + '<em style="font-style:normal">' + M.euros(c.valor) + '</em></span></div>';
+          return '<div class="chipc"' + (estado.cfg.cuenta && !(estado.cfg.moverFichas && c.etapaId) ? '' : ' draggable="true" data-mover="' + c.id + '"') + ' data-abrir="' + c.id + '"><b>' + esc(c.n) + '</b><span>' + pillPrio(c.x.prio) + '<em style="font-style:normal">' + M.euros(c.valor) + '</em></span></div>';
         }).join('') + '</div>';
     };
     return (estado.cfg.cuenta ? '' : col('', 'Sin trato en el CRM', sin, 'Arrástralo a una etapa para crearle el trato')) +
@@ -700,7 +701,7 @@
         '<div class="rejilla r-2"><div class="tarjeta"><h3>Últimos 30 días <span class="sub">% que pasa de la etapa anterior</span></h3><div class="embudo" style="margin-top:12px">' + filas + '</div></div>' +
         '<div class="tarjeta"><h3>Fugas, de mayor a menor</h3><div class="tabla-caja" style="margin-top:10px;border:0"><table class="tabla"><thead><tr><th>Fuga</th><th class="num">Hoy</th><th class="num">Bien hecho</th><th class="num">Al mes</th></tr></thead><tbody>' + tablaFugas + '</tbody></table></div>' +
         (peor ? '<p class="gris" style="font-size:12.5px;margin-top:10px">La mayor: <b style="color:var(--tinta)">' + esc((nombres[peor.a.id] || {}).exp || '') + '</b>.</p>' : '') + '</div></div>' +
-        (cfg.sinColumnas ? '' : '<p class="pregunta-guia" style="margin:20px 0 8px">' + (cfg.cuenta ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· las etapas se cambian en GHL</span>' : cfg.columnasCrm && cfg.columnasCrm.length ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa en GHL</span>' : 'Hoy en el sistema, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa</span>') + '</p><div class="columnas columnas-crm">' + cols + '</div>');
+        (cfg.sinColumnas ? '' : '<p class="pregunta-guia" style="margin:20px 0 8px">' + (cfg.cuenta && !cfg.moverFichas ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· las etapas se cambian en GHL</span>' : cfg.columnasCrm && cfg.columnasCrm.length ? 'Hoy en el CRM, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa en GHL</span>' : 'Hoy en el sistema, por etapa <span class="gris" style="text-transform:none;letter-spacing:0;font-weight:500">· arrastra una tarjeta para moverla de etapa</span>') + '</p><div class="columnas columnas-crm">' + cols + '</div>');
     },
 
     senales: function () {
