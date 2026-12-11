@@ -315,8 +315,8 @@
       "schedule": "0 6 * * *"
     },
     {
-      "path": "/api/cancomar-noa-reloj/",
-      "schedule": "*/2 * * * *"
+      "path": "/api/nuria-seo-blog/",
+      "schedule": "*/15 * * * *"
     }
   ],
   "functions": {
@@ -389,7 +389,7 @@
     "api/intelligence-cancomar.js": {
       "maxDuration": 60
     },
-    "api/cancomar-noa-reloj.js": {
+    "api/nuria-seo-blog.js": {
       "maxDuration": 60
     }
   },

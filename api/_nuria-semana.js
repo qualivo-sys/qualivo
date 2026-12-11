@@ -377,5 +377,5 @@ async function recorridos(desde, hasta) {
 module.exports = {
   recoger: recoger, recorridos: recorridos, MESES: MESES,
   // piezas que reutiliza _nuria-embudo.js
-  ghl: ghl, enParalelo: enParalelo, ventasHoja: ventasHoja, inicioUTC: inicioUTC, sumaDias: sumaDias, diaMadrid: diaMadrid, PUERTAS: PUERTAS, CALENDARIO: CALENDARIO, gastoGoogle: gastoGoogle
+  ghl: ghl, enParalelo: enParalelo, ventasHoja: ventasHoja, inicioUTC: inicioUTC, sumaDias: sumaDias, diaMadrid: diaMadrid, PUERTAS: PUERTAS, CALENDARIO: CALENDARIO, gastoGoogle: gastoGoogle, tokenGoogle: tokenGoogle
 };
