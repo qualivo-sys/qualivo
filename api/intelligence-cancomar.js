@@ -132,6 +132,45 @@ module.exports = async function handler(req, res) {
       const lista = us.map(function (u) { return admin ? { id: u.id, nombre: u.nombre, clave: clavePersonal(u.id) } : { id: u.id, nombre: u.nombre }; });
       return res.status(200).json({ admin: admin, usuario: yo ? (us.filter(function (u) { return u.id === yo; })[0] || { id: yo, nombre: 'Equipo' }) : null, usuarios: lista });
     }
+    if (req.method === 'POST' && accion === 'enviar-claves') {
+      // Solo administración: manda a cada persona del equipo SU contraseña, a su email de usuario, en un correo aparte
+      if (!admin) return res.status(403).json({ error: 'Solo desde la cuenta de administración.' });
+      if (!process.env.RESEND_API_KEY) return res.status(503).json({ error: 'Falta el servicio de correo (RESEND_API_KEY).' });
+      const quienes = String(cuerpo(req).solo || '');
+      const us = (await G.usuariosConEmail()).filter(function (u) { return u._email && (!quienes || u.id === quienes); });
+      const enlace = 'https://qualivo.io/intelligence/?cuenta=cancomar';
+      const resultado = [];
+      for (const u of us) {
+        const clave = clavePersonal(u.id);
+        const nombre = u.nombre.split(' ')[0];
+        const html = '<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.5;color:#1d2733;max-width:520px">' +
+          '<p>Hola, ' + nombre + ':</p>' +
+          '<p>Ya tienes tu acceso personal al panel de CANCOMAR, donde veis todas las conversaciones del WhatsApp del centro y de la web, con la ficha y la etapa de cada persona.</p>' +
+          '<p style="margin:18px 0"><a href="' + enlace + '" style="background:#0b2a4a;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;display:inline-block;font-weight:600">Entrar al panel</a></p>' +
+          '<p>Tu contraseña personal:</p><p style="font-size:20px;font-weight:700;letter-spacing:.5px;background:#eef5fc;border-radius:10px;padding:12px 16px;display:inline-block;font-family:Menlo,Consolas,monospace">' + clave + '</p>' +
+          '<p>Es solo tuya: con ella queda registrado qué personas llevas y qué mensajes envías. No la compartas.</p>' +
+          '<p style="color:#5b6573;font-size:13px">Desde el panel puedes responder por WhatsApp, pedirle a Noa que te sugiera la respuesta, mover a cada persona de etapa y asignártela con «Para mí». Arriba puedes ver solo «Los míos».</p>' +
+          '<p>Un abrazo,<br>Maikel · Qualivo</p></div>';
+        let ok = false;
+        try {
+          const r = await fetch('https://api.resend.com/emails', {
+            method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ from: process.env.RADIOGRAFIA_FROM || 'Qualivo <onboarding@resend.dev>', to: [u._email], subject: 'Tu acceso al panel de CANCOMAR', html: html })
+          });
+          ok = r.ok;
+          if (!r.ok) console.error('[intel-cancomar] clave por correo', u.nombre, r.status, (await r.text()).slice(0, 200));
+        } catch (e) { console.error('[intel-cancomar] clave por correo', u.nombre, e.message); }
+        const em = u._email.split('@');
+        resultado.push({ nombre: u.nombre, email: em[0].slice(0, 2) + '…@' + (em[1] || ''), ok: ok });
+      }
+      console.log('[intel-cancomar] claves enviadas', JSON.stringify(resultado.map(function (r) { return r.nombre + ':' + r.ok; })));
+      return res.status(200).json({ ok: true, resultado: resultado });
+    }
+    if (accion === 'destinatarios-claves') {
+      if (!admin) return res.status(403).json({ error: 'Solo desde la cuenta de administración.' });
+      const us = await G.usuariosConEmail();
+      return res.status(200).json({ destinatarios: us.map(function (u) { const em = u._email.split('@'); return { id: u.id, nombre: u.nombre, email: u._email ? em[0].slice(0, 2) + '…@' + (em[1] || '') : '' }; }) });
+    }
     if (req.method === 'POST' && accion === 'propietario') {
       const b = cuerpo(req);
       const id = String(b.id || ''), usuario = String(b.usuario || '');
