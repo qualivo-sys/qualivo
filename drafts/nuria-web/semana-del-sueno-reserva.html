@@ -168,10 +168,10 @@ html,body{margin:0!important;padding:0!important}
         try{if(window.gtag)gtag('event','sign_up',{method:'semana_sueno_reserva'});}catch(x){}
         f.style.display='none';document.getElementById('nsd-ok-box').style.display='block';var fj=document.getElementById('nsd-fija');if(fj)fj.style.display='none';document.getElementById('nsd-ok-box').scrollIntoView({behavior:'smooth',block:'center'});
         var h=hoyMadrid(),dia={'2026-12-14':1,'2026-12-15':2,'2026-12-16':3}[h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0')];
-        if(dia&&d.a){var z=document.getElementById('nsd-zoom');z.href='https://nuriaroure.com/directo-dia-'+dia+'/?a='+encodeURIComponent(d.a);z.style.display='block';}
+        if(dia?d.a:false){var z=document.getElementById('nsd-zoom');z.href='https://nuriaroure.com/directo-dia-'+dia+'/?a='+encodeURIComponent(d.a);z.style.display='block';}
         document.getElementById('nsd-hoy').textContent='Los directos son el lunes 14, el martes 15 y el miércoles 16 a las 19 h (hora España).';
       })
-      .catch(function(x){err.textContent=x.message&&x.message!=='Error'?x.message:'No hemos podido reservar tu plaza. Inténtalo de nuevo en un minuto.';b.disabled=false;b.textContent='Quiero mi plaza gratis';});
+      .catch(function(x){err.textContent=(x.message?(x.message!=='Error'):false)?x.message:'No hemos podido reservar tu plaza. Inténtalo de nuevo en un minuto.';b.disabled=false;b.textContent='Quiero mi plaza gratis';});
   });
 })();
 </script>
