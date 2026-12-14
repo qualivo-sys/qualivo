@@ -1,102 +1,148 @@
 <!-- Nuria · landing de reserva «Semana Duerme Bien» (14-16 dic 2026). Plan B mientras GoHighLevel está caído.
-     Pegar entera en un bloque «HTML personalizado» de una página nueva de WordPress (slug: semana-del-sueno), plantilla a ancho completo.
-     El formulario envía a https://qualivo.io/api/nuria-registro/ y crea el contacto en Kliking con la etiqueta de registro. -->
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+     Pegar entera en un bloque «HTML personalizado» (o widget HTML de Elementor) de la página nuriaroure.com/semana-del-sueno/.
+     El formulario envía a https://qualivo.io/api/nuria-registro/ y crea la inscrita en Kliking con su etiqueta. -->
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-#nsd{--azul:#141a26;--azul2:#1f2738;--oro:#d4a24c;--oro2:#f0c878;--txt:#1d2230;--gris:#5d6475;--fondo:#f6f3ee;font-family:Inter,Arial,sans-serif;color:var(--txt);background:var(--fondo);margin:0 calc(50% - 50vw);line-height:1.55}
+.elementor-location-header,.elementor-location-footer,#site-header,#footer,.site-header,.site-footer{display:none!important}
+html,body{margin:0!important;padding:0!important}
+#nsd{--azul:#1F2840;--azul2:#283249;--oro:#FFBB32;--oro2:#E6A419;--crema:#FEFAF3;--crema2:#F3EEE4;--linea:#E7E1D2;--txt:#1F2840;--gris:#5A6B7D;font-family:Montserrat,Arial,sans-serif;color:var(--txt);background:var(--crema);margin:0 calc(50% - 50vw);line-height:1.6;font-size:16px}
 #nsd *{box-sizing:border-box}
-#nsd .top{background:var(--azul);color:#fff;padding:14px 16px;text-align:center}
-#nsd .top .k{font-family:Oswald,sans-serif;letter-spacing:.18em;color:var(--oro);font-size:13px;text-transform:uppercase}
-#nsd .top .k i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--oro);margin-right:8px;vertical-align:1px}
-#nsd .top .t{font-family:Oswald,sans-serif;font-size:clamp(18px,3.2vw,24px);margin-top:4px}
-#nsd .top .t b{color:var(--oro2);font-weight:600}
-#nsd .hero{background:linear-gradient(180deg,var(--azul) 0,var(--azul2) 100%);color:#fff;padding:40px 16px 56px}
-#nsd .wrap{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
-#nsd h1{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(30px,4.6vw,48px);line-height:1.12;margin:0 0 16px;color:#fff}
-#nsd h1 span{color:var(--oro2)}
-#nsd .lead{font-size:18px;color:#d9dde6;margin:0 0 22px}
-#nsd .dias{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}
-#nsd .dia{background:rgba(255,255,255,.06);border:1px solid rgba(212,162,76,.35);border-radius:12px;padding:12px;text-align:center}
-#nsd .dia b{display:block;font-family:Oswald,sans-serif;color:var(--oro2);font-size:22px;font-weight:500}
-#nsd .dia small{color:#c4c9d4;font-size:13px}
-#nsd .meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:#c4c9d4;font-size:15px}
-#nsd .card{background:#fff;color:var(--txt);border-radius:18px;padding:28px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
-#nsd .card h2{font-family:Inter,sans-serif;font-weight:700;font-size:28px;text-align:center;margin:0 0 4px}
-#nsd .card .sub{text-align:center;color:var(--gris);margin:0 0 18px;font-size:15px}
-#nsd label{display:block;font-weight:500;font-size:15px;margin:12px 0 6px}
-#nsd input[type=text],#nsd input[type=email],#nsd input[type=tel]{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1px solid #d9dce3;border-radius:10px;background:#f1f3f6}
-#nsd input:focus{outline:2px solid var(--oro);outline-offset:1px;background:#fff}
-#nsd .ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--gris);margin:14px 0 0}
-#nsd .ok input{margin-top:3px;width:18px;height:18px;flex:none}
-#nsd .ok a{color:var(--txt)}
+#nsd a{color:inherit}
+#nsd .barra{background:var(--azul);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#nsd .barra img{height:22px;width:auto;display:block}
+#nsd .barra span{font-family:Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;font-size:13px;color:var(--oro)}
+#nsd .hero{background:var(--crema);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#nsd .hero .foto{background:#ECEAE6 url(https://nuriaroure.com/wp-content/uploads/2025/12/FondoNuria.jpg) 12% 35%/cover no-repeat;min-height:100%}
+#nsd .hero .in{padding:48px 48px 56px;max-width:640px}
+#nsd .hero .col{grid-column:auto}
+#nsd .eyebrow{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:14px;color:var(--oro2);margin:0 0 10px}
+#nsd h1{font-family:Oswald,sans-serif;font-weight:600;font-size:clamp(34px,4.4vw,54px);line-height:1.05;margin:0 0 14px;color:var(--azul);text-transform:uppercase}
+#nsd h1 em{font-style:normal;color:var(--oro2)}
+#nsd .lead{font-size:17px;color:var(--azul2);margin:0 0 22px;max-width:520px}
+#nsd .card{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(31,40,64,.14)}
+#nsd .card .tit{font-family:Oswald,sans-serif;font-weight:500;font-size:24px;text-transform:uppercase;letter-spacing:.02em;margin:0}
+#nsd .card .fechas{display:flex;justify-content:space-between;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);margin:14px 0 6px;padding:10px 0}
+#nsd .card .fechas div{text-align:center;flex:1}
+#nsd .card .fechas div+div{border-left:1px solid var(--linea)}
+#nsd .card .fechas b{display:block;font-family:Oswald,sans-serif;font-size:20px;font-weight:500;color:var(--azul)}
+#nsd .card .fechas small{color:var(--gris);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+#nsd .cuenta{font-size:14px;font-weight:600;color:#B5432F;margin:10px 0 2px}
+#nsd label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em;color:var(--azul2)}
+#nsd input[type=text],#nsd input[type=email],#nsd input[type=tel]{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1px solid #D9D3C4;border-radius:4px;background:var(--crema)}
+#nsd input:focus{outline:2px solid var(--oro);outline-offset:0;background:#fff}
+#nsd .ok{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--gris);margin:14px 0 0;text-transform:none;letter-spacing:0;font-weight:400}
+#nsd .ok input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--azul)}
 #nsd .web{position:absolute;left:-9999px}
-#nsd button{width:100%;margin-top:18px;font:inherit;font-weight:700;font-size:18px;color:var(--azul);background:linear-gradient(180deg,var(--oro2),var(--oro));border:0;border-radius:12px;padding:16px;cursor:pointer}
+#nsd button,#nsd .bt{display:block;width:100%;margin-top:16px;font-family:Oswald,sans-serif;font-weight:500;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--azul);background:var(--oro);border:0;border-radius:4px;padding:16px;cursor:pointer;text-align:center;text-decoration:none}
+#nsd button:hover,#nsd .bt:hover{background:#ffc552}
 #nsd button[disabled]{opacity:.6;cursor:wait}
-#nsd .err{color:#b3261e;font-size:14px;min-height:20px;margin:10px 0 0;text-align:center}
-#nsd .seg{font-size:13px;color:var(--gris);text-align:center;margin:10px 0 0}
+#nsd .err{color:#B5432F;font-size:14px;min-height:18px;margin:10px 0 0;text-align:center}
+#nsd .seg{font-size:12px;color:var(--gris);text-align:center;margin:6px 0 0}
 #nsd .gracias{display:none;text-align:center}
-#nsd .gracias h2{color:#1f7a4d}
-#nsd .gracias p{color:var(--gris);margin:0 0 16px}
-#nsd .gracias a.bt{display:block;text-decoration:none;font-weight:700;font-size:17px;border-radius:12px;padding:15px;margin:10px 0}
-#nsd .gracias a.wa{background:#25d366;color:#fff}
+#nsd .gracias .tit{color:var(--azul)}
+#nsd .gracias p{color:var(--gris);margin:8px 0 6px}
+#nsd .gracias a.wa{background:#25D366;color:#fff}
 #nsd .gracias a.zm{background:var(--azul);color:#fff}
-#nsd .sobre{max-width:1080px;margin:0 auto;padding:44px 16px;display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center}
-#nsd .sobre img{width:100%;border-radius:16px;display:block}
-#nsd .sobre h3{font-family:Oswald,sans-serif;font-weight:500;font-size:28px;margin:0 0 8px}
-#nsd .sobre ul{margin:0;padding-left:18px;color:var(--gris)}
-#nsd .pie{text-align:center;color:var(--gris);font-size:13px;padding:0 16px 32px}
-@media (max-width:820px){#nsd .wrap{grid-template-columns:1fr;gap:26px}#nsd .sobre{grid-template-columns:1fr;text-align:center}#nsd .sobre img{max-width:220px;margin:0 auto}#nsd .sobre ul{text-align:left;display:inline-block}}
-@media (max-width:420px){#nsd .dias{grid-template-columns:1fr 1fr 1fr;gap:6px}#nsd .dia{padding:10px 4px}#nsd .dia b{font-size:18px}}
+#nsd .prensa{background:#fff;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:20px 24px;text-align:center}
+#nsd .prensa small{display:block;font-family:Oswald,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gris);font-size:12px;margin-bottom:10px}
+#nsd .prensa div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 34px;font-family:Georgia,serif;font-size:20px;color:#3d4659}
+#nsd .prensa div span:nth-child(1){font-family:Georgia,serif;font-weight:700;letter-spacing:.02em}
+#nsd .clases{max-width:1180px;margin:0 auto;padding:64px 24px 24px}
+#nsd .h2{font-family:Oswald,sans-serif;font-weight:500;font-size:clamp(28px,3.4vw,38px);text-transform:uppercase;margin:0 0 30px;text-align:center}
+#nsd .h2 em{font-style:normal;color:var(--oro2)}
+#nsd .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+#nsd .tres div{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:26px 24px}
+#nsd .tres b{display:block;font-family:Oswald,sans-serif;font-size:44px;font-weight:400;color:var(--oro);line-height:1}
+#nsd .tres h3{font-family:Oswald,sans-serif;font-weight:500;font-size:17px;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 8px;color:var(--azul)}
+#nsd .tres p{margin:0;color:var(--gris);font-size:15px}
+#nsd .cta2{text-align:center;padding:30px 24px 64px}
+#nsd .cta2 .bt{display:inline-block;width:auto;padding:16px 40px}
+#nsd .sobre{background:var(--azul);color:#fff}
+#nsd .sobre .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#nsd .sobre img{width:100%;height:100%;object-fit:cover;display:block;min-height:420px}
+#nsd .sobre .txt{padding:48px 48px}
+#nsd .sobre h3{font-family:Oswald,sans-serif;font-weight:500;font-size:34px;text-transform:uppercase;margin:0 0 6px}
+#nsd .sobre .rol{color:var(--oro);font-family:Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;font-size:14px;margin:0 0 18px}
+#nsd .sobre ul{margin:0;padding:0;list-style:none}
+#nsd .sobre li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12);color:#dfe3ec}
+#nsd .fija{display:none}
+#nsd .pie{text-align:center;color:var(--gris);font-size:12px;padding:22px 16px}
+@media (max-width:900px){
+ #nsd .hero{grid-template-columns:1fr}
+ #nsd .hero .foto{min-height:230px;background-position:10% 30%}
+ #nsd .hero .in{padding:22px 16px 36px;max-width:none}
+ #nsd .hero .col{grid-column:1}
+ #nsd .tres{grid-template-columns:1fr}
+ #nsd .sobre .in{grid-template-columns:1fr}
+ #nsd .sobre img{min-height:0;height:340px;object-position:50% 20%}
+ #nsd .sobre .txt{padding:32px 20px}
+ #nsd .barra{justify-content:center}#nsd .barra span{display:none}
+ #nsd .fija.on{display:block}
+ #nsd .fija{position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(31,40,64,.97)}
+ #nsd .fija .bt{margin:0;font-size:18px;padding:13px}
+ #nsd .pie{padding-bottom:96px}
+}
 </style>
 <div id="nsd">
-  <div class="top"><div class="k"><i></i>Evento gratuito · En directo</div><div class="t">Semana Duerme Bien · <b>14, 15 y 16 de diciembre · 19 h (hora España)</b></div></div>
+  <div class="barra"><img src="https://nuriaroure.com/wp-content/uploads/2026/10/NuriaRoure_white-1024x160-1.png" alt="Nuria Roure"><span>Evento gratuito · En directo por Zoom</span></div>
   <section class="hero">
-    <div class="wrap">
-      <div>
-        <h1>Tu cama puede volver a ser el lugar donde <span>te duermes</span>, no donde piensas</h1>
-        <p class="lead">Tres clases en directo y gratuitas con la Dra. Nuria Roure para entender por qué, después de muchas noches así, tu cerebro asocia la cama con estar alerta, y cómo empezar a reaprender a descansar. Sin forzarte y sin pelearte con tus pensamientos.</p>
-        <div class="dias">
-          <div class="dia"><b>Lun 14</b><small>Clase 1 · 19 h</small></div>
-          <div class="dia"><b>Mar 15</b><small>Clase 2 · 19 h</small></div>
-          <div class="dia"><b>Mié 16</b><small>Clase 3 · 19 h</small></div>
-        </div>
-        <div class="meta"><span>💻 En directo por Zoom</span><span>🎁 Gratis</span><span>🕖 19 h (hora España)</span></div>
-      </div>
-      <div class="card">
-        <form id="nsd-f" novalidate>
-          <h2>Regístrate GRATIS</h2>
-          <p class="sub">Reserva tu plaza para las 3 clases en directo</p>
-          <label for="nsd-n">Nombre y apellido *</label><input id="nsd-n" type="text" autocomplete="name" required placeholder="Nombre y apellido">
-          <label for="nsd-e">Correo electrónico *</label><input id="nsd-e" type="email" autocomplete="email" required placeholder="tu@email.com">
-          <label for="nsd-t">Teléfono (WhatsApp)</label><input id="nsd-t" type="tel" autocomplete="tel" placeholder="+34 600 000 000">
-          <input class="web" id="nsd-w" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <label class="ok"><input id="nsd-ok" type="checkbox"><span>He leído y acepto la <a href="https://nuriaroure.com/politica-privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
-          <button type="submit" id="nsd-b">Reservar mi plaza gratis</button>
-          <p class="err" id="nsd-err" role="alert"></p>
-          <p class="seg">🔒 Tus datos están seguros. Nada de spam.</p>
-        </form>
-        <div class="gracias" id="nsd-ok-box">
-          <h2>¡Plaza reservada! 🎉</h2>
-          <p>Guarda esta página: aquí tienes todo lo que necesitas para la Semana Duerme Bien.</p>
-          <a class="bt wa" href="https://go.wha.link/er70Wa" target="_blank" rel="noopener">Únete al grupo de WhatsApp</a>
-          <a class="bt zm" id="nsd-zoom" href="#" style="display:none">Entrar al directo de hoy (19 h)</a>
-          <p id="nsd-hoy"></p>
+    <div class="foto" role="img" aria-label="La Dra. Nuria Roure dando una charla"></div>
+    <div class="in">
+      <div class="col">
+        <p class="eyebrow">Semana Duerme Bien · Empieza hoy, lunes 14, a las 19 h</p>
+        <h1>Tu cama puede volver a ser el lugar donde <em>te duermes</em>, no donde piensas</h1>
+        <p class="lead">Tres clases en directo y gratuitas con la Dra. Nuria Roure para entender por qué tu cerebro se pone en alerta al llegar a la cama, y cómo empezar a reaprender a descansar.</p>
+        <div class="card">
+          <form id="nsd-f" novalidate>
+            <p class="tit">Reserva tu plaza gratis</p>
+            <div class="fechas"><div><b>Lun 14</b><small>19 h</small></div><div><b>Mar 15</b><small>19 h</small></div><div><b>Mié 16</b><small>19 h</small></div></div>
+            <p class="cuenta" id="nsd-cuenta"></p>
+            <label for="nsd-n">Nombre y apellido</label><input id="nsd-n" type="text" autocomplete="name" required>
+            <label for="nsd-e">Correo electrónico</label><input id="nsd-e" type="email" autocomplete="email" required>
+            <label for="nsd-t">Teléfono (WhatsApp)</label><input id="nsd-t" type="tel" autocomplete="tel" placeholder="+34">
+            <input class="web" id="nsd-w" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <label class="ok"><input id="nsd-ok" type="checkbox"><span>He leído y acepto la <a href="https://nuriaroure.com/politica-privacidad/" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+            <button type="submit" id="nsd-b">Quiero mi plaza gratis</button>
+            <p class="err" id="nsd-err" role="alert"></p>
+            <p class="seg">Hora de España (peninsular). Clases por Zoom, sin coste.</p>
+          </form>
+          <div class="gracias" id="nsd-ok-box">
+            <p class="tit">Tu plaza está reservada</p>
+            <p>Guarda esta página: aquí tienes todo lo que necesitas.</p>
+            <a class="bt wa" href="https://go.wha.link/er70Wa" target="_blank" rel="noopener">Unirme al grupo de WhatsApp</a>
+            <a class="bt zm" id="nsd-zoom" href="#" style="display:none">Entrar al directo de hoy · 19 h</a>
+            <p id="nsd-hoy"></p>
+          </div>
         </div>
       </div>
     </div>
   </section>
+  <div class="prensa"><small>Me has visto en</small><div><span>¡HOLA!</span><span>El Español</span><span>BBVA</span><span>Trendencias</span><span>Redacción Médica</span><span>SEGRE</span></div></div>
+  <section class="clases">
+    <p class="h2">En estas tres clases <em>vas a ver</em></p>
+    <div class="tres">
+      <div><b>01</b><h3>Por qué la cama te activa</h3><p>Por qué, después de muchas noches durmiendo mal, tu cerebro ha aprendido a ponerse en alerta justo cuando apagas la luz.</p></div>
+      <div><b>02</b><h3>Por qué forzarte no funciona</h3><p>Por qué intentar dormirte a la fuerza o dejar la mente en blanco suele empeorarlo, y qué hacer en su lugar.</p></div>
+      <div><b>03</b><h3>Por dónde empezar</h3><p>Los primeros pasos para que tu cama vuelva a ser el lugar donde descansas, sin pelearte con tus pensamientos.</p></div>
+    </div>
+  </section>
+  <div class="cta2"><a class="bt" href="#nsd-f">Reservar mi plaza gratis</a></div>
   <section class="sobre">
-    <img src="https://nuriaroure.com/wp-content/uploads/2026/05/nuria-portrait.webp" alt="Dra. Nuria Roure" loading="lazy">
-    <div>
-      <h3>Dra. Nuria Roure</h3>
-      <ul>
-        <li>Doctora en Psicología, especialista en trastornos del sueño</li>
-        <li>Doctorada y profesora de la Universidad de Lleida</li>
-        <li>Miembro de la Sociedad Española del Sueño</li>
-        <li>Autora del libro «Por fin duermo»</li>
-      </ul>
+    <div class="in">
+      <img src="https://nuriaroure.com/wp-content/uploads/2026/05/nuria-book-blue.jpg" alt="La Dra. Nuria Roure con su libro «Por fin duermo»" loading="lazy">
+      <div class="txt">
+        <h3>Dra. Nuria Roure</h3>
+        <p class="rol">Psicóloga especialista en sueño</p>
+        <ul>
+          <li>Doctora en Psicología, especialista en trastornos del sueño</li>
+          <li>Doctorada y profesora de la Universidad de Lleida</li>
+          <li>Miembro de la Sociedad Española del Sueño</li>
+          <li>Autora del libro bestseller «Por fin duermo»</li>
+        </ul>
+      </div>
     </div>
   </section>
+  <div class="fija" id="nsd-fija"><a class="bt" href="#nsd-f">Reservar mi plaza gratis</a></div>
   <p class="pie">© Nuria Roure · <a href="https://nuriaroure.com/politica-privacidad/">Política de privacidad</a> · <a href="https://nuriaroure.com/aviso-legal/">Aviso legal</a></p>
 </div>
 <script>
@@ -104,6 +150,9 @@
   var API='https://qualivo.io/api/nuria-registro/';
   var f=document.getElementById('nsd-f'),b=document.getElementById('nsd-b'),err=document.getElementById('nsd-err');
   var q=new URLSearchParams(location.search),utm={};['utm_source','utm_medium','utm_campaign','utm_term','utm_content','fbclid'].forEach(function(k){if(q.get(k))utm[k]=q.get(k).slice(0,200);});
+  function cuenta(){var el=document.getElementById('nsd-cuenta');if(!el)return;var n=new Date(),m=new Date(n.toLocaleString('en-US',{timeZone:'Europe/Madrid'})),fin=new Date(m);fin.setHours(19,0,0,0);var d=fin-m,ds={'2026-12-14':'el primer directo','2026-12-15':'el segundo directo','2026-12-16':'el último directo'}[m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0')];if(!ds){el.textContent='';return;}if(d<=0){el.textContent='🔴 '+ds.charAt(0).toUpperCase()+ds.slice(1)+' ya ha empezado: regístrate y entra';return;}var h=Math.floor(d/3600000),mi=Math.floor(d%3600000/60000);el.textContent='Faltan '+h+' h '+mi+' min para '+ds;}
+  cuenta();setInterval(cuenta,30000);
+  (function(){var fj=document.getElementById('nsd-fija'),card=document.querySelector('#nsd .card');if(!fj||!card||!('IntersectionObserver' in window))return;var hecho=false;new IntersectionObserver(function(e){if(hecho)return;fj.classList.toggle('on',!e[0].isIntersecting);},{threshold:0.15}).observe(card);document.getElementById('nsd-f').addEventListener('submit',function(){hecho=true;});})();
   function hoyMadrid(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Madrid'}));}
   f.addEventListener('submit',function(ev){
     ev.preventDefault();err.textContent='';
@@ -117,12 +166,12 @@
       .then(function(d){
         try{if(window.fbq)fbq('track','CompleteRegistration');}catch(x){}
         try{if(window.gtag)gtag('event','sign_up',{method:'semana_sueno_reserva'});}catch(x){}
-        f.style.display='none';document.getElementById('nsd-ok-box').style.display='block';
+        f.style.display='none';document.getElementById('nsd-ok-box').style.display='block';var fj=document.getElementById('nsd-fija');if(fj)fj.style.display='none';document.getElementById('nsd-ok-box').scrollIntoView({behavior:'smooth',block:'center'});
         var h=hoyMadrid(),dia={'2026-12-14':1,'2026-12-15':2,'2026-12-16':3}[h.getFullYear()+'-'+String(h.getMonth()+1).padStart(2,'0')+'-'+String(h.getDate()).padStart(2,'0')];
         if(dia&&d.a){var z=document.getElementById('nsd-zoom');z.href='https://nuriaroure.com/directo-dia-'+dia+'/?a='+encodeURIComponent(d.a);z.style.display='block';}
         document.getElementById('nsd-hoy').textContent='Los directos son el lunes 14, el martes 15 y el miércoles 16 a las 19 h (hora España).';
       })
-      .catch(function(x){err.textContent=x.message&&x.message!=='Error'?x.message:'No hemos podido reservar tu plaza. Inténtalo de nuevo en un minuto.';b.disabled=false;b.textContent='Reservar mi plaza gratis';});
+      .catch(function(x){err.textContent=x.message&&x.message!=='Error'?x.message:'No hemos podido reservar tu plaza. Inténtalo de nuevo en un minuto.';b.disabled=false;b.textContent='Quiero mi plaza gratis';});
   });
 })();
 </script>
