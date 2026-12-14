@@ -162,6 +162,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.hunty.app"
+        }
+      ],
+      "destination": "/panel/",
+      "permanent": false
+    },
+    {
       "source": "/diagnostico/",
       "has": [
         {
@@ -395,7 +406,7 @@
   },
   "rewrites": [
     {
-      "source": "/",
+      "source": "/panel/",
       "has": [
         {
           "type": "host",
