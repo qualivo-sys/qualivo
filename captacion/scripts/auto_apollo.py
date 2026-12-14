@@ -108,7 +108,7 @@ def main():
                          r"crossfit|dental|clinica|danza|baile|musica|conservatori|surf|equitaci|golf|tenis|padel|natacion|nataci|"
                          # 11-dic, revisión a mano de la primera tanda: cámaras, fondos públicos, editoriales y colegios fuera
                          r"c[aá]mara|fondo|publicaci|editorial|cuadernos|british school|international school|agraria|centro integrado|"
-                         r"energ|diversidad", re.I)
+                         r"energ|diversidad|american school|british|college|fab ?lab|erasmus|desarrollo econ|servicios p[uú]blicos|silicosis|centro educativo", re.I)
     if edu:
         FAMILIAS = EDU
         NO_ICP = re.compile(NO_ICP.pattern.replace("|empleo", ""), re.I)
@@ -180,7 +180,10 @@ def main():
                     # las vistas de antes se descartaron por no ser online: aquí solo cuentan las de este modo
                     malo = (not oid or not dom or oid in vistas_p or dom in env_dom or dom in rev_dom or not es_escuela
                             or NO_ICP.search(o.get("name") or "") or FUERA_P.search((o.get("name") or "") + " " + dom)
-                            or (o.get("estimated_num_employees") or 0) < 16)
+                            or (o.get("estimated_num_employees") or 0) < 16
+                            # 14-dic: colegios, investigación, organismos públicos y ONG entraban por el nombre
+                            or re.search(r"primary|secondary|research|utilities|information technology|government|non-profit|nonprofit|"
+                                         r"civic|public policy|international affairs", o.get("industry") or "", re.I))
                     if malo:
                         vistas_p.add(oid); continue
                     orgs[oid] = dom; vistas_p.add(oid); continue
