@@ -1,3 +1,4 @@
+process.env.DENTALMARIN_META_CUENTA_AGENCIA = ''; // las pruebas simulan solo la cuenta nueva
 // Pruebas SIN RED del panel privado de Marín Clínica Dental (api/intelligence-dentalmarin.js y api/_dentalmarin-ghl.js):
 // contraseña general y personales, las dos sedes juntas, que cada acción use el token y la location de SU sede,
 // el límite de envíos por sede, que nunca salgan teléfonos ni emails y que sin usuarios no se rompa.

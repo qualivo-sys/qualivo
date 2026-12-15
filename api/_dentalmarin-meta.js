@@ -13,6 +13,10 @@
 
 const GRAPH = process.env.INTELLIGENCE_GRAPH_BASE || 'https://graph.facebook.com/v21.0';
 const CUENTA = 'act_2299688984147674';
+// 15-dic (Maikel): también la cuenta de la agencia anterior, para comparar. Sus conjuntos eran todos radios alrededor de
+// Patraix, así que sin «Torrent» en el nombre cuentan como Patraix. Solo lectura; si falla, se sigue sin ella.
+const CUENTA_AGENCIA = process.env.DENTALMARIN_META_CUENTA_AGENCIA !== undefined ? process.env.DENTALMARIN_META_CUENTA_AGENCIA : 'act_1640831666411816';
+const PREFIJO_AGENCIA = 'Agencia anterior · ';
 const ZONA = 'Europe/Madrid';
 const DIAS_OK = [7, 30, 90];
 const SEDES = { patraix: 'Patraix', torrent: 'Torrent' };
@@ -66,9 +70,9 @@ async function getMeta(url) {
   return d;
 }
 // Lee una arista de la cuenta siguiendo la paginación (como mucho 5 páginas)
-async function leerTodo(ruta, params) {
+async function leerTodo(ruta, params, cuenta) {
   const q = new URLSearchParams(Object.assign({ access_token: token() }, params));
-  let url = GRAPH + '/' + CUENTA + ruta + '?' + q.toString();
+  let url = GRAPH + '/' + (cuenta || CUENTA) + ruta + '?' + q.toString();
   const filas = [];
   for (let i = 0; i < 5 && url; i++) {
     const d = await getMeta(url);
@@ -114,6 +118,18 @@ async function leerMeta(dias, ahora) {
       const c = x.campaign || {};
       return { campana: String(c.name || ''), conjunto: String(x.name || ''), sede: sedeDeNombre(x.name), estado: String(x.effective_status || ''), estadoCampana: String(c.effective_status || '') };
     });
+    // Cuenta de la agencia anterior (comparación): mismas métricas, campaña con prefijo y sede Patraix por defecto
+    if (CUENTA_AGENCIA && CUENTA_AGENCIA !== CUENTA) {
+      try {
+        const ag = await Promise.all([
+          leerTodo('/insights', Object.assign({ level: 'adset', fields: CAMPOS_ADSET }, base), CUENTA_AGENCIA),
+          leerTodo('/insights', Object.assign({ level: 'ad', fields: CAMPOS_AD }, base), CUENTA_AGENCIA)
+        ]);
+        const sedeAg = function (n) { return sedeDeNombre(n) || 'patraix'; };
+        ag[0].forEach(function (x) { conjuntos.push(Object.assign({ campana: PREFIJO_AGENCIA + String(x.campaign_name || ''), conjunto: String(x.adset_name || ''), sede: sedeAg(x.adset_name), agencia: true }, metricas(x))); });
+        ag[1].forEach(function (x) { anuncios.push(Object.assign({ campana: PREFIJO_AGENCIA + String(x.campaign_name || ''), conjunto: String(x.adset_name || ''), anuncio: String(x.ad_name || ''), sede: sedeAg(x.adset_name), agencia: true }, metricas(x))); });
+      } catch (e) { console.error('[dentalmarin-meta] agencia', e.message); }
+    }
     return { ok: true, desde: v.desde, hasta: v.hasta, conjuntos: conjuntos, anuncios: anuncios, estados: r[2] ? estados : null };
   } catch (e) {
     console.error('[dentalmarin-meta]', e.message);
