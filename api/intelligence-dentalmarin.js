@@ -14,6 +14,16 @@
 //        false pone la etiqueta no-bot (los workflows la respetan), true la quita. No envía nada.
 //   POST /api/intelligence-dentalmarin/?accion=sugerir { contacto, sede[, etapa] } → propuesta de respuesta de WhatsApp,
 //        editable; NO envía nada (como mucho 30 cada 10 minutos). Necesita ANTHROPIC_API_KEY (la misma que CANCOMAR).
+//   Acciones de recepción (la clínica trabaja solo desde el panel; cada una con el token de SU sede, comprobando
+//   que el contacto es de esa sede; los tratos solo avanzan, nunca retroceden; como mucho 60 cada 10 minutos POR SEDE):
+//   POST ?accion=cita        { contacto, sede, fecha:'YYYY-MM-DD', hora:'HH:MM' } → fecha_cita y hora_cita + trato a «Cita agendada»
+//        (dispara en GHL el workflow que confirma la cita por WhatsApp; quita no-vino si venía de una cita anterior)
+//   POST ?accion=quitar-cita { contacto, sede }            → vacía fecha_cita y hora_cita (no mueve el trato)
+//   POST ?accion=novino      { contacto, sede }            → etiqueta no-vino (workflow «No vino»: le escribe para reprogramar)
+//   POST ?accion=vino        { contacto, sede }            → trato a «Vino a primera visita» (sin mensajes)
+//   POST ?accion=presupuesto { contacto, sede, importe }   → importe_presupuesto, fecha_presupuesto (hoy), estado_presupuesto=Pendiente,
+//        etiqueta presupuesto-pendiente y trato a «Presupuesto entregado» (dispara el seguimiento del presupuesto)
+//   POST ?accion=aceptado    { contacto, sede }            → etiqueta aceptado, estado_presupuesto=Aceptado y trato a «Aceptado» (won)
 //   POST /api/intelligence-dentalmarin/?accion=enviar-claves [{ solo }]       → (administración) manda a cada persona su contraseña por email
 //   GET  /api/intelligence-dentalmarin/?accion=destinatarios-claves           → (administración) a quién se mandaría
 //   GET  /api/intelligence-dentalmarin/?accion=agenda[&desde=YYYY-MM-DD][&dias=14][&fresco=1] → primeras visitas por sede
@@ -25,8 +35,8 @@
 //            DENTALMARIN_TORRENT_GHL_API_KEY + DENTALMARIN_TORRENT_GHL_LOCATION_ID (Torrent)
 //            DENTALMARIN_META_TOKEN (o META_ADS_TOKEN / META_LEADFORM_TOKEN): lectura de la cuenta publicitaria (vista Campañas)
 // Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de su sede), «automatico» (solo pone o
-// quita la etiqueta no-bot) y «enviar» (un mensaje escrito y confirmado por una persona del equipo; como mucho 40 cada
-// 10 minutos POR SEDE). La IA solo SUGIERE un borrador («sugerir»): nunca envía nada.
+// quita la etiqueta no-bot), «enviar» (un mensaje escrito y confirmado por una persona del equipo; como mucho 40 cada
+// 10 minutos POR SEDE) y las acciones de recepción de arriba (confirmadas en el navegador; 60 cada 10 minutos POR SEDE). La IA solo SUGIERE un borrador («sugerir»): nunca envía nada.
 // Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
 
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_dentalmarin', env: 'INTELLIGENCE_CLAVE_DENTALMARIN', sal: 'dentalmarin-intelligence|' });
@@ -67,6 +77,18 @@ const CACHE_CONV_MS = 30000;
 let cache = null, cacheConv = null, cacheAgenda = {};
 const cacheMsg = {};
 const envios = { patraix: [], torrent: [] }; // límite de envíos, separado por sede
+const recepciones = { patraix: [], torrent: [] }; // límite de acciones de recepción, separado por sede
+const LIMITE_RECEPCION = 60;
+const ACCIONES_RECEPCION = ['cita', 'quitar-cita', 'novino', 'vino', 'presupuesto', 'aceptado'];
+// Lo que no se puede hacer sin ese permiso de la clave de GHL, según la llamada que haya fallado
+function sinPermisoDe(msg) {
+  if (/\/tags → /.test(msg)) return 'poner o quitar etiquetas';
+  if (/\/opportunities/.test(msg)) return 'leer o mover tratos';
+  if (/customFields/.test(msg)) return 'leer los campos personalizados';
+  if (/PUT \/contacts\//.test(msg)) return 'escribir campos del contacto';
+  return 'leer contactos';
+}
+function madridHoy() { return AG._interno.hoyMadrid(Date.now()); }
 const sugerencias = []; // límite de sugerencias: 30 cada 10 minutos
 function vaciarCaches() { cache = null; cacheConv = null; cacheAgenda = {}; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; }); }
 
@@ -193,6 +215,47 @@ module.exports = async function handler(req, res) {
         throw e;
       }
     }
+    if (ACCIONES_RECEPCION.indexOf(accion) >= 0) {
+      if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || ''), sede = sedeDe(b.sede);
+      if (!ID_OK.test(contacto) || !sede) return res.status(400).json({ error: 'Datos no válidos.' });
+      const datos = {};
+      if (accion === 'cita') {
+        const fecha = String(b.fecha || ''), hora = String(b.hora || '');
+        const m = fecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const real = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) === fecha;
+        if (!real) return res.status(400).json({ error: 'La fecha de la cita no es válida.' });
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) return res.status(400).json({ error: 'La hora de la cita no es válida (HH:MM).' });
+        const hoy = madridHoy();
+        if (fecha < hoy) return res.status(400).json({ error: 'Esa fecha ya ha pasado.' });
+        if (fecha > AG._interno.sumarDias(hoy, 366)) return res.status(400).json({ error: 'Esa fecha está a más de un año vista.' });
+        datos.fecha = fecha; datos.hora = hora;
+      }
+      if (accion === 'presupuesto') {
+        const importe = Math.round(Number(String(b.importe == null ? '' : b.importe).replace(',', '.')) * 100) / 100;
+        if (!(importe > 0) || importe > 500000) return res.status(400).json({ error: 'El importe del presupuesto no es válido.' });
+        datos.importe = importe;
+      }
+      recepciones[sede] = recepciones[sede].filter(function (t) { return Date.now() - t < 600000; });
+      if (recepciones[sede].length >= LIMITE_RECEPCION) return res.status(429).json({ error: 'Demasiadas acciones seguidas en esta sede. Espera unos minutos.' });
+      recepciones[sede].push(Date.now());
+      try {
+        const r = await G.recepcion(sede, contacto, accion, datos);
+        vaciarCaches();
+        console.log('[intel-dentalmarin] recepción', accion, sede, contacto,
+          JSON.stringify(Object.assign({}, r.campos, r.etiquetasPuestas.length ? { etiquetas: r.etiquetasPuestas } : {}, r.etiquetasQuitadas.length ? { quita: r.etiquetasQuitadas } : {})),
+          r.trato ? (r.movido ? 'trato ' + r.trato + ' → ' + r.etapa : 'trato ' + r.trato + ' sigue en ' + r.etapa) : (r.sinTrato ? 'sin trato en el embudo' : ''), 'por', yo || 'admin');
+        return res.status(200).json(Object.assign({ ok: true, sede: sede }, r));
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de esta sede.' });
+        if (e.message === 'SIN_TRATO') return res.status(404).json({ error: 'Este paciente no tiene trato en el embudo de ' + G.SEDES[sede].nombre + '.' });
+        if (e.message === 'ETAPA') return res.status(502).json({ error: 'Falta esa etapa en el embudo de ' + G.SEDES[sede].nombre + '.' });
+        if (/^CAMPO:/.test(e.message)) return res.status(502).json({ error: 'Falta el campo personalizado «' + e.message.slice(6) + '» en la subcuenta de ' + G.SEDES[sede].nombre + '.' });
+        if (/→ 40[13]$/.test(e.message)) { console.error('[intel-dentalmarin] recepción', accion, sede, e.message); return res.status(502).json({ error: 'La clave de GHL de ' + G.SEDES[sede].nombre + ' no tiene permiso para ' + sinPermisoDe(e.message) + '.' }); }
+        throw e;
+      }
+    }
     if (req.method === 'POST' && accion === 'enviar-claves') {
       // Solo administración: manda a cada persona del equipo SU contraseña, a su email de usuario, en un correo aparte
       if (!admin) return res.status(403).json({ error: 'Solo desde la cuenta de administración.' });
@@ -262,4 +325,4 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ error: 'No se han podido leer los datos de GHL. Prueba otra vez en un momento.' });
   }
 };
-module.exports._interno = { clavePersonal: clavePersonal, usuarioDe: usuarioDe, cookieU: cookieU, envios: envios, vaciar: function () { vaciarCaches(); envios.patraix.length = 0; envios.torrent.length = 0; sugerencias.length = 0; } };
+module.exports._interno = { clavePersonal: clavePersonal, usuarioDe: usuarioDe, cookieU: cookieU, envios: envios, recepciones: recepciones, vaciar: function () { vaciarCaches(); envios.patraix.length = 0; envios.torrent.length = 0; recepciones.patraix.length = 0; recepciones.torrent.length = 0; sugerencias.length = 0; } };

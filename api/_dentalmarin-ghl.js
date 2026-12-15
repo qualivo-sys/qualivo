@@ -2,10 +2,12 @@
 // api/intelligence-dentalmarin.js. El panel junta las dos: cada trato, contacto y conversación lleva su sede
 // («patraix» o «torrent») y TODA llamada usa el token y la location de SU sede.
 //
-// Todo es GET salvo tres escrituras: moverTrato (cambiar de etapa un trato del embudo de su sede, sin enviar
+// Todo es GET salvo estas escrituras: moverTrato (cambiar de etapa un trato del embudo de su sede, sin enviar
 // nada a nadie), enviarWhatsApp (un mensaje que escribe y confirma una persona del equipo desde el panel,
-// a un contacto de esa subcuenta, por el WhatsApp de esa sede) y automatico (poner o quitar la etiqueta
-// no-bot del contacto, que para los workflows de respuestas automáticas; no envía nada).
+// a un contacto de esa subcuenta, por el WhatsApp de esa sede), automatico (poner o quitar la etiqueta
+// no-bot del contacto, que para los workflows de respuestas automáticas; no envía nada) y las acciones de
+// recepción (recepcion: apuntar o quitar la cita, no vino, vino, presupuesto entregado y aceptado), que
+// escriben campos y etiquetas del contacto y avanzan su trato; algunas disparan workflows de GHL que escriben al paciente.
 //
 // Variables:
 //   Patraix  DENTALMARIN_GHL_API_KEY + DENTALMARIN_GHL_LOCATION_ID                 (embudo «Marín · Patraix (Jesús)»)
@@ -22,7 +24,7 @@ const SEDES = {
 };
 const ORDEN_SEDES = ['patraix', 'torrent'];
 // Campos de contacto que se enseñan en la ficha (claves de GHL sin «contact.»)
-const CAMPOS = ['tratamiento', 'sede', 'comentarios', 'interes_financiacion', 'fecha_cita', 'hora_cita', 'importe_presupuesto', 'estado_presupuesto', 'origen', 'campana'];
+const CAMPOS = ['tratamiento', 'sede', 'comentarios', 'interes_financiacion', 'fecha_cita', 'hora_cita', 'importe_presupuesto', 'fecha_presupuesto', 'estado_presupuesto', 'origen', 'campana'];
 // Campos de texto libre: se les quitan teléfonos y emails antes de mandarlos al navegador
 const CAMPOS_LIBRES = ['comentarios', 'campana'];
 const ID_OK = /^[A-Za-z0-9]{8,40}$/;
@@ -175,6 +177,106 @@ async function moverTrato(s, id, etapaNombre) {
   if (o.pipelineStageId === st.id) return { id: id, etapa: String(st.name).trim(), igual: true };
   await put(s, '/opportunities/' + encodeURIComponent(id), { pipelineId: p.id, pipelineStageId: st.id });
   return { id: id, etapa: String(st.name).trim() };
+}
+
+// ── Acciones de recepción ────────────────────────────────────────────────────
+// La clínica trabaja solo desde el panel: apunta la cita, marca si vino o no, entrega el presupuesto y lo
+// cierra. Cada una comprueba antes que el contacto es de ESA subcuenta y usa el token de SU sede.
+// Los campos se escriben por su id, resuelto por la clave (fecha_cita, hora_cita…), como en la lectura.
+// Los tratos solo AVANZAN: si ya están más adelante en el embudo, no se retroceden. «Más adelante» y
+// «Perdido» (que van después de «Aceptado») no cuentan como «más adelante»: desde ahí sí se mueve.
+const ETAPA_RECEPCION = { cita: 'Cita agendada', vino: 'Vino a primera visita', presupuesto: 'Presupuesto entregado', aceptado: 'Aceptado' };
+const ULTIMA_DE_AVANCE = 'Aceptado';
+function hoyMadrid(ahora) {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ahora || Date.now()));
+  const v = {}; p.forEach(function (x) { v[x.type] = x.value; });
+  return v.year + '-' + v.month + '-' + v.day;
+}
+// Ids de los campos por su clave. Si falta alguno, se vuelve a leer la lista una vez (por si se acaba de crear).
+async function idsDeCampos(s, claves) {
+  const buscar = function (porId) { const r = {}; Object.keys(porId).forEach(function (id) { if (claves.indexOf(porId[id]) >= 0 && !r[porId[id]]) r[porId[id]] = id; }); return r; };
+  let r = buscar(await campos(s));
+  if (claves.some(function (k) { return !r[k]; })) { delete cacheCampos[s]; r = buscar(await campos(s)); }
+  const falta = claves.filter(function (k) { return !r[k]; })[0];
+  if (falta) throw new Error('CAMPO:' + falta);
+  return r;
+}
+// valores: { clave: valor } ('' vacía el campo). Un solo PUT con todos, para que el workflow los vea juntos.
+async function escribirCampos(s, contactId, valores) {
+  const claves = Object.keys(valores);
+  const ids = await idsDeCampos(s, claves);
+  await put(s, '/contacts/' + encodeURIComponent(contactId), { customFields: claves.map(function (k) { return { id: ids[k], field_value: valores[k] }; }) });
+}
+function tieneEtiqueta(c, t) { return (c.tags || []).some(function (x) { return String(x).toLowerCase() === t; }); }
+async function ponerEtiqueta(s, c, t) { if (tieneEtiqueta(c, t)) return false; await post(s, '/contacts/' + encodeURIComponent(c.id) + '/tags', { tags: [t] }); return true; }
+async function quitarEtiqueta(s, c, t) { if (!tieneEtiqueta(c, t)) return false; await del(s, '/contacts/' + encodeURIComponent(c.id) + '/tags', { tags: [t] }); return true; }
+
+// El trato del contacto en el embudo de su sede (el abierto más reciente; si no hay abierto, el más reciente)
+async function tratoDeContacto(s, contactId) {
+  const p = await pipeline(s);
+  const d = await get(s, '/opportunities/search?location_id=' + loc(s) + '&pipeline_id=' + encodeURIComponent(p.id) + '&contact_id=' + encodeURIComponent(contactId) + '&limit=20');
+  const l = (d.opportunities || []).filter(function (o) { return o && o.id && (o.contactId || (o.contact && o.contact.id)) === contactId && o.pipelineId === p.id && (!o.locationId || o.locationId === locId(s)); });
+  const t = function (o) { return Date.parse(o.updatedAt || o.lastStageChangeAt || o.createdAt) || 0; };
+  l.sort(function (a, b) { return ((b.status || 'open') === 'open') - ((a.status || 'open') === 'open') || t(b) - t(a); });
+  return l[0] || null;
+}
+// Avanza el trato del contacto a esa etapa sin retroceder. ganado: además status «won» (si GHL no lo acepta, solo la etapa).
+async function avanzarTrato(s, contactId, etapaNombre, ganado) {
+  const p = await pipeline(s);
+  const nombres = p.stages.map(function (x) { return String(x.name).trim(); });
+  const destino = nombres.indexOf(etapaNombre), tope = nombres.indexOf(ULTIMA_DE_AVANCE);
+  if (destino < 0) throw new Error('ETAPA');
+  const o = await tratoDeContacto(s, contactId);
+  if (!o) return { trato: null, etapa: null, movido: false };
+  const actual = p.stages.map(function (x) { return x.id; }).indexOf(o.pipelineStageId);
+  const yaMasAlla = actual > destino && actual <= (tope >= 0 ? tope : nombres.length);
+  const estado = o.status || 'open';
+  if (yaMasAlla || (actual === destino && (!ganado || estado === 'won'))) return { trato: o.id, etapa: nombres[actual], movido: false, estado: estado };
+  const cuerpo = { pipelineId: p.id, pipelineStageId: p.stages[destino].id };
+  if (ganado) cuerpo.status = 'won';
+  else if (estado === 'lost' || estado === 'abandoned') cuerpo.status = 'open';
+  let estadoFinal = cuerpo.status || estado;
+  try { await put(s, '/opportunities/' + encodeURIComponent(o.id), cuerpo); }
+  catch (e) {
+    if (!ganado || !/→ (400|422)$/.test(e.message)) throw e;
+    delete cuerpo.status; estadoFinal = estado;
+    await put(s, '/opportunities/' + encodeURIComponent(o.id), cuerpo);
+  }
+  return { trato: o.id, etapa: etapaNombre, movido: actual !== destino, estado: estadoFinal };
+}
+
+// accion: 'cita' | 'quitar-cita' | 'novino' | 'vino' | 'presupuesto' | 'aceptado'. datos: { fecha, hora } o { importe }.
+// Devuelve lo que ha cambiado (campos, etiquetas puestas y quitadas, etapa) para que el panel lo pinte sin recargar.
+async function recepcion(s, contactId, accion, datos, ahora) {
+  const c = await contactoDeSede(s, contactId);
+  const r = { accion: accion, campos: {}, etiquetasPuestas: [], etiquetasQuitadas: [], trato: null, etapa: null, movido: false };
+  const etapa = async function (nombre, ganado) { const t = await avanzarTrato(s, contactId, nombre, ganado); r.trato = t.trato; r.etapa = t.etapa; r.movido = t.movido; r.estado = t.estado || null; r.sinTrato = !t.trato; };
+  if (accion === 'cita') {
+    r.campos = { fecha_cita: datos.fecha, hora_cita: datos.hora };
+    await escribirCampos(s, contactId, r.campos);
+    // Si tenía la marca de «no vino» de una cita anterior, se quita: la cita nueva no es un «no vino»
+    if (await quitarEtiqueta(s, c, 'no-vino')) r.etiquetasQuitadas.push('no-vino');
+    await etapa(ETAPA_RECEPCION.cita);
+  } else if (accion === 'quitar-cita') {
+    r.campos = { fecha_cita: '', hora_cita: '' };
+    await escribirCampos(s, contactId, r.campos);
+  } else if (accion === 'novino') {
+    if (await ponerEtiqueta(s, c, 'no-vino')) r.etiquetasPuestas.push('no-vino'); else r.igual = true;
+  } else if (accion === 'vino') {
+    await etapa(ETAPA_RECEPCION.vino);
+    if (r.sinTrato) throw new Error('SIN_TRATO');
+  } else if (accion === 'presupuesto') {
+    r.campos = { importe_presupuesto: datos.importe, fecha_presupuesto: hoyMadrid(ahora), estado_presupuesto: 'Pendiente' };
+    await escribirCampos(s, contactId, r.campos);
+    if (await ponerEtiqueta(s, c, 'presupuesto-pendiente')) r.etiquetasPuestas.push('presupuesto-pendiente');
+    await etapa(ETAPA_RECEPCION.presupuesto);
+  } else if (accion === 'aceptado') {
+    r.campos = { estado_presupuesto: 'Aceptado' };
+    await escribirCampos(s, contactId, r.campos);
+    if (await ponerEtiqueta(s, c, 'aceptado')) r.etiquetasPuestas.push('aceptado');
+    await etapa(ETAPA_RECEPCION.aceptado, true);
+  } else throw new Error('ACCION');
+  return r;
 }
 
 // ── Lectura del tablero ──────────────────────────────────────────────────────
@@ -402,6 +504,6 @@ async function leerTableroCompleto() {
 module.exports = {
   SEDES: SEDES, ORDEN_SEDES: ORDEN_SEDES, sede: sede, configurada: configurada, sedeConfigurada: sedeConfigurada, sedesConfiguradas: sedesConfiguradas,
   leerTableroCompleto: leerTableroCompleto, leerTableroSede: leerTableroSede, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes,
-  moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, automatico: automatico, contextoSugerencia: contextoSugerencia, leerCitasCalendario: leerCitasCalendario, fichaCorta: fichaCorta, usuarios: usuarios, usuariosConEmail: usuariosConEmail,
-  _interno: { corto: corto, sinDatos: sinDatos, valor: valor, quien: quien, limpiarCache: function () { cacheCampos = {}; cachePipeline = {}; cacheUsuarios = null; } }
+  moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, recepcion: recepcion, ETAPA_RECEPCION: ETAPA_RECEPCION, automatico: automatico, contextoSugerencia: contextoSugerencia, leerCitasCalendario: leerCitasCalendario, fichaCorta: fichaCorta, usuarios: usuarios, usuariosConEmail: usuariosConEmail,
+  _interno: { hoyMadrid: hoyMadrid, tratoDeContacto: tratoDeContacto, corto: corto, sinDatos: sinDatos, valor: valor, quien: quien, limpiarCache: function () { cacheCampos = {}; cachePipeline = {}; cacheUsuarios = null; } }
 };

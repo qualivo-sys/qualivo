@@ -2,6 +2,7 @@ process.env.DENTALMARIN_META_CUENTA_AGENCIA = ''; // las pruebas simulan solo la
 // Pruebas SIN RED del panel privado de Marín Clínica Dental (api/intelligence-dentalmarin.js y api/_dentalmarin-ghl.js):
 // contraseña general y personales, las dos sedes juntas, que cada acción use el token y la location de SU sede,
 // el límite de envíos por sede, que nunca salgan teléfonos ni emails y que sin usuarios no se rompa.
+// Acciones de recepción (cita, quitar-cita, novino, vino, presupuesto, aceptado): qué escriben, con qué token, que no retroceden etapas y sus límites.
 // Vista Campañas (api/_dentalmarin-meta.js): Meta simulado con datos, a cero y con error de permisos, y los cálculos.
 //   node herramientas/intelligence-dentalmarin-pruebas.js
 // fetch está sustituido por un GHL simulado con dos subcuentas y un Meta simulado (datos inventados).
@@ -24,7 +25,7 @@ function cuenta(pref, loc, pipe) {
   return {
     loc: loc, pipe: pipe,
     stages: ETAPAS.map(function (n, i) { return { id: pref + 'etapa000' + i, name: n, position: i }; }),
-    campos: ['tratamiento', 'sede', 'comentarios', 'interes_financiacion', 'fecha_cita', 'hora_cita', 'importe_presupuesto', 'estado_presupuesto', 'origen', 'campana', 'id_clinic']
+    campos: ['tratamiento', 'sede', 'comentarios', 'interes_financiacion', 'fecha_cita', 'hora_cita', 'importe_presupuesto', 'fecha_presupuesto', 'estado_presupuesto', 'origen', 'campana', 'id_clinic']
       .map(function (k) { return { id: f(k), fieldKey: 'contact.' + k }; }),
     usuarios: [], contactos: {}, ops: {}, convs: [], mensajes: {}, f: f, rotos: false, calendarios: [], eventos: {}
   };
@@ -129,13 +130,17 @@ global.fetch = function (url, op) {
   if (metodo === 'GET' && ruta === '/opportunities/pipelines') return mia(q.get('locationId')) ? respuesta(200, { pipelines: [{ id: A.pipe, name: 'Embudo', stages: A.stages.slice().reverse() }, { id: 'OTROEMBUDO000001', name: 'Otro', stages: [] }] }) : respuesta(403, {});
   if (metodo === 'GET' && ruta === '/opportunities/search') {
     if (!mia(q.get('location_id'))) return respuesta(403, {});
-    return respuesta(200, { opportunities: Object.keys(A.ops).map(function (k) { return A.ops[k]; }).filter(function (o) { return o.pipelineId === q.get('pipeline_id'); }) });
+    return respuesta(200, { opportunities: Object.keys(A.ops).map(function (k) { return A.ops[k]; }).filter(function (o) { return o.pipelineId === q.get('pipeline_id') && (!q.get('contact_id') || o.contactId === q.get('contact_id')); }) });
   }
   if ((m = ruta.match(/^\/opportunities\/([A-Za-z0-9]+)$/))) {
     const o = A.ops[m[1]];
     if (!o) return respuesta(404, {});
     if (metodo === 'GET') return respuesta(200, { opportunity: o });
-    if (metodo === 'PUT') { Object.assign(o, cuerpo); return respuesta(200, { opportunity: o }); }
+    if (metodo === 'PUT') {
+      if (A.sinPermisoTratos) return respuesta(403, {});
+      if (A.sinWon && cuerpo.status === 'won') return respuesta(422, { message: 'status no permitido' });
+      Object.assign(o, cuerpo); return respuesta(200, { opportunity: o });
+    }
   }
   if (metodo === 'GET' && ruta === '/contacts/') return mia(q.get('locationId')) ? respuesta(200, { contacts: Object.keys(A.contactos).map(function (k) { return A.contactos[k]; }).filter(function (c) { return !c.oculto; }) }) : respuesta(403, {});
   if (metodo === 'GET' && ruta === '/calendars/') { if (!mia(q.get('locationId'))) return respuesta(403, {}); if (A.sinPermisoCalendarios) return respuesta(403, {}); return respuesta(200, { calendars: A.calendarios }); }
@@ -143,6 +148,16 @@ global.fetch = function (url, op) {
     if (!mia(q.get('locationId')) || !/^\d+$/.test(q.get('startTime')) || !/^\d+$/.test(q.get('endTime'))) return respuesta(422, {});
     const ini = Number(q.get('startTime')), fin = Number(q.get('endTime'));
     return respuesta(200, { events: (A.eventos[q.get('calendarId')] || []).filter(function (e) { const t = Date.parse(e.startTime); return t >= ini && t <= fin; }) });
+  }
+  if (metodo === 'PUT' && (m = ruta.match(/^\/contacts\/([A-Za-z0-9]+)$/))) {
+    const c = A.contactos[m[1]];
+    if (!c) return respuesta(400, { message: 'no existe' });
+    if (A.sinPermisoCampos) return respuesta(403, {});
+    (cuerpo.customFields || []).forEach(function (x) {
+      if (!A.campos.some(function (f) { return f.id === x.id; })) throw new Error('campo inexistente ' + x.id);
+      c.customFields = (c.customFields || []).filter(function (y) { return y.id !== x.id; }).concat(x.field_value === '' ? [] : [{ id: x.id, value: x.field_value }]);
+    });
+    return respuesta(200, { contact: c });
   }
   if (metodo === 'GET' && (m = ruta.match(/^\/contacts\/([A-Za-z0-9]+)$/))) { const c = A.contactos[m[1]]; return c ? respuesta(200, { contact: c }) : respuesta(400, { message: 'no existe' }); }
   if (metodo === 'GET' && ruta === '/users/') return mia(q.get('locationId')) ? respuesta(200, { users: A.usuarios }) : respuesta(403, {});
@@ -686,6 +701,178 @@ async function prueba(nombre, fn) {
     const v = MT.ventana(7, Date.parse('2026-07-01T22:30:00Z')); // ya es 2 de julio en Madrid
     assert.deepStrictEqual([v.desde, v.hasta], ['2026-06-26', '2026-07-02']);
     assert.strictEqual(v.desdeMs, Date.parse('2026-06-25T22:00:00Z'));
+  });
+
+
+  // ── Acciones de recepción ──────────────────────────────────────────────────
+  const AGI = function () { return require('../api/_dentalmarin-agenda.js')._interno; };
+  const escrituras = function () { return GHL.llamadas.filter(function (l) { return l.metodo !== 'GET'; }); };
+  const campoDe = function (A, cid, k) { const x = (A.contactos[cid].customFields || []).filter(function (y) { return y.id === A.f(k); })[0]; return x ? x.value : undefined; };
+
+  await prueba('recepción · cita: escribe fecha_cita/hora_cita con el token de su sede, avanza a «Cita agendada» y la Agenda la lee', async function () {
+    const P = GHL.tok['tok-patraix'];
+    P.ops.paTrato000001.pipelineStageId = P.stages[1].id; // Contactado
+    P.contactos.paContacto0001.tags.push('no-vino'); // de una cita anterior
+    const x = cargarModulos(), ck = await entrarAdmin(x.H);
+    const dia = AGI().sumarDias(AGI().hoyMadrid(Date.now()), 3);
+    const logs = []; const log0 = console.log; console.log = function () { logs.push([].slice.call(arguments).join(' ')); };
+    let r;
+    try { r = await llamar(x.H, 'POST', 'cita', { contacto: 'paContacto0001', sede: 'patraix', fecha: dia, hora: '17:30' }, ck); } finally { console.log = log0; }
+    assert.strictEqual(r.codigo, 200, JSON.stringify(r.cuerpo));
+    assert.deepStrictEqual(r.cuerpo.campos, { fecha_cita: dia, hora_cita: '17:30' });
+    assert.strictEqual(r.cuerpo.etapa, 'Cita agendada'); assert.strictEqual(r.cuerpo.movido, true); assert.deepStrictEqual(r.cuerpo.etiquetasQuitadas, ['no-vino']);
+    const w = escrituras();
+    assert.ok(w.length && w.every(function (l) { return l.tok === 'tok-patraix'; }), 'todo con el token de Patraix');
+    const put = w.filter(function (l) { return l.metodo === 'PUT' && l.ruta === '/contacts/paContacto0001'; });
+    assert.strictEqual(put.length, 1, 'un solo PUT con los dos campos');
+    assert.deepStrictEqual(put[0].cuerpo, { customFields: [{ id: 'pacampofecha_cita', field_value: dia }, { id: 'pacampohora_cita', field_value: '17:30' }] });
+    assert.strictEqual(P.ops.paTrato000001.pipelineStageId, P.stages[2].id);
+    assert.ok(P.contactos.paContacto0001.tags.indexOf('no-vino') < 0);
+    assert.ok(!GHL.llamadas.some(function (l) { return l.ruta === '/conversations/messages'; }), 'el panel no envía nada (lo hace el workflow de GHL)');
+    assert.ok(logs.some(function (l) { return /recepción cita patraix paContacto0001/.test(l) && /por admin/.test(l) && /Cita agendada/.test(l); }), 'queda en la consola: ' + logs.join(' | '));
+    // La Agenda del panel la lee tal cual (mismo formato)
+    const ag = (await llamar(x.H, 'GET', 'agenda', null, ck, { desde: dia, dias: '1' })).cuerpo;
+    const cita = ag.citas.filter(function (c) { return c.contacto === 'paContacto0001'; })[0];
+    assert.ok(cita, JSON.stringify(ag)); assert.strictEqual(cita.dia, dia); assert.strictEqual(cita.hora, '17:30'); assert.strictEqual(cita.sede, 'patraix'); assert.notStrictEqual(cita.estado, 'no vino');
+    assert.strictEqual(AGI().diaDeCampo(dia), dia); assert.strictEqual(AGI().horaDeCampo('09:05'), '09:05');
+    // El tablero lo refleja (caché vaciada)
+    const t = (await llamar(x.H, 'GET', 'tablero', null, ck)).cuerpo.contactos.filter(function (c) { return c.id === 'paTrato000001'; })[0];
+    assert.strictEqual(t.campos.fecha_cita, dia); assert.strictEqual(t.etapaNombre, 'Cita agendada');
+  });
+
+  await prueba('recepción · no retrocede: un trato ya más adelante no se mueve; desde «Perdido» sí (y se reabre)', async function () {
+    const P = GHL.tok['tok-patraix'], T = GHL.tok['tok-torrent'];
+    const x = cargarModulos(), ck = await entrarAdmin(x.H);
+    const dia = AGI().sumarDias(AGI().hoyMadrid(Date.now()), 1);
+    // Lucía está en «Presupuesto entregado»: se apunta la cita, pero el trato no vuelve a «Cita agendada»
+    let r = await llamar(x.H, 'POST', 'cita', { contacto: 'paContacto0001', sede: 'patraix', fecha: dia, hora: '10:00' }, ck);
+    assert.strictEqual(r.codigo, 200); assert.strictEqual(r.cuerpo.movido, false); assert.strictEqual(r.cuerpo.etapa, 'Presupuesto entregado');
+    assert.strictEqual(P.ops.paTrato000001.pipelineStageId, P.stages[4].id);
+    assert.ok(!GHL.llamadas.some(function (l) { return l.metodo === 'PUT' && /^\/opportunities\//.test(l.ruta); }));
+    r = await llamar(x.H, 'POST', 'vino', { contacto: 'paContacto0001', sede: 'patraix' }, ck);
+    assert.strictEqual(r.codigo, 200); assert.strictEqual(r.cuerpo.movido, false);
+    assert.strictEqual(P.ops.paTrato000001.pipelineStageId, P.stages[4].id);
+    // Jordi (Torrent) ya está en «Cita agendada»: apuntar otra cita no lo mueve
+    r = await llamar(x.H, 'POST', 'cita', { contacto: 'toContacto0001', sede: 'torrent', fecha: dia, hora: '09:00' }, ck);
+    assert.strictEqual(r.codigo, 200); assert.strictEqual(r.cuerpo.movido, false); assert.strictEqual(r.cuerpo.trato, 'toTrato000001', 'el trato de SU embudo, no el de otro embudo');
+    assert.ok(GHL.llamadas.filter(function (l) { return l.metodo !== 'GET'; }).filter(function (l) { return /toContacto0001/.test(l.ruta); }).every(function (l) { return l.tok === 'tok-torrent'; }));
+    // Desde «Perdido» (después de «Aceptado» en el embudo) sí avanza, y se reabre
+    P.ops.paTrato000001.pipelineStageId = P.stages[7].id; P.ops.paTrato000001.status = 'lost';
+    r = await llamar(x.H, 'POST', 'cita', { contacto: 'paContacto0001', sede: 'patraix', fecha: dia, hora: '11:00' }, ck);
+    assert.strictEqual(r.cuerpo.movido, true); assert.strictEqual(P.ops.paTrato000001.pipelineStageId, P.stages[2].id); assert.strictEqual(P.ops.paTrato000001.status, 'open');
+  });
+
+  await prueba('recepción · rechaza el contacto de otra sede y datos mal, sin escribir nada', async function () {
+    const x = cargarModulos(), ck = await entrarAdmin(x.H);
+    const dia = AGI().sumarDias(AGI().hoyMadrid(Date.now()), 2);
+    for (const a of [['cita', { fecha: dia, hora: '10:00' }], ['quitar-cita', {}], ['novino', {}], ['vino', {}], ['presupuesto', { importe: 900 }], ['aceptado', {}]]) {
+      const r = await llamar(x.H, 'POST', a[0], Object.assign({ contacto: 'toContacto0001', sede: 'patraix' }, a[1]), ck);
+      assert.strictEqual(r.codigo, 404, a[0] + ' ' + JSON.stringify(r.cuerpo)); assert.ok(/no es de esta sede/.test(r.cuerpo.error));
+    }
+    const mal = [['cita', { fecha: '2026-02-30', hora: '10:00' }], ['cita', { fecha: AGI().sumarDias(AGI().hoyMadrid(Date.now()), -1), hora: '10:00' }], ['cita', { fecha: dia, hora: '25:00' }], ['cita', { fecha: dia }],
+      ['cita', { fecha: AGI().sumarDias(AGI().hoyMadrid(Date.now()), 400), hora: '10:00' }], ['presupuesto', { importe: 0 }], ['presupuesto', { importe: 'mucho' }], ['presupuesto', { importe: 900000 }]];
+    for (const a of mal) assert.strictEqual((await llamar(x.H, 'POST', a[0], Object.assign({ contacto: 'paContacto0001', sede: 'patraix' }, a[1]), ck)).codigo, 400, JSON.stringify(a));
+    assert.strictEqual((await llamar(x.H, 'POST', 'novino', { contacto: 'paContacto0001', sede: 'madrid' }, ck)).codigo, 400);
+    assert.strictEqual((await llamar(x.H, 'POST', 'novino', { contacto: 'paContacto0001', sede: 'patraix' })).codigo, 401, 'sin sesión');
+    assert.strictEqual((await llamar(x.H, 'GET', 'novino', { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 405, 'solo POST');
+    assert.strictEqual(escrituras().length, 0, 'no se ha escrito nada');
+    // «Vino» sin trato en el embudo: error claro y nada escrito
+    const r = await llamar(x.H, 'POST', 'vino', { contacto: 'paSuelto00001', sede: 'patraix' }, ck);
+    assert.strictEqual(r.codigo, 404); assert.ok(/no tiene trato en el embudo de Patraix/.test(r.cuerpo.error));
+    assert.strictEqual(escrituras().length, 0);
+  });
+
+  await prueba('recepción · quitar cita, no vino y vino: lo justo, con su token', async function () {
+    const T = GHL.tok['tok-torrent'];
+    const x = cargarModulos(), ck = await entrarAdmin(x.H);
+    let r = await llamar(x.H, 'POST', 'quitar-cita', { contacto: 'toContacto0001', sede: 'torrent' }, ck);
+    assert.strictEqual(r.codigo, 200); assert.deepStrictEqual(r.cuerpo.campos, { fecha_cita: '', hora_cita: '' });
+    assert.strictEqual(campoDe(T, 'toContacto0001', 'fecha_cita'), undefined); assert.strictEqual(campoDe(T, 'toContacto0001', 'hora_cita'), undefined);
+    assert.deepStrictEqual(escrituras().map(function (l) { return l.metodo + ' ' + l.ruta + ' ' + l.tok; }), ['PUT /contacts/toContacto0001 tok-torrent'], 'quitar no mueve el trato');
+    r = await llamar(x.H, 'POST', 'novino', { contacto: 'toContacto0001', sede: 'torrent' }, ck);
+    assert.strictEqual(r.codigo, 200); assert.deepStrictEqual(r.cuerpo.etiquetasPuestas, ['no-vino']);
+    const tg = escrituras().filter(function (l) { return /\/tags$/.test(l.ruta); });
+    assert.strictEqual(tg.length, 1); assert.strictEqual(tg[0].tok, 'tok-torrent'); assert.deepStrictEqual(tg[0].cuerpo, { tags: ['no-vino'] });
+    r = await llamar(x.H, 'POST', 'novino', { contacto: 'toContacto0001', sede: 'torrent' }, ck);
+    assert.strictEqual(r.cuerpo.igual, true); assert.strictEqual(escrituras().filter(function (l) { return /\/tags$/.test(l.ruta); }).length, 1, 'no repite la etiqueta');
+    const antes = escrituras().length;
+    r = await llamar(x.H, 'POST', 'vino', { contacto: 'toContacto0001', sede: 'torrent' }, ck);
+    assert.strictEqual(r.codigo, 200); assert.strictEqual(r.cuerpo.etapa, 'Vino a primera visita'); assert.strictEqual(r.cuerpo.movido, true);
+    const w = escrituras().slice(antes);
+    assert.deepStrictEqual(w.map(function (l) { return l.metodo + ' ' + l.ruta + ' ' + l.tok; }), ['PUT /opportunities/toTrato000001 tok-torrent'], 'vino solo mueve el trato');
+    assert.deepStrictEqual(w[0].cuerpo, { pipelineId: T.pipe, pipelineStageId: T.stages[3].id });
+    assert.strictEqual(T.ops.toOtroEmbudo01.pipelineStageId, 'x', 'el trato de otro embudo no se toca');
+    assert.ok(!GHL.llamadas.some(function (l) { return l.ruta === '/conversations/messages'; }));
+  });
+
+  await prueba('recepción · presupuesto y aceptado: campos, etiquetas, etapa y won (o solo etapa si GHL no deja)', async function () {
+    const T = GHL.tok['tok-torrent'];
+    const x = cargarModulos(), ck = await entrarAdmin(x.H);
+    let r = await llamar(x.H, 'POST', 'presupuesto', { contacto: 'toContacto0001', sede: 'torrent', importe: '1250,5' }, ck);
+    assert.strictEqual(r.codigo, 200, JSON.stringify(r.cuerpo));
+    const hoy = AGI().hoyMadrid(Date.now());
+    assert.deepStrictEqual(r.cuerpo.campos, { importe_presupuesto: 1250.5, fecha_presupuesto: hoy, estado_presupuesto: 'Pendiente' });
+    const put = escrituras().filter(function (l) { return l.metodo === 'PUT' && /^\/contacts\//.test(l.ruta); })[0];
+    assert.strictEqual(put.tok, 'tok-torrent');
+    assert.deepStrictEqual(put.cuerpo.customFields, [{ id: 'tocampoimporte_presupuesto', field_value: 1250.5 }, { id: 'tocampofecha_presupuesto', field_value: hoy }, { id: 'tocampoestado_presupuesto', field_value: 'Pendiente' }]);
+    assert.strictEqual(typeof campoDe(T, 'toContacto0001', 'importe_presupuesto'), 'number');
+    assert.ok(T.contactos.toContacto0001.tags.indexOf('presupuesto-pendiente') >= 0);
+    assert.strictEqual(T.ops.toTrato000001.pipelineStageId, T.stages[4].id);
+    r = await llamar(x.H, 'POST', 'aceptado', { contacto: 'toContacto0001', sede: 'torrent' }, ck);
+    assert.strictEqual(r.codigo, 200); assert.strictEqual(r.cuerpo.estado, 'won');
+    assert.strictEqual(campoDe(T, 'toContacto0001', 'estado_presupuesto'), 'Aceptado');
+    assert.ok(T.contactos.toContacto0001.tags.indexOf('aceptado') >= 0);
+    assert.strictEqual(T.ops.toTrato000001.pipelineStageId, T.stages[5].id); assert.strictEqual(T.ops.toTrato000001.status, 'won');
+    assert.ok(escrituras().every(function (l) { return l.tok === 'tok-torrent'; }));
+    // Si GHL no acepta el status en el mismo endpoint, se mueve solo la etapa
+    nuevoGhl(); const T2 = GHL.tok['tok-torrent']; T2.sinWon = true;
+    const x2 = cargarModulos(), ck2 = await entrarAdmin(x2.H);
+    r = await llamar(x2.H, 'POST', 'aceptado', { contacto: 'toContacto0001', sede: 'torrent' }, ck2);
+    assert.strictEqual(r.codigo, 200, JSON.stringify(r.cuerpo)); assert.strictEqual(r.cuerpo.etapa, 'Aceptado'); assert.strictEqual(r.cuerpo.estado, 'open');
+    assert.strictEqual(T2.ops.toTrato000001.pipelineStageId, T2.stages[5].id); assert.strictEqual(T2.ops.toTrato000001.status, 'open');
+  });
+
+  await prueba('recepción · límite de 60 cada 10 minutos POR SEDE, y quién lo hizo (usuario personal)', async function () {
+    GHL.tok['tok-patraix'].usuarios = [{ id: 'usuarioRecepPa1', firstName: 'Ana', lastName: 'Recepción', email: 'ana.prueba@example.com' }];
+    const x = cargarModulos(), ck = await entrarAdmin(x.H);
+    for (let i = 0; i < 60; i++) assert.strictEqual((await llamar(x.H, 'POST', 'novino', { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 200);
+    const r = await llamar(x.H, 'POST', 'vino', { contacto: 'paContacto0001', sede: 'patraix' }, ck);
+    assert.strictEqual(r.codigo, 429); assert.ok(/Demasiadas acciones/.test(r.cuerpo.error));
+    // Torrent tiene su propio límite; y una persona con su contraseña queda registrada con su id
+    const clave = (await llamar(x.H, 'GET', 'yo', null, ck)).cuerpo.usuarios[0].clave;
+    const cka = galletas(await llamar(x.H, 'POST', 'entrar', { clave: clave }));
+    const logs = []; const log0 = console.log; console.log = function () { logs.push([].slice.call(arguments).join(' ')); };
+    let rt;
+    try { rt = await llamar(x.H, 'POST', 'novino', { contacto: 'toContacto0001', sede: 'torrent' }, cka); } finally { console.log = log0; }
+    assert.strictEqual(rt.codigo, 200);
+    assert.ok(logs.some(function (l) { return /recepción novino torrent toContacto0001/.test(l) && /por usuarioRecepPa1/.test(l); }), logs.join(' | '));
+  });
+
+  await prueba('recepción · errores claros: sin permiso de la clave de GHL y campo que falta (sin escribir a medias)', async function () {
+    const P = GHL.tok['tok-patraix'];
+    const x = cargarModulos(), ck = await entrarAdmin(x.H);
+    const dia = AGI().sumarDias(AGI().hoyMadrid(Date.now()), 2);
+    P.sinPermisoCampos = true;
+    let r = await llamar(x.H, 'POST', 'cita', { contacto: 'paContacto0001', sede: 'patraix', fecha: dia, hora: '10:00' }, ck);
+    assert.strictEqual(r.codigo, 502); assert.strictEqual(r.cuerpo.error, 'La clave de GHL de Patraix no tiene permiso para escribir campos del contacto.');
+    P.sinPermisoCampos = false; P.sinPermisoEtiquetas = true;
+    r = await llamar(x.H, 'POST', 'novino', { contacto: 'paContacto0001', sede: 'patraix' }, ck);
+    assert.strictEqual(r.codigo, 502); assert.strictEqual(r.cuerpo.error, 'La clave de GHL de Patraix no tiene permiso para poner o quitar etiquetas.');
+    P.sinPermisoEtiquetas = false; P.sinPermisoTratos = true;
+    r = await llamar(x.H, 'POST', 'vino', { contacto: 'paContacto0001', sede: 'patraix' }, ck);
+    // Lucía está en «Presupuesto entregado»: «vino» no la mueve, así que no hace falta el permiso
+    assert.strictEqual(r.codigo, 200);
+    P.ops.paTrato000001.pipelineStageId = P.stages[1].id;
+    r = await llamar(x.H, 'POST', 'vino', { contacto: 'paContacto0001', sede: 'patraix' }, ck);
+    assert.strictEqual(r.codigo, 502); assert.strictEqual(r.cuerpo.error, 'La clave de GHL de Patraix no tiene permiso para leer o mover tratos.');
+    P.sinPermisoTratos = false;
+    // Falta fecha_presupuesto en la subcuenta: no se escribe nada
+    P.campos = P.campos.filter(function (f) { return f.fieldKey !== 'contact.fecha_presupuesto'; });
+    const x2 = cargarModulos(), ck2 = await entrarAdmin(x2.H); // la subcuenta no lo tiene desde el principio
+    const antes = escrituras().length;
+    r = await llamar(x2.H, 'POST', 'presupuesto', { contacto: 'paContacto0001', sede: 'patraix', importe: 900 }, ck2);
+    assert.strictEqual(r.codigo, 502); assert.ok(/Falta el campo personalizado «fecha_presupuesto» en la subcuenta de Patraix/.test(r.cuerpo.error));
+    assert.strictEqual(escrituras().length, antes);
   });
 
   console.log(ok + ' pruebas correctas' + (process.exitCode ? ' (alguna ha fallado)' : ''));

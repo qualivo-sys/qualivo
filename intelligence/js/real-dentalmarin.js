@@ -4,10 +4,12 @@
  * (Patraix y Torrent), con un filtro de sede arriba: Todas / Patraix / Torrent.
  * Cada paciente lleva su sede, y todo lo que se hace con él (mover de etapa, enviar un WhatsApp) va a SU subcuenta.
  * Fase 1, sin IA: deja responder por WhatsApp (lo escribe y lo confirma una persona del equipo) y mover un trato
- * de etapa (arrastrando la tarjeta en Recorrido o con el selector de la ficha). Nada más se cambia.
+ * de etapa (arrastrando la tarjeta en Recorrido o con el selector de la ficha), además de las acciones de recepción de abajo.
  * Pestaña «Agenda» (solo lectura): primeras visitas por día (?accion=agenda), de los calendarios de GHL y de los
  * campos fecha_cita / hora_cita. La agenda clínica completa sigue en Cliniwin.
  * Pestaña «Campañas» (solo lectura): Meta × CRM por campaña y sede (?accion=campanas), con el mismo filtro de sede.
+ * Ficha: «Acciones de recepción» (apuntar o quitar la cita, no vino, vino, presupuesto entregado y aceptado), para
+ * que la clínica trabaje solo desde el panel. Siempre con confirmación; algunas disparan workflows de WhatsApp en GHL.
  * En el código no hay ni un dato real. */
 (function () {
   'use strict';
@@ -242,27 +244,8 @@
           ventas: { l: 'Presupuestos aceptados', v: Mo.num(cs.filter(function (c) { return c.etapa >= 6; }).length), em: 'en «Aceptado»', clase: 'bien' }
         };
       },
-      fichaHtml: function (c) {
-        const fi = c._ficha || { campos: {}, etiquetas: [] }, f = fi.campos || {};
-        const fechaMs = function (t) { return t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
-        const cita = [fecha(f.fecha_cita), f.hora_cita].filter(Boolean).join(' · ');
-        const filas = [
-          ['Sede', c.sede + (f.sede && f.sede !== c.sede ? ' (en la ficha pone ' + f.sede + ')' : '')], ['Tratamiento', f.tratamiento],
-          ['Interés en financiación', f.interes_financiacion], ['Primera visita', cita],
-          ['Importe del presupuesto', f.importe_presupuesto ? Mo2(num(f.importe_presupuesto)) : ''], ['Estado del presupuesto', f.estado_presupuesto],
-          ['Cómo llegó', fi.origen || f.origen], ['Campaña', f.campana], ['Etapa', fi.etapa],
-          ['Propietario', c.propietarioTxt], ['Alta en el CRM', fechaMs(fi.alta)], ['Último cambio de etapa', fechaMs(fi.cambio)]
-        ];
-        const tags = (fi.etiquetas || []).filter(function (t) { return !/^prueba$/i.test(t); });
-        const destacada = function (t) { return MARCAS.some(function (m) { return m[0] === String(t).toLowerCase(); }); };
-        return '<div class="form-real tarjeta">' +
-          (fi.marcas && fi.marcas.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + fi.marcas.map(function (m) { return '<span class="pill" style="background:#fff4e5;color:#8a5a00;font-weight:600">' + esc(m) + '</span>'; }).join('') + '</div>' : '') +
-          '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px">' +
-          filas.map(function (x) { return '<span class="gris">' + esc(x[0]) + '</span><b style="font-weight:600">' + (x[1] ? esc(x[1]) : '<span class="gris" style="font-weight:400">—</span>') + '</b>'; }).join('') + '</div>' +
-          (f.comentarios ? '<p class="gris" style="font-size:12px;margin:12px 0 4px">Lo que contestó en el formulario</p><div style="white-space:pre-wrap;font-size:13px;line-height:1.45;background:var(--fondo,#f4f5f7);border-radius:10px;padding:10px 12px">' + esc(f.comentarios) + '</div>' : '') +
-          (tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + tags.map(function (t) { return '<span class="pill" style="background:' + (destacada(t) ? '#fff4e5;color:#8a5a00' : 'var(--fondo,#eef1f5)') + '">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
-          '<p class="gris" style="font-size:11.5px;margin-top:10px">El teléfono y el email no se muestran aquí: los tenéis en el WhatsApp de la sede.</p></div>';
-      },
+      // Datos de la ficha y, debajo, las acciones de recepción (cada bloque se repinta solo, sin tocar el resto)
+      fichaHtml: function (c) { return datosFichaHtml(c) + recepcionHtml(c); },
       responderHtml: function (c) {
         if (!c.ghl) return '';
         const interruptor = interruptorHtml(c);
@@ -290,6 +273,142 @@
           (c.persona ? btnA('Reactivar', true) : btnA('Pausar: lo llevo yo', false)) + '</div>';
   }
   function Mo2(n) { return M.euros ? M.euros(n) : n + ' €'; }
+
+  // Datos de la ficha (se repinta solo este bloque tras una acción de recepción)
+  function datosFichaHtml(c) {
+    const fi = c._ficha || { campos: {}, etiquetas: [] }, f = fi.campos || {};
+    const fechaMs = function (t) { return t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+    const cita = [fecha(f.fecha_cita), f.hora_cita].filter(Boolean).join(' · ');
+    const filas = [
+      ['Sede', c.sede + (f.sede && f.sede !== c.sede ? ' (en la ficha pone ' + f.sede + ')' : '')], ['Tratamiento', f.tratamiento],
+      ['Interés en financiación', f.interes_financiacion], ['Primera visita', cita],
+      ['Importe del presupuesto', f.importe_presupuesto ? Mo2(num(f.importe_presupuesto)) : ''], ['Estado del presupuesto', f.estado_presupuesto],
+      ['Fecha del presupuesto', fecha(f.fecha_presupuesto)],
+      ['Cómo llegó', fi.origen || f.origen], ['Campaña', f.campana], ['Etapa', fi.etapa],
+      ['Propietario', c.propietarioTxt], ['Alta en el CRM', fechaMs(fi.alta)], ['Último cambio de etapa', fechaMs(fi.cambio)]
+    ].filter(function (x) { return x[0] !== 'Fecha del presupuesto' || x[1]; });
+    const tags = (fi.etiquetas || []).filter(function (t) { return !/^prueba$/i.test(t); });
+    const destacada = function (t) { return MARCAS.some(function (m) { return m[0] === String(t).toLowerCase(); }); };
+    return '<div class="form-real tarjeta" data-dm-datos="' + esc(c.id) + '">' +
+      (fi.marcas && fi.marcas.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + fi.marcas.map(function (m) { return '<span class="pill" style="background:#fff4e5;color:#8a5a00;font-weight:600">' + esc(m) + '</span>'; }).join('') + '</div>' : '') +
+      '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px">' +
+      filas.map(function (x) { return '<span class="gris">' + esc(x[0]) + '</span><b style="font-weight:600">' + (x[1] ? esc(x[1]) : '<span class="gris" style="font-weight:400">—</span>') + '</b>'; }).join('') + '</div>' +
+      (f.comentarios ? '<p class="gris" style="font-size:12px;margin:12px 0 4px">Lo que contestó en el formulario</p><div style="white-space:pre-wrap;font-size:13px;line-height:1.45;background:var(--fondo,#f4f5f7);border-radius:10px;padding:10px 12px">' + esc(f.comentarios) + '</div>' : '') +
+      (tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + tags.map(function (t) { return '<span class="pill" style="background:' + (destacada(t) ? '#fff4e5;color:#8a5a00' : 'var(--fondo,#eef1f5)') + '">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+      '<p class="gris" style="font-size:11.5px;margin-top:10px">El teléfono y el email no se muestran aquí: los tenéis en el WhatsApp de la sede.</p></div>';
+  }
+
+  // ── Acciones de recepción ──────────────────────────────────────────────────
+  // Día de un campo de fecha (texto «YYYY-MM-DD», «dd/mm/aaaa» o marca de tiempo de GHL) → 'YYYY-MM-DD' en Madrid
+  function diaIso(v) {
+    const t = String(v == null ? '' : v).trim();
+    if (!t) return '';
+    let m;
+    if ((m = t.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1] + '-' + m[2] + '-' + m[3];
+    if ((m = t.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/))) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    const ms = /^\d{10,13}$/.test(t) ? Number(t.length === 10 ? t + '000' : t) : Date.parse(t);
+    return isNaN(ms) ? '' : new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' });
+  }
+  const hoyIso = function () { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }); };
+  const diaLargo = function (iso) { return iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : ''; };
+  function recepcionHtml(c) {
+    if (!c.ghl) return '';
+    const f = (c._ficha && c._ficha.campos) || {};
+    const dia = diaIso(f.fecha_cita), hora = String(f.hora_cita || '').slice(0, 5);
+    const hayCita = !!(dia || f.hora_cita);
+    const estado = '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:10px">' +
+      '<span>📅 Cita: <b>' + (hayCita ? esc([diaLargo(dia) || f.fecha_cita, f.hora_cita].filter(Boolean).join(' · ')) : '<span class="gris" style="font-weight:400">sin cita apuntada</span>') + '</b></span>' +
+      '<span>💶 Presupuesto: <b>' + (f.importe_presupuesto || f.estado_presupuesto ? esc([f.importe_presupuesto ? Mo2(num(f.importe_presupuesto)) : '', f.estado_presupuesto].filter(Boolean).join(' · ')) : '<span class="gris" style="font-weight:400">sin presupuesto</span>') + '</b></span></div>';
+    const campo = 'height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)';
+    const btn = function (acc, txt, primario, extra) { return '<button class="btn btn-mini' + (primario ? ' btn-primario' : '') + '" type="button" data-dm-rec="' + acc + '" data-id="' + esc(c.id) + '"' + (extra || '') + '>' + txt + '</button>'; };
+    const fila = function (html) { return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px">' + html + '</div>'; };
+    const sinTrato = !c.etapaId ? ' disabled title="Sin trato en el embudo de ' + esc(c.sede) + '"' : '';
+    return '<div class="tarjeta" data-dm-recepcion="' + esc(c.id) + '" style="margin-top:10px;padding:12px 14px">' +
+      '<p class="bloque-t" style="margin:0 0 8px">Acciones de recepción · ' + esc(c.sede) + '</p>' + estado +
+      fila('<input type="date" data-dm-fecha="' + esc(c.id) + '" value="' + esc(dia) + '" min="' + hoyIso() + '" aria-label="Fecha de la cita" style="' + campo + '">' +
+        '<input type="time" data-dm-hora="' + esc(c.id) + '" value="' + esc(hora) + '" step="300" aria-label="Hora de la cita" style="' + campo + '">' +
+        btn('cita', hayCita ? 'Cambiar cita' : 'Apuntar cita', true) + (hayCita ? btn('quitar-cita', 'Quitar cita') : '')) +
+      fila(btn('novino', 'No vino') + btn('vino', 'Vino a la primera visita', false, sinTrato)) +
+      fila('<input type="number" data-dm-importe="' + esc(c.id) + '" min="1" step="1" inputmode="decimal" placeholder="Importe €" value="' + esc(f.importe_presupuesto ? String(num(f.importe_presupuesto)) : '') + '" aria-label="Importe del presupuesto en euros" style="' + campo + ';width:120px">' +
+        btn('presupuesto', 'Presupuesto entregado') + btn('aceptado', 'Aceptado')) +
+      '<p class="gris" style="font-size:11.5px;margin:10px 0 0">«Apuntar cita», «No vino» y «Presupuesto entregado» ponen en marcha mensajes automáticos por el WhatsApp de ' + esc(c.sede) + '. Siempre se pide confirmación antes.</p></div>';
+  }
+  // Texto de confirmación de cada acción (avisa si se le escribirá al paciente)
+  function confirmacion(acc, c, x) {
+    const n = c.n.replace(/ \(PRUEBA\)$/, '');
+    if (acc === 'cita') return 'Se apuntará la primera visita de ' + n + ' el ' + diaLargo(x.fecha) + ' a las ' + x.hora + ' (' + c.sede + ') y su trato pasará a «Cita agendada».\n\nSe enviará al paciente la confirmación de la cita por WhatsApp. ¿Seguro?';
+    if (acc === 'quitar-cita') return 'Se borrará la cita apuntada de ' + n + ' (fecha y hora). El trato no cambia de etapa.\n\n¿Seguro?';
+    if (acc === 'novino') return 'Se marcará que ' + n + ' no vino a la primera visita.\n\nEl WhatsApp de ' + c.sede + ' le escribirá automáticamente para buscarle otro día. ¿Seguro?';
+    if (acc === 'vino') return n + ' pasará a «Vino a primera visita». No se envía ningún mensaje.\n\n¿Seguro?';
+    if (acc === 'presupuesto') return 'Se apuntará el presupuesto de ' + n + ': ' + Mo2(x.importe) + ' (pendiente, con fecha de hoy) y pasará a «Presupuesto entregado».\n\nEsto pone en marcha el seguimiento automático del presupuesto por WhatsApp. ¿Seguro?';
+    if (acc === 'aceptado') return n + ' pasará a «Aceptado» (presupuesto aceptado).\n\nSe paran los recordatorios del presupuesto y puede llegarle un mensaje automático de la clínica por WhatsApp. ¿Seguro?';
+    return '¿Seguro?';
+  }
+  const HECHO = { cita: 'Cita apuntada', 'quitar-cita': 'Cita quitada', novino: 'Marcado como «no vino»', vino: 'Marcado como «vino a la primera visita»', presupuesto: 'Presupuesto apuntado', aceptado: 'Presupuesto aceptado' };
+  // Refleja en los datos lo que ha cambiado y repinta SOLO los bloques de la ficha (no se pierde lo escrito en el WhatsApp)
+  function aplicarRecepcion(c, x) {
+    const filas = (datos && datos.contactos || []).filter(function (r) { return r.contacto === c.ghl && r.sede === c._sede; });
+    filas.forEach(function (r) {
+      r.campos = Object.assign({}, r.campos || {}, x.campos || {});
+      let tg = (r.etiquetas || []).filter(function (t) { return (x.etiquetasQuitadas || []).indexOf(t) < 0; });
+      (x.etiquetasPuestas || []).forEach(function (t) { if (tg.indexOf(t) < 0) tg.push(t); });
+      r.etiquetas = tg;
+      if (x.trato && r.id === x.trato && x.etapa) {
+        if (r.etapaNombre !== x.etapa) r.cambio = Date.now();
+        r.etapaNombre = x.etapa; r.etapa = (datos.etapas || []).indexOf(x.etapa); if (x.estado) r.estado = x.estado;
+      }
+    });
+    (QV.estado.contactos || []).forEach(function (k) {
+      if (k.ghl !== c.ghl || k._sede !== c._sede) return;
+      const r = filas.filter(function (y) { return y.id === k.id; })[0];
+      if (!r) return;
+      const n = aContacto(r, Date.now());
+      ['_ficha', 'etapaId', 'etapaTxt', 'etapa', 'fin', 'valor', 'rol'].forEach(function (p) { k[p] = n[p]; });
+      Object.assign(k.s || (k.s = {}), { luego: n.s.luego, luegoTxt: n.s.luegoTxt, prop: n.s.prop });
+      document.querySelectorAll('[data-dm-datos="' + k.id + '"]').forEach(function (el) { el.outerHTML = datosFichaHtml(k); });
+      document.querySelectorAll('[data-dm-recepcion="' + k.id + '"]').forEach(function (el) { el.outerHTML = recepcionHtml(k); });
+      if (k.etapaId) document.querySelectorAll('select[data-dm-etapa="' + k.id + '"]').forEach(function (el) { el.value = k.etapaId; });
+      // La etapa de la cabecera de la ficha abierta
+      if (k.etapaTxt && QV.estado.fichaId === k.id) document.querySelectorAll('#ficha .ficha-cab .datos span').forEach(function (el) { if (/^Etapa:/.test(el.textContent)) el.innerHTML = 'Etapa: <b>' + esc(k.etapaTxt) + '</b>'; });
+    });
+  }
+  let enRecepcion = false;
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-dm-rec]');
+    if (!b || b.disabled || enRecepcion) return;
+    const acc = b.getAttribute('data-dm-rec'), id = b.getAttribute('data-id');
+    const c = QV.contacto ? QV.contacto(id) : null;
+    if (!c || !c.ghl || !c._sede) return;
+    const caja = b.closest('[data-dm-recepcion]') || document;
+    const cuerpo = { contacto: c.ghl, sede: c._sede };
+    if (acc === 'cita') {
+      const fe = caja.querySelector('[data-dm-fecha]'), ho = caja.querySelector('[data-dm-hora]');
+      cuerpo.fecha = fe ? fe.value : ''; cuerpo.hora = ho ? String(ho.value || '').slice(0, 5) : '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(cuerpo.fecha) || !/^\d{2}:\d{2}$/.test(cuerpo.hora)) { QV.aviso('Elige la fecha y la hora de la cita.', 'alerta'); return; }
+      if (cuerpo.fecha < hoyIso()) { QV.aviso('Esa fecha ya ha pasado.', 'alerta'); return; }
+    }
+    if (acc === 'presupuesto') {
+      const im = caja.querySelector('[data-dm-importe]');
+      cuerpo.importe = Number(String(im ? im.value : '').replace(',', '.'));
+      if (!(cuerpo.importe > 0)) { QV.aviso('Escribe el importe del presupuesto (en euros).', 'alerta'); return; }
+    }
+    if (!window.confirm(confirmacion(acc, c, cuerpo))) return;
+    enRecepcion = true;
+    const html = b.innerHTML; b.disabled = true; b.textContent = 'Guardando…';
+    postJson(acc, cuerpo)
+      .then(function (x) {
+        enRecepcion = false;
+        aplicarRecepcion(c, x);
+        const nota = x.sinTrato ? ' (No tiene trato en el embudo: no se ha movido de etapa.)' : x.trato && !x.movido && x.etapa ? ' El trato ya estaba en «' + x.etapa + '»: no se ha movido.' : '';
+        const extra = acc === 'cita' ? ': ' + diaLargo(cuerpo.fecha) + ' a las ' + cuerpo.hora + '. Le llegará la confirmación por WhatsApp.' : acc === 'novino' ? (x.igual ? ' (ya lo estaba).' : '. El WhatsApp de ' + c.sede + ' le escribirá para reprogramar.') : acc === 'presupuesto' ? ': ' + Mo2(cuerpo.importe) + '.' : '.';
+        QV.aviso(HECHO[acc] + ' · ' + c.n.split(' ')[0] + extra + nota, 'check');
+      })
+      .catch(function (err) {
+        enRecepcion = false;
+        b.disabled = false; b.innerHTML = html;
+        QV.aviso('No se ha hecho: ' + err.message, 'alerta');
+      });
+  });
 
   // Mover un trato de etapa (en el embudo de SU sede): se pinta al momento y se guarda en GHL; si falla, vuelve a su sitio
   let moviendo = false;
