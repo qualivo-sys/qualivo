@@ -400,6 +400,9 @@
     "api/intelligence-cancomar.js": {
       "maxDuration": 60
     },
+    "api/intelligence-dentalmarin.js": {
+      "maxDuration": 60
+    },
     "api/nuria-seo-blog.js": {
       "maxDuration": 60
     }
