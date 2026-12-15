@@ -12,10 +12,12 @@
 //   POST /api/intelligence-dentalmarin/?accion=enviar { contacto, sede, texto } → envía por el WhatsApp de esa sede lo que escribe el equipo
 //   POST /api/intelligence-dentalmarin/?accion=enviar-claves [{ solo }]       → (administración) manda a cada persona su contraseña por email
 //   GET  /api/intelligence-dentalmarin/?accion=destinatarios-claves           → (administración) a quién se mandaría
+//   GET  /api/intelligence-dentalmarin/?accion=campanas[&dias=7|30|90][&fresco=1] → Meta × CRM por campaña y sede (solo lectura)
 //
 // Variables: INTELLIGENCE_CLAVE_DENTALMARIN (contraseña general = administración)
 //            DENTALMARIN_GHL_API_KEY + DENTALMARIN_GHL_LOCATION_ID                 (Patraix)
 //            DENTALMARIN_TORRENT_GHL_API_KEY + DENTALMARIN_TORRENT_GHL_LOCATION_ID (Torrent)
+//            DENTALMARIN_META_TOKEN (o META_ADS_TOKEN / META_LEADFORM_TOKEN): lectura de la cuenta publicitaria (vista Campañas)
 // Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de su sede) y «enviar» (un mensaje
 // escrito y confirmado por una persona del equipo; como mucho 40 cada 10 minutos POR SEDE). Sin IA en esta fase.
 // Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
@@ -23,6 +25,7 @@
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_dentalmarin', env: 'INTELLIGENCE_CLAVE_DENTALMARIN', sal: 'dentalmarin-intelligence|' });
 const crypto = require('crypto');
 const G = require('./_dentalmarin-ghl.js');
+const MT = require('./_dentalmarin-meta.js');
 
 // Usuarios: cada persona del equipo (usuarios de las dos subcuentas de GHL) entra con SU contraseña, que se deriva
 // de la contraseña general y de su id: no se guarda en ningún sitio y, si se cambia la general, cambian todas.
@@ -185,6 +188,7 @@ module.exports = async function handler(req, res) {
     }
     if (req.method !== 'GET') return res.status(405).json({ error: 'Método no permitido.' });
     const fresco = req.query && req.query.fresco === '1';
+    if (accion === 'campanas') return res.status(200).json(await MT.campanas(req.query && req.query.dias, function () { return tablero(fresco); }, fresco));
     if (accion === 'conversaciones') return res.status(200).json(await conversaciones(fresco));
     if (accion === 'conversacion') {
       const id = String((req.query && req.query.id) || ''), sede = sedeDe(req.query && req.query.sede);

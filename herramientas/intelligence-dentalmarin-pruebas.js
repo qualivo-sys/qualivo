@@ -1,8 +1,10 @@
 // Pruebas SIN RED del panel privado de Marín Clínica Dental (api/intelligence-dentalmarin.js y api/_dentalmarin-ghl.js):
 // contraseña general y personales, las dos sedes juntas, que cada acción use el token y la location de SU sede,
 // el límite de envíos por sede, que nunca salgan teléfonos ni emails y que sin usuarios no se rompa.
+// Vista Campañas (api/_dentalmarin-meta.js): Meta simulado con datos, a cero y con error de permisos, y los cálculos.
 //   node herramientas/intelligence-dentalmarin-pruebas.js
-// fetch está sustituido por un GHL simulado con dos subcuentas (datos inventados). Si algo llama a otra URL, falla.
+// fetch está sustituido por un GHL simulado con dos subcuentas y un Meta simulado (datos inventados).
+// Si algo llama a otra URL, falla. A Meta solo se le puede hacer GET.
 
 const assert = require('assert');
 
@@ -52,9 +54,57 @@ function nuevoGhl() {
   GHL = { tok: { 'tok-patraix': P, 'tok-torrent': T }, llamadas: [] };
 }
 
+// ── Meta simulado (cuenta publicitaria de Marín) ──────────────────────────────
+const CUENTA_META = 'act_2299688984147674';
+const C1 = 'MAR · C1 Primera visita · Lead', C2 = 'MAR · C2 Implantes · Lead';
+let META;
+function nuevoMeta(modo) {
+  const ins = function (camp, conj, gasto, imp, clics, acciones, ad) {
+    return Object.assign({ campaign_id: camp === C1 ? '111' : '222', campaign_name: camp, adset_id: conj.replace(/\W/g, ''), adset_name: conj, spend: String(gasto), impressions: String(imp), clicks: String(clics), cpm: imp ? String(gasto / imp * 1000) : '0', actions: acciones }, ad ? { ad_id: ad.replace(/\W/g, ''), ad_name: ad } : {});
+  };
+  META = {
+    modo: modo || 'datos', llamadas: [],
+    adset: [
+      ins(C1, 'C1 · Patraix · 4 km', 300, 30000, 600, [{ action_type: 'lead', value: '20' }, { action_type: 'link_click', value: '600' }]),
+      // «lead» y «onsite_conversion.lead_grouped» a la vez: no se suman
+      ins(C1, 'C1 · Torrent · 4 km', 200, 25000, 400, [{ action_type: 'lead', value: '10' }, { action_type: 'onsite_conversion.lead_grouped', value: '10' }]),
+      ins(C2, 'C2 · Patraix · 6 km', 150, 10000, 120, [{ action_type: 'onsite_conversion.lead_grouped', value: '5' }])
+    ],
+    ad: [
+      ins(C1, 'C1 · Patraix · 4 km', 180, 18000, 380, [{ action_type: 'lead', value: '12' }], 'C1 · Vídeo doctor'),
+      ins(C1, 'C1 · Patraix · 4 km', 120, 12000, 220, [{ action_type: 'lead', value: '8' }], 'C1 · Carrusel'),
+      ins(C1, 'C1 · Torrent · 4 km', 200, 25000, 400, [{ action_type: 'lead', value: '10' }], 'C1 · Vídeo doctor'),
+      ins(C2, 'C2 · Patraix · 6 km', 150, 10000, 120, [], 'C2 · Antes y después')
+    ],
+    adsets: [['C1 · Patraix · 4 km', C1, 'ACTIVE'], ['C1 · Torrent · 4 km', C1, 'ACTIVE'], ['C2 · Patraix · 6 km', C2, 'ACTIVE'], ['C2 · Torrent · 6 km', C2, 'PAUSED']]
+  };
+  if (META.modo === 'cero') { META.adset = []; META.ad = []; META.adsets.forEach(function (a) { a[2] = 'PAUSED'; }); }
+}
+function fetchMeta(u, op) {
+  const q = u.searchParams;
+  META.llamadas.push({ metodo: (op && op.method) || 'GET', ruta: u.pathname, q: q });
+  if ((op && op.method || 'GET') !== 'GET') throw new Error('A Meta solo se le hace GET');
+  if (META.modo === 'permisos') return respuesta(400, { error: { message: '(#200) Ad account owner has NOT grant ads_management or ads_read permission', type: 'OAuthException', code: 200 } });
+  if (META.modo === 'caido') return respuesta(500, { error: { message: 'Unknown error', code: 1 } });
+  if (u.pathname === '/v21.0/' + CUENTA_META + '/insights') {
+    if (q.get('time_zone') !== 'Europe/Madrid') return respuesta(400, { error: { message: 'sin zona', code: 100 } });
+    const tr = JSON.parse(q.get('time_range') || '{}');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tr.since) || !/^\d{4}-\d{2}-\d{2}$/.test(tr.until)) return respuesta(400, { error: { message: 'time_range', code: 100 } });
+    const l = q.get('level') === 'ad' ? META.ad : META.adset;
+    // Paginación: la primera página trae uno y el enlace a la siguiente
+    if (!q.get('after') && l.length > 1) { const sig = new URL(u.toString()); sig.searchParams.set('after', 'p2'); return respuesta(200, { data: l.slice(0, 1), paging: { next: sig.toString() } }); }
+    return respuesta(200, { data: q.get('after') ? l.slice(1) : l });
+  }
+  if (u.pathname === '/v21.0/' + CUENTA_META + '/adsets') {
+    return respuesta(200, { data: META.adsets.map(function (a, i) { return { id: 'as' + i, name: a[0], effective_status: a[2], campaign: { id: a[1] === C1 ? '111' : '222', name: a[1], effective_status: META.modo === 'cero' ? 'PAUSED' : 'ACTIVE' } }; }) });
+  }
+  return respuesta(404, { error: { message: 'ruta no simulada ' + u.pathname, code: 100 } });
+}
+
 function respuesta(codigo, cuerpo) { return Promise.resolve({ ok: codigo >= 200 && codigo < 300, status: codigo, text: function () { return Promise.resolve(cuerpo == null ? '' : JSON.stringify(cuerpo)); } }); }
 global.fetch = function (url, op) {
   const u = new URL(url);
+  if (u.origin === 'https://graph.facebook.com') return fetchMeta(u, op);
   if (u.origin !== 'https://services.leadconnectorhq.com') throw new Error('Las pruebas sin red no pueden llamar a ' + u.origin);
   const tok = String(op.headers.Authorization || '').replace(/^Bearer /, '');
   const A = GHL.tok[tok];
@@ -94,8 +144,8 @@ global.fetch = function (url, op) {
 
 // ── Utilidades ───────────────────────────────────────────────────────────────
 function cargarModulos() {
-  Object.keys(require.cache).forEach(function (k) { if (/api[\\/](intelligence-dentalmarin|_dentalmarin-ghl|_intel-sesion)\.js$/.test(k)) delete require.cache[k]; });
-  return { H: require('../api/intelligence-dentalmarin.js'), G: require('../api/_dentalmarin-ghl.js') };
+  Object.keys(require.cache).forEach(function (k) { if (/api[\\/](intelligence-dentalmarin|_dentalmarin-ghl|_dentalmarin-meta|_intel-sesion)\.js$/.test(k)) delete require.cache[k]; });
+  return { H: require('../api/intelligence-dentalmarin.js'), G: require('../api/_dentalmarin-ghl.js'), MT: require('../api/_dentalmarin-meta.js') };
 }
 let ipN = 0;
 function req(metodo, accion, cuerpo, cookies, extra) {
@@ -113,9 +163,38 @@ async function llamar(H, metodo, accion, cuerpo, cookies, extra) { const r = res
 function galletas(r) { return [].concat(r.cab['Set-Cookie'] || []).filter(function (c) { return !/Max-Age=0/.test(c); }).map(function (c) { return c.split(';')[0]; }).join('; '); }
 async function entrarAdmin(H) { const r = await llamar(H, 'POST', 'entrar', { clave: ENV.INTELLIGENCE_CLAVE_DENTALMARIN }); assert.strictEqual(r.codigo, 200); return galletas(r); }
 
+const META_ENV = ['DENTALMARIN_META_TOKEN', 'META_ADS_TOKEN', 'META_LEADFORM_TOKEN'];
+// Pacientes de Meta en el CRM (relativos a hoy). etapa: índice en ETAPAS
+const DIA = 86400000;
+function pacienteMeta(A, id, o) {
+  const cid = A === GHL.tok['tok-patraix'] ? 'pa' : 'to';
+  const contactId = cid + 'Meta' + id;
+  const cf = [{ id: A.f('tratamiento'), value: o.tratamiento || 'Primera visita' }];
+  if (o.campana) cf.push({ id: A.f('campana'), value: o.campana });
+  if (o.importe) cf.push({ id: A.f('importe_presupuesto'), value: o.importe });
+  if (o.fecha) cf.push({ id: A.f('fecha_cita'), value: o.fecha });
+  if (!A.contactos[contactId]) A.contactos[contactId] = { id: contactId, locationId: A.loc, firstName: 'Paciente', lastName: id, phone: '+3466600' + id, email: id + '@example.com', tags: ['origen-meta'].concat(o.tags || []), dateAdded: new Date(Date.now() - (o.hace || 2) * DIA).toISOString(), customFields: cf };
+  const opId = cid + 'Op' + id + (o.op || '');
+  A.ops[opId] = { id: opId, locationId: A.loc, pipelineId: A.pipe, pipelineStageId: A.stages[o.etapa].id, contactId: contactId, status: o.estado || 'open', createdAt: new Date(Date.now() - (o.hace || 2) * DIA).toISOString() };
+}
+function crmMarin() {
+  const P = GHL.tok['tok-patraix'], T = GHL.tok['tok-torrent'];
+  pacienteMeta(P, '0001', { campana: C1, etapa: 5, tags: ['prioridad-alta'] });               // aceptó
+  pacienteMeta(P, '0001', { campana: C1, etapa: 0, op: 'b' });                                // mismo contacto, otro trato: cuenta una vez
+  pacienteMeta(P, '0002', { campana: 'mar · c1 primera visita · lead', etapa: 3, tags: ['solo-info'] }); // vino (nombre escrito distinto)
+  pacienteMeta(P, '0003', { campana: C1, etapa: 1, tags: ['lejos'] });                         // contactado
+  pacienteMeta(P, '0004', { campana: C1, etapa: 7, importe: 3200 });                           // perdido tras el presupuesto
+  pacienteMeta(P, '0005', { campana: C1, etapa: 5, tags: ['prueba'] });                        // prueba: aparte
+  pacienteMeta(P, '0006', { campana: C1, etapa: 5, hace: 40 });                                // fuera de 30 días
+  pacienteMeta(P, '0007', { campana: C2, etapa: 2, tags: ['prioridad-alta'], tratamiento: 'Implantes' }); // cita
+  pacienteMeta(T, '0008', { campana: C1, etapa: 2 });                                          // Torrent: cita
+  // La paciente de siempre de Patraix (origen-meta, sin campaña en la ficha), reciente
+  P.ops.paTrato000001.createdAt = new Date(Date.now() - 3 * DIA).toISOString();
+}
+
 let ok = 0;
 async function prueba(nombre, fn) {
-  try { nuevoGhl(); ponerEnv(); await fn(); ok++; console.log('✔', nombre); } catch (e) { console.error('✘', nombre, '\n ', e.stack); process.exitCode = 1; }
+  try { nuevoGhl(); nuevoMeta(); ponerEnv(); META_ENV.forEach(function (k) { delete process.env[k]; }); await fn(); ok++; console.log('✔', nombre); } catch (e) { console.error('✘', nombre, '\n ', e.stack); process.exitCode = 1; }
 }
 
 (async function () {
@@ -285,6 +364,146 @@ async function prueba(nombre, fn) {
     const r = await llamar(x.H, 'POST', 'salir', {}, await entrarAdmin(x.H));
     const sc = r.cab['Set-Cookie'].join('\n');
     assert.ok(/qi_dentalmarin=; Path=\/api; Max-Age=0/.test(sc) && /qi_dentalmarin_u=; Path=\/api; Max-Age=0/.test(sc));
+  });
+
+  // ── Vista Campañas ────────────────────────────────────────────────────────
+  const filaDe = function (d, campana, sede) { return d.filas.filter(function (f) { return f.campana === campana && f.sede === sede; })[0]; };
+
+  await prueba('campañas con datos: Meta por conjunto × CRM por campaña y sede, con los costes bien calculados', async function () {
+    process.env.DENTALMARIN_META_TOKEN = 'tok-meta-marin';
+    crmMarin();
+    const x = cargarModulos();
+    const r = await llamar(x.H, 'GET', 'campanas', null, await entrarAdmin(x.H));
+    assert.strictEqual(r.codigo, 200, JSON.stringify(r.cuerpo));
+    const d = r.cuerpo;
+    assert.strictEqual(d.dias, 30); assert.strictEqual(d.zona, 'Europe/Madrid'); assert.strictEqual(d.meta.ok, true); assert.strictEqual(d.meta.enPausa, false);
+    // C1 · Patraix: 300 € de Meta; en el CRM 4 leads (0001 una vez, 0002, 0003, 0004), 1 prueba aparte, 0006 fuera de los 30 días
+    const a = filaDe(d, C1, 'patraix');
+    assert.strictEqual(a.gasto, 300); assert.strictEqual(a.impresiones, 30000); assert.strictEqual(a.clics, 600); assert.strictEqual(a.leadsMeta, 20); assert.strictEqual(a.cpm, 10);
+    assert.strictEqual(a.leads, 4); assert.strictEqual(a.pruebas, 1);
+    assert.deepStrictEqual(a.pct, { prioridadAlta: 0.25, soloInfo: 0.25, lejos: 0.25 });
+    assert.deepStrictEqual([a.citas, a.vinieron, a.presupuestos, a.aceptados], [3, 3, 2, 1]);
+    assert.deepStrictEqual(a.costes, { lead: 75, leadMeta: 15, cita: 100, vino: 100, presupuesto: 150, aceptado: 300 });
+    assert.strictEqual(a.estado, 'Activa');
+    // C1 · Torrent: lead y lead_grouped no se suman; nadie ha venido aún → «—» (null)
+    const b = filaDe(d, C1, 'torrent');
+    assert.strictEqual(b.leadsMeta, 10); assert.strictEqual(b.leads, 1); assert.strictEqual(b.citas, 1);
+    assert.strictEqual(b.costes.cita, 200); assert.strictEqual(b.costes.vino, null); assert.strictEqual(b.costes.aceptado, null);
+    const c = filaDe(d, C2, 'patraix');
+    assert.strictEqual(c.gasto, 150); assert.strictEqual(c.leadsMeta, 5); assert.strictEqual(c.costes.cita, 150); assert.strictEqual(c.pct.prioridadAlta, 1);
+    const e = filaDe(d, C2, 'torrent');
+    assert.strictEqual(e.gasto, 0); assert.strictEqual(e.estado, 'En pausa'); assert.strictEqual(e.costes.lead, null);
+    // Contacto de Meta sin campaña en la ficha: fila aparte, sin gasto
+    const s = filaDe(d, 'Sin campaña en la ficha', 'patraix');
+    assert.ok(s && s.leads === 1 && s.vinieron === 1 && s.gasto === 0, JSON.stringify(s));
+    assert.strictEqual(d.crm.sinCampana, 1);
+    // El paciente de Torrent con «prueba» pero sin origen Meta no entra
+    assert.ok(!d.filas.some(function (f) { return f.sede === 'torrent' && f.pruebas; }));
+    // Totales
+    const t = d.totales.todas;
+    assert.strictEqual(t.gasto, 650); assert.strictEqual(t.vinieron, 4); assert.strictEqual(t.aceptados, 1); assert.strictEqual(t.pruebas, 1);
+    assert.strictEqual(t.costes.vino, 162.5); assert.strictEqual(t.costes.aceptado, 650);
+    assert.strictEqual(d.totales.patraix.gasto, 450); assert.strictEqual(d.totales.patraix.vinieron, 4); assert.strictEqual(d.totales.patraix.costes.vino, 112.5);
+    assert.strictEqual(d.totales.torrent.gasto, 200); assert.strictEqual(d.totales.torrent.costes.vino, null);
+    // Anuncios (con paginación seguida)
+    assert.strictEqual(d.anuncios.length, 4);
+    assert.ok(d.anuncios.some(function (x) { return x.anuncio === 'C1 · Carrusel' && x.sede === 'patraix' && x.costeLeadMeta === 15; }));
+    // Meta: solo GET, a la cuenta de Marín, con el token de Marín y zona de Madrid; nada de teléfonos ni emails
+    assert.ok(META.llamadas.length >= 3);
+    META.llamadas.forEach(function (l) {
+      assert.strictEqual(l.metodo, 'GET');
+      assert.ok(l.ruta.indexOf('/' + CUENTA_META + '/') > 0, l.ruta);
+      assert.strictEqual(l.q.get('access_token'), 'tok-meta-marin');
+    });
+    assert.ok(META.llamadas.some(function (l) { return l.q.get('level') === 'adset'; }) && META.llamadas.some(function (l) { return l.q.get('level') === 'ad'; }));
+    const json = JSON.stringify(d);
+    assert.ok(!/@example\.com|66600|tok-meta|Paciente/.test(json), 'sin teléfonos, emails, nombres ni token');
+    // Ventana de 90 días: entra también 0006 (aceptó hace 40 días)
+    const d90 = (await llamar(x.H, 'GET', 'campanas', null, await entrarAdmin(x.H), { dias: '90' })).cuerpo;
+    assert.strictEqual(d90.dias, 90); assert.strictEqual(filaDe(d90, C1, 'patraix').aceptados, 2);
+    const ins = META.llamadas.filter(function (l) { return l.q.get('level') === 'adset' && !l.q.get('after'); }).map(function (l) { return JSON.parse(l.q.get('time_range')); });
+    const dif = function (tr) { return Math.round((Date.parse(tr.until) - Date.parse(tr.since)) / DIA) + 1; };
+    assert.deepStrictEqual(ins.map(dif), [30, 90]);
+    // Un valor raro de días → 30
+    assert.strictEqual((await llamar(x.H, 'GET', 'campanas', null, await entrarAdmin(x.H), { dias: '365' })).cuerpo.dias, 30);
+  });
+
+  await prueba('campañas: caché de 5 minutos (Meta no se vuelve a pedir) salvo con fresco=1; solo GET', async function () {
+    process.env.DENTALMARIN_META_TOKEN = 'tok-meta-marin';
+    const x = cargarModulos();
+    const ck = await entrarAdmin(x.H);
+    await llamar(x.H, 'GET', 'campanas', null, ck);
+    const n = META.llamadas.length;
+    await llamar(x.H, 'GET', 'campanas', null, ck);
+    assert.strictEqual(META.llamadas.length, n);
+    await llamar(x.H, 'GET', 'campanas', null, ck, { fresco: '1' });
+    assert.ok(META.llamadas.length > n);
+    assert.strictEqual((await llamar(x.H, 'POST', 'campanas', {}, ck)).codigo, 405);
+    assert.strictEqual((await llamar(x.H, 'GET', 'campanas')).codigo, 401, 'sin sesión no');
+  });
+
+  await prueba('campañas a cero (en pausa, sin gasto): 4 filas a cero, costes «—» y aviso de pausa', async function () {
+    process.env.META_ADS_TOKEN = 'tok-meta-qualivo'; // sin DENTALMARIN_META_TOKEN usa META_ADS_TOKEN
+    nuevoMeta('cero');
+    const x = cargarModulos();
+    const d = (await llamar(x.H, 'GET', 'campanas', null, await entrarAdmin(x.H))).cuerpo;
+    assert.strictEqual(d.meta.ok, true); assert.strictEqual(d.meta.enPausa, true);
+    // Las 4 de Meta (más la fila del contacto de Meta sin campaña en la ficha, que no tiene gasto)
+    assert.deepStrictEqual(d.filas.slice(0, 4).map(function (f) { return f.campana + '|' + f.sede + '|' + f.estado; }), [C1 + '|patraix|En pausa', C1 + '|torrent|En pausa', C2 + '|patraix|En pausa', C2 + '|torrent|En pausa']);
+    d.filas.forEach(function (f) { assert.strictEqual(f.gasto, 0); assert.strictEqual(f.cpm, null); assert.deepStrictEqual(f.costes, { lead: null, leadMeta: null, cita: null, vino: null, presupuesto: null, aceptado: null }); });
+    assert.strictEqual(d.totales.todas.gasto, 0); assert.strictEqual(d.totales.todas.costes.vino, null);
+    assert.deepStrictEqual(d.anuncios, []);
+    assert.ok(META.llamadas.every(function (l) { return l.q.get('access_token') === 'tok-meta-qualivo'; }));
+  });
+
+  await prueba('campañas sin permiso en Meta: «Sin acceso a la cuenta publicitaria» y el CRM sigue', async function () {
+    process.env.META_LEADFORM_TOKEN = 'tok-meta-leadform';
+    nuevoMeta('permisos'); crmMarin();
+    const x = cargarModulos();
+    const ck = await entrarAdmin(x.H);
+    const r = await llamar(x.H, 'GET', 'campanas', null, ck);
+    assert.strictEqual(r.codigo, 200);
+    const d = r.cuerpo;
+    assert.strictEqual(d.meta.ok, false); assert.strictEqual(d.meta.motivo, 'permisos'); assert.strictEqual(d.meta.mensaje, 'Sin acceso a la cuenta publicitaria');
+    const a = filaDe(d, C1, 'patraix');
+    assert.strictEqual(a.gasto, 0); assert.strictEqual(a.leads, 4); assert.strictEqual(a.vinieron, 3);
+    assert.strictEqual(a.costes.vino, null, 'sin Meta el coste no se sabe: «—», no 0 €'); assert.strictEqual(d.totales.todas.costes.lead, null);
+    assert.ok(!/tok-meta/.test(JSON.stringify(d)));
+    // El resto del panel no se rompe
+    assert.strictEqual((await llamar(x.H, 'GET', 'tablero', null, ck)).codigo, 200);
+    // Meta caído (no de permisos): otro mensaje, tampoco rompe
+    nuevoMeta('caido');
+    const d2 = (await llamar(x.H, 'GET', 'campanas', null, ck, { fresco: '1' })).cuerpo;
+    assert.strictEqual(d2.meta.ok, false); assert.strictEqual(d2.meta.motivo, 'error');
+    // Sin ningún token: no se llama a Meta
+    META_ENV.forEach(function (k) { delete process.env[k]; });
+    nuevoMeta();
+    const d3 = (await llamar(x.H, 'GET', 'campanas', null, ck, { fresco: '1', dias: '7' })).cuerpo;
+    assert.strictEqual(d3.meta.ok, false); assert.strictEqual(d3.meta.mensaje, 'Sin acceso a la cuenta publicitaria');
+    assert.strictEqual(META.llamadas.length, 0);
+  });
+
+  await prueba('campañas: si el CRM falla, se ve Meta igualmente', async function () {
+    process.env.DENTALMARIN_META_TOKEN = 'tok-meta-marin';
+    GHL.tok['tok-patraix'].rotos = true; GHL.tok['tok-torrent'].rotos = true;
+    const x = cargarModulos();
+    const d = (await llamar(x.H, 'GET', 'campanas', null, await entrarAdmin(x.H))).cuerpo;
+    assert.strictEqual(d.crm.ok, false); assert.strictEqual(d.meta.ok, true); assert.strictEqual(d.totales.todas.gasto, 650);
+  });
+
+  await prueba('campañas: nombres, sedes y etapas', async function () {
+    const MT = cargarModulos().MT._interno;
+    assert.strictEqual(MT.claveCampana(C1), MT.claveCampana('mar - c1 primera visita – lead'));
+    assert.notStrictEqual(MT.claveCampana(C1), MT.claveCampana(C2));
+    assert.strictEqual(MT.sedeDeNombre('C2 · Torrent · 6 km'), 'torrent'); assert.strictEqual(MT.sedeDeNombre('C1 · Patraix · 4 km'), 'patraix'); assert.strictEqual(MT.sedeDeNombre('Otro'), null);
+    const nv = function (e, extra) { return MT.nivelDe(Object.assign({ etapaNombre: e, campos: {} }, extra || {})); };
+    assert.deepStrictEqual(ETAPAS.map(function (e) { return nv(e); }), [0, 1, 2, 3, 4, 5, 0, 0]);
+    assert.strictEqual(nv('Más adelante', { campos: { estado_presupuesto: 'Pendiente' } }), 4);
+    assert.strictEqual(nv('Perdido', { campos: { fecha_cita: '2026-12-01' } }), 2);
+    assert.strictEqual(MT.leadsDe([{ action_type: 'onsite_conversion.lead_grouped', value: '3' }]), 3);
+    const v = MT.ventana(7, Date.parse('2026-07-01T22:30:00Z')); // ya es 2 de julio en Madrid
+    assert.deepStrictEqual([v.desde, v.hasta], ['2026-06-26', '2026-07-02']);
+    assert.strictEqual(v.desdeMs, Date.parse('2026-06-25T22:00:00Z'));
   });
 
   console.log(ok + ' pruebas correctas' + (process.exitCode ? ' (alguna ha fallado)' : ''));

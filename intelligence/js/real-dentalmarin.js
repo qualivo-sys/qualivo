@@ -5,6 +5,7 @@
  * Cada paciente lleva su sede, y todo lo que se hace con él (mover de etapa, enviar un WhatsApp) va a SU subcuenta.
  * Fase 1, sin IA: deja responder por WhatsApp (lo escribe y lo confirma una persona del equipo) y mover un trato
  * de etapa (arrastrando la tarjeta en Recorrido o con el selector de la ficha). Nada más se cambia.
+ * Pestaña «Campañas» (solo lectura): Meta × CRM por campaña y sede (?accion=campanas), con el mismo filtro de sede.
  * En el código no hay ni un dato real. */
 (function () {
   'use strict';
@@ -389,6 +390,101 @@
     if (s.getAttribute('data-dm') === 'actualizar') { s.disabled = true; s.textContent = 'Actualizando…'; cargar(true, true); return; }
     fetch(API + '?accion=salir', { method: 'POST', credentials: 'same-origin' }).finally(function () { datos = null; pantallaClave('Has salido.'); });
   });
+  // ── Campañas: Meta × CRM (solo lectura) ─────────────────────────────────────
+  // Lee ?accion=campanas&dias=7|30|90. Mide pacientes que vinieron y presupuestos aceptados, no formularios.
+  const camp = { dias: Number(leer('qi_dm_dias', '30')) || 30, datos: {}, error: '', cargando: false };
+  if ([7, 30, 90].indexOf(camp.dias) < 0) camp.dias = 30;
+  function cargarCampanas(fresco) {
+    if (camp.cargando) return;
+    camp.cargando = true; camp.error = '';
+    const dias = camp.dias;
+    fetch(API + '?accion=campanas&dias=' + dias + (fresco ? '&fresco=1' : ''), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { pantallaClave(); return null; }
+        return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Error ' + r.status)); return d; });
+      })
+      .then(function (d) { if (d) camp.datos[dias] = d; })
+      .catch(function (e) { camp.error = e.message || String(e); })
+      .then(function () { camp.cargando = false; if (QV.estado && QV.estado.vista === 'campanas' && !$('#app').hidden) QV.pintarVista(); });
+  }
+  const eurC = function (v) { return v == null ? '—' : M.num(v, v % 1 ? 2 : 0) + ' €'; };
+  const pctC = function (v) { return v == null ? '—' : M.pct(v); };
+  const numC = function (v) { return M.num(v || 0); };
+  function kpiC(l, v, em, cls) { return '<div class="kpi"><span title="' + esc(l) + '">' + esc(l) + '</span><strong>' + v + '</strong><em class="' + (cls || '') + '">' + esc(em || '') + '</em></div>'; }
+  const fechaC = function (iso) { const p = String(iso || '').split('-'); return p.length === 3 ? Number(p[2]) + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][Number(p[1]) - 1] : ''; };
+  function vistaCampanas() {
+    const d = camp.datos[camp.dias];
+    const sedeTxt = filtroSede === 'todas' ? 'las dos sedes' : nombreSede(filtroSede);
+    const selDias = '<div class="filtros" style="margin:0">' + [7, 30, 90].map(function (n) { return '<button class="filtro" type="button" data-dm-dias="' + n + '" aria-pressed="' + (camp.dias === n) + '">' + n + ' días</button>'; }).join('') +
+      '<button class="filtro" type="button" data-dm-camp-recargar' + (camp.cargando ? ' disabled' : '') + '>' + (camp.cargando ? 'Leyendo…' : 'Volver a leer') + '</button></div>';
+    const cab = '<div class="titulo-vista"><div><p class="pregunta-guia">¿Qué campañas traen pacientes, no solo formularios?</p><h1>Campañas</h1>' +
+      '<p><b>Medimos pacientes y presupuestos aceptados, no formularios.</b> ' + (d ? 'Del ' + esc(fechaC(d.desde)) + ' al ' + esc(fechaC(d.hasta)) + ' · ' : '') + esc(sedeTxt) + '.</p></div>' + selDias + '</div>';
+    if (!d && !camp.error) { cargarCampanas(false); return cab + '<div class="tarjeta"><p class="gris">Leyendo Meta y el CRM de las dos sedes…</p></div>'; }
+    if (!d) return cab + '<div class="tarjeta"><p class="gris">No se han podido leer las campañas: ' + esc(camp.error) + '</p></div>';
+
+    const t = (d.totales || {})[filtroSede] || (d.totales || {}).todas || {};
+    const filas = (d.filas || []).filter(function (f) { return filtroSede === 'todas' || f.sede === filtroSede; });
+    const metaOk = d.meta && d.meta.ok;
+    const sinGasto = metaOk && !(t.gasto > 0);
+    let aviso = '';
+    if (!metaOk) aviso = '<div class="tarjeta" style="margin-bottom:14px;border-color:var(--ambar)"><h3>' + QV.ico('alerta') + esc(d.meta && d.meta.mensaje || 'Sin acceso a la cuenta publicitaria') + '</h3><p class="gris" style="margin-top:6px">' +
+      (d.meta && d.meta.motivo === 'error' ? 'Meta no ha respondido. Prueba a volver a leer en unos minutos.' : 'La inversión y los costes no se pueden calcular hasta que Qualivo tenga permiso de lectura en la cuenta publicitaria de la clínica.') +
+      ' Lo que viene del CRM (citas, pacientes que vinieron, presupuestos) sí está al día.</p></div>';
+    else if (sinGasto) aviso = '<div class="tarjeta" style="margin-bottom:14px"><h3>' + QV.ico('pausa') + (d.meta.enPausa ? 'Aún sin datos: las campañas están en pausa' : 'Aún sin gasto en estos ' + d.dias + ' días') + '</h3><p class="gris" style="margin-top:6px">Cuando se activen, aquí verás cuánto cuesta cada paciente que viene a la clínica y cada presupuesto aceptado, por campaña y por sede.</p></div>';
+    if (d.crm && !d.crm.ok) aviso += '<div class="tarjeta" style="margin-bottom:14px"><p class="gris">No se ha podido leer el CRM ahora mismo: los pacientes, citas y presupuestos salen a cero. Prueba a volver a leer.</p></div>';
+
+    const gastoTxt = metaOk ? eurC(t.gasto || 0) : '—';
+    const leadsTxt = numC(t.leads) + (t.leads === 1 ? ' lead' : ' leads') + ' en el CRM' + (t.costes && t.costes.lead != null ? ' · ' + eurC(t.costes.lead) + ' por lead' : '');
+    const kpis = '<style>.kpis.dm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.kpis.dm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>' +
+      '<div class="kpis fin-kpis dm-kpis">' +
+      kpiC('Inversión en Meta', gastoTxt, leadsTxt) +
+      kpiC('Pacientes que vinieron', numC(t.vinieron), t.citas ? numC(t.citas) + ' con cita agendada' : 'a la primera visita', 'bien') +
+      kpiC('Presupuestos aceptados', numC(t.aceptados), t.presupuestos ? 'de ' + numC(t.presupuestos) + ' entregados' : 'aún sin presupuestos', 'bien') +
+      kpiC('Coste por paciente que vino', eurC(t.costes && t.costes.vino), t.costes && t.costes.aceptado != null ? eurC(t.costes.aceptado) + ' por presupuesto aceptado' : 'inversión ÷ pacientes que vinieron') +
+      '</div>';
+
+    const cab2 = [['Campaña'], ['Sede'], ['Inversión', 1], ['Leads Meta', 1], ['Leads CRM', 1], ['% prioridad alta', 1], ['% solo info', 1], ['% lejos', 1], ['Citas', 1], ['Vinieron', 1], ['Presupuestos', 1], ['Aceptados', 1], ['Coste por lead', 1], ['Coste por cita', 1], ['Coste por paciente que vino', 1], ['Coste por presupuesto aceptado', 1]];
+    const celdas = function (f, total) {
+      const est = f.estado ? ' <span class="pill ' + (f.estado === 'Activa' ? 't-teal' : 't-gris') + '" style="height:18px;font-size:10.5px">' + esc(f.estado) + '</span>' : '';
+      return '<tr' + (total ? ' class="fin-total"' : '') + '>' +
+        '<td style="white-space:nowrap">' + esc(f.campana) + (total ? '' : est) + (f.pruebas ? ' <span class="gris" style="font-size:11px">(+' + f.pruebas + ' de prueba)</span>' : '') + '</td><td style="white-space:nowrap">' + esc(f.sedeNombre) + '</td>' +
+        [metaOk ? eurC(f.gasto) : '—', metaOk ? numC(f.leadsMeta) : '—', numC(f.leads), pctC(f.pct && f.pct.prioridadAlta), pctC(f.pct && f.pct.soloInfo), pctC(f.pct && f.pct.lejos), numC(f.citas), numC(f.vinieron), numC(f.presupuestos), numC(f.aceptados),
+          eurC(f.costes.lead), eurC(f.costes.cita), '<b>' + eurC(f.costes.vino) + '</b>', '<b>' + eurC(f.costes.aceptado) + '</b>']
+          .map(function (h) { return '<td class="num">' + h + '</td>'; }).join('') + '</tr>';
+    };
+    const tabla = '<div class="tarjeta fin-bloque" style="margin-top:14px"><h3>Por campaña y sede<span class="sub">coste = inversión ÷ cada uno; «—» si aún no hay ninguno</span></h3>' +
+      '<div class="tabla-caja" style="margin-top:10px;border:0"><table class="tabla" data-dm-tabla-campanas><thead><tr>' + cab2.map(function (c) { return '<th' + (c[1] ? ' class="num"' : '') + '>' + esc(c[0]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (filas.length ? filas.map(function (f) { return celdas(f); }).join('') + (filas.length > 1 ? celdas(Object.assign({}, t, { campana: 'Total', sedeNombre: filtroSede === 'todas' ? 'Las dos' : nombreSede(filtroSede) }), true) : '') : '<tr><td colspan="16" class="gris">Aún sin campañas en ' + esc(sedeTxt) + '.</td></tr>') +
+      '</tbody></table></div></div>';
+
+    const ads = (d.anuncios || []).filter(function (a) { return filtroSede === 'todas' || a.sede === filtroSede; }).sort(function (a, b) { return b.gasto - a.gasto; });
+    const tablaAds = metaOk && ads.length ? '<div class="tarjeta fin-bloque" style="margin-top:14px"><h3>Por anuncio<span class="sub">solo lo que cuenta Meta</span></h3>' +
+      '<div class="tabla-caja" style="margin-top:10px;border:0"><table class="tabla"><thead><tr><th>Anuncio</th><th>Conjunto</th><th class="num">Inversión</th><th class="num">Impresiones</th><th class="num">Clics</th><th class="num">CPM</th><th class="num">Leads Meta</th><th class="num">Coste por lead (Meta)</th></tr></thead><tbody>' +
+      ads.map(function (a) { return '<tr><td style="white-space:nowrap">' + esc(a.anuncio) + '</td><td style="white-space:nowrap">' + esc(a.conjunto) + '</td><td class="num">' + eurC(a.gasto) + '</td><td class="num">' + numC(a.impresiones) + '</td><td class="num">' + numC(a.clics) + '</td><td class="num">' + eurC(a.cpm == null ? null : Math.round(a.cpm * 100) / 100) + '</td><td class="num">' + numC(a.leadsMeta) + '</td><td class="num">' + eurC(a.costeLeadMeta) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>' : '';
+
+    const notas = [];
+    if (t.pruebas) notas.push(t.pruebas + (t.pruebas === 1 ? ' contacto de prueba no cuenta' : ' contactos de prueba no cuentan') + ' en las cifras.');
+    if (d.crm && d.crm.sinCampana) notas.push(d.crm.sinCampana + (d.crm.sinCampana === 1 ? ' paciente llegó' : ' pacientes llegaron') + ' de Meta sin la campaña en la ficha: van en «Sin campaña en la ficha».');
+    notas.push('Leads del CRM: los que entraron desde Meta en el periodo (etiqueta origen-meta o campo «campana»). Cita, vino y presupuesto cuentan la etapa más avanzada a la que llegó cada paciente.');
+    notas.push('Meta se lee cada 5 minutos como mucho' + (d.meta && d.meta.leido ? ' (última lectura a las ' + M.hora(d.meta.leido) + ')' : '') + '. Aquí no se cambia nada: es solo lectura.');
+    return cab + aviso + kpis + tabla + tablaAds + '<p class="gris fin-pie" style="margin-top:12px">' + notas.map(esc).join(' ') + '</p>';
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-dm-dias],[data-dm-camp-recargar]');
+    if (!b) return;
+    if (b.hasAttribute('data-dm-dias')) { camp.dias = Number(b.getAttribute('data-dm-dias')); guardar('qi_dm_dias', String(camp.dias)); if (!camp.datos[camp.dias]) cargarCampanas(false); QV.pintarVista(); return; }
+    camp.datos = {}; cargarCampanas(true); QV.pintarVista();
+  });
+  // Pestaña «Campañas» solo en la cuenta de Marín, después de Recorrido
+  const navPrevia = QV.navExtra;
+  QV.navExtra = function (estado) {
+    const l = navPrevia ? navPrevia(estado) : [];
+    if (estado && estado.cfg && estado.cfg.cuenta === 'dentalmarin') l.push({ id: 'campanas', txt: 'Campañas', ico: 'anuncio', tras: 'recorrido' });
+    return l;
+  };
+  QV.VISTA_FN.campanas = vistaCampanas;
+
   QV.cuentas = QV.cuentas || {};
   QV.cuentas.dentalmarin = { arrancar: function () { cargar(false); }, recargar: function () { cargar(true, true); }, pintarBarra: pintarBarra };
 })();
