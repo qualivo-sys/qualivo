@@ -1,0 +1,394 @@
+/* Cuenta privada de Marín Clínica Dental: /intelligence/?cuenta=dentalmarin
+ * Pide la contraseña, lee /api/intelligence-dentalmarin/?accion=tablero (solo con sesión) y monta la MISMA
+ * interfaz que su demo (sector «dentalmarin») con los pacientes reales de sus DOS subcuentas de GHL juntas
+ * (Patraix y Torrent), con un filtro de sede arriba: Todas / Patraix / Torrent.
+ * Cada paciente lleva su sede, y todo lo que se hace con él (mover de etapa, enviar un WhatsApp) va a SU subcuenta.
+ * Fase 1, sin IA: deja responder por WhatsApp (lo escribe y lo confirma una persona del equipo) y mover un trato
+ * de etapa (arrastrando la tarjeta en Recorrido o con el selector de la ficha). Nada más se cambia.
+ * En el código no hay ni un dato real. */
+(function () {
+  'use strict';
+  const QV = window.QV, M = QV.motor;
+  const esc = function (s) { return QV.esc(s); };
+  const $ = function (s) { return document.querySelector(s); };
+  const API = '/api/intelligence-dentalmarin/';
+  const MIN = 60000;
+  const SEDES = [['patraix', 'Patraix'], ['torrent', 'Torrent']];
+  const leer = function (k, def) { try { return localStorage.getItem(k) || def; } catch (e) { return def; } };
+  const guardar = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* nada */ } };
+  let datos = null, reloj = null;
+  let sesion = { admin: false, usuario: null, usuarios: [] };
+  let filtroSede = leer('qi_dm_sede', 'todas');
+  let filtroProp = leer('qi_dm_filtro', 'todos');
+  const nombreUsuario = function (id) { const u = sesion.usuarios.filter(function (x) { return x.id === id; })[0]; return u ? u.nombre : ''; };
+  const nombreSede = function (s) { return (SEDES.filter(function (x) { return x[0] === s; })[0] || [s, s])[1]; };
+  function leerSesion() {
+    return fetch(API + '?accion=yo', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (x) { if (x) sesion = { admin: !!x.admin, usuario: x.usuario || null, usuarios: x.usuarios || [] }; if (!sesion.usuario && filtroProp === 'mios') filtroProp = 'todos'; })
+      .catch(function () { /* sin usuarios: sigue con la contraseña general */ });
+  }
+  function postJson(accion, cuerpo) {
+    return fetch(API + '?accion=' + accion, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo || {}) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); });
+  }
+
+  function caja(html) {
+    $('#app').hidden = true; $('#inicio').hidden = true;
+    let el = $('#acceso');
+    if (!el) { el = document.createElement('section'); el.id = 'acceso'; el.className = 'inicio'; document.body.insertBefore(el, document.body.firstChild); }
+    el.hidden = false;
+    el.innerHTML = '<div class="inicio-caja" style="max-width:420px"><img class="inicio-logo" src="/assets/img/qualivo-logo.png" alt="Qualivo" width="132" height="32">' +
+      '<p class="eyebrow">Intelligence System · Marín Clínica Dental</p>' + html + '</div>';
+    return el;
+  }
+  function pantallaClave(mensaje) {
+    if (reloj) { clearInterval(reloj); reloj = null; }
+    caja('<h1 style="font-size:26px">Tus pacientes de Patraix y Torrent</h1>' +
+      '<form id="formClave" class="inicio-empresa" style="margin-top:8px" autocomplete="on">' +
+        '<label for="clave">Contraseña</label><input id="clave" name="password" type="password" autocomplete="current-password" required>' +
+        '<p id="claveError" style="color:var(--coral);font-size:13px;min-height:20px;margin-top:8px">' + esc(mensaje || '') + '</p>' +
+        '<button class="btn btn-primario btn-grande" type="submit" style="width:100%">Entrar</button></form>' +
+      '<p class="inicio-nota">Desde aquí solo se envían los WhatsApp que escribáis y confirméis, y se cambia la etapa de un paciente. Nada sale solo.</p>');
+    $('#clave').focus();
+    $('#formClave').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…';
+      fetch(API + '?accion=entrar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: $('#clave').value }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) { if (!x.ok) { b.disabled = false; b.textContent = 'Entrar'; $('#claveError').textContent = x.d.error || 'No se ha podido entrar.'; return; } cargar(false); })
+        .catch(function () { b.disabled = false; b.textContent = 'Entrar'; $('#claveError').textContent = 'Sin conexión. Prueba otra vez.'; });
+    });
+  }
+  // silencioso: refresco en segundo plano (no tapa la app mientras lee)
+  function cargar(fresco, silencioso) {
+    if (!silencioso) caja('<h1 style="font-size:24px">Leyendo tus pacientes…</h1><p class="inicio-nota">Se leen en directo de las dos sedes. Tarda unos segundos.</p>');
+    return fetch(API + '?accion=tablero' + (fresco ? '&fresco=1' : ''), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { pantallaClave(); return null; }
+        return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Error ' + r.status)); return d; });
+      })
+      .then(function (d) { return d && Promise.all([QV.cargarSector('dentalmarin'), silencioso && sesion.usuarios.length ? null : leerSesion()]).then(function () { montar(d, silencioso); }); })
+      .catch(function (err) { if (silencioso && datos) { QV.aviso && QV.aviso('No se ha podido actualizar: ' + err.message, 'alerta'); return; } pantallaClave(err.message); });
+  }
+
+  // Etapas de GHL (las mismas 8 en las dos sedes) → recorrido del sector
+  // (0 anuncio · 1 petición · 2 contactado · 3 visita agendada · 4 visita hecha · 5 presupuesto · 6 aceptado)
+  function etapaDe(r) {
+    const n = String(r.etapaNombre || '').toLowerCase();
+    const f = r.campos || {};
+    if (/perdid/.test(n) || r.estado === 'lost') return { etapa: 1, fin: 'perdido' };
+    if (/acept/.test(n) || r.estado === 'won') return { etapa: 6, fin: 'ganado' };
+    if (/m[aá]s adelante/.test(n)) return { etapa: f.estado_presupuesto || f.importe_presupuesto ? 5 : 2, luego: true };
+    if (/presupuesto/.test(n)) return { etapa: 5 };
+    if (/vino|primera visita/.test(n)) return { etapa: 4 };
+    if (/cita|agendad/.test(n)) return { etapa: 3 };
+    if (/contactad/.test(n)) return { etapa: 2 };
+    return { etapa: 1 };
+  }
+  // De dónde viene cada paciente, en palabras del equipo
+  function origenDe(tg, f, tieneWa) {
+    const o = String(f.origen || '').toLowerCase();
+    if (tg.indexOf('origen-meta') >= 0 || /meta|facebook|instagram|anuncio/.test(o)) return '📣 Formulario de Meta';
+    if (tg.indexOf('origen-web') >= 0 || /web/.test(o)) return '🌐 Web';
+    if (tg.indexOf('origen-telefono') >= 0 || /tel[eé]f|llam/.test(o)) return '📞 Teléfono';
+    if (tg.indexOf('origen-reactivacion') >= 0 || /reactiv/.test(o)) return '🔁 Reactivación';
+    if (/recomend/.test(o)) return '🤝 Recomendación';
+    if (tg.indexOf('origen-whatsapp') >= 0 || /whats/.test(o) || tieneWa) return '💬 WhatsApp';
+    return '';
+  }
+  // Etiquetas que se destacan en las listas
+  const MARCAS = [['prioridad-alta', '🔴 Prioridad alta'], ['solo-info', 'ℹ️ Solo info'], ['lejos', '📍 Lejos'], ['prueba', '🧪 Prueba']];
+  const marcasDe = function (tg) { return MARCAS.filter(function (m) { return tg.indexOf(m[0]) >= 0; }).map(function (m) { return m[1]; }); };
+  // Fuente (campaña) del sector: Meta o el resto, por sede
+  function fuenteDe(sede, origen) { return (sede === 'torrent' ? 2 : 1) + (/Meta/.test(origen) ? 0 : 2); }
+  const hace = function (t, ahora) { return t == null ? null : Math.max(0, Math.round((ahora - t) / MIN)); };
+  const num = function (v) { const n = Number(String(v || '').replace(/[^\d.,-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
+  const fecha = function (v) {
+    if (!v) return '';
+    const t = /^\d{10,13}$/.test(String(v)) ? Number(v) : Date.parse(v);
+    return isNaN(t) ? String(v) : new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+  const DE = { entra: 'c', sale: 'a' };
+  function aContacto(r, ahora) {
+    const f = r.campos || {}, e = etapaDe(r);
+    const ms = (r.mensajes || []).filter(function (m) { return m.dir !== 'sistema' && (m.texto || m.adjuntos); });
+    const tieneWa = ms.some(function (m) { return /whats|sms/i.test(m.canal); });
+    const salidas = ms.filter(function (m) { return m.dir === 'sale'; });
+    const ult = ms[ms.length - 1];
+    const tg = (r.etiquetas || []).map(function (x) { return String(x).toLowerCase(); });
+    const origen = origenDe(tg, f, tieneWa);
+    const marcas = marcasDe(tg);
+    const sedeTxt = r.sedeNombre || nombreSede(r.sede);
+    const valor = num(f.importe_presupuesto) || Number(r.valor) || 0;
+    return {
+      id: r.id, n: r.n + (r.prueba ? ' (PRUEBA)' : ''), sede: sedeTxt, _sede: r.sede,
+      rol: [sedeTxt, f.tratamiento, origen].concat(marcas.filter(function (m) { return !/Prueba/.test(m); })).filter(Boolean).join(' · '),
+      emp: '', seg: 'nuevo', ciudad: '—',
+      prod: f.tratamiento || 'Tratamiento sin indicar', orig: 'c' + fuenteDe(r.sede, origen), canal: 'wa',
+      etapa: e.etapa, valor: valor, tel: '', email: '', web: '',
+      ghl: r.contacto || undefined,
+      propietario: r.propietario || '', propietarioTxt: r.propietario ? (nombreUsuario(r.propietario) || 'Asignado') : '',
+      // Pastilla de la lista de Conversaciones: sede, cómo llegó y lo que hay que ver de un vistazo
+      origen: [sedeTxt, origen].concat(marcas).filter(Boolean).join(' · '),
+      _ficha: { campos: f, etiquetas: (r.etiquetas || []).slice(), marcas: marcas, alta: r.creado, cambio: r.cambio, etapa: r.etapa >= 0 ? r.etapaNombre : 'Sin trato en el embudo', origen: origen },
+      etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
+      creado: hace(r.creado, ahora), act: hace((ult && ult.cuando) || r.cambio || r.creado, ahora), toque: salidas.length ? hace(salidas[salidas.length - 1].cuando, ahora) : null,
+      fin: e.fin || undefined,
+      f: { lejos: tg.indexOf('lejos') >= 0 ? 'según su ficha' : undefined },
+      s: { prueba: r.prueba, luego: e.luego ? 'más adelante' : undefined, luegoTxt: e.luego ? 'lo retomaría más adelante' : undefined,
+        financia: /^s[ií]/i.test(String(f.interes_financiacion || '')) || tg.indexOf('pregunta-financiacion') >= 0 || undefined,
+        prop: e.etapa === 5 && !e.fin ? hace(r.cambio || r.creado, ahora) : undefined },
+      conv: ms.map(function (m) { return [hace(m.cuando, ahora), m.dir === 'sale' && /persona/i.test(m.quien || '') ? 'h' : DE[m.dir], /mail/i.test(m.canal) ? 'email' : 'wa', m.texto || '(adjunto)']; }),
+      _quien: ms.map(function (m) { return m.dir === 'sale' ? (m.quien || 'Envío') : null; }),
+      ev: [], llamadas: []
+    };
+  }
+  function embudo(lista) {
+    const n = function (f) { return lista.filter(f).length; };
+    const ok = function (c, i) { return c.etapa >= i && !(c.fin === 'perdido' && c.etapa < i); };
+    return { anuncio: 0, peticion: lista.length, contactado: n(function (c) { return ok(c, 2); }), agendada: n(function (c) { return ok(c, 3); }),
+      hecha: n(function (c) { return ok(c, 4); }), presupuesto: n(function (c) { return ok(c, 5); }), aceptado: n(function (c) { return c.etapa >= 6; }) };
+  }
+  // Siguiente paso, siempre de una persona: en esta fase no hay asistente que escriba solo
+  function nba(c, k, x, T, Mo) {
+    const sedeRec = 'Recepción · ' + (c.sede || 'sede');
+    const um = c.conv[c.conv.length - 1];
+    if (c.fin === 'perdido') return { id: 'nada', accion: 'No hacer nada', quien: 'Nadie', tipo: 'nada', estado: 'cerrado', por: 'Está en «Perdido». Si vuelve a escribir, aparecerá arriba en Conversaciones.' };
+    if (c.fin === 'ganado') return { id: 'nada', accion: 'Nada que hacer ahora', quien: 'Nadie', tipo: 'nada', estado: 'vigilando', por: 'Ha aceptado el presupuesto.' };
+    if (um && um.de === 'c') return { id: 'contestar', accion: 'Contestar por WhatsApp', quien: sedeRec, tipo: 'humano', estado: 'humano', por: 'Escribió ' + Mo.hace(Mo.desde(um.t, k.ahora)) + ' y aún no tiene respuesta.' };
+    if (c.etapa <= 1 && !c.conv.some(function (m) { return m.de !== 'c'; })) return { id: 'primera', accion: 'Primera respuesta', quien: sedeRec, tipo: 'humano', estado: 'humano', por: 'Petición nueva sin ningún mensaje nuestro todavía.' };
+    if (c.s.luego) return { id: 'luego', accion: 'Volver a escribir más adelante', quien: sedeRec, tipo: 'humano', estado: 'esperando', por: 'Dijo que lo retomaría más adelante.' };
+    if (c.etapa === 5) return { id: 'presupuesto', accion: 'Seguimiento del presupuesto', quien: sedeRec, tipo: 'humano', estado: 'humano', por: 'Tiene el presupuesto entregado' + (c.s.financia ? ' y le interesa la financiación' : '') + ': conviene llamarle o escribirle.' };
+    if (c.etapa === 3) return { id: 'cita', accion: 'Confirmar la primera visita', quien: sedeRec, tipo: 'humano', estado: 'esperando', por: 'Tiene la primera visita agendada.' };
+    if (c.etapa === 4) return { id: 'ppto', accion: 'Entregar el presupuesto', quien: sedeRec, tipo: 'humano', estado: 'humano', por: 'Vino a la primera visita y aún no tiene el presupuesto en el CRM.' };
+    return { id: 'esperar', accion: 'Esperar su respuesta', quien: sedeRec, tipo: 'humano', estado: 'esperando', por: 'Lo último es un mensaje nuestro.' };
+  }
+
+  function construir(d) {
+    const base = window.QV_SECTORES.dentalmarin;
+    const ahora = Date.now();
+    const yoId = sesion.usuario && sesion.usuario.id;
+    const filtrados = (d.contactos || []).filter(function (r) {
+      if (filtroSede !== 'todas' && r.sede !== filtroSede) return false;
+      if (filtroProp === 'mios') return r.propietario === yoId;
+      if (filtroProp === 'sin') return !r.propietario;
+      if (filtroProp.indexOf('u:') === 0) return r.propietario === filtroProp.slice(2);
+      return true;
+    });
+    const contactos = filtrados.map(function (r) { return aContacto(r, ahora); });
+    const campanas = [];
+    SEDES.forEach(function (s, i) {
+      if (filtroSede !== 'todas' && filtroSede !== s[0]) return;
+      [['Formulario de Meta', 'Meta'], ['WhatsApp, web y otros', 'Otros']].forEach(function (x, j) {
+        const id = 'c' + (i + 1 + j * 2);
+        const suyos = contactos.filter(function (k) { return k.orig === id; });
+        // Sin cuenta de anuncios conectada: inversión 0 (no se inventa)
+        campanas.push({ id: id, sede: s[1], canal: x[1], nombre: x[0] + ' · ' + s[1], inversion: 0, ticket: 0, embudo: embudo(suyos) });
+      });
+    });
+    const porSede = function (s) { return contactos.filter(function (c) { return c._sede === s && !(c.s && c.s.prueba); }).length; };
+    return Object.assign({}, base, {
+      id: 'dentalmarinReal', nombre: 'Marín Clínica Dental · datos reales', real: true, cuenta: 'dentalmarin', _ok: false,
+      vozAuto: false, // sin llamadas simuladas: aquí solo lo que pasó de verdad
+      prontoResponder: true,
+      historias: null, historiaDefecto: null, campanas: campanas, contactos: contactos,
+      // Fase 1: sin anuncios conectados, sin agenda de demo y sin agentes de IA
+      vistasOcultas: ['anuncios', 'agenda', 'agentes'].concat(base.vistasOcultas || []),
+      columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
+      moverFichas: true,
+      fichaTitulo: 'Todo lo que sabemos de este paciente',
+      nba: nba,
+      // Preguntas del Copilot (responde el motor, nada sale hacia la IA): las de la demo, sin las que hablan de
+      // importes de ejemplo o de recordatorios automáticos
+      preguntas: (base.preguntas || []).filter(function (p) { return !/riesgo de no venir/.test(p.q); }).map(function (p) {
+        if (!/presupuestos deber[ií]amos recuperar/.test(p.q)) return p;
+        return Object.assign({}, p, { intro: function (l, T, Mo) { return 'Hay ' + l.length + ' presupuestos abiertos (' + Mo.euros(l.reduce(function (a, c) { return a + c.valor; }, 0)) + ' según el CRM). Estos son los que más probabilidad tienen de aceptarse si alguien los trabaja hoy.'; } });
+      }),
+      remedioFuga: {
+        contactado: 'Contestar cada petición el mismo día por WhatsApp, desde su sede, proponiendo huecos reales.',
+        hecha: 'Recordar la primera visita el día antes con la dirección de su sede y, a quien no viene, proponerle otro hueco.',
+        aceptado: 'Hacer seguimiento de cada presupuesto con fecha y resolver la financiación con una persona de su sede.'
+      },
+      kpis: ['interesados', 'respuesta', 'sedes', 'cualificados', 'presupuestos', 'aceptados', 'pptoAbierto', 'ventas'],
+      mesDatos: { respuestaAntes: 0, respuestaAhora: 0, agendadas: contactos.filter(function (c) { return c.etapa >= 3; }).length },
+      veredictoAnuncio: function () { return { id: 'organico', txt: 'Sin inversión', tono: 't-gris', por: 'Sin cuenta de anuncios conectada: aquí solo cuentan las peticiones reales de esta fuente.' }; },
+      notaAnuncios: function () { return ['Aún sin datos de anuncios: aquí solo cuentan las peticiones reales que han entrado en cada sede.']; },
+      kpiCustom: function (m, cfg, Mo, est) {
+        const cs = ((est && est.contactos) || []).filter(function (c) { return !(c.s && c.s.prueba); });
+        // Tiempo de respuesta real: mediana entre el primer mensaje entrante y la primera respuesta
+        const tiempos = cs.map(function (c) {
+          const e = c.conv.filter(function (x) { return x.de === 'c'; })[0];
+          const r = e && c.conv.filter(function (x) { return x.de !== 'c' && x.t >= e.t; })[0];
+          return r ? (r.t - e.t) / 60000 : null;
+        }).filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
+        const med = tiempos.length ? tiempos[Math.floor(tiempos.length / 2)] : null;
+        const ppto = cs.filter(function (c) { return c.etapa >= 5; });
+        const abiertos = cs.filter(function (c) { return c.etapa === 5 && !c.fin; });
+        return {
+          interesados: { l: 'Peticiones', v: Mo.num(cs.length), em: filtroSede === 'todas' ? 'de las dos sedes' : 'en ' + nombreSede(filtroSede) },
+          respuesta: { l: 'Tiempo de respuesta', v: med == null ? '—' : med < 1 ? 'menos de 1 min' : med < 90 ? Math.round(med) + ' min' : Math.round(med / 60) + ' h', em: med == null ? 'Aún sin datos: aparecerá con las primeras conversaciones' : 'mediana de ' + tiempos.length + (tiempos.length === 1 ? ' conversación' : ' conversaciones') },
+          sedes: { l: 'Peticiones · Patraix / Torrent', v: Mo.num(porSede('patraix')) + ' / ' + Mo.num(porSede('torrent')), em: filtroSede === 'todas' ? 'las dos sedes juntas' : 'filtrado por ' + nombreSede(filtroSede) },
+          cualificados: { l: 'Primeras visitas agendadas', v: Mo.num(cs.filter(function (c) { return c.etapa >= 3 && !(c.fin === 'perdido'); }).length), em: 'incluye las que ya vinieron' },
+          presupuestos: { l: 'Presupuestos entregados', v: Mo.num(ppto.length), em: 'en el CRM' },
+          aceptados: { l: 'Presupuestos aceptados', v: ppto.length ? Mo.pct(cs.filter(function (c) { return c.etapa >= 6; }).length / ppto.length) : '—', em: ppto.length ? 'de los entregados' : 'Aún sin presupuestos entregados', clase: 'mal' },
+          pptoAbierto: { l: 'En presupuestos abiertos', v: Mo.euros(abiertos.reduce(function (a, c) { return a + (c.valor || 0); }, 0)), em: abiertos.length + (abiertos.length === 1 ? ' presupuesto' : ' presupuestos') + ' por cerrar', clase: 'mal' },
+          ventas: { l: 'Presupuestos aceptados', v: Mo.num(cs.filter(function (c) { return c.etapa >= 6; }).length), em: 'en «Aceptado»', clase: 'bien' }
+        };
+      },
+      fichaHtml: function (c) {
+        const fi = c._ficha || { campos: {}, etiquetas: [] }, f = fi.campos || {};
+        const fechaMs = function (t) { return t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+        const cita = [fecha(f.fecha_cita), f.hora_cita].filter(Boolean).join(' · ');
+        const filas = [
+          ['Sede', c.sede + (f.sede && f.sede !== c.sede ? ' (en la ficha pone ' + f.sede + ')' : '')], ['Tratamiento', f.tratamiento],
+          ['Interés en financiación', f.interes_financiacion], ['Primera visita', cita],
+          ['Importe del presupuesto', f.importe_presupuesto ? Mo2(num(f.importe_presupuesto)) : ''], ['Estado del presupuesto', f.estado_presupuesto],
+          ['Cómo llegó', fi.origen || f.origen], ['Campaña', f.campana], ['Etapa', fi.etapa],
+          ['Propietario', c.propietarioTxt], ['Alta en el CRM', fechaMs(fi.alta)], ['Último cambio de etapa', fechaMs(fi.cambio)]
+        ];
+        const tags = (fi.etiquetas || []).filter(function (t) { return !/^prueba$/i.test(t); });
+        const destacada = function (t) { return MARCAS.some(function (m) { return m[0] === String(t).toLowerCase(); }); };
+        return '<div class="form-real tarjeta">' +
+          (fi.marcas && fi.marcas.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + fi.marcas.map(function (m) { return '<span class="pill" style="background:#fff4e5;color:#8a5a00;font-weight:600">' + esc(m) + '</span>'; }).join('') + '</div>' : '') +
+          '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px">' +
+          filas.map(function (x) { return '<span class="gris">' + esc(x[0]) + '</span><b style="font-weight:600">' + (x[1] ? esc(x[1]) : '<span class="gris" style="font-weight:400">—</span>') + '</b>'; }).join('') + '</div>' +
+          (f.comentarios ? '<p class="gris" style="font-size:12px;margin:12px 0 4px">Lo que contestó en el formulario</p><div style="white-space:pre-wrap;font-size:13px;line-height:1.45;background:var(--fondo,#f4f5f7);border-radius:10px;padding:10px 12px">' + esc(f.comentarios) + '</div>' : '') +
+          (tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + tags.map(function (t) { return '<span class="pill" style="background:' + (destacada(t) ? '#fff4e5;color:#8a5a00' : 'var(--fondo,#eef1f5)') + '">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+          '<p class="gris" style="font-size:11.5px;margin-top:10px">El teléfono y el email no se muestran aquí: los tenéis en el WhatsApp de la sede.</p></div>';
+      },
+      responderHtml: function (c) {
+        if (!c.ghl) return '';
+        return '<div class="responder" style="margin-top:8px"><textarea data-dm-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Sale por el WhatsApp de ' + esc(c.sede) + ', después de que confirméis.</span>' +
+          '<button class="btn btn-mini btn-primario" type="button" data-dm-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></div></div>';
+      },
+      moverEtapa: moverEtapa,
+      selectorEtapa: function (c) {
+        if (!c.etapaId) return '';
+        return '<label class="gris" style="display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0">Etapa en ' + esc(c.sede) +
+          '<select data-dm-etapa="' + esc(c.id) + '" style="flex:1;min-width:0;height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)">' +
+          (d.etapas || []).map(function (n) { return '<option' + (n === c.etapaId ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>';
+      }
+    });
+  }
+  function Mo2(n) { return M.euros ? M.euros(n) : n + ' €'; }
+
+  // Mover un trato de etapa (en el embudo de SU sede): se pinta al momento y se guarda en GHL; si falla, vuelve a su sitio
+  let moviendo = false;
+  function moverEtapa(id, etapa) {
+    const c = QV.contacto ? QV.contacto(id) : null;
+    if (!c || !etapa || c.etapaId === etapa || moviendo || !c._sede) return;
+    const antes = { etapaId: c.etapaId, etapaTxt: c.etapaTxt };
+    c.etapaId = etapa; c.etapaTxt = etapa;
+    moviendo = true;
+    QV.pintarTodo();
+    postJson('mover', { id: id, sede: c._sede, etapa: etapa })
+      .then(function () { moviendo = false; QV.aviso('Movido a «' + etapa + '» en ' + c.sede, 'check'); return cargar(true, true); })
+      .catch(function (err) {
+        moviendo = false;
+        c.etapaId = antes.etapaId; c.etapaTxt = antes.etapaTxt;
+        QV.pintarTodo();
+        QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
+      });
+  }
+  document.addEventListener('change', function (e) {
+    const s = e.target.closest && e.target.closest('[data-dm-etapa]');
+    if (s) moverEtapa(s.getAttribute('data-dm-etapa'), s.value);
+  });
+
+  // Responder por WhatsApp desde el panel: siempre con confirmación, por el WhatsApp de su sede
+  let enviando = false;
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-dm-enviar]');
+    if (!b || enviando) return;
+    const id = b.getAttribute('data-dm-enviar');
+    const c = QV.contacto ? QV.contacto(id) : null;
+    const ta = document.querySelector('[data-dm-texto="' + id + '"]');
+    const texto = ta ? ta.value.trim() : '';
+    if (!c || !c.ghl || !c._sede) return;
+    if (!texto) { QV.aviso('Escribe el mensaje antes de enviarlo.', 'alerta'); return; }
+    if (!window.confirm('Se enviará a ' + c.n + ' por el WhatsApp de ' + c.sede + ':\n\n«' + texto + '»\n\n¿Enviar?')) return;
+    enviando = true; b.disabled = true; b.textContent = 'Enviando…';
+    postJson('enviar', { contacto: c.ghl, sede: c._sede, texto: texto })
+      .then(function () {
+        enviando = false;
+        if (ta) ta.value = '';
+        b.disabled = false; b.innerHTML = QV.ico('whatsapp') + 'Enviar por WhatsApp';
+        QV.aviso('Enviado a ' + c.n.split(' ')[0] + '. Aparecerá en la conversación en unos segundos.', 'check');
+        setTimeout(function () { cargar(true, true); }, 3000);
+      })
+      .catch(function (err) { enviando = false; b.disabled = false; b.innerHTML = QV.ico('whatsapp') + 'Enviar por WhatsApp'; QV.aviso('No se ha enviado: ' + err.message, 'alerta'); });
+  });
+
+  // Filtros de la barra: sede y, si hay usuarios, de quién es cada paciente
+  document.addEventListener('change', function (e) {
+    const ss = e.target.closest && e.target.closest('[data-dm-sede]');
+    if (ss) { filtroSede = ss.value; guardar('qi_dm_sede', filtroSede); if (datos) montar(datos, true); return; }
+    const sf = e.target.closest && e.target.closest('[data-dm-filtro]');
+    if (sf) { filtroProp = sf.value; guardar('qi_dm_filtro', filtroProp); if (datos) montar(datos, true); }
+  });
+
+  // Administración: ver las contraseñas personales y mandarlas por email
+  function mostrarUsuarios() {
+    if (!sesion.usuarios.length) { window.alert('Aún no hay usuarios en las subcuentas de GHL. Mientras tanto se entra con la contraseña general.'); return; }
+    fetch(API + '?accion=destinatarios-claves', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (x) {
+        const ds = (x.destinatarios || []);
+        const lista = ds.map(function (d) { const u = sesion.usuarios.filter(function (y) { return y.id === d.id; })[0]; return '· ' + d.nombre + (u && u.sedes ? ' [' + u.sedes.map(nombreSede).join(' y ') + ']' : '') + ' (' + (d.email || 'sin email') + ')' + (u && u.clave ? ': ' + u.clave : ''); }).join('\n');
+        if (!window.confirm('Contraseñas personales del panel:\n\n' + lista + '\n\n¿Enviar ahora a cada persona SU contraseña por email, en un correo aparte para cada una?')) return;
+        QV.aviso('Enviando los correos…', 'info');
+        return postJson('enviar-claves', {}).then(function (y) {
+          const ok = y.resultado.filter(function (z) { return z.ok; }).map(function (z) { return z.nombre; });
+          const mal = y.resultado.filter(function (z) { return !z.ok; }).map(function (z) { return z.nombre; });
+          QV.aviso('Enviado a: ' + (ok.join(', ') || 'nadie') + (mal.length ? '. No ha salido a: ' + mal.join(', ') : ''), mal.length ? 'alerta' : 'check');
+        });
+      })
+      .catch(function (err) { QV.aviso('No se han podido enviar: ' + err.message, 'alerta'); });
+  }
+
+  function montar(d, silencioso) {
+    datos = d;
+    const cfg = construir(d);
+    window.QV_SECTORES.dentalmarinReal = cfg;
+    const acc = $('#acceso'); if (acc) acc.hidden = true;
+    const est = QV.estado || {};
+    const vista = silencioso && est.vista ? est.vista : 'recorrido';
+    const sel = silencioso ? est.convSel : null;
+    return QV.iniciar({ sector: 'dentalmarinReal', empresa: 'Marín Clínica Dental', objetivo: 'seguimiento', vista: vista }).then(function () {
+      // Quién envió cada saliente (automático o persona), para la ficha y Conversaciones
+      const porId = {}; cfg.contactos.forEach(function (c) { porId[c.id] = c; });
+      QV.estado.contactos.forEach(function (c) {
+        const o = porId[c.id]; if (!o) return;
+        c.conv.forEach(function (m, i) { if (o._quien[i]) m.quien = o._quien[i]; });
+      });
+      if (sel) QV.estado.convSel = sel;
+      // Sin asistente en esta fase: textos de «automático» en lugar de «agente» (Conversaciones, actividad)
+      QV.estado.sinTecno = true;
+      QV.pintarVista && QV.pintarVista();
+      if (!silencioso && !d.contactos.length) QV.aviso('Aún no hay peticiones. En cuanto alguien escriba al WhatsApp de una de las sedes, aparecerá aquí.', 'info');
+      if (!silencioso) (d.avisos || []).forEach(function (a) { QV.aviso(a, 'alerta'); });
+      if (!reloj) reloj = setInterval(function () { if (!document.hidden && !$('#app').hidden) cargar(false, true); }, 60000);
+    });
+  }
+  function pintarBarra() {
+    const chip = $('#chipSector'); if (chip && datos) chip.textContent = 'Marín · ' + (filtroSede === 'todas' ? 'las dos sedes' : nombreSede(filtroSede)) + ' · ' + (sesion.usuario ? sesion.usuario.nombre : sesion.admin ? 'administración' : 'datos reales') + ' · ' + M.hora(datos.generado);
+    const conectadas = datos && datos.sedes ? datos.sedes.filter(function (s) { return s.ok; }).map(function (s) { return s.id; }) : SEDES.map(function (s) { return s[0]; });
+    const optsSede = [['todas', 'Todas las sedes']].concat(SEDES.map(function (s) { return [s[0], s[1] + (conectadas.indexOf(s[0]) < 0 ? ' (sin conectar)' : '')]; }));
+    const fSede = '<select data-dm-sede class="btn" style="padding:0 10px" aria-label="Sede">' + optsSede.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === filtroSede ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    const opts = [['todos', 'Todos los pacientes']].concat(sesion.usuario ? [['mios', 'Los míos']] : []).concat([['sin', 'Sin asignar']]).concat(sesion.usuarios.filter(function (u) { return !sesion.usuario || u.id !== sesion.usuario.id; }).map(function (u) { return ['u:' + u.id, 'De ' + u.nombre]; }));
+    const fProp = sesion.usuarios.length ? '<select data-dm-filtro class="btn" style="padding:0 10px" aria-label="Propietario">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === filtroProp ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' : '';
+    const b = $('#demoBotones'); if (b) b.innerHTML = fSede + fProp + (sesion.admin ? '<button class="btn" type="button" data-dm-usuarios>Usuarios</button>' : '') + '<button class="btn" type="button" data-dm="actualizar">Actualizar</button><button class="btn" type="button" data-dm="salir">Salir</button>';
+    const sel = $('#selSector'); if (sel) sel.innerHTML = '<option value="dentalmarinReal" selected>Marín Clínica Dental · datos reales</option>';
+  }
+  document.addEventListener('click', function (e) {
+    const u = e.target.closest && e.target.closest('[data-dm-usuarios]');
+    if (u) { mostrarUsuarios(); return; }
+    const s = e.target.closest && e.target.closest('[data-dm]');
+    if (!s) return;
+    if (s.getAttribute('data-dm') === 'actualizar') { s.disabled = true; s.textContent = 'Actualizando…'; cargar(true, true); return; }
+    fetch(API + '?accion=salir', { method: 'POST', credentials: 'same-origin' }).finally(function () { datos = null; pantallaClave('Has salido.'); });
+  });
+  QV.cuentas = QV.cuentas || {};
+  QV.cuentas.dentalmarin = { arrancar: function () { cargar(false); }, recargar: function () { cargar(true, true); }, pintarBarra: pintarBarra };
+})();
