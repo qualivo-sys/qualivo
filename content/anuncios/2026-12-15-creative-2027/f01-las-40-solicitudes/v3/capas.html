@@ -1,0 +1,129 @@
+<!doctype html><meta charset="utf-8"><script src="t.js"></script>
+<style>
+@font-face{font-family:A;src:url(Anton.ttf)}@font-face{font-family:M;src:url(Montserrat-700.ttf);font-weight:700}@font-face{font-family:M;src:url(Montserrat-800.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0}html{zoom:.6667}html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:M;font-weight:700;color:#0A0A0B}
+.abs{position:absolute}
+/* velo sobre el vídeo para leer los rótulos */
+#velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6) 100%)}
+/* fondo claro de las escenas de sistema */
+#pan{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(1200px 1000px at 30% 20%,#fbf8f1 0,#F2EEE6 55%,#e6dfd2 100%)}
+.tagv{position:absolute;left:60px;top:150px;color:#F2EEE6;font-weight:800;font-size:32px;letter-spacing:3px;text-transform:uppercase;background:rgba(10,10,11,.55);padding:12px 22px;border-radius:12px}
+.cnt{position:absolute;left:60px;top:150px;color:#F2EEE6;font-family:A;font-size:260px;line-height:1;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+.cnt small{display:block;font-family:M;font-weight:800;font-size:44px;letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+.chipv{position:absolute;color:#F2EEE6;font-weight:800;font-size:44px;background:rgba(10,10,11,.7);padding:16px 28px;border-radius:16px;border:2px solid rgba(242,238,230,.3)}
+/* sistema */
+.k{font-weight:800;font-size:30px;letter-spacing:4px;text-transform:uppercase;color:#6b6862}
+.card{background:#fff;border-radius:28px;padding:34px 36px 38px;box-shadow:0 30px 70px rgba(60,40,10,.16)}
+.hd{display:flex;align-items:center;gap:16px;font-weight:800;font-size:32px;color:#55524c;margin-bottom:24px}.hd i{width:22px;height:22px;border-radius:50%}
+.bu{background:#F2EEE6;border-radius:22px;padding:20px 26px;font-size:40px;margin:0 90px 16px 0;width:fit-content}.bu.me{background:#0A0A0B;color:#F2EEE6;margin:0 0 16px auto}
+.sc{display:flex;align-items:center;gap:20px;margin-top:22px;background:#0A0A0B;color:#F2EEE6;border-radius:20px;padding:18px 26px;font-size:36px}.sc b{font-family:A;font-weight:400;font-size:76px;color:#FF7A2B;line-height:1}.sc em{font-style:normal;margin-left:auto;background:#E8590C;padding:8px 18px;border-radius:12px;font-size:30px}
+.col{position:absolute;top:0;width:300px;height:560px;background:#ece6da;border-radius:22px;padding:18px}.col h4{font-weight:800;font-size:26px;letter-spacing:2px;text-transform:uppercase;color:#6b6862;margin-bottom:14px}
+.ld{background:#fff;border-radius:16px;padding:16px 18px;font-size:28px;margin-bottom:12px;box-shadow:0 6px 16px rgba(60,40,10,.1);display:flex;justify-content:space-between;align-items:center}.ld b{font-family:A;font-weight:400;font-size:36px;color:#8d897f}
+#mov{position:absolute;width:264px;background:#0A0A0B;color:#F2EEE6;border-radius:16px;padding:16px 18px;font-size:28px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 14px 34px rgba(232,89,12,.45)}#mov b{font-family:A;font-weight:400;font-size:40px;color:#FF7A2B}
+.pr{display:flex;align-items:center;gap:22px;background:#fff;border-radius:20px;padding:22px 26px;font-size:40px;margin-bottom:16px;box-shadow:0 10px 26px rgba(60,40,10,.1)}.pr u{text-decoration:none;flex:none;width:86px;height:86px;border-radius:50%;background:#ece6da;font-family:A;font-size:44px;display:flex;align-items:center;justify-content:center}.pr em{font-style:normal;margin-left:auto;font-size:28px;color:#8d897f}
+.pr.top{background:#0A0A0B;color:#F2EEE6}.pr.top u{background:#E8590C;color:#fff}.pr.top em{color:#FF7A2B;font-weight:800}
+h2{font-family:A;font-weight:400;font-size:128px;line-height:1.03;text-transform:uppercase}h2 em{font-style:normal;color:#E8590C}
+.cp{background:#fff;border-radius:22px;padding:26px 30px;box-shadow:0 14px 34px rgba(60,40,10,.12)}.cp b{font-family:A;font-weight:400;font-size:60px;text-transform:uppercase;display:block}.cp span{font-size:34px;color:#55524c}.cp em{font-style:normal;font-size:44px;color:#E8590C;font-weight:800}
+.br{height:20px;background:#e4dfd4;border-radius:10px;margin:14px 0 10px;overflow:hidden}.br div{height:100%;background:#E8590C;border-radius:10px}
+#intel{position:absolute;left:60px;top:560px;width:960px;border-radius:24px;overflow:hidden;box-shadow:0 30px 70px rgba(60,40,10,.22);transform-origin:50% 50%}#intel img{display:block;width:100%}
+.hl{position:absolute;border:6px solid #E8590C;border-radius:16px;box-shadow:0 0 0 2000px rgba(242,238,230,.0)}
+.v{font-family:A;font-weight:400;font-size:112px;line-height:1.08;text-transform:uppercase}
+#prop{position:absolute;left:70px;right:70px;top:1010px;font-size:44px;line-height:1.3}
+#cta{position:absolute;left:70px;right:70px;top:1330px;background:#E8590C;color:#fff;font-weight:800;font-size:46px;text-align:center;padding:34px 30px;border-radius:22px;box-shadow:0 20px 50px rgba(232,89,12,.35)}
+#logo{position:absolute;left:70px;top:150px}#logo img{height:84px}
+#sub{position:absolute;left:60px;right:60px;top:1560px;text-align:center}#sub span{display:inline-block;padding:16px 28px;border-radius:16px;font-weight:800;font-size:46px;line-height:1.22;text-wrap:balance;background:rgba(10,10,11,.78);color:#F2EEE6}
+#ej{position:absolute;left:0;right:0;top:1790px;text-align:center;font-size:26px}
+#bo{position:absolute;right:40px;top:60px;font-size:22px;color:#E8590C;border:2px solid #E8590C;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.6)}
+</style>
+<div id="velo"></div>
+<div class="tagv" id="tg">Escuelas de formación online</div>
+<div class="cnt" id="c40">40<small>solicitudes</small></div>
+<div class="chipv" id="ch1" style="left:60px;top:560px">No responden</div><div class="chipv" id="ch2" style="left:60px;top:670px">No tienen el perfil</div>
+<div class="cnt" id="c12"><b style="font-weight:400"></b><small></small></div>
+<div class="chipv" id="ch3" style="left:60px;top:1270px;font-size:36px">Confirmación · Recordatorio · Reprogramación</div>
+
+<div id="pan">
+ <!-- S3: sistema, una sola mesa de trabajo que la cámara recorre -->
+ <div class="abs" id="s3" style="left:0;top:0;width:2300px;height:1920px">
+  <div class="k abs" style="left:70px;top:170px">Nuestro sistema de seguimiento</div>
+  <div class="card abs" id="wa" style="left:70px;top:270px;width:760px">
+   <div class="hd"><i style="background:#25D366"></i>WhatsApp · Admisiones</div>
+   <div class="bu">Hola. ¿Qué programa te interesa?</div><div class="bu me">El máster online</div><div class="bu">¿Cuándo quieres empezar?</div><div class="bu me">Este trimestre</div>
+   <div class="sc"><span>Encaje</span><b>88</b><em>Prioridad alta</em></div></div>
+  <div class="abs" id="pipe" style="left:930px;top:300px;width:960px;height:560px">
+   <div class="col" style="left:0"><h4>Nuevo</h4><div class="ld">Solicitud<b>—</b></div><div class="ld">Solicitud<b>—</b></div></div>
+   <div class="col" style="left:324px"><h4>Cualificado</h4><div class="ld">Solicitud<b>74</b></div></div>
+   <div class="col" style="left:648px"><h4>Reunión</h4><div class="ld">Solicitud<b>81</b></div></div>
+   <div id="mov">Solicitud<b>88</b></div>
+  </div>
+  <div class="abs" id="prio" style="left:930px;top:940px;width:960px">
+   <div class="k" style="margin-bottom:18px">A quién llamar primero</div>
+   <div class="pr top"><u>88</u>Máster online · este trimestre<em>Ahora</em></div>
+   <div class="pr"><u>74</u>Curso experto · próximo mes<em>Hoy</em></div>
+   <div class="pr"><u>52</u>Solo se informa<em>Seguimiento</em></div>
+  </div>
+ </div>
+ <!-- S5: campañas -->
+ <div class="abs" id="s5" style="inset:0">
+  <h2 class="abs" id="h5" style="left:70px;right:70px;top:170px">Más leads no significa <em>más negocio</em></h2>
+  <div class="abs" id="ab" style="left:70px;right:70px;top:760px;display:grid;gap:22px">
+   <div class="cp"><b>Anuncio A</b><span>18 solicitudes</span><div class="br"><div id="ba"></div></div><em>3 reuniones</em></div>
+   <div class="cp"><b>Anuncio B</b><span>22 solicitudes</span><div class="br"><div id="bb"></div></div><em>1 reunión</em></div></div>
+  <div id="intel"><img src="intel-campanas.png"><div class="hl" id="h1" style="left:700px;top:58px;width:250px;height:54px"></div><div class="hl" id="h2" style="left:700px;top:434px;width:250px;height:190px"></div></div>
+  <div class="k abs" id="ik" style="left:70px;top:1330px;font-size:26px">Panel Intelligence · datos de demostración</div>
+ </div>
+ <!-- S6: cierre -->
+ <div class="abs" id="s6" style="inset:0">
+  <div id="logo"><img src="qualivo-logo.png"></div>
+  <div class="abs" style="left:70px;right:70px;top:380px"><div class="v" id="v1">Captación</div><div class="v" id="v2">Seguimiento comercial</div><div class="v" id="v3" style="color:#E8590C">Mejora continua</div></div>
+  <div id="prop">Para que puedas tomar mejores decisiones y escalar tu negocio.</div>
+  <div id="cta">Solicita tu diagnóstico de captación y ventas</div>
+ </div>
+</div>
+<div id="ej">Ejemplo ilustrativo</div><div id="bo">BORRADOR</div>
+<div id="sub"><span></span></div>
+<script>
+const J=window.J,S=J.S,C=J.C;window.DUR=J.DUR;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k;
+const win=(t,a,b,f=.4)=>ez((t-a)/f)*ez((b-t)/f),inn=(t,a,f=.4)=>ez((t-a)/f);
+const sh=(e,o,dy=0)=>{e.style.opacity=o;e.style.transform=`translateY(${(1-o)*dy}px)`};
+window.setT=t=>{
+ const sis=(t>=S[2][0]&&t<S[2][1])||t>=S[4][0];           // escenas sobre fondo claro
+ // panel claro: sube desde abajo al entrar y se va hacia arriba al salir
+ let y=1920; const T=.55;
+ if(t>=S[2][0]-T/2&&t<S[2][1]+T/2){y=lerp(1920,0,ez((t-(S[2][0]-T/2))/T)); if(t>S[2][1]-T/2)y=lerp(0,-1920,ez((t-(S[2][1]-T/2))/T))}
+ if(t>=S[4][0]-T/2)y=lerp(1920,0,ez((t-(S[4][0]-T/2))/T));
+ $('#pan').style.transform=`translateY(${y}px)`;
+ $('#velo').style.opacity=1;
+ // S1
+ sh($('#tg'),win(t,.3,S[0][1]-.1),-20);
+ // S2
+ sh($('#c40'),win(t,S[1][0]+.2,S[1][1]-.3),-30);sh($('#ch1'),win(t,C.algunas,S[1][1]-.3),20);sh($('#ch2'),win(t,C.otras,S[1][1]-.3),20);
+ // S4
+ const c=$('#c12'),n4=t>=C.cuatro;c.firstChild.textContent=n4?'4':'12';c.lastChild.textContent=n4?'se presentan':'agendan';c.style.color=n4?'#FF7A2B':'#F2EEE6';
+ sh(c,win(t,C.doce-.2,S[3][1]-.3)*(n4?inn(t,C.cuatro,.25)*.0+1:1),-30);c.style.transform+=` scale(${n4?lerp(1.25,1,inn(t,C.cuatro,.35)):1})`;c.style.transformOrigin='0 0';
+ sh($('#ch3'),win(t,C.cuatro+.9,S[3][1]-.3),20);
+ // S3: cámara que recorre la mesa
+ const a=S[2][0];const k1=ez((t-(C.etapa-.5))/1.0);$('#s3').style.transform=`translateX(${lerp(0,-860,k1)}px) scale(${lerp(1.04,1,ez((t-a)/1.2))})`;
+ $('#s3').style.display=t<S[3][0]+1?'block':'none';
+ $$('#wa .bu').forEach((e,i)=>sh(e,inn(t,[a+.5,a+1.2,C.preguntas-.1,C.preguntas+.7][i],.3),16));sh($('#wa .sc'),inn(t,C.puntua-.1,.35),16);
+ sh($('#pipe'),inn(t,C.etapa-.6,.5),30);const m=ez((t-(C.etapa+.5))/.9);const mv=$('#mov');mv.style.left=lerp(18,342,m)+'px';mv.style.top=lerp(216,138,m)+Math.sin(m*3.14)*-40+'px';mv.style.transform=`rotate(${Math.sin(m*3.14)*-4}deg)`;
+ sh($('#prio .k'),inn(t,C.equipo-.2,.4),20);$$('#prio .pr').forEach((e,i)=>sh(e,inn(t,C.equipo+i*.25,.35),24));
+ // S5
+ const b=S[4][0];$('#s5').style.display=(t>=b-.4&&t<S[5][0]+.3)?'block':'none';
+ const hk=ez((t-(C.conectamos-.5))/.7);const h=$('#h5');h.style.opacity=inn(t,b+.2,.4);h.style.fontSize=lerp(150,96,hk)+'px';h.style.top=lerp(520,170,hk)+'px';
+ sh($('#ab'),win(t,C.conectamos-.2,C.saber-.4),30);$('#ba').style.width=75*ez((t-C.conectamos-.3)/.8)+'%';$('#bb').style.width=25*ez((t-C.conectamos-.6)/.8)+'%';
+ const ik=inn(t,C.saber-.5,.6),z=ez((t-C.saber)/2.6);const it=$('#intel');it.style.opacity=ik;it.style.transform=`translateY(${(1-ik)*60}px) scale(${lerp(1,1.06,z)})`;
+ $('#h1').style.opacity=inn(t,C.saber+.6,.3);$('#h2').style.opacity=inn(t,C.saber+1.4,.3);sh($('#ik'),inn(t,C.saber-.2,.4),0);$('#ik').style.top=lerp(1330,1360,z)+'px';
+ const out5=1-inn(t,S[5][0]-.3,.3);$('#s5').style.opacity=out5;
+ // S6
+ const d=S[5][0];$('#s6').style.opacity=inn(t,d-.1,.4);
+ sh($('#logo'),inn(t,d+.2,.4),-16);sh($('#v1'),inn(t,d+.5,.4),30);sh($('#v2'),inn(t,C.implementamos-.1,.4),30);sh($('#v3'),inn(t,C.mejoramos-.1,.4),30);sh($('#prop'),inn(t,C.para-.1,.4),20);
+ const ck=inn(t,C.solicita-.2,.45);sh($('#cta'),ck,30);$('#cta').style.transform+=` scale(${lerp(.94,1,ck)})`;
+ // rótulos comunes
+ $('#ej').style.opacity=Math.max(win(t,S[1][0]+.3,S[1][1]-.2),win(t,C.doce,S[3][1]-.2),win(t,C.conectamos,C.saber-.4));$('#ej').style.color=(t>=S[4][0])?'#6b6862':'#F2EEE6';
+ const s=J.SUB.find(x=>t>=x[0]&&t<x[1]);const onLight=sis&&y<400;$('#sub').style.opacity=s?1:0;if(s)$('#sub span').textContent=s[2];
+ $('#sub').style.top=(t>=S[5][0]?1640:1560)+'px';
+};
+window.setT(+(location.hash.slice(1)||0));window.listo=1;
+</script>
