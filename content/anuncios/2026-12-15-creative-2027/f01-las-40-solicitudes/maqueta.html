@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8">
+<!doctype html><meta charset="utf-8"><script src="t.js"></script>
 <style>
 @font-face{font-family:A;src:url(Anton.ttf)}@font-face{font-family:M;src:url(Montserrat-700.ttf);font-weight:700}@font-face{font-family:M;src:url(Montserrat-800.ttf);font-weight:800}
 *{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0B0C0F;font-family:M;font-weight:700;color:#F2EEE6}
@@ -48,15 +48,11 @@ canvas{position:absolute;left:0;top:0}
 <div class="lab" id="l1">Captación</div><div class="lab" id="l2">Seguimiento</div><div class="lab" id="l3">Mejora continua</div>
 <div id="fin"><h1>Descubre dónde estás <em>perdiendo oportunidades</em></h1><div class="b">Solicita tu diagnóstico de captación y ventas</div></div>
 <div id="logo"><span><img src="qualivo-logo.png"></span></div>
-<div id="ej">Ejemplo ilustrativo</div><div id="mq">MAQUETA · sin voz · pantallas simuladas</div>
+<div id="ej">Ejemplo ilustrativo</div><div id="mq">BORRADOR</div>
 <div id="sub"><span></span></div>
 <script>
-const DUR=41;window.DUR=DUR;
-const SUB=[[0.2,2.6,'Tu escuela de formación consigue 40 solicitudes.'],[2.7,5.0,'Pero mira qué ocurre con ellas.'],
-[5.4,8.2,'Algunas nunca responden.'],[8.4,11.6,'Otras no tienen el perfil adecuado.'],
-[12.2,16.2,'De esas 40 solicitudes, 12 agendan una reunión.'],[16.6,20.6,'Pero solo cuatro se presentan.'],
-[21.2,25.0,'En Qualivo conectamos todo este proceso con tus campañas,'],[25.1,28.6,'para identificar qué anuncios atraen oportunidades de calidad'],[28.7,31.6,'y no solamente solicitudes baratas.'],
-[32.2,35.2,'Gestionamos tu captación, implementamos nuestro sistema de seguimiento comercial'],[35.3,37.6,'y mejoramos contigo mes a mes.'],[37.8,40.8,'Descubre dónde estás perdiendo oportunidades.']];
+const J=window.J,DUR=J.DUR;window.DUR=DUR;const SUB=J.SUB;
+const mapa=to=>{const M=J.MAP;let k=0;while(k<M.length-2&&to>M[k+1][0])k++;const u=Math.max(0,Math.min(1,(to-M[k][0])/(M[k+1][0]-M[k][0])));return M[k][1]+(M[k+1][1]-M[k][1])*u};
 const $=s=>document.querySelector(s),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k;
 const win=(t,a,b,f=.5)=>ez((t-a)/f)*ez((b-t)/f);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -84,7 +80,7 @@ function look(i,t){const d=D[i];let a=1,col=[242,238,230],r=20;
  return {a,col,r};}
 const cx=$('#c').getContext('2d');
 function card(e,t,a,b,rx,ry,z){const o=win(t,a,b,.6);e.style.opacity=o;const k=ez((t-a)/.9);e.style.transform=`perspective(1600px) rotateX(${lerp(rx*2.2,rx,k)}deg) rotateY(${lerp(ry*2.2,ry,k)+Math.sin(t*.5)*1.5}deg) translateY(${(1-k)*120}px) scale(${lerp(.9,1,k)*z})`}
-window.setT=t=>{
+window.setT=to=>{const t=mapa(to);
  cx.clearRect(0,0,1080,1920);
  for(const b of BG){cx.globalAlpha=.10+.06*Math.sin(t*b.v+b.p);cx.fillStyle='#9fb4d6';cx.beginPath();cx.arc(b.x+Math.sin(t*b.v*.4+b.p)*20,(b.y+t*b.v*14)%1920,b.s,0,7);cx.fill()}
  const ps=[];for(let i=0;i<N;i++)ps.push({...pos(i,t),...look(i,t)});
@@ -103,7 +99,7 @@ window.setT=t=>{
  $('#ej').style.opacity=win(t,1.6,32,.4);
  ['#l1','#l2','#l3'].forEach((q,i)=>{const e=$(q);e.style.opacity=ez((t-33.6-i*.8)/.5);e.style.top=(490+i*78)+'px';e.style.color=i==2?'#E8590C':'#F2EEE6'});
  $('#fin').style.opacity=ez((t-37.4)/.6);$('#fin').style.transform=`translateY(${(1-ez((t-37.4)/.7))*40}px)`;$('#logo').style.opacity=ez((t-38.6)/.6);
- const s=SUB.find(x=>t>=x[0]&&t<x[1]);$('#sub').style.opacity=(s&&t<37.4)?1:0;if(s)$('#sub span').textContent=s[2];
+ const s=SUB.find(x=>to>=x[0]&&to<x[1]);$('#sub').style.opacity=(s&&t<37.4)?1:0;if(s)$('#sub span').textContent=s[2];
 };
 window.setT(+(location.hash.slice(1)||0));window.listo=1;
 </script>
