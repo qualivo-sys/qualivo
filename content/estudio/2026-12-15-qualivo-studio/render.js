@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1800,height:1000},deviceScaleFactor:1});await p.goto('file://'+__dirname+'/set.html');await p.screenshot({path:__dirname+'/qualivo-studio-encuadres.png',fullPage:true});await b.close()})()
