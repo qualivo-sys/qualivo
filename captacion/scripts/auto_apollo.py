@@ -108,7 +108,7 @@ def main():
                          r"crossfit|dental|clinica|danza|baile|musica|conservatori|surf|equitaci|golf|tenis|padel|natacion|nataci|"
                          # 11-dic, revisión a mano de la primera tanda: cámaras, fondos públicos, editoriales y colegios fuera
                          r"c[aá]mara|fondo|publicaci|editorial|cuadernos|british school|international school|agraria|centro integrado|"
-                         r"energ|diversidad|american school|british|college|fab ?lab|erasmus|desarrollo econ|servicios p[uú]blicos|silicosis|centro educativo", re.I)
+                         r"energ|diversidad|col[·.]?legi|salesian|fundaci|menjador|comedor|american school|british|college|fab ?lab|erasmus|desarrollo econ|servicios p[uú]blicos|silicosis|centro educativo", re.I)
     if edu:
         FAMILIAS = EDU
         NO_ICP = re.compile(NO_ICP.pattern.replace("|empleo", ""), re.I)
@@ -178,7 +178,9 @@ def main():
                 claves = " ".join(o.get("keywords") or [])
                 if pres:
                     # las vistas de antes se descartaron por no ser online: aquí solo cuentan las de este modo
-                    malo = (not oid or not dom or oid in vistas_p or dom in env_dom or dom in rev_dom or not es_escuela
+                    # 15-dic: en presencial el sector de Apollo tiene que ser de formación (el nombre solo no basta)
+                    edu_ind = re.search(r"education|e-learning|elearning|training|educaci|formaci", o.get("industry") or "", re.I)
+                    malo = (not oid or not dom or oid in vistas_p or dom in env_dom or dom in rev_dom or not edu_ind
                             or NO_ICP.search(o.get("name") or "") or FUERA_P.search((o.get("name") or "") + " " + dom)
                             or (o.get("estimated_num_employees") or 0) < 16
                             # 14-dic: colegios, investigación, organismos públicos y ONG entraban por el nombre
