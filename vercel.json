@@ -149,7 +149,7 @@
       "has": [
         {
           "type": "host",
-          "value": "panel.hunty.es"
+          "value": "ads.hunty.app"
         }
       ],
       "headers": [
@@ -161,6 +161,17 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ads.hunty.app"
+        }
+      ],
+      "destination": "/panel/",
+      "permanent": false
+    },
     {
       "source": "/diagnostico/",
       "has": [
@@ -395,11 +406,11 @@
   },
   "rewrites": [
     {
-      "source": "/",
+      "source": "/panel/",
       "has": [
         {
           "type": "host",
-          "value": "panel.hunty.es"
+          "value": "ads.hunty.app"
         }
       ],
       "destination": "/propuestas/hunty/panel/"
@@ -409,7 +420,7 @@
       "has": [
         {
           "type": "host",
-          "value": "panel.hunty.es"
+          "value": "ads.hunty.app"
         }
       ],
       "destination": "/propuestas/hunty/assets/panel.enc.json"
