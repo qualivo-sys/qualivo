@@ -2,9 +2,10 @@
 // api/intelligence-dentalmarin.js. El panel junta las dos: cada trato, contacto y conversación lleva su sede
 // («patraix» o «torrent») y TODA llamada usa el token y la location de SU sede.
 //
-// Todo es GET salvo dos escrituras: moverTrato (cambiar de etapa un trato del embudo de su sede, sin enviar
-// nada a nadie) y enviarWhatsApp (un mensaje que escribe y confirma una persona del equipo desde el panel,
-// a un contacto de esa subcuenta, por el WhatsApp de esa sede).
+// Todo es GET salvo tres escrituras: moverTrato (cambiar de etapa un trato del embudo de su sede, sin enviar
+// nada a nadie), enviarWhatsApp (un mensaje que escribe y confirma una persona del equipo desde el panel,
+// a un contacto de esa subcuenta, por el WhatsApp de esa sede) y automatico (poner o quitar la etiqueta
+// no-bot del contacto, que para los workflows de respuestas automáticas; no envía nada).
 //
 // Variables:
 //   Patraix  DENTALMARIN_GHL_API_KEY + DENTALMARIN_GHL_LOCATION_ID                 (embudo «Marín · Patraix (Jesús)»)
@@ -56,6 +57,7 @@ async function llamar(s, metodo, ruta, cuerpo, version, ms) {
 const get = function (s, ruta, version) { return llamar(s, 'GET', ruta, undefined, version); };
 const post = function (s, ruta, cuerpo, version) { return llamar(s, 'POST', ruta, cuerpo, version, 15000); };
 const put = function (s, ruta, cuerpo) { return llamar(s, 'PUT', ruta, cuerpo); };
+const del = function (s, ruta, cuerpo) { return llamar(s, 'DELETE', ruta, cuerpo); };
 
 async function campos(s) {
   if (cacheCampos[s]) return cacheCampos[s];
@@ -123,6 +125,41 @@ async function enviarWhatsApp(s, contactId, texto, userId) {
   if (userId) { try { firma = (await usuarios()).some(function (u) { return u.id === userId && u.sedes.indexOf(s) >= 0; }) ? userId : null; } catch (e) { firma = null; } }
   const r = await post(s, '/conversations/messages', Object.assign({ type: 'SMS', contactId: contactId, message: texto }, firma ? { userId: firma } : {}), '2021-04-15');
   return { ok: true, mensaje: r.messageId || r.id || null };
+}
+
+// Respuestas automáticas con un contacto de esa sede: activo=false pone la etiqueta no-bot (los workflows de Marín
+// tienen el bloque «¿Lo lleva una persona?», que corta si el contacto la tiene); activo=true la quita.
+// Comprueba antes que el contacto es de ESA subcuenta. No envía nada y no toca nada más del contacto.
+const ETIQUETA_PERSONA = 'no-bot';
+async function automatico(s, contactId, activo) {
+  const c = await contactoDeSede(s, contactId);
+  const tiene = (c.tags || []).some(function (t) { return String(t).toLowerCase() === ETIQUETA_PERSONA; });
+  const ruta = '/contacts/' + encodeURIComponent(contactId) + '/tags';
+  if (activo && tiene) await del(s, ruta, { tags: [ETIQUETA_PERSONA] });
+  if (!activo && !tiene) await post(s, ruta, { tags: [ETIQUETA_PERSONA] });
+  return { activo: !!activo, igual: activo ? !tiene : tiene };
+}
+
+// Lo que necesita la sugerencia de respuesta de un contacto de esa sede: nombre de pila, campos de la ficha
+// (sin importes ni datos de contacto), etiquetas que importan y los últimos 15 mensajes, sin teléfonos ni emails.
+async function contextoSugerencia(s, contactId) {
+  const c = await contactoDeSede(s, contactId);
+  const porId = await campos(s);
+  const f = {};
+  (c.customFields || []).forEach(function (x) {
+    const k = porId[x.id];
+    if (['tratamiento', 'sede', 'comentarios', 'interes_financiacion', 'fecha_cita', 'hora_cita', 'campana'].indexOf(k) > -1) f[k] = sinDatos(valor(k, x.value != null ? x.value : x.fieldValue));
+  });
+  const tags = (c.tags || []).map(function (t) { return String(t).toLowerCase(); });
+  let mensajes = [];
+  try {
+    const d = await get(s, '/conversations/search?locationId=' + loc(s) + '&contactId=' + encodeURIComponent(contactId), '2021-04-15');
+    const cv = (d.conversations || [])[0];
+    if (cv && cv.id) mensajes = (await leerMensajes(s, cv.id)).filter(function (m) { return m.dir !== 'sistema' && m.texto; }).slice(-15)
+      .map(function (m) { return { dir: m.dir, texto: sinDatos(m.texto).slice(0, 1200), cuando: m.cuando }; });
+  } catch (e) { if (/→ 401/.test(e.message)) throw e; mensajes = []; }
+  const nombre = corto(c.firstName, '').split(' ')[0];
+  return { sede: s, sedeNombre: SEDES[s].nombre, nombre: /^(Sin|Contacto)$/.test(nombre) ? '' : nombre, campos: f, etiquetas: tags.filter(function (t) { return ['prioridad-alta', 'solo-info', 'lejos', 'urgencia', 'dolor'].indexOf(t) >= 0; }), mensajes: mensajes };
 }
 
 // Mueve un trato del embudo de su sede a otra etapa (por nombre). Comprueba antes que el trato es de esa
@@ -336,6 +373,6 @@ async function leerTableroCompleto() {
 module.exports = {
   SEDES: SEDES, ORDEN_SEDES: ORDEN_SEDES, sede: sede, configurada: configurada, sedeConfigurada: sedeConfigurada, sedesConfiguradas: sedesConfiguradas,
   leerTableroCompleto: leerTableroCompleto, leerTableroSede: leerTableroSede, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes,
-  moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, usuarios: usuarios, usuariosConEmail: usuariosConEmail,
+  moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, automatico: automatico, contextoSugerencia: contextoSugerencia, usuarios: usuarios, usuariosConEmail: usuariosConEmail,
   _interno: { corto: corto, sinDatos: sinDatos, valor: valor, quien: quien, limpiarCache: function () { cacheCampos = {}; cachePipeline = {}; cacheUsuarios = null; } }
 };

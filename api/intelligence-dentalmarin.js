@@ -10,6 +10,10 @@
 //   GET  /api/intelligence-dentalmarin/?accion=conversacion&sede=…&id=…[&fresco=1]  → mensajes de una conversación de esa sede
 //   POST /api/intelligence-dentalmarin/?accion=mover  { id, sede, etapa }      → cambia de etapa un trato del embudo de su sede (no envía nada)
 //   POST /api/intelligence-dentalmarin/?accion=enviar { contacto, sede, texto } → envía por el WhatsApp de esa sede lo que escribe el equipo
+//   POST /api/intelligence-dentalmarin/?accion=automatico { contacto, sede, activo } → respuestas automáticas con esa persona:
+//        false pone la etiqueta no-bot (los workflows la respetan), true la quita. No envía nada.
+//   POST /api/intelligence-dentalmarin/?accion=sugerir { contacto, sede[, etapa] } → propuesta de respuesta de WhatsApp,
+//        editable; NO envía nada (como mucho 30 cada 10 minutos). Necesita ANTHROPIC_API_KEY (la misma que CANCOMAR).
 //   POST /api/intelligence-dentalmarin/?accion=enviar-claves [{ solo }]       → (administración) manda a cada persona su contraseña por email
 //   GET  /api/intelligence-dentalmarin/?accion=destinatarios-claves           → (administración) a quién se mandaría
 //   GET  /api/intelligence-dentalmarin/?accion=campanas[&dias=7|30|90][&fresco=1] → Meta × CRM por campaña y sede (solo lectura)
@@ -18,14 +22,16 @@
 //            DENTALMARIN_GHL_API_KEY + DENTALMARIN_GHL_LOCATION_ID                 (Patraix)
 //            DENTALMARIN_TORRENT_GHL_API_KEY + DENTALMARIN_TORRENT_GHL_LOCATION_ID (Torrent)
 //            DENTALMARIN_META_TOKEN (o META_ADS_TOKEN / META_LEADFORM_TOKEN): lectura de la cuenta publicitaria (vista Campañas)
-// Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de su sede) y «enviar» (un mensaje
-// escrito y confirmado por una persona del equipo; como mucho 40 cada 10 minutos POR SEDE). Sin IA en esta fase.
+// Reglas: lectura, salvo «mover» (solo cambia la etapa de un trato del embudo de su sede), «automatico» (solo pone o
+// quita la etiqueta no-bot) y «enviar» (un mensaje escrito y confirmado por una persona del equipo; como mucho 40 cada
+// 10 minutos POR SEDE). La IA solo SUGIERE un borrador («sugerir»): nunca envía nada.
 // Nunca teléfonos ni emails al navegador; el nombre, como «Nombre I.».
 
 const S = require('./_intel-sesion.js').crear({ cookie: 'qi_dentalmarin', env: 'INTELLIGENCE_CLAVE_DENTALMARIN', sal: 'dentalmarin-intelligence|' });
 const crypto = require('crypto');
 const G = require('./_dentalmarin-ghl.js');
 const MT = require('./_dentalmarin-meta.js');
+const SG = require('./_dentalmarin-sugerir.js');
 
 // Usuarios: cada persona del equipo (usuarios de las dos subcuentas de GHL) entra con SU contraseña, que se deriva
 // de la contraseña general y de su id: no se guarda en ningún sitio y, si se cambia la general, cambian todas.
@@ -58,6 +64,7 @@ const CACHE_CONV_MS = 30000;
 let cache = null, cacheConv = null;
 const cacheMsg = {};
 const envios = { patraix: [], torrent: [] }; // límite de envíos, separado por sede
+const sugerencias = []; // límite de sugerencias: 30 cada 10 minutos
 function vaciarCaches() { cache = null; cacheConv = null; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; }); }
 
 async function tablero(fresco) {
@@ -109,7 +116,7 @@ module.exports = async function handler(req, res) {
     if (accion === 'yo') {
       const us = await equipo();
       const lista = us.map(function (u) { return admin ? { id: u.id, nombre: u.nombre, sedes: u.sedes, clave: clavePersonal(u.id) } : { id: u.id, nombre: u.nombre, sedes: u.sedes }; });
-      return res.status(200).json({ admin: admin, usuario: yo ? (us.filter(function (u) { return u.id === yo; })[0] || { id: yo, nombre: 'Equipo', sedes: [] }) : null, usuarios: lista, sedes: G.sedesConfiguradas() });
+      return res.status(200).json({ admin: admin, usuario: yo ? (us.filter(function (u) { return u.id === yo; })[0] || { id: yo, nombre: 'Equipo', sedes: [] }) : null, usuarios: lista, sedes: G.sedesConfiguradas(), sugerencias: SG.disponible() });
     }
     if (req.method === 'POST' && accion === 'mover') {
       const b = cuerpo(req);
@@ -125,6 +132,42 @@ module.exports = async function handler(req, res) {
         if (e.message === 'TRATO') return res.status(404).json({ error: 'Ese trato no es del embudo de esta sede.' });
         if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM de esta sede no tiene permiso para mover tratos.' });
         throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'automatico') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || ''), sede = sedeDe(b.sede);
+      if (!ID_OK.test(contacto) || !sede || typeof b.activo !== 'boolean') return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        await G.automatico(sede, contacto, b.activo);
+        cache = null; cacheConv = null;
+        console.log('[intel-dentalmarin] automático', b.activo ? 'activado' : 'pausado', sede, contacto, 'por', yo || 'admin');
+        return res.status(200).json({ ok: true, activo: b.activo, sede: sede });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de esta sede.' });
+        if (/→ 40[13]/.test(e.message)) return res.status(502).json({ error: 'La conexión con el CRM de esta sede no tiene permiso para cambiar etiquetas.' });
+        throw e;
+      }
+    }
+    if (req.method === 'POST' && accion === 'sugerir') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || ''), sede = sedeDe(b.sede);
+      if (!ID_OK.test(contacto) || !sede) return res.status(400).json({ error: 'Datos no válidos.' });
+      if (!SG.disponible()) return res.status(503).json({ error: 'Sugerencias no disponibles.', sinClave: true });
+      const ahora = Date.now();
+      while (sugerencias.length && ahora - sugerencias[0] > 600000) sugerencias.shift();
+      if (sugerencias.length >= 30) return res.status(429).json({ error: 'Demasiadas sugerencias seguidas. Espera unos minutos.' });
+      try {
+        const ctx = await G.contextoSugerencia(sede, contacto);
+        sugerencias.push(ahora);
+        const sg = await SG.sugerir(ctx, String(b.etapa || '').slice(0, 60));
+        console.log('[intel-dentalmarin] sugerencia', sede, contacto, '(' + sg.texto.length + ' caracteres, aviso ' + sg.aviso + ') para', yo || 'admin');
+        return res.status(200).json({ ok: true, texto: sg.texto, aviso: sg.aviso, motivo: sg.motivo, sede: sede });
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de esta sede.' });
+        if (e.message === 'SIN_CLAVE') return res.status(503).json({ error: 'Sugerencias no disponibles.', sinClave: true });
+        console.error('[intel-dentalmarin] sugerir', e.message);
+        return res.status(502).json({ error: 'No se ha podido preparar la sugerencia. Prueba otra vez.' });
       }
     }
     if (req.method === 'POST' && accion === 'enviar') {
@@ -207,4 +250,4 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ error: 'No se han podido leer los datos de GHL. Prueba otra vez en un momento.' });
   }
 };
-module.exports._interno = { clavePersonal: clavePersonal, usuarioDe: usuarioDe, cookieU: cookieU, envios: envios, vaciar: function () { vaciarCaches(); envios.patraix.length = 0; envios.torrent.length = 0; } };
+module.exports._interno = { clavePersonal: clavePersonal, usuarioDe: usuarioDe, cookieU: cookieU, envios: envios, vaciar: function () { vaciarCaches(); envios.patraix.length = 0; envios.torrent.length = 0; sugerencias.length = 0; } };

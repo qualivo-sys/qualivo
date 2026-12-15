@@ -102,10 +102,20 @@ function fetchMeta(u, op) {
   return respuesta(404, { error: { message: 'ruta no simulada ' + u.pathname, code: 100 } });
 }
 
+// ── Modelo simulado (API de Anthropic) ────────────────────────────────────────
+let MODELO = { llamadas: [], texto: 'Hola Lucía, gracias por escribirnos 😊 ¿Te viene mejor venir mañana o tarde a la primera visita?\nAVISO: no | MOTIVO: quiere primera visita de implantes', codigo: 200 };
+function fetchModelo(u, op) {
+  MODELO.llamadas.push({ ruta: u.pathname, cab: op.headers, cuerpo: JSON.parse(op.body) });
+  if (op.method !== 'POST' || u.pathname !== '/v1/messages') return respuesta(404, {});
+  if (MODELO.codigo !== 200) return respuesta(MODELO.codigo, { error: { message: 'caído' } });
+  return respuesta(200, { content: [{ type: 'text', text: MODELO.texto }] });
+}
+
 function respuesta(codigo, cuerpo) { return Promise.resolve({ ok: codigo >= 200 && codigo < 300, status: codigo, text: function () { return Promise.resolve(cuerpo == null ? '' : JSON.stringify(cuerpo)); } }); }
 global.fetch = function (url, op) {
   const u = new URL(url);
   if (u.origin === 'https://graph.facebook.com') return fetchMeta(u, op);
+  if (u.origin === 'https://api.anthropic.com') return fetchModelo(u, op);
   if (u.origin !== 'https://services.leadconnectorhq.com') throw new Error('Las pruebas sin red no pueden llamar a ' + u.origin);
   const tok = String(op.headers.Authorization || '').replace(/^Bearer /, '');
   const A = GHL.tok[tok];
@@ -135,6 +145,14 @@ global.fetch = function (url, op) {
     return respuesta(200, { conversations: A.convs.filter(function (c) { return !q.get('contactId') || c.contactId === q.get('contactId'); }) });
   }
   if (metodo === 'GET' && (m = ruta.match(/^\/conversations\/([A-Za-z0-9]+)\/messages$/))) { const l = A.mensajes[m[1]]; return l ? respuesta(200, { messages: { messages: l } }) : respuesta(404, {}); }
+  if ((m = ruta.match(/^\/contacts\/([A-Za-z0-9]+)\/tags$/)) && (metodo === 'POST' || metodo === 'DELETE')) {
+    const c = A.contactos[m[1]];
+    if (!c) return respuesta(400, { message: 'no existe' });
+    if (A.sinPermisoEtiquetas) return respuesta(403, {});
+    if (metodo === 'POST') cuerpo.tags.forEach(function (t) { if (c.tags.indexOf(t) < 0) c.tags.push(t); });
+    else c.tags = c.tags.filter(function (t) { return cuerpo.tags.indexOf(t) < 0; });
+    return respuesta(200, { tags: c.tags });
+  }
   if (metodo === 'POST' && ruta === '/conversations/messages') {
     if (A.sinPermisoEnviar) return respuesta(401, {});
     const c = A.contactos[cuerpo.contactId];
@@ -164,7 +182,7 @@ async function llamar(H, metodo, accion, cuerpo, cookies, extra) { const r = res
 function galletas(r) { return [].concat(r.cab['Set-Cookie'] || []).filter(function (c) { return !/Max-Age=0/.test(c); }).map(function (c) { return c.split(';')[0]; }).join('; '); }
 async function entrarAdmin(H) { const r = await llamar(H, 'POST', 'entrar', { clave: ENV.INTELLIGENCE_CLAVE_DENTALMARIN }); assert.strictEqual(r.codigo, 200); return galletas(r); }
 
-const META_ENV = ['DENTALMARIN_META_TOKEN', 'META_ADS_TOKEN', 'META_LEADFORM_TOKEN'];
+const META_ENV = ['DENTALMARIN_META_TOKEN', 'META_ADS_TOKEN', 'META_LEADFORM_TOKEN', 'ANTHROPIC_API_KEY', 'ANTHROPIC_MODEL', 'ANTHROPIC_WORKSPACE_ID'];
 // Pacientes de Meta en el CRM (relativos a hoy). etapa: índice en ETAPAS
 const DIA = 86400000;
 function pacienteMeta(A, id, o) {
@@ -357,7 +375,7 @@ async function prueba(nombre, fn) {
     const c = await llamar(x.H, 'GET', 'conversacion', null, ck, { id: 'toConversa001', sede: 'torrent' });
     assert.strictEqual(c.codigo, 200); assert.strictEqual(c.cuerpo.mensajes.length, 1);
     assert.ok(!/600111222/.test(JSON.stringify((await llamar(x.H, 'GET', 'conversacion', null, ck, { id: 'paConversa001', sede: 'patraix' })).cuerpo)));
-    for (const a of ['sugerir', 'noa', 'agente', 'propietario']) assert.strictEqual((await llamar(x.H, 'POST', a, { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 405, a);
+    for (const a of ['noa', 'agente', 'propietario']) assert.strictEqual((await llamar(x.H, 'POST', a, { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 405, a);
   });
 
   await prueba('salir borra las dos cookies', async function () {
@@ -365,6 +383,100 @@ async function prueba(nombre, fn) {
     const r = await llamar(x.H, 'POST', 'salir', {}, await entrarAdmin(x.H));
     const sc = r.cab['Set-Cookie'].join('\n');
     assert.ok(/qi_dentalmarin=; Path=\/api; Max-Age=0/.test(sc) && /qi_dentalmarin_u=; Path=\/api; Max-Age=0/.test(sc));
+  });
+
+  // ── Respuestas automáticas (etiqueta no-bot) ─────────────────────────────────
+  await prueba('automatico: false pone no-bot y true la quita, con el token de SU sede; no envía nada', async function () {
+    const x = cargarModulos();
+    const ck = await entrarAdmin(x.H);
+    let r = await llamar(x.H, 'POST', 'automatico', { contacto: 'toContacto0001', sede: 'torrent', activo: false }, ck);
+    assert.strictEqual(r.codigo, 200, JSON.stringify(r.cuerpo)); assert.strictEqual(r.cuerpo.activo, false);
+    let t = GHL.llamadas.filter(function (l) { return /\/tags$/.test(l.ruta); });
+    assert.strictEqual(t.length, 1); assert.strictEqual(t[0].metodo, 'POST'); assert.strictEqual(t[0].tok, 'tok-torrent'); assert.deepStrictEqual(t[0].cuerpo, { tags: ['no-bot'] });
+    assert.ok(GHL.tok['tok-torrent'].contactos.toContacto0001.tags.indexOf('no-bot') >= 0);
+    // El tablero lo refleja (la caché se ha vaciado)
+    const d = (await llamar(x.H, 'GET', 'tablero', null, ck)).cuerpo;
+    assert.ok(d.contactos.filter(function (c) { return c.id === 'toTrato000001'; })[0].etiquetas.indexOf('no-bot') >= 0);
+    // Pausar otra vez no repite la llamada
+    await llamar(x.H, 'POST', 'automatico', { contacto: 'toContacto0001', sede: 'torrent', activo: false }, ck);
+    assert.strictEqual(GHL.llamadas.filter(function (l) { return /\/tags$/.test(l.ruta); }).length, 1);
+    r = await llamar(x.H, 'POST', 'automatico', { contacto: 'toContacto0001', sede: 'torrent', activo: true }, ck);
+    assert.strictEqual(r.codigo, 200);
+    t = GHL.llamadas.filter(function (l) { return /\/tags$/.test(l.ruta); });
+    assert.strictEqual(t[1].metodo, 'DELETE'); assert.strictEqual(t[1].tok, 'tok-torrent'); assert.deepStrictEqual(t[1].cuerpo, { tags: ['no-bot'] });
+    assert.ok(GHL.tok['tok-torrent'].contactos.toContacto0001.tags.indexOf('no-bot') < 0);
+    // Contacto de otra sede, datos mal, sin sesión
+    assert.strictEqual((await llamar(x.H, 'POST', 'automatico', { contacto: 'toContacto0001', sede: 'patraix', activo: false }, ck)).codigo, 404);
+    assert.strictEqual((await llamar(x.H, 'POST', 'automatico', { contacto: 'toContacto0001', sede: 'torrent', activo: 'no' }, ck)).codigo, 400);
+    assert.strictEqual((await llamar(x.H, 'POST', 'automatico', { contacto: 'toContacto0001', sede: 'torrent', activo: false })).codigo, 401);
+    GHL.tok['tok-torrent'].sinPermisoEtiquetas = true;
+    r = await llamar(x.H, 'POST', 'automatico', { contacto: 'toContacto0001', sede: 'torrent', activo: false }, ck);
+    assert.strictEqual(r.codigo, 502); assert.ok(/permiso para cambiar etiquetas/.test(r.cuerpo.error));
+    assert.ok(!GHL.llamadas.some(function (l) { return l.ruta === '/conversations/messages'; }), 'no envía nada');
+    // La etiqueta que se toca es solo no-bot
+    assert.ok(GHL.llamadas.filter(function (l) { return /\/tags$/.test(l.ruta); }).every(function (l) { return JSON.stringify(l.cuerpo) === '{"tags":["no-bot"]}'; }));
+  });
+
+  // ── Sugerir respuesta ───────────────────────────────────────────────────────
+  await prueba('sugerir: sin clave → «Sugerencias no disponibles» (y «yo» lo dice); no llama al modelo', async function () {
+    const x = cargarModulos();
+    const ck = await entrarAdmin(x.H);
+    assert.strictEqual((await llamar(x.H, 'GET', 'yo', null, ck)).cuerpo.sugerencias, false);
+    const r = await llamar(x.H, 'POST', 'sugerir', { contacto: 'paContacto0001', sede: 'patraix' }, ck);
+    assert.strictEqual(r.codigo, 503); assert.strictEqual(r.cuerpo.error, 'Sugerencias no disponibles.'); assert.strictEqual(r.cuerpo.sinClave, true);
+    assert.strictEqual(MODELO.llamadas.length, 0);
+  });
+
+  await prueba('sugerir: propuesta editable con el prompt de Marín, la ficha y los últimos 15 mensajes, sin teléfonos ni emails; nunca envía', async function () {
+    process.env.ANTHROPIC_API_KEY = 'clave-modelo-de-prueba';
+    MODELO.llamadas = []; MODELO.codigo = 200;
+    // 20 mensajes: al modelo solo le llegan los 15 últimos
+    const P = GHL.tok['tok-patraix'];
+    for (let i = 0; i < 18; i++) P.mensajes.paConversa001.push({ id: 'mx' + i, direction: i % 2 ? 'outbound' : 'inbound', body: 'mensaje ' + i + (i === 17 ? ' ¿cuánto cuesta? escribidme a lucia.otra@example.com o al 655 123 456' : ''), messageType: 'TYPE_SMS', dateAdded: new Date(Date.parse('2026-12-02T10:00:00Z') + i * 60000).toISOString() });
+    const x = cargarModulos();
+    const ck = await entrarAdmin(x.H);
+    assert.strictEqual((await llamar(x.H, 'GET', 'yo', null, ck)).cuerpo.sugerencias, true);
+    const r = await llamar(x.H, 'POST', 'sugerir', { contacto: 'paContacto0001', sede: 'patraix', etapa: 'Presupuesto entregado' }, ck);
+    assert.strictEqual(r.codigo, 200, JSON.stringify(r.cuerpo));
+    assert.strictEqual(r.cuerpo.texto, 'Hola Lucía, gracias por escribirnos 😊 ¿Te viene mejor venir mañana o tarde a la primera visita?');
+    assert.strictEqual(r.cuerpo.aviso, 'no'); assert.ok(/implantes/.test(r.cuerpo.motivo));
+    assert.strictEqual(MODELO.llamadas.length, 1);
+    const ll = MODELO.llamadas[0];
+    assert.strictEqual(ll.cab['x-api-key'], 'clave-modelo-de-prueba');
+    assert.strictEqual(ll.cuerpo.model, 'claude-opus-5', 'el mismo modelo por defecto que CANCOMAR');
+    const sis = ll.cuerpo.system, user = ll.cuerpo.messages[0].content;
+    assert.ok(/Marín Clínica Dental/.test(sis) && /Patraix \(en Valencia\) y Torrent/.test(sis) && /sede de Patraix/.test(sis));
+    assert.ok(/Tuteas/.test(sis) && /PRIMERA VISITA/.test(sis) && /24-48 horas/.test(sis) && /mañana o tarde/.test(sis));
+    assert.ok(/Nunca das precios/.test(sis) && /financiación/.test(sis) && /diagnósticos/.test(sis) && /prometes resultados/.test(sis));
+    assert.ok(/Urgencia o dolor/.test(sis) && /queja/.test(sis) && /una persona del equipo le llama/.test(sis));
+    assert.ok(/Tratamiento que le interesa: Implantes/.test(user) && /Etapa en el CRM: Presupuesto entregado/.test(user) && /prioridad alta/.test(user) && /Nombre de pila: Lucía/.test(user));
+    assert.ok(/Lo que contestó en el formulario/.test(user));
+    assert.ok(/mensaje 17/.test(user) && /mensaje 3\b/.test(user) && !/mensaje 2\b/.test(user), 'solo los 15 últimos mensajes');
+    assert.ok(!/600\s?111|655 123|example\.com|2800|NO-DEBE-SALIR/.test(JSON.stringify(ll.cuerpo)), 'al modelo no le llegan teléfonos, emails ni importes');
+    assert.ok(!GHL.llamadas.some(function (l) { return l.metodo !== 'GET'; }), 'sugerir no escribe ni envía nada en GHL');
+    // Contacto de otra sede → 404, sin llamar al modelo
+    assert.strictEqual((await llamar(x.H, 'POST', 'sugerir', { contacto: 'toContacto0001', sede: 'patraix' }, ck)).codigo, 404);
+    assert.strictEqual(MODELO.llamadas.length, 1);
+    // Sin mensajes todavía: propone el primer mensaje con la ficha
+    MODELO.texto = 'Hola Jordi, ¿te viene mejor mañana o tarde?\nAVISO: urgencia | MOTIVO: dice que le duele';
+    GHL.tok['tok-torrent'].convs = [];
+    const r2 = await llamar(x.H, 'POST', 'sugerir', { contacto: 'toContacto0001', sede: 'torrent' }, ck);
+    assert.strictEqual(r2.codigo, 200); assert.strictEqual(r2.cuerpo.aviso, 'urgencia');
+    assert.ok(/sede de Torrent/.test(MODELO.llamadas[1].cuerpo.system) && /primer mensaje/.test(MODELO.llamadas[1].cuerpo.messages[0].content));
+    // El modelo falla → 502 claro
+    MODELO.codigo = 500;
+    assert.strictEqual((await llamar(x.H, 'POST', 'sugerir', { contacto: 'toContacto0001', sede: 'torrent' }, ck)).codigo, 502);
+  });
+
+  await prueba('sugerir: como mucho 30 cada 10 minutos', async function () {
+    process.env.ANTHROPIC_API_KEY = 'clave-modelo-de-prueba';
+    MODELO.codigo = 200;
+    const x = cargarModulos();
+    const ck = await entrarAdmin(x.H);
+    for (let i = 0; i < 30; i++) assert.strictEqual((await llamar(x.H, 'POST', 'sugerir', { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 200, 'sugerencia ' + i);
+    assert.strictEqual((await llamar(x.H, 'POST', 'sugerir', { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 429);
+    x.H._interno.vaciar();
+    assert.strictEqual((await llamar(x.H, 'POST', 'sugerir', { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 200);
   });
 
   // ── Vista Campañas ────────────────────────────────────────────────────────

@@ -18,14 +18,14 @@
   const leer = function (k, def) { try { return localStorage.getItem(k) || def; } catch (e) { return def; } };
   const guardar = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* nada */ } };
   let datos = null, reloj = null;
-  let sesion = { admin: false, usuario: null, usuarios: [] };
+  let sesion = { admin: false, usuario: null, usuarios: [], sugerencias: false };
   let filtroSede = leer('qi_dm_sede', 'todas');
   let filtroProp = leer('qi_dm_filtro', 'todos');
   const nombreUsuario = function (id) { const u = sesion.usuarios.filter(function (x) { return x.id === id; })[0]; return u ? u.nombre : ''; };
   const nombreSede = function (s) { return (SEDES.filter(function (x) { return x[0] === s; })[0] || [s, s])[1]; };
   function leerSesion() {
     return fetch(API + '?accion=yo', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (x) { if (x) sesion = { admin: !!x.admin, usuario: x.usuario || null, usuarios: x.usuarios || [] }; if (!sesion.usuario && filtroProp === 'mios') filtroProp = 'todos'; })
+      .then(function (x) { if (x) sesion = { admin: !!x.admin, usuario: x.usuario || null, usuarios: x.usuarios || [], sugerencias: !!x.sugerencias }; if (!sesion.usuario && filtroProp === 'mios') filtroProp = 'todos'; })
       .catch(function () { /* sin usuarios: sigue con la contraseña general */ });
   }
   function postJson(accion, cuerpo) {
@@ -121,7 +121,10 @@
     const marcas = marcasDe(tg);
     const sedeTxt = r.sedeNombre || nombreSede(r.sede);
     const valor = num(f.importe_presupuesto) || Number(r.valor) || 0;
+    // Respuestas automáticas: la etiqueta no-bot las para (la lleva una persona)
+    const persona = tg.indexOf('no-bot') >= 0;
     return {
+      persona: persona,
       id: r.id, n: r.n + (r.prueba ? ' (PRUEBA)' : ''), sede: sedeTxt, _sede: r.sede,
       rol: [sedeTxt, f.tratamiento, origen].concat(marcas.filter(function (m) { return !/Prueba/.test(m); })).filter(Boolean).join(' · '),
       emp: '', seg: 'nuevo', ciudad: '—',
@@ -130,7 +133,8 @@
       ghl: r.contacto || undefined,
       propietario: r.propietario || '', propietarioTxt: r.propietario ? (nombreUsuario(r.propietario) || 'Asignado') : '',
       // Pastilla de la lista de Conversaciones: sede, cómo llegó y lo que hay que ver de un vistazo
-      origen: [sedeTxt, origen].concat(marcas).filter(Boolean).join(' · '),
+      // «👤 Persona» delante: tiene las respuestas automáticas pausadas (etiqueta no-bot)
+      origen: (persona ? ['👤 Persona'] : []).concat([sedeTxt, origen]).concat(marcas).filter(Boolean).join(' · '),
       _ficha: { campos: f, etiquetas: (r.etiquetas || []).slice(), marcas: marcas, alta: r.creado, cambio: r.cambio, etapa: r.etapa >= 0 ? r.etapaNombre : 'Sin trato en el embudo', origen: origen },
       etapaId: r.etapa >= 0 ? r.etapaNombre : undefined, etapaTxt: r.etapa >= 0 ? r.etapaNombre : undefined,
       creado: hace(r.creado, ahora), act: hace((ult && ult.cuando) || r.cambio || r.creado, ahora), toque: salidas.length ? hace(salidas[salidas.length - 1].cuando, ahora) : null,
@@ -259,9 +263,13 @@
       },
       responderHtml: function (c) {
         if (!c.ghl) return '';
-        return '<div class="responder" style="margin-top:8px"><textarea data-dm-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
+        const interruptor = interruptorHtml(c);
+        const sugerir = sesion.sugerencias
+          ? '<button class="btn btn-mini" type="button" data-dm-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button>'
+          : '<button class="btn btn-mini" type="button" disabled title="Falta la clave del modelo">Sugerencias no disponibles</button>';
+        return interruptor + '<div class="responder" style="margin-top:8px"><textarea data-dm-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Sale por el WhatsApp de ' + esc(c.sede) + ', después de que confirméis.</span>' +
-          '<button class="btn btn-mini btn-primario" type="button" data-dm-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></div></div>';
+          '<span style="display:flex;gap:6px;flex-wrap:wrap">' + sugerir + '<button class="btn btn-mini btn-primario" type="button" data-dm-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
       },
       moverEtapa: moverEtapa,
       selectorEtapa: function (c) {
@@ -271,6 +279,13 @@
           (d.etapas || []).map(function (n) { return '<option' + (n === c.etapaId ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>';
       }
     });
+  }
+  // Interruptor de respuestas automáticas de una persona (etiqueta no-bot en su sede)
+  function interruptorHtml(c) {
+    const btnA = function (txt, activo, primario) { return '<button class="btn btn-mini' + (primario ? ' btn-primario' : '') + '" type="button" data-dm-auto="' + esc(c.id) + '" data-activo="' + (activo ? '1' : '0') + '">' + txt + '</button>'; };
+    return '<div data-dm-interruptor="' + esc(c.id) + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + (c.persona ? '#fff4e5' : '#eef5fc') + '">' +
+          '<span style="font-size:13px">' + (c.persona ? '👤 <b>Respuestas automáticas: pausadas</b> · lo lleva una persona' : '⚙️ <b>Respuestas automáticas: activadas</b> · los mensajes automáticos de ' + esc(c.sede) + ' le llegan') + '</span>' +
+          (c.persona ? btnA('Reactivar', true) : btnA('Pausar: lo llevo yo', false)) + '</div>';
   }
   function Mo2(n) { return M.euros ? M.euros(n) : n + ' €'; }
 
@@ -319,6 +334,70 @@
         setTimeout(function () { cargar(true, true); }, 3000);
       })
       .catch(function (err) { enviando = false; b.disabled = false; b.innerHTML = QV.ico('whatsapp') + 'Enviar por WhatsApp'; QV.aviso('No se ha enviado: ' + err.message, 'alerta'); });
+  });
+
+  // Respuestas automáticas por persona (etiqueta no-bot en SU sede): no envía nada
+  let cambiandoAuto = false;
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-dm-auto]');
+    if (!b || cambiandoAuto) return;
+    const c = QV.contacto ? QV.contacto(b.getAttribute('data-dm-auto')) : null;
+    if (!c || !c.ghl || !c._sede) return;
+    const activo = b.getAttribute('data-activo') === '1';
+    cambiandoAuto = true; b.disabled = true; b.textContent = 'Guardando…';
+    postJson('automatico', { contacto: c.ghl, sede: c._sede, activo: activo })
+      .then(function () {
+        cambiandoAuto = false;
+        // Se refleja al momento (en la ficha, la conversación y la lista) y en los datos para el siguiente repintado
+        (datos && datos.contactos || []).forEach(function (r) {
+          if (r.contacto !== c.ghl || r.sede !== c._sede) return;
+          r.etiquetas = (r.etiquetas || []).filter(function (t) { return t !== 'no-bot'; }).concat(activo ? [] : ['no-bot']);
+        });
+        (QV.estado.contactos || []).forEach(function (k) {
+          if (k.ghl !== c.ghl || k._sede !== c._sede) return;
+          k.persona = !activo;
+          k.origen = (activo ? '' : '👤 Persona · ') + String(k.origen || '').replace(/^👤 Persona · /, '');
+        });
+        // Solo se cambia el interruptor (no se repinta: así no se pierde lo que se esté escribiendo)
+        document.querySelectorAll('[data-dm-interruptor="' + c.id + '"]').forEach(function (el) { el.outerHTML = interruptorHtml(c); });
+        QV.aviso(activo ? 'Respuestas automáticas reactivadas con ' + c.n.split(' ')[0] : 'Respuestas automáticas pausadas con ' + c.n.split(' ')[0] + ': lo lleva una persona', 'check');
+      })
+      .catch(function (err) {
+        cambiandoAuto = false;
+        document.querySelectorAll('[data-dm-interruptor="' + c.id + '"]').forEach(function (el) { el.outerHTML = interruptorHtml(c); });
+        QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta');
+      });
+  });
+
+  // Sugerir respuesta: rellena el cuadro con una propuesta EDITABLE. Nunca envía (el envío sigue pidiendo confirmación)
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-dm-sugerir]');
+    if (!b || b.disabled) return;
+    const id = b.getAttribute('data-dm-sugerir');
+    const c = QV.contacto ? QV.contacto(id) : null;
+    if (!c || !c.ghl || !c._sede) return;
+    const html = b.innerHTML; b.disabled = true; b.textContent = 'Preparando…';
+    postJson('sugerir', { contacto: c.ghl, sede: c._sede, etapa: c.etapaId || '' })
+      .then(function (x) {
+        b.disabled = false; b.innerHTML = html;
+        const ta = document.querySelector('[data-dm-texto="' + id + '"]');
+        if (ta) { ta.value = x.texto; ta.focus(); ta.style.height = Math.min(320, ta.scrollHeight + 4) + 'px'; }
+        const caja = ta && ta.parentNode;
+        const vieja = caja && caja.querySelector('.dm-aviso-sug'); if (vieja) vieja.remove();
+        if (caja && x.aviso && x.aviso !== 'no') {
+          const d = document.createElement('div');
+          d.className = 'dm-aviso-sug';
+          d.style.cssText = 'margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff4e5;border:1px solid #f0d9b5;font-size:13px';
+          d.innerHTML = (x.aviso === 'urgencia' ? '🚨 <b>Posible urgencia o dolor:</b> avisad al equipo de ' + esc(c.sede) + ' para buscarle hueco cuanto antes.' : '📞 <b>Pide una persona o es una queja:</b> mejor que le llame alguien del equipo.') + (x.motivo ? '<br><span class="gris">' + esc(x.motivo) + '</span>' : '');
+          caja.insertBefore(d, ta.nextSibling);
+        }
+        QV.aviso('Respuesta sugerida: revísala y edítala antes de enviar. No se ha enviado nada.', 'info');
+      })
+      .catch(function (err) {
+        b.disabled = false; b.innerHTML = html;
+        if (/no disponibles/i.test(err.message)) { sesion.sugerencias = false; QV.pintarVista(); }
+        QV.aviso(err.message, 'alerta');
+      });
   });
 
   // Filtros de la barra: sede y, si hay usuarios, de quién es cada paciente
