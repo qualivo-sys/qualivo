@@ -14,7 +14,7 @@ def c(k, pal, n=0):
     return round(INI[k] + [p['s'] for p in W[k] if p['w'].lower().strip('¿.,').startswith(pal)][n], 2)
 C = {'algunas': c('b2', 'algunas'), 'otras': c('b2', 'otras'), 'preguntas': c('b3', 'hace'), 'puntua': c('b3', 'puntúa'), 'etapa': c('b3', 'la'), 'equipo': c('b3', 'tu'),
      'doce': c('b4', 'doce'), 'cuatro': c('b4', 'pero'), 'conectamos': c('b5', 'conectamos'), 'saber': c('b5', 'para'), 'implementamos': c('b6', 'implementamos'), 'mejoramos': c('b6', 'mejoramos'),
-     'para': c('b6', 'para'), 'solicita': c('b6', 'solicita')}
+     'solicita': c('b6', 'solicita')}
 NUM = {'cuarenta': '40', 'doce': '12'}
 SUB = []
 for k in K:

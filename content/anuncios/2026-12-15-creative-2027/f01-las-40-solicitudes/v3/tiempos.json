@@ -1,5 +1,5 @@
 {
- "DUR": 52.42,
+ "DUR": 47.46,
  "S": [
   [
    0,
@@ -23,7 +23,7 @@
   ],
   [
    36.81,
-   52.42
+   47.46
   ]
  ],
  "C": {
@@ -37,10 +37,9 @@
   "cuatro": 24.05,
   "conectamos": 29.22,
   "saber": 33.37,
-  "implementamos": 39.12,
-  "mejoramos": 42.38,
-  "para": 44.35,
-  "solicita": 48.06
+  "implementamos": 38.97,
+  "mejoramos": 41.42,
+  "solicita": 43.29
  },
  "SUB": [
   [
@@ -130,32 +129,22 @@
   ],
   [
    37.21,
-   39.12,
+   38.97,
    "Gestionamos tu captación"
   ],
   [
-   39.12,
-   42.29,
-   "implementamos nuestro propio sistema de seguimiento comercial"
+   38.97,
+   41.91,
+   "implementamos nuestro sistema de seguimiento y mejoramos"
   ],
   [
-   42.29,
-   44.35,
-   "y mejoramos contigo mes a mes"
+   41.91,
+   43.29,
+   "contigo mes a mes."
   ],
   [
-   44.35,
+   43.29,
    46.71,
-   "para que puedas tomar mejores decisiones y"
-  ],
-  [
-   46.71,
-   48.06,
-   "escalar tu negocio."
-  ],
-  [
-   48.06,
-   51.67,
    "Solicita tu diagnóstico de captación y ventas."
   ]
  ]

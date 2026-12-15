@@ -29,11 +29,12 @@ h2{font-family:A;font-weight:400;font-size:128px;line-height:1.03;text-transform
 .hl{position:absolute;border:6px solid #E8590C;border-radius:16px;box-shadow:0 0 0 2000px rgba(242,238,230,.0)}
 .v{font-family:A;font-weight:400;font-size:112px;line-height:1.08;text-transform:uppercase}
 #prop{position:absolute;left:70px;right:70px;top:1010px;font-size:44px;line-height:1.3}
-#cta{position:absolute;left:70px;right:70px;top:1330px;background:#E8590C;color:#fff;font-weight:800;font-size:46px;text-align:center;padding:34px 30px;border-radius:22px;box-shadow:0 20px 50px rgba(232,89,12,.35)}
+#cta{position:absolute;left:70px;right:70px;top:1090px;background:#E8590C;color:#fff;font-weight:800;font-size:46px;text-align:center;padding:34px 30px;border-radius:22px;box-shadow:0 20px 50px rgba(232,89,12,.35)}
 #logo{position:absolute;left:70px;top:150px}#logo img{height:84px}
 #sub{position:absolute;left:60px;right:60px;top:1560px;text-align:center}#sub span{display:inline-block;padding:16px 28px;border-radius:16px;font-weight:800;font-size:46px;line-height:1.22;text-wrap:balance;background:rgba(10,10,11,.78);color:#F2EEE6}
 #ej{position:absolute;left:0;right:0;top:1790px;text-align:center;font-size:26px}
 #bo{position:absolute;right:40px;top:60px;font-size:22px;color:#E8590C;border:2px solid #E8590C;padding:5px 12px;border-radius:10px;background:rgba(255,255,255,.6)}
+.paso{font-family:A;font-size:84px;text-transform:uppercase;display:flex;align-items:center;gap:24px;white-space:nowrap}.paso b{font-weight:400;flex:none;width:96px;height:96px;border-radius:50%;background:#E8590C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:60px}
 </style>
 <div id="velo"></div>
 <div class="tagv" id="tg">Escuelas de formación online</div>
@@ -43,21 +44,23 @@ h2{font-family:A;font-weight:400;font-size:128px;line-height:1.03;text-transform
 <div class="chipv" id="ch3" style="left:60px;top:1270px;font-size:36px">Confirmación · Recordatorio · Reprogramación</div>
 
 <div id="pan">
- <!-- S3: sistema, una sola mesa de trabajo que la cámara recorre -->
- <div class="abs" id="s3" style="left:0;top:0;width:2300px;height:1920px">
+ <!-- S3: sistema, tres pasos, uno cada vez -->
+ <div class="abs" id="s3" style="inset:0">
   <div class="k abs" style="left:70px;top:170px">Nuestro sistema de seguimiento</div>
-  <div class="card abs" id="wa" style="left:70px;top:270px;width:760px">
+  <div class="abs paso" id="p1" style="left:70px;top:250px"><b>1</b>Responde y pregunta</div>
+  <div class="abs paso" id="p2" style="left:70px;top:250px"><b>2</b>Actualiza la etapa</div>
+  <div class="abs paso" id="p3" style="left:70px;top:250px"><b>3</b>Ordena a quién llamar</div>
+  <div class="card abs" id="wa" style="left:110px;top:440px;width:860px">
    <div class="hd"><i style="background:#25D366"></i>WhatsApp · Admisiones</div>
    <div class="bu">Hola. ¿Qué programa te interesa?</div><div class="bu me">El máster online</div><div class="bu">¿Cuándo quieres empezar?</div><div class="bu me">Este trimestre</div>
    <div class="sc"><span>Encaje</span><b>88</b><em>Prioridad alta</em></div></div>
-  <div class="abs" id="pipe" style="left:930px;top:300px;width:960px;height:560px">
+  <div class="abs" id="pipe" style="left:66px;top:480px;width:948px;height:560px">
    <div class="col" style="left:0"><h4>Nuevo</h4><div class="ld">Solicitud<b>—</b></div><div class="ld">Solicitud<b>—</b></div></div>
    <div class="col" style="left:324px"><h4>Cualificado</h4><div class="ld">Solicitud<b>74</b></div></div>
    <div class="col" style="left:648px"><h4>Reunión</h4><div class="ld">Solicitud<b>81</b></div></div>
    <div id="mov">Solicitud<b>88</b></div>
   </div>
-  <div class="abs" id="prio" style="left:930px;top:940px;width:960px">
-   <div class="k" style="margin-bottom:18px">A quién llamar primero</div>
+  <div class="abs" id="prio" style="left:60px;top:480px;width:960px">
    <div class="pr top"><u>88</u>Máster online · este trimestre<em>Ahora</em></div>
    <div class="pr"><u>74</u>Curso experto · próximo mes<em>Hoy</em></div>
    <div class="pr"><u>52</u>Solo se informa<em>Seguimiento</em></div>
@@ -76,7 +79,7 @@ h2{font-family:A;font-weight:400;font-size:128px;line-height:1.03;text-transform
  <div class="abs" id="s6" style="inset:0">
   <div id="logo"><img src="qualivo-logo.png"></div>
   <div class="abs" style="left:70px;right:70px;top:380px"><div class="v" id="v1">Captación</div><div class="v" id="v2">Seguimiento comercial</div><div class="v" id="v3" style="color:#E8590C">Mejora continua</div></div>
-  <div id="prop">Para que puedas tomar mejores decisiones y escalar tu negocio.</div>
+  
   <div id="cta">Solicita tu diagnóstico de captación y ventas</div>
  </div>
 </div>
@@ -103,12 +106,14 @@ window.setT=t=>{
  const c=$('#c12'),n4=t>=C.cuatro;c.firstChild.textContent=n4?'4':'12';c.lastChild.textContent=n4?'se presentan':'agendan';c.style.color=n4?'#FF7A2B':'#F2EEE6';
  sh(c,win(t,C.doce-.2,S[3][1]-.3)*(n4?inn(t,C.cuatro,.25)*.0+1:1),-30);c.style.transform+=` scale(${n4?lerp(1.25,1,inn(t,C.cuatro,.35)):1})`;c.style.transformOrigin='0 0';
  sh($('#ch3'),win(t,C.cuatro+.9,S[3][1]-.3),20);
- // S3: cámara que recorre la mesa
- const a=S[2][0];const k1=ez((t-(C.etapa-.5))/1.0);$('#s3').style.transform=`translateX(${lerp(0,-860,k1)}px) scale(${lerp(1.04,1,ez((t-a)/1.2))})`;
- $('#s3').style.display=t<S[3][0]+1?'block':'none';
- $$('#wa .bu').forEach((e,i)=>sh(e,inn(t,[a+.5,a+1.2,C.preguntas-.1,C.preguntas+.7][i],.3),16));sh($('#wa .sc'),inn(t,C.puntua-.1,.35),16);
- sh($('#pipe'),inn(t,C.etapa-.6,.5),30);const m=ez((t-(C.etapa+.5))/.9);const mv=$('#mov');mv.style.left=lerp(18,342,m)+'px';mv.style.top=lerp(216,138,m)+Math.sin(m*3.14)*-40+'px';mv.style.transform=`rotate(${Math.sin(m*3.14)*-4}deg)`;
- sh($('#prio .k'),inn(t,C.equipo-.2,.4),20);$$('#prio .pr').forEach((e,i)=>sh(e,inn(t,C.equipo+i*.25,.35),24));
+ // S3: tres pasos, uno cada vez
+ const a=S[2][0],e3=S[2][1]+.4,q1=C.etapa-.35,q2=C.equipo-.3;$('#s3').style.display=t<S[3][0]+1?'block':'none';
+ const P=[[a+.3,q1],[q1,q2],[q2,e3]];['#p1','#p2','#p3'].forEach((s,i)=>sh($(s),win(t,P[i][0],P[i][1],.3),-20));
+ const o1=win(t,a+.3,q1,.3);const w=$('#wa');w.style.opacity=o1;w.style.transform=`translateX(${(1-ez((q1-t)/.3))*-120}px) translateY(${(1-inn(t,a+.3,.4))*40}px)`;
+ $$('#wa .bu').forEach((e,i)=>sh(e,inn(t,[a+.6,a+1.2,C.preguntas-.1,C.preguntas+.6][i],.3),16));sh($('#wa .sc'),inn(t,C.puntua-.1,.35),16);
+ const o2=win(t,q1,q2,.3);const pp=$('#pipe');pp.style.opacity=o2;pp.style.transform=`translateX(${(1-inn(t,q1,.35))*120-(1-ez((q2-t)/.3))*120}px)`;
+ const m=ez((t-(q1+.55))/.8);const mv=$('#mov');mv.style.left=lerp(18,342,m)+'px';mv.style.top=lerp(216,138,m)+Math.sin(m*3.14)*-40+'px';mv.style.transform=`rotate(${Math.sin(m*3.14)*-4}deg)`;
+ const o3=inn(t,q2,.3);$('#prio').style.opacity=o3;$('#prio').style.transform=`translateX(${(1-o3)*120}px)`;$$('#prio .pr').forEach((e,i)=>sh(e,inn(t,q2+.1+i*.22,.35),24));
  // S5
  const b=S[4][0];$('#s5').style.display=(t>=b-.4&&t<S[5][0]+.3)?'block':'none';
  const hk=ez((t-(C.conectamos-.5))/.7);const h=$('#h5');h.style.opacity=inn(t,b+.2,.4);h.style.fontSize=lerp(150,96,hk)+'px';h.style.top=lerp(520,170,hk)+'px';
@@ -118,7 +123,7 @@ window.setT=t=>{
  const out5=1-inn(t,S[5][0]-.3,.3);$('#s5').style.opacity=out5;
  // S6
  const d=S[5][0];$('#s6').style.opacity=inn(t,d-.1,.4);
- sh($('#logo'),inn(t,d+.2,.4),-16);sh($('#v1'),inn(t,d+.5,.4),30);sh($('#v2'),inn(t,C.implementamos-.1,.4),30);sh($('#v3'),inn(t,C.mejoramos-.1,.4),30);sh($('#prop'),inn(t,C.para-.1,.4),20);
+ sh($('#logo'),inn(t,d+.2,.4),-16);sh($('#v1'),inn(t,d+.5,.4),30);sh($('#v2'),inn(t,C.implementamos-.1,.4),30);sh($('#v3'),inn(t,C.mejoramos-.1,.4),30);
  const ck=inn(t,C.solicita-.2,.45);sh($('#cta'),ck,30);$('#cta').style.transform+=` scale(${lerp(.94,1,ck)})`;
  // rótulos comunes
  $('#ej').style.opacity=Math.max(win(t,S[1][0]+.3,S[1][1]-.2),win(t,C.doce,S[3][1]-.2),win(t,C.conectamos,C.saber-.4));$('#ej').style.color=(t>=S[4][0])?'#6b6862':'#F2EEE6';
