@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:A;src:url(Anton.ttf)}@font-face{font-family:M;src:url(Montserrat-700.ttf);font-weight:700}@font-face{font-family:M;src:url(Montserrat-800.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;background:#F2EEE6;color:#0A0A0B;font-family:M;font-weight:700;padding:80px 76px;display:flex;flex-direction:column}
+body.v{height:1920px;padding:250px 76px 330px}
+.k{font-weight:800;font-size:28px;letter-spacing:4px;text-transform:uppercase;color:#6b6862}
+.rows{margin-top:44px;display:flex;flex-direction:column;gap:26px}
+.r{display:flex;align-items:center;gap:30px}
+.bar{height:150px;border-radius:14px;background:#0A0A0B;color:#F2EEE6;font-family:A;font-size:120px;line-height:150px;padding:0 30px;min-width:0;flex:none;text-align:left}
+.r span{font-family:A;font-size:66px;text-transform:uppercase;white-space:nowrap}
+.r.o .bar{background:#E8590C}.r.o span{color:#E8590C}
+h1{font-family:A;font-weight:400;font-size:112px;line-height:1.04;text-transform:uppercase;margin-top:56px}
+body.v h1{font-size:124px;margin-top:80px}body.v .bar{height:190px;line-height:190px;font-size:150px}body.v .rows{gap:34px;margin-top:60px}
+.f{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between}
+.f img{height:58px}.cta{background:#0A0A0B;color:#F2EEE6;font-weight:800;font-size:32px;padding:22px 34px;border-radius:14px}
+.n{font-size:22px;color:#6b6862;margin-top:22px}
+.s{font-size:34px;line-height:1.3;margin-top:26px;max-width:880px}
+</style>
+<body>
+<div class="k">Para escuelas de formación</div>
+<div class="rows">
+ <div class="r"><div class="bar" style="width:928px">40</div></div>
+ <div class="r"><div class="bar" style="width:430px">12</div><span>citas</span></div>
+ <div class="r o"><div class="bar" style="width:200px">4</div><span>reuniones</span></div>
+</div>
+<h1>¿Qué estás midiendo?</h1>
+<div class="s">Captación, seguimiento y datos, conectados para ver dónde se pierden las oportunidades.</div>
+<div class="f"><div><img src="qualivo-logo.png"><div class="n">Ejemplo ilustrativo</div></div><div class="cta">Solicita tu diagnóstico</div></div>
+<script>
+if(location.hash=='#v')document.body.className='v';
+const b=document.querySelector('.bar');b.innerHTML='40 <i style="font-style:normal;font-size:.55em;margin-left:14px">SOLICITUDES</i>';
+</script>
