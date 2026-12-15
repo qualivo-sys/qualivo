@@ -58,3 +58,16 @@ Pruebas hechas (borradores `seedance_2_5`, `draft: true`, 9:16, 5 s; 45 crédito
 Lo aprendido: el modelo no cuenta. Para que sean 40 (y 3 + 1) exactos, la versión final parte de una imagen inicial dibujada por nosotros con el número exacto de esferas (`start_image`). Los textos y las tarjetas se componen encima; el modelo no escribe nada.
 
 Los planos generados no se suben al repositorio.
+
+## Cambio de dirección: personas en vez de esferas (15-dic, segunda revisión de Maikel)
+
+Maikel descarta las esferas y los paneles por abstractos. Las 40 solicitudes pasan a ser 40 potenciales alumnos en una sala de una escuela; Higgsfield cuenta la historia y las tarjetas del sistema enseñan la solución. No se gastan más créditos en la estética de esferas.
+
+Gancho nuevo: «Tu escuela consigue 40 solicitudes. ¿Cuántas llegan realmente a admisiones?»
+
+Tres fotogramas de referencia (`gpt_image_2_6`, 9:16, 3 créditos los tres):
+- Sala llena: job `dff0dc2a-a10b-4833-b39b-c13887dda442`.
+- La sala se vacía: job `5e5194d7-cd4c-4a91-a2b0-d5227d9b7b9a`.
+- Solo cuatro en la reunión: job `cf49a05f-2645-41cb-9c98-d0bbaaeb35b0`.
+
+Son personas generadas, no alumnos reales. El recuento exacto (40, 12, 4) no está garantizado por el modelo: la cifra la dan la voz y el rótulo.
