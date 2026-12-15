@@ -71,3 +71,20 @@ Tres fotogramas de referencia (`gpt_image_2_6`, 9:16, 3 créditos los tres):
 - Solo cuatro en la reunión: job `cf49a05f-2645-41cb-9c98-d0bbaaeb35b0`.
 
 Son personas generadas, no alumnos reales. El recuento exacto (40, 12, 4) no está garantizado por el modelo: la cifra la dan la voz y el rótulo.
+
+## Tercera dirección: documental, formación online (15-dic, tercera revisión de Maikel)
+
+Maikel descarta la sala con alumnos: parece una academia presencial, que no es el cliente que buscamos. Público: empresas de formación online o profesional con equipo de admisiones y capacidad de crecer.
+
+Mezcla pedida: 40 % escenas humanas, 45 % demostración del sistema, 15 % gráficos. Estética documental, luz natural, situaciones cotidianas. Se mantienen las 40 solicitudes y el cierre sobre qué campañas generan oportunidades.
+
+Gancho nuevo: «¿Tu escuela de formación online consigue solicitudes, pero muchas nunca llegan a hablar con tu equipo de admisiones?»
+
+Seis momentos (unos 38 s): gancho con el equipo de admisiones · las 40, con quien pide información desde casa · WhatsApp y puntuación · videollamada vacía, 12 citas y 4 reuniones · comparación de campañas con «Más leads no significa más negocio» · cierre.
+
+Fotogramas de referencia (`gpt_image_2_6`, 9:16, personas generadas):
+- Quien pide información desde casa: job `6ff8f764-b234-4628-b32c-633a47480ee8`.
+- Equipo de admisiones: job `fbb9839f-5e2c-405e-af12-00b485c1c8e4`.
+- Videollamada a la que nadie entra: job `0a60f981-e396-492d-982a-b4cd66fb6351`.
+
+Es la última propuesta visual de F01. Si no convence, F01 se aparca y se priorizan los anuncios de Maikel a cámara. Alternativa que plantea Maikel: 15 s suyos a cámara, 20 s de demostración y escenas de apoyo.
