@@ -2,7 +2,7 @@
 
 Dirección aprobada por Maikel el 15-dic: escenas documentales de formación online, demostración del sistema y gráficos. Sin Maikel a cámara. Voz «Javier» (ElevenLabs).
 
-**Estado:** un único borrador completo con voz, 52,3 s, 720 × 1280. Pendiente de la revisión de Maikel. Sin publicar.
+**Estado:** borrador final para revisar, con voz, 47,5 s, 720 × 1280. Pendiente de la revisión de Maikel. Sin publicar.
 
 ## Guion (el que suena en el borrador)
 
@@ -27,7 +27,7 @@ Son personas generadas. Los planos no se suben al repositorio.
 
 - Growth confirma cada función que se enseña: respuesta por WhatsApp, preguntas, puntuación, cambio automático de etapa, prioridad, confirmación, recordatorio, reprogramación y resultado unido a la campaña. Lo que no esté verificado se quita.
 - El panel Intelligence es una captura real del entorno de demostración de noviembre; hay que confirmar que sigue vigente.
-- Duración: 52 s frente a los 35-40 del encargo. El cierre solo dura 15 s.
+- Duración: 47,5 s frente a los 35-40 del encargo, ya con el cierre corto. La escena del sistema va en tres pasos numerados, uno cada vez.
 - Versión final: planos a calidad completa y 1080 × 1920, recorte 4:5, sonido de ambiente y música con derechos.
 
 ## Rehacer

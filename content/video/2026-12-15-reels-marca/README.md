@@ -46,7 +46,7 @@ Notas de Creative:
 
 ## Referencias visuales
 
-Ocho fotogramas generados con Higgsfield (`gpt_image_2_6`, 9:16), cuatro por reel, más dos portadas compuestas sobre ellos. Son personas generadas. No se suben al repositorio; están en Notion.
+Ocho fotogramas generados con Higgsfield (`gpt_image_2_6`, 9:16), cuatro por reel, más dos portadas compuestas sobre ellos. Son personas generadas. No se suben al repositorio; se han enviado a Maikel en el chat.
 
 | Fotograma | Job |
 |---|---|
