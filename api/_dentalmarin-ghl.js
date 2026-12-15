@@ -252,6 +252,35 @@ async function leerTableroSede(s) {
   return { sede: s, embudo: p.nombre, etapas: p.stages.map(function (x) { return String(x.name).trim(); }), contactos: contactos.concat(sinEmbudo) };
 }
 
+// ── Calendarios de GHL (solo lectura) ────────────────────────────────────────
+// Citas de los calendarios de la subcuenta entre desdeMs y hastaMs. Si aún no hay calendarios, lista vacía.
+// Solo devuelve lo necesario: contacto, inicio, estado y título (sin datos de contacto).
+async function leerCitasCalendario(s, desdeMs, hastaMs) {
+  let d;
+  try { d = await get(s, '/calendars/?locationId=' + loc(s)); } catch (e) { if (/→ 404$/.test(e.message)) return []; throw e; }
+  const cals = (d.calendars || []).filter(function (c) { return c && c.id && c.isActive !== false; });
+  const citas = [];
+  for (const cal of cals) {
+    const e = await get(s, '/calendars/events?locationId=' + loc(s) + '&calendarId=' + encodeURIComponent(cal.id) + '&startTime=' + desdeMs + '&endTime=' + hastaMs);
+    (e.events || []).forEach(function (x) {
+      if (!x || x.deleted) return;
+      const ini = Date.parse(x.startTime) || Number(x.startTime) || null;
+      if (!ini || ini < desdeMs || ini >= hastaMs) return;
+      citas.push({ id: x.id, contacto: x.contactId || null, inicio: ini, estado: String(x.appointmentStatus || x.status || '').toLowerCase(), titulo: sinDatos(String(x.title || '')).slice(0, 80), calendario: String(cal.name || '').slice(0, 60) });
+    });
+  }
+  return citas;
+}
+// Nombre corto y etiquetas de un contacto de esa sede (para una cita de calendario de alguien que no está en el tablero)
+async function fichaCorta(s, contactId) {
+  const c = await contactoDeSede(s, contactId);
+  const porId = await campos(s);
+  const v = {};
+  (c.customFields || []).forEach(function (x) { const k = porId[x.id]; if (k === 'tratamiento') v[k] = valor(k, x.value != null ? x.value : x.fieldValue); });
+  const tags = (c.tags || []).map(function (t) { return String(t).toLowerCase().slice(0, 40); });
+  return { n: corto(c.firstName, c.lastName), campos: v, etiquetas: tags, prueba: tags.indexOf('prueba') >= 0 };
+}
+
 // ── Conversaciones (solo lectura) ────────────────────────────────────────────
 // Necesita los permisos conversations.readonly y conversations/message.readonly en cada integración privada.
 const CANAL = { TYPE_WHATSAPP: 'WhatsApp', TYPE_SMS: 'SMS', TYPE_EMAIL: 'Email', TYPE_CALL: 'Llamada', TYPE_PHONE: 'Mensajes', TYPE_FACEBOOK: 'Facebook', TYPE_INSTAGRAM: 'Instagram', TYPE_WEBCHAT: 'Chat web', TYPE_LIVE_CHAT: 'Chat web', TYPE_GMB: 'Google', TYPE_REVIEW: 'Reseña' };
@@ -373,6 +402,6 @@ async function leerTableroCompleto() {
 module.exports = {
   SEDES: SEDES, ORDEN_SEDES: ORDEN_SEDES, sede: sede, configurada: configurada, sedeConfigurada: sedeConfigurada, sedesConfiguradas: sedesConfiguradas,
   leerTableroCompleto: leerTableroCompleto, leerTableroSede: leerTableroSede, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes,
-  moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, automatico: automatico, contextoSugerencia: contextoSugerencia, usuarios: usuarios, usuariosConEmail: usuariosConEmail,
+  moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, automatico: automatico, contextoSugerencia: contextoSugerencia, leerCitasCalendario: leerCitasCalendario, fichaCorta: fichaCorta, usuarios: usuarios, usuariosConEmail: usuariosConEmail,
   _interno: { corto: corto, sinDatos: sinDatos, valor: valor, quien: quien, limpiarCache: function () { cacheCampos = {}; cachePipeline = {}; cacheUsuarios = null; } }
 };

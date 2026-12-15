@@ -5,6 +5,8 @@
  * Cada paciente lleva su sede, y todo lo que se hace con él (mover de etapa, enviar un WhatsApp) va a SU subcuenta.
  * Fase 1, sin IA: deja responder por WhatsApp (lo escribe y lo confirma una persona del equipo) y mover un trato
  * de etapa (arrastrando la tarjeta en Recorrido o con el selector de la ficha). Nada más se cambia.
+ * Pestaña «Agenda» (solo lectura): primeras visitas por día (?accion=agenda), de los calendarios de GHL y de los
+ * campos fecha_cita / hora_cita. La agenda clínica completa sigue en Cliniwin.
  * Pestaña «Campañas» (solo lectura): Meta × CRM por campaña y sede (?accion=campanas), con el mismo filtro de sede.
  * En el código no hay ni un dato real. */
 (function () {
@@ -559,10 +561,83 @@
   const navPrevia = QV.navExtra;
   QV.navExtra = function (estado) {
     const l = navPrevia ? navPrevia(estado) : [];
-    if (estado && estado.cfg && estado.cfg.cuenta === 'dentalmarin') l.push({ id: 'campanas', txt: 'Campañas', ico: 'anuncio', tras: 'recorrido' });
+    if (estado && estado.cfg && estado.cfg.cuenta === 'dentalmarin') {
+      l.push({ id: 'agendaReal', txt: 'Agenda', ico: 'calendario', tras: 'oportunidades' });
+      l.push({ id: 'campanas', txt: 'Campañas', ico: 'anuncio', tras: 'recorrido' });
+    }
     return l;
   };
   QV.VISTA_FN.campanas = vistaCampanas;
+
+  // ── Agenda de primeras visitas (solo lectura) ───────────────────────────────
+  const ag = { datos: null, error: '', cargando: false };
+  function cargarAgenda(fresco) {
+    if (ag.cargando) return;
+    ag.cargando = true; ag.error = '';
+    fetch(API + '?accion=agenda&dias=14' + (fresco ? '&fresco=1' : ''), { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { pantallaClave(); return null; }
+        return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Error ' + r.status)); return d; });
+      })
+      .then(function (d) { if (d) ag.datos = d; })
+      .catch(function (e) { ag.error = e.message || String(e); })
+      .then(function () { ag.cargando = false; if (QV.estado && QV.estado.vista === 'agendaReal' && !$('#app').hidden) QV.pintarVista(); });
+  }
+  const DIAS_SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const masDias = function (iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const nombreDia = function (iso) { const d = new Date(iso + 'T12:00:00Z'); return DIAS_SEM[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MESES[d.getUTCMonth()]; };
+  const ESTADO_CITA = { confirmada: ['Confirmada', 't-teal'], 'no vino': ['No vino', 't-coral'], cancelada: ['Cancelada', 't-gris'], 'sin confirmar': ['Sin confirmar', 't-amber'] };
+  function vistaAgenda() {
+    const d = ag.datos;
+    const sedeTxt = filtroSede === 'todas' ? 'las dos sedes' : nombreSede(filtroSede);
+    const cab = '<div class="titulo-vista"><div><p class="pregunta-guia">¿Quién viene a su primera visita?</p><h1>Agenda</h1>' +
+      '<p><b>Primeras visitas de pacientes nuevos. La agenda completa de la clínica sigue en Cliniwin.</b> Hoy, mañana y los próximos 14 días · ' + esc(sedeTxt) + '.</p></div>' +
+      '<div class="filtros" style="margin:0"><button class="filtro" type="button" data-dm-agenda-recargar' + (ag.cargando ? ' disabled' : '') + '>' + (ag.cargando ? 'Leyendo…' : 'Volver a leer') + '</button></div></div>';
+    if (!d && !ag.error) { cargarAgenda(false); return cab + '<div class="tarjeta"><p class="gris">Leyendo las primeras visitas de las dos sedes…</p></div>'; }
+    if (!d) return cab + '<div class="tarjeta"><p class="gris">No se ha podido leer la agenda: ' + esc(ag.error) + '</p></div>';
+    const citas = (d.citas || []).filter(function (c) { return filtroSede === 'todas' || c.sede === filtroSede; });
+    const manana = masDias(d.hoy, 1);
+    const de = function (dia) { return citas.filter(function (c) { return c.dia === dia; }); };
+    const vivas = citas.filter(function (c) { return c.estado !== 'cancelada' && !c.prueba; });
+    const kpis = '<div class="kpis fin-kpis dm-kpis"><style>.kpis.dm-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:760px){.kpis.dm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>' +
+      kpiC('Hoy', numC(vivas.filter(function (c) { return c.dia === d.hoy; }).length), nombreDia(d.hoy)) +
+      kpiC('Mañana', numC(vivas.filter(function (c) { return c.dia === manana; }).length), nombreDia(manana)) +
+      kpiC('Próximos 14 días', numC(vivas.length), 'primeras visitas') +
+      kpiC('Confirmadas', numC(vivas.filter(function (c) { return c.estado === 'confirmada'; }).length), 'con la etiqueta cita-confirmada', 'bien') + '</div>';
+    const avisos = (d.avisos || []).map(function (a) { return '<div class="tarjeta" style="margin-top:14px;border-color:var(--ambar)"><p class="gris">' + QV.ico('alerta') + ' ' + esc(a) + '</p></div>'; }).join('');
+    const enEstado = function (id) { return id && QV.contacto && QV.contacto(id); };
+    const fila = function (c) {
+      const e = ESTADO_CITA[c.estado] || ESTADO_CITA['sin confirmar'];
+      const abre = enEstado(c.trato);
+      return '<tr' + (abre ? ' class="clic" data-abrir="' + esc(c.trato) + '"' : '') + ' data-dm-cita>' +
+        '<td style="white-space:nowrap;font-weight:700">' + esc(c.hora || 'Sin hora') + '</td>' +
+        '<td style="white-space:nowrap"><b>' + esc(c.n) + '</b>' + (c.prueba ? ' <span class="gris" style="font-size:11px">(prueba)</span>' : '') + '</td>' +
+        '<td>' + esc(c.tratamiento || '—') + '</td>' +
+        '<td><span class="pill" style="background:#eef5fc;color:#1b5a8f">' + esc(c.sedeNombre) + '</span></td>' +
+        '<td><span class="pill ' + e[1] + '">' + esc(e[0]) + '</span></td>' +
+        '<td style="white-space:nowrap">' + (c.anuncio ? '📣 Anuncio de Meta' : '<span class="gris">—</span>') + '</td>' +
+        '<td class="gris" style="font-size:12px;white-space:nowrap">' + (c.fuente === 'ficha' ? 'Ficha' : c.fuente === 'ambas' ? 'Calendario y ficha' : 'Calendario') + '</td></tr>';
+    };
+    const bloque = function (titulo, lista, siempre) {
+      if (!lista.length && !siempre) return '';
+      return '<div class="tarjeta fin-bloque" style="margin-top:14px" data-dm-dia><h3>' + esc(titulo) + '<span class="sub">' + (lista.length === 1 ? '1 primera visita' : lista.length + ' primeras visitas') + '</span></h3>' +
+        (lista.length ? '<div class="tabla-caja" style="margin-top:10px;border:0"><table class="tabla" style="table-layout:fixed;min-width:760px"><colgroup><col style="width:80px"><col style="width:22%"><col><col style="width:100px"><col style="width:130px"><col style="width:160px"><col style="width:150px"></colgroup><thead><tr><th>Hora</th><th>Paciente</th><th>Tratamiento</th><th>Sede</th><th>Estado</th><th>Origen</th><th>Apuntada en</th></tr></thead><tbody>' + lista.map(fila).join('') + '</tbody></table></div>'
+          : '<p class="gris" style="margin-top:8px;font-size:13px">Sin primeras visitas apuntadas.</p>') + '</div>';
+    };
+    let dias = '';
+    for (let i = 2; i < (d.dias || 14); i++) { const dia = masDias(d.hoy, i); dias += bloque(nombreDia(dia).charAt(0).toUpperCase() + nombreDia(dia).slice(1), de(dia)); }
+    const resto = citas.filter(function (c) { return c.dia !== d.hoy && c.dia !== manana; }).length;
+    return cab + kpis + avisos + bloque('Hoy · ' + nombreDia(d.hoy), de(d.hoy), true) + bloque('Mañana · ' + nombreDia(manana), de(manana), true) +
+      (dias || (resto ? '' : '<div class="tarjeta" style="margin-top:14px"><p class="gris">Sin más primeras visitas en los próximos 14 días.</p></div>')) +
+      '<p class="gris fin-pie" style="margin-top:12px">Salen de los calendarios de GHL de cada sede y de los campos «fecha de cita» y «hora de cita» de la ficha; si están en los dos, se ven una vez. «Confirmada» y «No vino» salen de las etiquetas cita-confirmada y no-vino. Aquí no se cambia nada: es solo lectura.</p>';
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-dm-agenda-recargar]');
+    if (!b) return;
+    ag.datos = null; cargarAgenda(true); QV.pintarVista();
+  });
+  QV.VISTA_FN.agendaReal = vistaAgenda;
 
   QV.cuentas = QV.cuentas || {};
   QV.cuentas.dentalmarin = { arrancar: function () { cargar(false); }, recargar: function () { cargar(true, true); }, pintarBarra: pintarBarra };

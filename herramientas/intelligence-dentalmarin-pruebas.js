@@ -26,7 +26,7 @@ function cuenta(pref, loc, pipe) {
     stages: ETAPAS.map(function (n, i) { return { id: pref + 'etapa000' + i, name: n, position: i }; }),
     campos: ['tratamiento', 'sede', 'comentarios', 'interes_financiacion', 'fecha_cita', 'hora_cita', 'importe_presupuesto', 'estado_presupuesto', 'origen', 'campana', 'id_clinic']
       .map(function (k) { return { id: f(k), fieldKey: 'contact.' + k }; }),
-    usuarios: [], contactos: {}, ops: {}, convs: [], mensajes: {}, f: f, rotos: false
+    usuarios: [], contactos: {}, ops: {}, convs: [], mensajes: {}, f: f, rotos: false, calendarios: [], eventos: {}
   };
 }
 let GHL;
@@ -137,7 +137,13 @@ global.fetch = function (url, op) {
     if (metodo === 'GET') return respuesta(200, { opportunity: o });
     if (metodo === 'PUT') { Object.assign(o, cuerpo); return respuesta(200, { opportunity: o }); }
   }
-  if (metodo === 'GET' && ruta === '/contacts/') return mia(q.get('locationId')) ? respuesta(200, { contacts: Object.keys(A.contactos).map(function (k) { return A.contactos[k]; }) }) : respuesta(403, {});
+  if (metodo === 'GET' && ruta === '/contacts/') return mia(q.get('locationId')) ? respuesta(200, { contacts: Object.keys(A.contactos).map(function (k) { return A.contactos[k]; }).filter(function (c) { return !c.oculto; }) }) : respuesta(403, {});
+  if (metodo === 'GET' && ruta === '/calendars/') { if (!mia(q.get('locationId'))) return respuesta(403, {}); if (A.sinPermisoCalendarios) return respuesta(403, {}); return respuesta(200, { calendars: A.calendarios }); }
+  if (metodo === 'GET' && ruta === '/calendars/events') {
+    if (!mia(q.get('locationId')) || !/^\d+$/.test(q.get('startTime')) || !/^\d+$/.test(q.get('endTime'))) return respuesta(422, {});
+    const ini = Number(q.get('startTime')), fin = Number(q.get('endTime'));
+    return respuesta(200, { events: (A.eventos[q.get('calendarId')] || []).filter(function (e) { const t = Date.parse(e.startTime); return t >= ini && t <= fin; }) });
+  }
   if (metodo === 'GET' && (m = ruta.match(/^\/contacts\/([A-Za-z0-9]+)$/))) { const c = A.contactos[m[1]]; return c ? respuesta(200, { contact: c }) : respuesta(400, { message: 'no existe' }); }
   if (metodo === 'GET' && ruta === '/users/') return mia(q.get('locationId')) ? respuesta(200, { users: A.usuarios }) : respuesta(403, {});
   if (metodo === 'GET' && ruta === '/conversations/search') {
@@ -163,7 +169,7 @@ global.fetch = function (url, op) {
 
 // ── Utilidades ───────────────────────────────────────────────────────────────
 function cargarModulos() {
-  Object.keys(require.cache).forEach(function (k) { if (/api[\\/](intelligence-dentalmarin|_dentalmarin-ghl|_dentalmarin-meta|_intel-sesion)\.js$/.test(k)) delete require.cache[k]; });
+  Object.keys(require.cache).forEach(function (k) { if (/api[\\/](intelligence-dentalmarin|_dentalmarin-ghl|_dentalmarin-meta|_dentalmarin-sugerir|_dentalmarin-agenda|_intel-sesion)\.js$/.test(k)) delete require.cache[k]; });
   return { H: require('../api/intelligence-dentalmarin.js'), G: require('../api/_dentalmarin-ghl.js'), MT: require('../api/_dentalmarin-meta.js') };
 }
 let ipN = 0;
@@ -477,6 +483,69 @@ async function prueba(nombre, fn) {
     assert.strictEqual((await llamar(x.H, 'POST', 'sugerir', { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 429);
     x.H._interno.vaciar();
     assert.strictEqual((await llamar(x.H, 'POST', 'sugerir', { contacto: 'paContacto0001', sede: 'patraix' }, ck)).codigo, 200);
+  });
+
+  // ── Agenda de primeras visitas ─────────────────────────────────────────────
+  await prueba('agenda sin calendarios: sale de fecha_cita / hora_cita, por sede, sin error', async function () {
+    const x = cargarModulos();
+    const ck = await entrarAdmin(x.H);
+    const r = await llamar(x.H, 'GET', 'agenda', null, ck, { desde: '2026-12-15', dias: '14' });
+    assert.strictEqual(r.codigo, 200, JSON.stringify(r.cuerpo));
+    const d = r.cuerpo;
+    assert.strictEqual(d.desde, '2026-12-15'); assert.strictEqual(d.dias, 14); assert.deepStrictEqual(d.avisos, []);
+    assert.strictEqual(d.citas.length, 1);
+    const c = d.citas[0];
+    assert.deepStrictEqual([c.sede, c.dia, c.hora, c.n, c.tratamiento, c.fuente, c.estado, c.anuncio, c.prueba, c.trato], ['torrent', '2026-12-20', '17:30', 'Jordi M.', 'Ortodoncia', 'ficha', 'sin confirmar', false, true, 'toTrato000001']);
+    // Fuera del rango no sale
+    assert.strictEqual((await llamar(x.H, 'GET', 'agenda', null, ck, { desde: '2026-12-21', dias: '14' })).cuerpo.citas.length, 0);
+    assert.ok(GHL.llamadas.some(function (l) { return l.ruta === '/calendars/' && l.tok === 'tok-torrent'; }));
+    assert.ok(GHL.llamadas.every(function (l) { return l.metodo === 'GET'; }), 'solo lectura');
+  });
+
+  await prueba('agenda con calendarios: junta calendario y ficha, quita duplicados (mismo contacto y día), estados y anuncio', async function () {
+    const P = GHL.tok['tok-patraix'], T = GHL.tok['tok-torrent'];
+    P.contactos.paContacto0001.customFields.push({ id: P.f('fecha_cita'), value: '18/12/2026' }, { id: P.f('hora_cita'), value: '9:00' });
+    P.contactos.paContacto0001.tags.push('cita-confirmada');
+    // Contacto que no está en el tablero (no sale en la lista de contactos ni tiene trato)
+    P.contactos.paOculto00001 = { id: 'paOculto00001', locationId: P.loc, firstName: 'marta', lastName: 'Gil', phone: '+34600555666', email: 'marta.prueba@example.com', tags: ['origen-meta'], oculto: true, customFields: [{ id: P.f('tratamiento'), value: 'Limpieza' }] };
+    P.calendarios = [{ id: 'calPatraix001', name: 'Primeras visitas Patraix' }];
+    P.eventos.calPatraix001 = [
+      { id: 'ev1', contactId: 'paContacto0001', startTime: '2026-12-18T10:00:00+01:00', appointmentStatus: 'confirmed', title: 'Primera visita Lucía 600111222' },
+      { id: 'ev2', contactId: 'paOculto00001', startTime: '2026-12-16T16:30:00+01:00', appointmentStatus: 'new', title: 'Primera visita' },
+      { id: 'ev3', contactId: 'paSuelto00001', startTime: '2026-12-17T12:00:00+01:00', appointmentStatus: 'cancelled' },
+      { id: 'ev4', contactId: 'paContacto0001', startTime: '2027-02-01T10:00:00+01:00', appointmentStatus: 'confirmed' }
+    ];
+    T.contactos.toContacto0001.tags.push('no-vino');
+    T.sinPermisoCalendarios = true;
+    const x = cargarModulos();
+    const d = (await llamar(x.H, 'GET', 'agenda', null, await entrarAdmin(x.H), { desde: '2026-12-15' })).cuerpo;
+    assert.deepStrictEqual(d.citas.map(function (c) { return c.dia + ' ' + c.hora + ' ' + c.sede + ' ' + c.n + ' ' + c.estado + ' ' + c.fuente; }), [
+      '2026-12-16 16:30 patraix Marta G. sin confirmar calendario',
+      '2026-12-17 12:00 patraix Sin nombre cancelada calendario',
+      '2026-12-18 10:00 patraix Lucía F. confirmada ambas',
+      '2026-12-20 17:30 torrent Jordi M. no vino ficha'
+    ]);
+    const lucia = d.citas[2];
+    assert.strictEqual(lucia.anuncio, true); assert.strictEqual(lucia.tratamiento, 'Implantes'); assert.strictEqual(lucia.trato, 'paTrato000001');
+    assert.strictEqual(d.citas[0].anuncio, true); assert.strictEqual(d.citas[0].tratamiento, 'Limpieza'); assert.strictEqual(d.citas[0].trato, null);
+    // Torrent sin permiso de calendarios: aviso, y su cita de la ficha sigue saliendo
+    assert.ok(d.avisos.some(function (a) { return /Torrent/.test(a) && /permiso de calendarios/.test(a); }), JSON.stringify(d.avisos));
+    // Las fechas se piden en ms (medianoche de Madrid)
+    const ev = GHL.llamadas.filter(function (l) { return l.ruta === '/calendars/events'; })[0];
+    assert.ok(ev.q.indexOf('startTime=' + Date.parse('2026-12-14T23:00:00Z') + '&endTime=' + Date.parse('2026-12-28T23:00:00Z')) > 0, ev.q);
+    const json = JSON.stringify(d);
+    assert.ok(!/600111|600555|example\.com|Gil\b/.test(json), 'sin teléfonos, emails ni apellidos');
+    assert.ok(GHL.llamadas.every(function (l) { return l.metodo === 'GET'; }), 'solo lectura');
+  });
+
+  await prueba('agenda: formatos de fecha y hora de la ficha', async function () {
+    const A = cargarModulos(); const I = require('../api/_dentalmarin-agenda.js')._interno;
+    assert.strictEqual(I.diaDeCampo('2026-12-20'), '2026-12-20'); assert.strictEqual(I.diaDeCampo('20/12/2026'), '2026-12-20'); assert.strictEqual(I.diaDeCampo('5-1-27'), '2027-01-05');
+    assert.strictEqual(I.diaDeCampo(String(Date.parse('2026-12-19T23:30:00Z'))), '2026-12-20', 'marca de tiempo en hora de Madrid');
+    assert.strictEqual(I.diaDeCampo(''), null); assert.strictEqual(I.diaDeCampo('mañana'), null);
+    assert.deepStrictEqual(['17:30', '9.15', '17h', '5:30 pm', '25:00', ''].map(I.horaDeCampo), ['17:30', '09:15', '17:00', '17:30', '', '']);
+    assert.strictEqual(I.inicioDia('2026-07-01'), Date.parse('2026-06-30T22:00:00Z'));
+    assert.ok(A);
   });
 
   // ── Vista Campañas ────────────────────────────────────────────────────────

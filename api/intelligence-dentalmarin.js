@@ -16,6 +16,8 @@
 //        editable; NO envía nada (como mucho 30 cada 10 minutos). Necesita ANTHROPIC_API_KEY (la misma que CANCOMAR).
 //   POST /api/intelligence-dentalmarin/?accion=enviar-claves [{ solo }]       → (administración) manda a cada persona su contraseña por email
 //   GET  /api/intelligence-dentalmarin/?accion=destinatarios-claves           → (administración) a quién se mandaría
+//   GET  /api/intelligence-dentalmarin/?accion=agenda[&desde=YYYY-MM-DD][&dias=14][&fresco=1] → primeras visitas por sede
+//        (calendarios de GHL + campos fecha_cita/hora_cita), sin duplicados. Solo lectura.
 //   GET  /api/intelligence-dentalmarin/?accion=campanas[&dias=7|30|90][&fresco=1] → Meta × CRM por campaña y sede (solo lectura)
 //
 // Variables: INTELLIGENCE_CLAVE_DENTALMARIN (contraseña general = administración)
@@ -32,6 +34,7 @@ const crypto = require('crypto');
 const G = require('./_dentalmarin-ghl.js');
 const MT = require('./_dentalmarin-meta.js');
 const SG = require('./_dentalmarin-sugerir.js');
+const AG = require('./_dentalmarin-agenda.js');
 
 // Usuarios: cada persona del equipo (usuarios de las dos subcuentas de GHL) entra con SU contraseña, que se deriva
 // de la contraseña general y de su id: no se guarda en ningún sitio y, si se cambia la general, cambian todas.
@@ -61,11 +64,11 @@ function igualClave(a, b) { const h = function (x) { return crypto.createHash('s
 const ID_OK = /^[A-Za-z0-9]{8,40}$/;
 const CACHE_MS = 60000;
 const CACHE_CONV_MS = 30000;
-let cache = null, cacheConv = null;
+let cache = null, cacheConv = null, cacheAgenda = {};
 const cacheMsg = {};
 const envios = { patraix: [], torrent: [] }; // límite de envíos, separado por sede
 const sugerencias = []; // límite de sugerencias: 30 cada 10 minutos
-function vaciarCaches() { cache = null; cacheConv = null; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; }); }
+function vaciarCaches() { cache = null; cacheConv = null; cacheAgenda = {}; Object.keys(cacheMsg).forEach(function (k) { delete cacheMsg[k]; }); }
 
 async function tablero(fresco) {
   if (!cache || fresco || Date.now() - cache.t > CACHE_MS) cache = { t: Date.now(), d: await G.leerTableroCompleto() };
@@ -231,6 +234,15 @@ module.exports = async function handler(req, res) {
     }
     if (req.method !== 'GET') return res.status(405).json({ error: 'Método no permitido.' });
     const fresco = req.query && req.query.fresco === '1';
+    if (accion === 'agenda') {
+      const desde = String((req.query && req.query.desde) || ''), dias = String((req.query && req.query.dias) || '14');
+      const k = desde + '|' + dias, c = cacheAgenda[k];
+      if (!c || fresco || Date.now() - c.t > CACHE_MS) {
+        Object.keys(cacheAgenda).forEach(function (x) { if (Date.now() - cacheAgenda[x].t > CACHE_MS) delete cacheAgenda[x]; });
+        cacheAgenda[k] = { t: Date.now(), d: await AG.leerAgenda(G, await tablero(fresco), desde, dias) };
+      }
+      return res.status(200).json(cacheAgenda[k].d);
+    }
     if (accion === 'campanas') return res.status(200).json(await MT.campanas(req.query && req.query.dias, function () { return tablero(fresco); }, fresco));
     if (accion === 'conversaciones') return res.status(200).json(await conversaciones(fresco));
     if (accion === 'conversacion') {
