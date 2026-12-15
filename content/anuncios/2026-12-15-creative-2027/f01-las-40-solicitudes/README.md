@@ -1,0 +1,47 @@
+# F01 · Las 40 solicitudes
+
+Concepto aprobado por Maikel el 15-dic: sustituye al F01 «Un lead, de principio a fin». Voz real de Maikel. Una sola versión hasta validar el concepto.
+
+**Estado:** maqueta muda con pantallas simuladas. Sin voz, sin publicar, sin créditos gastados.
+
+## Idea
+
+Los 40 puntos son el hilo de toda la pieza: llegan, se apagan los que no responden o no encajan, quedan 12, se presentan 4, esos 4 vuelven a las campañas que los trajeron y al final los 40 cierran un círculo (captación, seguimiento, mejora continua). Fondo oscuro con profundidad; nada del vídeo de septiembre.
+
+Argumento: dónde pierde oportunidades una escuela. No usa el coste por reunión (360 ÷ 4 = 90 €), que es el argumento de A01.
+
+## Guion cronometrado (unas 100 palabras, 41 s estimados)
+
+| Tiempo | Voz | En pantalla |
+|---|---|---|
+| 0-5 s | Tu escuela de formación consigue 40 solicitudes. Pero mira qué ocurre con ellas. | Llegan 40 puntos y forman una rejilla. Contador «40 solicitudes». Sin logo. |
+| 5-12 s | Algunas nunca responden. Otras no tienen el perfil adecuado. | Se apagan 16 puntos y otros 12 se vuelven grises. Tarjeta de WhatsApp: dos preguntas, dos respuestas, «Encaje 88 · Prioridad alta». |
+| 12-21 s | De esas 40 solicitudes, 12 agendan una reunión. Pero solo cuatro se presentan. | Quedan 12 puntos; contador «12 agendan». Tarjeta de la reunión: reservada, confirmación, recordatorio, reprogramación. Ocho se apagan y cuatro pasan a naranja: «4 se presentan». |
+| 21-32 s | En Qualivo conectamos todo este proceso con tus campañas, para identificar qué anuncios atraen oportunidades de calidad y no solamente solicitudes baratas. | Los cuatro puntos naranjas viajan hasta dos campañas: Anuncio A, 18 solicitudes y 3 reuniones; Anuncio B, 22 solicitudes y 1 reunión. |
+| 32-41 s | Gestionamos tu captación, implementamos nuestro sistema de seguimiento comercial y mejoramos contigo mes a mes. Descubre dónde estás perdiendo oportunidades. | Los 40 puntos forman un círculo: Captación · Seguimiento · Mejora continua. Cierre con el botón «Solicita tu diagnóstico de captación y ventas» y el logo. |
+
+«Ejemplo ilustrativo» visible mientras hay cifras. Las cifras cuadran: 18 + 22 = 40 solicitudes y 3 + 1 = 4 reuniones.
+
+El texto de Maikel se mantiene tal cual. A ritmo normal sale en torno a 41 s, un poco por encima de los 35-40 pedidos; se ajusta con la locución real.
+
+## Pantallas simuladas
+
+Por indicación de Maikel (15-dic) no se enseña el CRM real, que resulta denso en móvil: son tarjetas simplificadas, una idea por pantalla. Cambia el criterio del brief («captura real»). Condición que mantengo: cada tarjeta representa una función que el sistema hace hoy, y Growth tiene que confirmarlas antes de publicar:
+
+1. Respuesta por WhatsApp con preguntas de cualificación (incidencia de entrega abierta desde el 8-dic).
+2. Puntuación de encaje y prioridad.
+3. Confirmación de la cita y recordatorio el día anterior.
+4. Reprogramación.
+5. Resultado comercial unido a la campaña de origen.
+
+Lo que no se verifique se quita de la tarjeta. El agente de voz no aparece.
+
+## Archivos
+
+- `maqueta.html`: la animación completa; `window.setT(t)` dibuja el segundo `t`.
+- `muestras.js`: fotogramas sueltos para revisar.
+- `render.js <salida.mp4>`: vídeo mudo a 20 fps y 720 × 1280.
+
+## Siguiente paso
+
+Locución de Maikel con el Hollyland (dos tomas). Con ella ajusto los tiempos a la voz, subo a 1080 × 1920 y 30 fps, añado sonido y saco el 4:5.

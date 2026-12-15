@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+__dirname+'/maqueta.html');await p.waitForFunction('window.listo');
+const T=(process.argv[2]||'1.2,3.5,7.5,10.5,15,19.5,26,30,35,40').split(',');for(const t of T){await p.evaluate(t=>window.setT(+t),t);await p.screenshot({path:`${process.argv[3]||'/tmp/claude-0/-home-user-qualivo/f104f92b-2ae6-5a57-ad4b-fbc3a43f0d92/scratchpad'}/f01-${t}.png`})}await b.close()})()

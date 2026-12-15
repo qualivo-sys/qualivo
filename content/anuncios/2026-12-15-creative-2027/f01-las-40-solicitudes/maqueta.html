@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:A;src:url(Anton.ttf)}@font-face{font-family:M;src:url(Montserrat-700.ttf);font-weight:700}@font-face{font-family:M;src:url(Montserrat-800.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0B0C0F;font-family:M;font-weight:700;color:#F2EEE6}
+#bg{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 38%,#1b2330 0,#0B0C0F 70%)}
+canvas{position:absolute;left:0;top:0}
+.card{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.6);opacity:0;transform-origin:50% 50%;background:#fff}
+
+#cnt{position:absolute;left:70px;top:150px;font-family:A;font-size:230px;line-height:1;opacity:0}
+#cnt small{display:block;font-family:M;font-weight:800;font-size:38px;letter-spacing:3px;text-transform:uppercase;margin-top:6px;color:#b9b4a8}
+.tag{position:absolute;font-weight:800;font-size:40px;padding:14px 26px;border-radius:14px;background:rgba(242,238,230,.1);backdrop-filter:blur(6px);border:2px solid rgba(242,238,230,.25);opacity:0;white-space:nowrap}
+.lab{position:absolute;font-family:A;font-size:58px;text-transform:uppercase;opacity:0;white-space:nowrap}
+#sub{position:absolute;left:60px;right:60px;top:1500px;text-align:center}
+#sub span{display:inline-block;background:rgba(0,0,0,.72);padding:16px 28px;border-radius:16px;font-weight:800;font-size:46px;line-height:1.22;text-wrap:balance}
+#ej{position:absolute;left:70px;top:90px;font-size:26px;color:#8d897f;opacity:0}
+#mq{position:absolute;right:50px;top:90px;font-size:24px;color:#E8590C;border:2px solid #E8590C;padding:6px 14px;border-radius:10px}
+#fin{position:absolute;left:70px;right:70px;top:1010px;opacity:0;text-align:center}
+#fin h1{font-family:A;font-weight:400;font-size:92px;line-height:1.06;text-transform:uppercase}#fin h1 em{font-style:normal;color:#E8590C}
+#fin .b{display:inline-block;margin-top:40px;background:#E8590C;color:#fff;font-weight:800;font-size:40px;padding:26px 40px;border-radius:18px}
+#logo{position:absolute;left:0;right:0;top:1640px;text-align:center;opacity:0}#logo span{display:inline-block;background:#F2EEE6;padding:18px 30px;border-radius:16px}#logo img{height:64px;display:block}
+.card{background:#F2EEE6;color:#0A0A0B;padding:34px 36px 38px}
+.hd{display:flex;align-items:center;gap:16px;font-weight:800;font-size:34px;color:#55524c;margin-bottom:26px}.hd i{width:22px;height:22px;border-radius:50%}
+.bu{background:#fff;border-radius:22px;padding:20px 26px;font-size:40px;margin:0 90px 16px 0;width:fit-content}.bu.me{background:#0A0A0B;color:#F2EEE6;margin:0 0 16px auto}
+.sc{display:flex;align-items:center;gap:20px;margin-top:22px;background:#0A0A0B;color:#F2EEE6;border-radius:20px;padding:18px 26px;font-size:36px}.sc b{font-family:A;font-size:70px;color:#E8590C;line-height:1}.sc em{font-style:normal;margin-left:auto;background:#E8590C;padding:8px 18px;border-radius:12px;font-size:30px}
+.ln{display:flex;align-items:center;gap:22px;background:#fff;border-radius:20px;padding:22px 26px;font-size:40px;margin-bottom:16px}.ln u{text-decoration:none;flex:none;width:60px;height:60px;border-radius:50%;background:#0A0A0B;color:#F2EEE6;display:flex;align-items:center;justify-content:center;font-size:34px}#n4 u{background:#E8590C}
+.cp{background:#fff;border-radius:20px;padding:26px 28px;margin-bottom:18px;height:240px}.cp b{font-family:A;font-weight:400;font-size:56px;text-transform:uppercase;display:block}.cp span{font-size:32px;color:#55524c}.cp em{font-style:normal;font-size:40px;color:#E8590C;font-weight:800}
+.br{height:18px;background:#e4dfd4;border-radius:9px;margin:14px 0 10px}.br div{height:100%;background:#E8590C;border-radius:9px}
+.lab{left:0!important;right:0;text-align:center}
+</style>
+<div id="bg"></div><canvas id="c" width="1080" height="1920"></canvas>
+<div class="card" id="k1" style="left:170px;top:640px;width:740px">
+ <div class="hd"><i style="background:#25D366"></i>WhatsApp · Admisiones</div>
+ <div class="bu">Hola. ¿Qué curso te interesa?</div><div class="bu me">El de tardes</div><div class="bu">¿Cuándo quieres empezar?</div><div class="bu me">Este mes</div>
+ <div class="sc"><span>Encaje</span><b>88</b><em>Prioridad alta</em></div></div>
+<div class="card" id="k2" style="left:150px;top:800px;width:780px">
+ <div class="hd"><i style="background:#E8590C"></i>Reunión de admisión</div>
+ <div class="ln" id="n1"><u>✓</u>Reservada · jueves 17:00</div><div class="ln" id="n2"><u>✓</u>Confirmación enviada</div><div class="ln" id="n3"><u>✓</u>Recordatorio el día antes</div><div class="ln" id="n4"><u>↻</u>Reprogramada si no puede</div></div>
+<div class="card" id="k3" style="left:300px;top:600px;width:700px">
+ <div class="hd"><i style="background:#3b82f6"></i>Campañas · resultado comercial</div>
+ <div class="cp"><b>Anuncio A</b><span>18 solicitudes</span><div class="br"><div style="width:75%"></div></div><em>3 reuniones</em></div>
+ <div class="cp"><b>Anuncio B</b><span>22 solicitudes</span><div class="br"><div style="width:25%"></div></div><em>1 reunión</em></div></div>
+<div id="cnt"><b></b><small></small></div>
+<div class="tag" id="g1" style="left:70px;top:520px">Responde por WhatsApp</div>
+<div class="tag" id="g2" style="left:380px;top:1410px">Pregunta, puntúa y clasifica</div>
+<div class="tag" id="g3" style="left:70px;top:700px">Confirma y recuerda la cita</div>
+<div class="tag" id="g4" style="left:70px;top:1380px;display:none">Reprograma si no puede</div>
+<div class="tag" id="g5" style="left:70px;top:1260px">El resultado vuelve a la campaña</div>
+<div class="lab" id="l1">Captación</div><div class="lab" id="l2">Seguimiento</div><div class="lab" id="l3">Mejora continua</div>
+<div id="fin"><h1>Descubre dónde estás <em>perdiendo oportunidades</em></h1><div class="b">Solicita tu diagnóstico de captación y ventas</div></div>
+<div id="logo"><span><img src="qualivo-logo.png"></span></div>
+<div id="ej">Ejemplo ilustrativo</div><div id="mq">MAQUETA · sin voz · pantallas simuladas</div>
+<div id="sub"><span></span></div>
+<script>
+const DUR=41;window.DUR=DUR;
+const SUB=[[0.2,2.6,'Tu escuela de formación consigue 40 solicitudes.'],[2.7,5.0,'Pero mira qué ocurre con ellas.'],
+[5.4,8.2,'Algunas nunca responden.'],[8.4,11.6,'Otras no tienen el perfil adecuado.'],
+[12.2,16.2,'De esas 40 solicitudes, 12 agendan una reunión.'],[16.6,20.6,'Pero solo cuatro se presentan.'],
+[21.2,25.0,'En Qualivo conectamos todo este proceso con tus campañas,'],[25.1,28.6,'para identificar qué anuncios atraen oportunidades de calidad'],[28.7,31.6,'y no solamente solicitudes baratas.'],
+[32.2,35.2,'Gestionamos tu captación, implementamos nuestro sistema de seguimiento comercial'],[35.3,37.6,'y mejoramos contigo mes a mes.'],[37.8,40.8,'Descubre dónde estás perdiendo oportunidades.']];
+const $=s=>document.querySelector(s),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k;
+const win=(t,a,b,f=.5)=>ez((t-a)/f)*ez((b-t)/f);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const N=40,D=[];for(let i=0;i<N;i++)D.push({r:rnd(),r2:rnd(),r3:rnd()});
+// papeles: 0-3 se presentan, 4-11 agendan y no vienen, 12-27 no responden, 28-39 no encajan
+const BG=[];for(let i=0;i<70;i++)BG.push({x:rnd()*1080,y:rnd()*1920,s:2+rnd()*5,p:rnd()*6.28,v:.2+rnd()*.5});
+const INTELY=[770,850,930,1110]; // filas de campañas en k3 (aprox.)
+function pos(i,t){const d=D[i];
+ const P0={x:d.r*1080,y:-200-d.r2*900};
+ const P1={x:190+(i%8)*100,y:700+Math.floor(i/8)*100};                 // rejilla 8x5
+ const P2={x:140+(i%10)*89,y:300+Math.floor(i/10)*70+ (i>=12?0:0)};     // banda superior
+ let P3;                                                               // 12 en calendario 6x2
+ if(i<12)P3={x:300+(i%6)*100,y:560+Math.floor(i/6)*110};else P3={x:60+d.r*960,y:1680+d.r2*180};
+ let P4; if(i<4)P4={x:190,y:INTELY[i]};else if(i<12)P4={x:60+d.r*150,y:1250+d.r2*400};else P4=P3;
+ const a=i/N*6.283-1.57;const P5={x:540+Math.cos(a)*330,y:600+Math.sin(a)*330};   // anillo
+ const seq=[[0,P0],[0.3+d.r*1.2,P0],[1.8+d.r*.8,P1],[4.6,P1],[5.8+d.r3*.6,P2],[11.6,P2],[12.6+d.r3*.8,P3],[20.6,P3],[21.6+d.r3*.8,P4],[31.6,P4],[32.6+d.r3*1.0,P5],[99,P5]];
+ let k=0;while(k<seq.length-2&&t>seq[k+1][0])k++;const A=seq[k],B=seq[k+1],u=ez((t-A[0])/(B[0]-A[0]||1));
+ return {x:lerp(A[1].x,B[1].x,u)+Math.sin(t*1.3+d.r*9)*6,y:lerp(A[1].y,B[1].y,u)+Math.cos(t*1.1+d.r2*9)*6};}
+function look(i,t){const d=D[i];let a=1,col=[242,238,230],r=20;
+ if(i>=12&&i<28){a=lerp(1,.16,ez((t-6.0-d.r3*1.6)/.6))}                    // no responden
+ if(i>=28){const k=ez((t-9.0-d.r3*1.6)/.6);a=lerp(1,.3,k);col=[lerp(242,120,k),lerp(238,125,k),lerp(230,135,k)];r=lerp(20,15,k)}
+ if(i>=4&&i<12){a=lerp(1,.2,ez((t-17.0-d.r3*1.5)/.6))}                     // no se presentan
+ if(i<4){const k=ez((t-18.4)/.6);col=[lerp(242,232,k),lerp(238,89,k),lerp(230,12,k)];r=lerp(20,30,k)}
+ if(t>32.4){const k=ez((t-32.6)/1.2);a=lerp(a,1,k);r=lerp(r,18,k);if(i>=4)col=[242,238,230]}
+ return {a,col,r};}
+const cx=$('#c').getContext('2d');
+function card(e,t,a,b,rx,ry,z){const o=win(t,a,b,.6);e.style.opacity=o;const k=ez((t-a)/.9);e.style.transform=`perspective(1600px) rotateX(${lerp(rx*2.2,rx,k)}deg) rotateY(${lerp(ry*2.2,ry,k)+Math.sin(t*.5)*1.5}deg) translateY(${(1-k)*120}px) scale(${lerp(.9,1,k)*z})`}
+window.setT=t=>{
+ cx.clearRect(0,0,1080,1920);
+ for(const b of BG){cx.globalAlpha=.10+.06*Math.sin(t*b.v+b.p);cx.fillStyle='#9fb4d6';cx.beginPath();cx.arc(b.x+Math.sin(t*b.v*.4+b.p)*20,(b.y+t*b.v*14)%1920,b.s,0,7);cx.fill()}
+ const ps=[];for(let i=0;i<N;i++)ps.push({...pos(i,t),...look(i,t)});
+ // hilos: 12 -> calendario (12-21) ; 4 -> campañas (22-32); anillo (33+)
+ if(t>22&&t<32.4){const o=win(t,22.4,32.2,.6);for(let i=0;i<4;i++){const p=ps[i],k=ez((t-23-i*.5)/1.2);cx.globalAlpha=o*.9;cx.strokeStyle='#E8590C';cx.lineWidth=5;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(lerp(p.x,320,k),p.y);cx.stroke()}}
+ if(t>33){const k=ez((t-33.4)/1.6);cx.globalAlpha=.55*k;cx.strokeStyle='#E8590C';cx.lineWidth=5;cx.beginPath();cx.arc(540,600,330,-1.57,-1.57+6.283*k);cx.stroke()}
+ for(const p of ps){cx.globalAlpha=p.a;cx.shadowColor=`rgba(${p.col[0]|0},${p.col[1]|0},${p.col[2]|0},.9)`;cx.shadowBlur=p.a>.5?26:0;cx.fillStyle=`rgb(${p.col[0]|0},${p.col[1]|0},${p.col[2]|0})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+ cx.shadowBlur=0;cx.globalAlpha=1;
+ card($('#k1'),t,5.6,11.9,8,-14,1);card($('#k2'),t,12.6,20.9,10,10,1);card($('#k3'),t,21.6,32.0,6,-10,1);
+ [['#n1',13.4],['#n2',14.6],['#n3',15.8],['#n4',18.6]].forEach(([q,x])=>{$(q).style.opacity=ez((t-x)/.4)});['.bu:nth-of-type(2)','.bu:nth-of-type(3)','.bu:nth-of-type(4)','.bu:nth-of-type(5)','.sc'].forEach((q,i)=>{$('#k1 '+q).style.opacity=ez((t-6.2-i*.9)/.35)});$('#g1').style.opacity=win(t,6.2,11.6,.4);$('#g2').style.opacity=win(t,8.6,11.6,.4);$('#g3').style.opacity=win(t,13.6,20.6,.4);$('#g4').style.opacity=win(t,17.2,20.6,.4);$('#g5').style.opacity=win(t,25.4,31.6,.4);
+ // contador
+ let n='40',l='solicitudes',o=win(t,1.6,4.8,.4);
+ if(t>12.4&&t<21){o=win(t,13.0,20.8,.4);if(t<17.6){n='12';l='agendan'}else{n='4';l='se presentan'}}
+ const c=$('#cnt');c.style.opacity=(t<5||(t>12.4&&t<21))?o:0;c.firstChild.textContent=n;c.lastChild.textContent=l;c.style.color=n=='4'?'#E8590C':'#F2EEE6';
+ if(t>12.4&&t<21){c.style.top='150px'}else c.style.top='330px';
+ $('#ej').style.opacity=win(t,1.6,32,.4);
+ ['#l1','#l2','#l3'].forEach((q,i)=>{const e=$(q);e.style.opacity=ez((t-33.6-i*.8)/.5);e.style.top=(490+i*78)+'px';e.style.color=i==2?'#E8590C':'#F2EEE6'});
+ $('#fin').style.opacity=ez((t-37.4)/.6);$('#fin').style.transform=`translateY(${(1-ez((t-37.4)/.7))*40}px)`;$('#logo').style.opacity=ez((t-38.6)/.6);
+ const s=SUB.find(x=>t>=x[0]&&t<x[1]);$('#sub').style.opacity=(s&&t<37.4)?1:0;if(s)$('#sub span').textContent=s[2];
+};
+window.setT(+(location.hash.slice(1)||0));window.listo=1;
+</script>
