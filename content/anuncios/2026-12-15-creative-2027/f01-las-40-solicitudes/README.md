@@ -45,3 +45,16 @@ Lo que no se verifique se quita de la tarjeta. El agente de voz no aparece.
 ## Siguiente paso
 
 Locución de Maikel con el Hollyland (dos tomas). Con ella ajusto los tiempos a la voz, subo a 1080 × 1920 y 30 fps, añado sonido y saco el 4:5.
+
+## Dirección artística con Higgsfield (15-dic, tras la revisión de Maikel)
+
+Maikel aprueba la estructura y pide subir la estética: profundidad, luz, cámara y un ambiente distinto por etapa. Titular nuevo en la comparación: «Más leads no significa más negocio».
+
+Pruebas hechas (borradores `seedance_2_5`, `draft: true`, 9:16, 5 s; 45 créditos las tres):
+- Inicio, campo de esferas: job `6ba7107b-6587-4ae1-964f-cf6bbee9740d`. Buena estética, pero salen cientos de esferas.
+- Inicio, formación compacta: job `31e337d1-79f9-4a7a-8876-d89f644406dc`. Descartado: 15 esferas y aspecto de focos.
+- Comparación, dos paneles de cristal: job `1d84e206-bc62-4c5e-b181-ca570f60cff4`. Buena; llegan 2 + 1 esferas en vez de 3 + 1.
+
+Lo aprendido: el modelo no cuenta. Para que sean 40 (y 3 + 1) exactos, la versión final parte de una imagen inicial dibujada por nosotros con el número exacto de esferas (`start_image`). Los textos y las tarjetas se componen encima; el modelo no escribe nada.
+
+Los planos generados no se suben al repositorio.
