@@ -166,7 +166,8 @@ async function lanzamientos(t, dry) {
       v['lead registro a meta. tf'] = e.registros ? e.registros.ads : null;
       v['total lead org'] = e.registros ? e.registros.org : null;
       if (e.grupo) v['comunidad whatsapp'] = e.grupo.siguen != null ? e.grupo.siguen : e.grupo.entran;
-      if (e.estado !== 'captando' && e.estado !== 'clases') v['asistentes en directo día 1 /grabacion'] = e.directoAsistencia ? e.directoAsistencia.clicZoom : null;
+      // El Círculo no tiene enlace al directo con seguimiento (sale 0): la asistencia se deja como la pongan a mano.
+      v['asistentes en directo día 1 /grabacion'] = '';
       if (e.agenda) { v['número sesiones agendadas'] = e.agenda.agendadas; v['número de sesiones realizadas'] = e.agenda.hechas; }
       if (e.ventasVentana) { v['número ventas totales producto principal'] = e.ventasVentana.lanzamiento.compras; v['número ventas totales donw sell'] = e.ventasVentana.downsell.compras; }
     } else {
@@ -193,6 +194,7 @@ async function lanzamientos(t, dry) {
       if (typeof actual === 'string' && actual.charAt(0) === '=') return;          // fórmula: no se toca
       if (!vacia && !nuestrasSet.has(ref)) return;                                  // puesto a mano: no se toca
       if (!vacia && actual === v[k]) return;
+      if (vacia && v[k] === '') return;
       datos.push({ range: P + '!' + ref, values: [[v[k]]] }); nuestrasSet.add(ref);
     });
   });
