@@ -25,11 +25,13 @@ module.exports = async function (req, res) {
     const t = await tokenGoogle('https://www.googleapis.com/auth/spreadsheets');
     if (!t || !destino) return res.status(500).json({ ok: false, error: 'sin credenciales' });
     const origen = (await leer(t, ORIGEN, 'A2:M200')).filter(function (f) { return f[0]; });
-    const actual = await leer(t, destino, PESTANA + '!A:E');
-    const ya = new Set(actual.map(function (f) { return String(f[4] || '').trim().toLowerCase(); }).filter(Boolean));
+    const actual = await leer(t, destino, PESTANA + '!A:F');
+    // Clave de cada fila: el email; si no hay email, el teléfono (solo dígitos). Así repetirlo no duplica nada.
+    const clave = function (f) { const e = String(f[4] || '').trim().toLowerCase(); return e || String(f[5] || '').replace(/\D/g, ''); };
+    const ya = new Set(actual.map(clave).filter(Boolean));
     let ultima = 0;
     actual.forEach(function (f, i) { if (String(f[0] || '').trim()) ultima = i + 1; });
-    const nuevas = origen.filter(function (f) { const e = String(f[4] || '').trim().toLowerCase(); return !e || !ya.has(e); })
+    const nuevas = origen.filter(function (f) { const k = clave(f); return k && !ya.has(k); })
       .map(function (f) { const x = f.slice(0, 13); while (x.length < 13) x.push(''); return x; });
     const desde = ultima + 1, hasta = ultima + nuevas.length;
     const salida = { ok: true, origen: origen.length, nuevas: nuevas.length, repetidas: origen.length - nuevas.length, filas: nuevas.length ? desde + '-' + hasta : null };
