@@ -104,6 +104,14 @@ def main():
     pres = "--presencial" in sys.argv
     if pres:
         pref, rangos, mult = "p", ["11,20", "21,50", "51,200"], 8
+    # 16-dic (Maikel: «cualquier recarga de leads, hazla automáticamente»): academias presenciales pequeñas (6-15)
+    pres_min = int(next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--pres-min=")), "16"))
+    if pres and pres_min < 11:
+        pref, rangos = "q", ["5,10", "11,20"]
+    # --grande (16-dic): servicios de venta consultiva de 51-200 personas → Google Ads
+    grande = "--grande" in sys.argv
+    if grande:
+        pref, rangos = "g", ["51,200"]
     FUERA_P = re.compile(r"autoescuela|auto escuela|guarder|infantil|escuela infantil|colegio|universidad|universitat|gimnasio|gym|"
                          r"crossfit|dental|clinica|danza|baile|musica|conservatori|surf|equitaci|golf|tenis|padel|natacion|nataci|"
                          # 11-dic, revisión a mano de la primera tanda: cámaras, fondos públicos, editoriales y colegios fuera
@@ -182,7 +190,7 @@ def main():
                     edu_ind = re.search(r"education|e-learning|elearning|training|educaci|formaci", o.get("industry") or "", re.I)
                     malo = (not oid or not dom or oid in vistas_p or dom in env_dom or dom in rev_dom or not edu_ind
                             or NO_ICP.search(o.get("name") or "") or FUERA_P.search((o.get("name") or "") + " " + dom)
-                            or (o.get("estimated_num_employees") or 0) < 16
+                            or (o.get("estimated_num_employees") or 0) < pres_min
                             # 14-dic: colegios, investigación, organismos públicos y ONG entraban por el nombre
                             or re.search(r"primary|secondary|research|utilities|information technology|government|non-profit|nonprofit|"
                                          r"civic|public policy|international affairs", o.get("industry") or "", re.I))
@@ -252,7 +260,7 @@ def main():
         if not e: por = "sin email"
         elif r["email_status"] != "verified": por = "no verificado"
         elif e.split("@")[1] != (r["dom"] or "").lower(): por = "dominio cruzado"
-        elif (r["emp"] or 0) > (200 if pres else 50): por = "demasiado grande"
+        elif (r["emp"] or 0) > (200 if pres or grande else 50): por = "demasiado grande"
         elif e in env: por = "ya contactado"
         else:
             # 26-nov: enviados_reales no tiene los cargados antes de que existiera; Smartlead es la verdad
