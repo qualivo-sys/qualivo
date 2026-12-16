@@ -270,10 +270,6 @@
   "trailingSlash": true,
   "crons": [
     {
-      "path": "/api/nuria-agendas-relleno/",
-      "schedule": "*/10 * * * *"
-    },
-    {
       "path": "/api/secuencia/",
       "schedule": "0 8 * * *"
     },
