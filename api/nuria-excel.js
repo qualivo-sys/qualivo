@@ -3,10 +3,16 @@
 //   - 🟡 AGENDAS: cada cita reservada en los calendarios de Kliking (fecha de creación, closer, grupo de calendario, contacto y UTMs);
 //   - 🟠 VENTAS: cada venta de las fichas en «💰 Ganado», según «Fecha de la Venta». Una segunda compra (nueva fecha) es una fila nueva,
 //     aunque la ficha ya estuviera en Ganado.
+//   - 🟢 M.LANZAMIENTOS (una vez por hora): la columna de cada edición desde el 2-dic (El Círculo los miércoles y la
+//     masterclass «14-15-16 diciembre») con Meta, inscritas, grupo de WhatsApp, asistencia, llamadas y ventas, con los
+//     mismos cálculos que Intelligence. Solo escribe en celdas vacías o que ya escribió él; nunca toca fórmulas ni lo
+//     que se haya puesto a mano. Google Ads no (sin acceso).
 // No duplica: compara con lo que ya hay en la hoja (email o teléfono + fecha; en ventas, también el producto).
 // ?dry=1 calcula sin escribir. Protegido con CRON_SECRET o con el token interno (solo se guarda su hash).
 const crypto = require('crypto');
 const N = require('./_nuria-semana');
+const EDIC = require('./_nuria-edicion');
+const MASTER = require('./_nuria-masterclass');
 
 const HOJA = '1e5OXPbxE7d98DCzZSA8eqeu5cVUBot08UbCDsoTVg1E';
 const HASH = '17c9347f6cf0b96e1de1abe15a8bf7fbadd4dfaf6b19f7be0ae3241eca30f3bf';
@@ -112,13 +118,99 @@ async function ventas(t, usuarios, dry) {
   return anadir(t, P, 19, filas, actual, dry);
 }
 
+// ---------- 🟢 M.LANZAMIENTOS ----------
+const IVA = 1.21;
+const norm = function (x) { return String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+const r2 = function (x) { return x == null || !isFinite(x) ? null : Math.round(x * 100) / 100; };
+const div = function (a, b) { return a != null && b ? a / b : null; };
+function colLetra(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function filasMeta(m) {
+  if (!m) return {};
+  const gasto = m.gasto, imp = m.imp != null ? m.imp : m.impresiones, clics = m.clics;
+  return {
+    'inversión publicitaria meta + iva': r2(gasto * IVA), 'inversión total': r2(gasto * IVA),
+    'ctr meta': div(clics, imp) != null ? Math.round(div(clics, imp) * 10000) / 10000 : null,
+    'cpc meta': r2(div(gasto, clics)), 'cpm meta': r2(div(gasto * 1000, imp)), 'impresiones meta': imp,
+    'visitas página de registro a meta. tf': m.landing
+  };
+}
+async function lanzamientos(t, dry) {
+  const P = '🟢 M.LANZAMIENTOS';
+  const hoja = (await sheets(t, '/values/' + encodeURIComponent(P + '!A1:AN120') + '?valueRenderOption=FORMULA&dateTimeRenderOption=SERIAL_NUMBER')).values || [];
+  const fila = {}; hoja.forEach(function (f, i) { if (f[0] != null && f[0] !== '') fila[norm(f[0])] = i; });
+  const cab = hoja[1] || [];
+  const cols = [];   // { i, tipo: 'circulo'|'masterclass', dia }
+  for (let i = 1; i < cab.length; i++) {
+    const v = cab[i];
+    if (typeof v === 'number') { const d = fechaCelda(v); if (d >= '2026-12-02') cols.push({ i: i, tipo: 'circulo', dia: d }); }
+    else if (/14-15-16 diciembre/i.test(String(v || ''))) cols.push({ i: i, tipo: 'masterclass', dia: MASTER.MC.dias[0] });
+  }
+  if (!cols.length) return { columnas: 0 };
+  // Celdas que ya escribió esta tarea (pestaña ⚙️ SYNC, columna F). La pestaña se crea si no existe.
+  try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: '⚙️ SYNC' } } }] }) }); } catch (e) { /* ya existe */ }
+  let nuestras = [];
+  try { nuestras = ((await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!F2:F2000'))).values || []).map(function (f) { return f[0]; }).filter(Boolean); } catch (e) { nuestras = []; }
+  const nuestrasSet = new Set(nuestras);
+  const circ = cols.filter(function (c) { return c.tipo === 'circulo'; }).map(function (c) { return c.dia; });
+  const [E, M] = await Promise.all([
+    circ.length ? EDIC.ediciones(circ, 6).catch(function () { return null; }) : null,
+    cols.some(function (c) { return c.tipo === 'masterclass'; }) ? MASTER.masterclass().catch(function () { return null; }) : null
+  ]);
+  const datos = [];
+  cols.forEach(function (c) {
+    let v = {};
+    if (c.tipo === 'circulo') {
+      const e = E && (E.ediciones || []).find(function (x) { return x.directo === c.dia; });
+      if (!e || e.estado === 'sin empezar') return;
+      v = filasMeta(e.meta);
+      v['lead registro a meta. tf'] = e.registros ? e.registros.ads : null;
+      v['total lead org'] = e.registros ? e.registros.org : null;
+      if (e.grupo) v['comunidad whatsapp'] = e.grupo.siguen != null ? e.grupo.siguen : e.grupo.entran;
+      if (e.estado !== 'captando' && e.estado !== 'clases') v['asistentes en directo día 1 /grabacion'] = e.directoAsistencia ? e.directoAsistencia.clicZoom : null;
+      if (e.agenda) { v['número sesiones agendadas'] = e.agenda.agendadas; v['número de sesiones realizadas'] = e.agenda.hechas; }
+      if (e.ventasVentana) { v['número ventas totales producto principal'] = e.ventasVentana.lanzamiento.compras; v['número ventas totales donw sell'] = e.ventasVentana.downsell.compras; }
+    } else {
+      if (!M) return;
+      v = filasMeta(M.meta ? M.meta.total : null);
+      v['lead registro a meta. tf'] = M.registros.ads; v['total lead org'] = M.registros.org;
+      if (M.grupo) v['comunidad whatsapp'] = M.grupo.total.siguen;
+      ['asistentes en directo día 1 /grabacion', 'asistentes en directo día 2 /grabacion 2', 'asistentes en directo día 3'].forEach(function (k, n) {
+        const a = M.asistencia[n]; if (a && M.hoy >= a.dia) v[k] = a.personas;
+      });
+      if (M.citas) { v['número sesiones agendadas'] = M.citas.agendadas; v['número de sesiones realizadas'] = M.citas.hechas; }
+      if (M.venta) {
+        const pp = M.venta.porProducto.filter(function (x) { return !/11 pasos|joven/i.test(x.producto); }).reduce(function (s, x) { return s + x.compras; }, 0);
+        const ds = M.venta.porProducto.filter(function (x) { return /11 pasos/i.test(x.producto); }).reduce(function (s, x) { return s + x.compras; }, 0);
+        v['número ventas totales producto principal'] = pp; v['número ventas totales donw sell'] = ds;
+      }
+    }
+    v['precio del producto principal'] = PRECIO.pp; v['precio donw sell (11 pasos)'] = PRECIO.ds;
+    Object.keys(v).forEach(function (k) {
+      if (v[k] == null || fila[k] == null) return;
+      const ref = colLetra(c.i) + (fila[k] + 1);
+      const actual = (hoja[fila[k]] || [])[c.i];
+      const vacia = actual == null || actual === '';
+      if (typeof actual === 'string' && actual.charAt(0) === '=') return;          // fórmula: no se toca
+      if (!vacia && !nuestrasSet.has(ref)) return;                                  // puesto a mano: no se toca
+      if (!vacia && actual === v[k]) return;
+      datos.push({ range: P + '!' + ref, values: [[v[k]]] }); nuestrasSet.add(ref);
+    });
+  });
+  if (dry || !datos.length) return { columnas: cols.length, celdas: datos.length, simulado: !!dry };
+  await sheets(t, '/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: datos }) });
+  const lista = Array.from(nuestrasSet).map(function (x) { return [x]; });
+  await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!F1:F' + (lista.length + 1)) + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: [['Celdas que rellena la tarea']].concat(lista) }) });
+  return { columnas: cols.length, celdas: datos.length };
+}
+const PRECIO = { pp: 2200, ds: 1795 };
+
 // Deja el resultado de cada pasada en la pestaña «⚙️ SYNC» (la crea si no existe), para ver de un vistazo si funciona.
 async function estado(t, resultado) {
   try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: '⚙️ SYNC' } } }] }) }); } catch (e) { /* ya existe */ }
   const ahora = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
-  const valores = [['Última pasada', 'Resultado', 'Agendas nuevas', 'Ventas nuevas'],
-    [ahora, resultado.ok ? 'OK' : 'ERROR: ' + resultado.error, resultado.agendas ? resultado.agendas.nuevas : '', resultado.ventas ? resultado.ventas.nuevas : '']];
-  try { await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!A1:D2') + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: valores }) }); } catch (e) { /* no bloquea */ }
+  const valores = [['Última pasada', 'Resultado', 'Agendas nuevas', 'Ventas nuevas', 'Lanzamientos: celdas'],
+    [ahora, resultado.ok ? 'OK' : 'ERROR: ' + resultado.error, resultado.agendas ? resultado.agendas.nuevas : '', resultado.ventas ? resultado.ventas.nuevas : '', resultado.lanz ? resultado.lanz.celdas : '(cada hora)']];
+  try { await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!A1:E2') + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: valores }) }); } catch (e) { /* no bloquea */ }
 }
 
 module.exports = async function (req, res) {
@@ -130,17 +222,19 @@ module.exports = async function (req, res) {
     const t = await N.tokenGoogle('https://www.googleapis.com/auth/spreadsheets');
     if (!t) return res.status(500).json({ ok: false, error: 'sin credenciales de Google' });
     const usuarios = {};
-    let a = null, v = null;
+    let a = null, v = null, l = null;
+    const toca = new Date().getUTCMinutes() < 15 || String((req.query && req.query.lanz) || '') === '1';
     try {
       ((await N.ghl('/users/?locationId=' + LOC())).users || []).forEach(function (u) { usuarios[u.id] = u.name || [u.firstName, u.lastName].filter(Boolean).join(' '); });
       a = await agendas(t, usuarios, dry);
       v = await ventas(t, usuarios, dry);
+      if (toca) l = await lanzamientos(t, dry);
     } catch (e) {
-      const r = { ok: false, error: String(e.message || e).slice(0, 300), agendas: a, ventas: v };
+      const r = { ok: false, error: String(e.message || e).slice(0, 300), agendas: a, ventas: v, lanz: l };
       if (!dry) await estado(t, r);
       return res.status(500).json(r);
     }
-    const r = { ok: true, agendas: a, ventas: v };
+    const r = { ok: true, agendas: a, ventas: v, lanz: l };
     if (!dry) await estado(t, r);
     return res.json(r);
   } catch (e) {
