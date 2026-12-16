@@ -7,7 +7,8 @@
 //   - citas reservadas desde el día 1 y ventas de la hoja desde el día 1 hasta el cierre, de las personas registradas;
 //   - calidad por campaña: registros, citas, llamadas hechas y ventas de cada campaña;
 //   - grupo de WhatsApp de la masterclass: foto de Funnelchat (_nuria-masterclass-grupo.json; Funnelchat no tiene API desde aquí);
-//   - emails de campaña de Kliking de la masterclass (envío, entregados, abiertos, clics, fallos). Los de los workflows no salen por la API.
+//   - emails de campaña de Kliking de la masterclass (envío, entregados, abiertos, clics, fallos). Los de los workflows no salen por la API;
+//   - reproducciones de la grabación de cada día en Vimeo (vídeos «Semana del sueño día N …» subidos desde el día 1; NURIA_VIMEO_TOKEN).
 
 const N = require('./_nuria-semana.js');
 const GRUPO = require('./_nuria-masterclass-grupo.json');
@@ -80,15 +81,32 @@ async function emails() {
 
 function corto(c) { return String(c || '').replace(/^\W+/, '').replace(/\s*\[REGISTROS\]\[ESPAÑA\]\s*\[SEMANA DUERME BIEN\]/i, '').replace(/\s+/g, ' ').trim(); }
 
+// Reproducciones en Vimeo de la grabación de cada día (solo recuentos)
+async function grabaciones() {
+  const token = process.env.NURIA_VIMEO_TOKEN;
+  if (!token) return null;
+  const r = await fetch('https://api.vimeo.com/me/videos?per_page=50&sort=date&query=' + encodeURIComponent('Semana del sueño') + '&fields=uri,name,created_time,stats.plays', { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.vimeo.*+json;version=3.4' } });
+  if (!r.ok) return null;
+  const out = {};
+  ((await r.json()).data || []).forEach(function (v) {
+    const m = /d[ií]a\s*(\d)/i.exec(v.name || '');
+    if (!m || String(v.created_time || '') < MC.dias[0]) return;
+    const n = Number(m[1]);
+    if (!out[n] || v.created_time > out[n].subido) out[n] = { dia: n, reproducciones: Number((v.stats && v.stats.plays) || 0), subido: v.created_time };
+  });
+  return { leido: Date.now(), dias: Object.keys(out).sort().map(function (k) { return out[k]; }) };
+}
+
 async function masterclass() {
   const hoy = N.diaMadrid(new Date());
   const finMeta = hoy < MC.dias[2] ? hoy : MC.dias[2];
-  const [M, ads, org, ventas, E] = await Promise.all([
+  const [M, ads, org, ventas, E, V] = await Promise.all([
     meta(MC.inicioCaptacion, finMeta).catch(function () { return null; }),
     personas(MC.etiquetas.ads, 'ads'),
     personas(MC.etiquetas.org, 'org'),
     N.ventasHoja(MC.dias[0]).catch(function () { return null; }),
-    emails().catch(function () { return null; })
+    emails().catch(function () { return null; }),
+    grabaciones().catch(function () { return null; })
   ]);
   const P = ads.concat(org);
   const ids = new Set(P.map(function (p) { return p.id; }));
@@ -163,7 +181,7 @@ async function masterclass() {
     meta: M ? { total: tot, porDia: Object.keys(porDia).sort().map(function (k) { return porDia[k]; }), porCampana: Object.keys(porCamp).map(function (k) { return porCamp[k]; }).sort(function (a, b) { return b.gasto - a.gasto; }) } : null,
     registros: { total: P.length, ads: ads.length, org: org.length, nuevos: P.filter(function (p) { return p.alta >= MC.inicioCaptacion; }).length },
     asistencia: asistencia,
-    citas: citas, venta: venta, emails: E,
+    citas: citas, venta: venta, emails: E, grabaciones: V,
     grupo: (function () {
       const t = GRUPO.porDia.reduce(function (a, x) { a.clics += x.clics; a.entran += x.entran; a.salen += x.salen; return a; }, { clics: 0, entran: 0, salen: 0 });
       return { foto: GRUPO.foto, grupos: GRUPO.grupos, total: Object.assign(t, { siguen: t.entran - t.salen }), porDia: GRUPO.porDia, anteriores: GRUPO.anteriores };
