@@ -170,8 +170,11 @@ function fechaHoja(v) {
 // Precio de lista del producto principal (fila «Precio del Producto Principal» del Excel de métricas)
 const PRECIO_LISTA = { pfd: 2200 };
 
+// Desde el 16-dic las ventas se leen del Excel de métricas propio de Qualivo («NR [2026] - MÉTRICAS · Qualivo (automático)»),
+// que se rellena solo desde Kliking (api/nuria-excel.js) e incluye las segundas compras. Misma pestaña y columnas que el de MindSell.
+const HOJA_VENTAS_QUALIVO = '1e5OXPbxE7d98DCzZSA8eqeu5cVUBot08UbCDsoTVg1E';
 async function ventasHoja(desde) {
-  const hoja = process.env.NURIA_VENTAS_HOJA;
+  const hoja = HOJA_VENTAS_QUALIVO || process.env.NURIA_VENTAS_HOJA;
   const t = hoja ? await tokenGoogle() : null;
   if (!t) return null;
   const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + hoja + '/values/' + encodeURIComponent("'🟠 VENTAS'!A2:O") + '?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER', { headers: { Authorization: 'Bearer ' + t } });

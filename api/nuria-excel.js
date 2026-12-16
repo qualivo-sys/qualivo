@@ -39,6 +39,8 @@ function campo(c, id) {
   return Array.isArray(v) ? v.join(', ') : (v == null ? '' : String(v));
 }
 const ddmm = function (iso) { const d = String(iso || '').slice(0, 10); return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; };
+// Importes como número (la hoja está en español: «1592.5» como texto se leería mal)
+const numero = function (x) { const s = String(x == null ? '' : x).replace(/[€\s]/g, ''); if (!s) return ''; const n = Number(/,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')); return isFinite(n) ? n : s; };
 const tel = function (t) { return String(t || '').replace(/\D/g, ''); };
 const nombre = function (c) { return String(c.contactName || [c.firstName, c.lastName].filter(Boolean).join(' ') || '').trim(); };
 // Fecha de la hoja (número de serie, Date o texto dd/mm/aaaa) → aaaa-mm-dd
@@ -112,7 +114,7 @@ async function ventas(t, usuarios, dry) {
     ya.add(k);
     filas.push([ddmm(fecha), usuarios[c.assignedTo] || '', campo(c, CF.fuenteVenta), nombre(c), c.email || '', tel(c.phone), prod,
       campo(c, CF.campIni), campo(c, CF.medio), campo(c, CF.contenido), campo(c, CF.fuenteIni), campo(c, CF.termino), campo(c, CF.campFin),
-      campo(c, CF.facturacion), campo(c, CF.cash), campo(c, CF.cuotas), campo(c, CF.pago), campo(c, CF.avatar), ddmm(campo(c, CF.cohorte))]);
+      numero(campo(c, CF.facturacion)), numero(campo(c, CF.cash)), numero(campo(c, CF.cuotas)), campo(c, CF.pago), campo(c, CF.avatar), ddmm(campo(c, CF.cohorte))]);
   });
   filas.sort(function (a, b) { return fechaCelda(a[0]) < fechaCelda(b[0]) ? -1 : 1; });
   return anadir(t, P, 19, filas, actual, dry);
