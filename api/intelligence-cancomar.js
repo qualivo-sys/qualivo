@@ -172,6 +172,18 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ destinatarios: us.map(function (u) { const em = u._email.split('@'); return { id: u.id, nombre: u.nombre, email: u._email ? em[0].slice(0, 2) + '…@' + (em[1] || '') : '' }; }) });
     }
     if (accion === 'convocatorias') return res.status(200).json(await G.datos2027());
+    if (accion === 'academico' && req.method === 'GET') return res.status(200).json((await G.leerAcademico()).datos);
+    if (accion === 'academico' && req.method === 'POST') {
+      try {
+        const j = await G.academico(cuerpo(req));
+        console.log('[intel-cancomar] académico', String(cuerpo(req).tipo || ''), 'por', yo || 'admin');
+        return res.status(200).json(j);
+      } catch (e) {
+        if (e.message === 'DATOS') return res.status(400).json({ error: 'Datos no válidos.' });
+        if (e.message === 'GRANDE') return res.status(400).json({ error: 'Hay demasiados datos guardados: avisa a Qualivo.' });
+        throw e;
+      }
+    }
     if (req.method === 'POST' && accion === 'ficha') {
       const b = cuerpo(req);
       const contacto = String(b.contacto || '');
