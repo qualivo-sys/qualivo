@@ -130,9 +130,9 @@ module.exports = async function (req, res) {
     const t = await N.tokenGoogle('https://www.googleapis.com/auth/spreadsheets');
     if (!t) return res.status(500).json({ ok: false, error: 'sin credenciales de Google' });
     const usuarios = {};
-    ((await N.ghl('/users/?locationId=' + LOC())).users || []).forEach(function (u) { usuarios[u.id] = u.name || [u.firstName, u.lastName].filter(Boolean).join(' '); });
     let a = null, v = null;
     try {
+      ((await N.ghl('/users/?locationId=' + LOC())).users || []).forEach(function (u) { usuarios[u.id] = u.name || [u.firstName, u.lastName].filter(Boolean).join(' '); });
       a = await agendas(t, usuarios, dry);
       v = await ventas(t, usuarios, dry);
     } catch (e) {
