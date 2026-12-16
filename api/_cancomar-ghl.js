@@ -132,6 +132,68 @@ async function datos2027() {
   return j;
 }
 
+// ---- Gestión académica (fase 2): profesores, aulas y grupos (sesiones y asistencia) ----
+// Se guarda en un valor personalizado privado de su subcuenta, «academico_cancomar» (JSON). Nada en el repo.
+// Estructura: { profesores:[{id,nombre,email}], aulas:[{id,nombre}], grupos:{ <clave curso>: { profesor, aula, sesiones:[{id,fecha,inicio,fin,tipo,profesor}], asistencia:{ <sesion>:{ <contacto>:1 } } } } }
+const ACADEMICO = 'academico_cancomar';
+let idAcademico = null;
+async function leerAcademico() {
+  let v = null;
+  if (idAcademico) { try { v = ((await get('/locations/' + loc() + '/customValues/' + encodeURIComponent(idAcademico))) || {}).customValue || null; } catch (e) { v = null; } }
+  if (!v) {
+    const d = await get('/locations/' + loc() + '/customValues');
+    v = (d.customValues || []).filter(function (x) { return x.name === ACADEMICO; })[0] || null;
+  }
+  if (v && v.id) idAcademico = v.id;
+  let j = {};
+  try { j = JSON.parse((v && v.value) || '{}'); } catch (e) { j = {}; }
+  j.profesores = j.profesores || []; j.aulas = j.aulas || []; j.grupos = j.grupos || {};
+  return { id: v ? v.id : null, datos: j };
+}
+const txt = function (s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); };
+const idOk = function (s) { return /^[a-z0-9_-]{1,40}$/i.test(String(s || '')); };
+// Aplica UNA operación del panel y guarda (leer-cambiar-guardar)
+async function academico(op) {
+  const a = await leerAcademico(), j = a.datos;
+  const grupo = function (k) { k = txt(k, 120); if (!k) throw new Error('DATOS'); j.grupos[k] = j.grupos[k] || { profesor: '', aula: '', sesiones: [], asistencia: {} }; return j.grupos[k]; };
+  const nuevoId = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+  switch (op && op.tipo) {
+    case 'profesor': if (!txt(op.nombre)) throw new Error('DATOS'); j.profesores.push({ id: nuevoId(), nombre: txt(op.nombre, 80), email: txt(op.email, 120) }); break;
+    case 'profesor-quitar': j.profesores = j.profesores.filter(function (x) { return x.id !== op.id; }); break;
+    case 'aula': if (!txt(op.nombre)) throw new Error('DATOS'); j.aulas.push({ id: nuevoId(), nombre: txt(op.nombre, 80) }); break;
+    case 'aula-quitar': j.aulas = j.aulas.filter(function (x) { return x.id !== op.id; }); break;
+    case 'grupo': { const g = grupo(op.clave); if ('profesor' in op) g.profesor = txt(op.profesor, 40); if ('aula' in op) g.aula = txt(op.aula, 40); break; }
+    case 'sesiones': {
+      const g = grupo(op.clave);
+      if (!Array.isArray(op.sesiones) || op.sesiones.length > 120) throw new Error('DATOS');
+      g.sesiones = op.sesiones.map(function (x) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.fecha || ''))) throw new Error('DATOS');
+        return { id: idOk(x.id) ? x.id : nuevoId(), fecha: x.fecha, inicio: /^\d{2}:\d{2}$/.test(x.inicio) ? x.inicio : '09:00', fin: /^\d{2}:\d{2}$/.test(x.fin) ? x.fin : '14:00', tipo: x.tipo === 'practicas' ? 'practicas' : 'teoria', profesor: txt(x.profesor, 40), aula: txt(x.aula, 40) };
+      }).sort(function (p, q) { return (p.fecha + p.inicio).localeCompare(q.fecha + q.inicio); });
+      const ids = g.sesiones.map(function (x) { return x.id; });
+      Object.keys(g.asistencia || {}).forEach(function (k) { if (ids.indexOf(k) < 0) delete g.asistencia[k]; });
+      break;
+    }
+    case 'asistencia': {
+      const g = grupo(op.clave);
+      if (!idOk(op.sesion) || !/^[A-Za-z0-9]{8,40}$/.test(String(op.contacto || ''))) throw new Error('DATOS');
+      g.asistencia[op.sesion] = g.asistencia[op.sesion] || {};
+      if (op.presente) g.asistencia[op.sesion][op.contacto] = 1; else delete g.asistencia[op.sesion][op.contacto];
+      break;
+    }
+    default: throw new Error('DATOS');
+  }
+  const valor = JSON.stringify(j);
+  if (valor.length > 60000) throw new Error('GRANDE');
+  if (a.id) await put('/locations/' + loc() + '/customValues/' + encodeURIComponent(a.id), { name: ACADEMICO, value: valor });
+  else {
+    const r = await post('/locations/' + loc() + '/customValues', { name: ACADEMICO, value: valor });
+    const cv = (r && (r.customValue || r)) || {};
+    if (cv.id) idAcademico = cv.id;
+  }
+  return j;
+}
+
 // Etiquetas de un contacto de esta subcuenta (comprueba la subcuenta). Devuelve sus etiquetas tras el cambio.
 async function etiquetas(contactId, poner, quitar) {
   const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
@@ -359,4 +421,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario, fichaAcademica: fichaAcademica, datos2027: datos2027 };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario, fichaAcademica: fichaAcademica, datos2027: datos2027, leerAcademico: leerAcademico, academico: academico };
