@@ -10,7 +10,8 @@
   "v2": "No se trata de sustituir personas ni de instalar veinte herramientas nuevas.",
   "v3": "Se trata de dejar de utilizar a personas cualificadas para hacer tareas que no requieren su talento.",
   "v4": "Automatizar lo repetitivo y dedicar el tiempo humano a las conversaciones, la estrategia y las decisiones importantes.",
-  "v5": "Creo que las empresas más competitivas de 2027 no serán necesariamente las que tengan más empleados. Serán las que mejor sepan combinar personas, tecnología y procesos."
+  "v5a": "Creo que las empresas más competitivas de 2027 no serán necesariamente las que tengan más empleados.",
+  "v5b": "Serán las que mejor sepan combinar personas, tecnología y procesos."
  },
  "escenas": [
   {
@@ -45,10 +46,18 @@
   {
    "id": "e5",
    "base": {
+    "clip": "b.mp4",
+    "ini": 1.0
+   },
+   "voz": "v5a"
+  },
+  {
+   "id": "e6",
+   "base": {
     "fondo": "d.mp4"
    },
-   "voz": "v5",
-   "cola": 1.2,
+   "voz": "v5b",
+   "cola": 1.6,
    "capa": {
     "tipo": "cierre",
     "lineas": [

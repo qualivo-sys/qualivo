@@ -1,5 +1,5 @@
 {
- "DUR": 36.22,
+ "DUR": 37.08,
  "E": [
   {
    "id": "e1",
@@ -40,7 +40,16 @@
   {
    "id": "e5",
    "a": 23.68,
-   "b": 36.22,
+   "b": 30.78,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 23.98
+  },
+  {
+   "id": "e6",
+   "a": 30.78,
+   "b": 37.08,
    "capa": {
     "tipo": "cierre",
     "lineas": [
@@ -55,14 +64,14 @@
     ],
     "firma": "Maikel Echevarría · Qualivo",
     "tc": [
-     32.1,
-     32.89,
-     33.87
+     32.72,
+     33.46,
+     34.33
     ]
    },
    "claro": true,
    "ilus": false,
-   "v0": 23.98
+   "v0": 31.08
   }
  ],
  "SUB": [
@@ -118,23 +127,28 @@
   ],
   [
    23.98,
-   26.06,
+   25.98,
    "Creo que las empresas más competitivas de"
   ],
   [
-   26.06,
-   28.98,
+   25.98,
+   28.82,
    "2027 no serán necesariamente las que tengan"
   ],
   [
-   28.98,
-   31.71,
-   "más empleados. Serán las que mejor sepan"
+   28.82,
+   30.68,
+   "más empleados."
   ],
   [
-   31.71,
-   34.92,
-   "combinar personas, tecnología y procesos."
+   31.08,
+   33.56,
+   "Serán las que mejor sepan combinar personas"
+  ],
+  [
+   33.56,
+   35.38,
+   "tecnología y procesos."
   ]
  ],
  "borrador": true

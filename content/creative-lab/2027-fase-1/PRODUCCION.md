@@ -41,7 +41,7 @@ Pantalla dividida al principio (Escuela A | Escuela B). Después, arriba la Escu
 | A · marketing solo con su informe (fotograma `f5f19a0f-9cf3-45cd-8a77-c85045e514ef`) | `e57a0e52-fea6-4a28-b23f-67f9ff102759` |
 | B · marketing y admisiones juntos | `a5b63491-07db-44f5-817d-1df4e294adcd` |
 
-## R01 · La empresa de 2027 (36,2 s)
+## R01 · La empresa de 2027 (37,1 s)
 
 | Plano | Job |
 |---|---|
@@ -50,7 +50,7 @@ Pantalla dividida al principio (Escuela A | Escuela B). Después, arriba la Escu
 | Los papeles se ordenan solos | `e061bfa9-22a2-4595-9c16-4ff471e90bd0` |
 | El equipo decide | `78e5e547-8d46-4ff3-9156-5c68b63d5c46` |
 
-El último bloque (personas, tecnología y procesos) va sobre fondo con rótulos: es el hueco para la voz o el plano de Maikel.
+El último bloque vuelve al plano de los seis brazos («no serán las que tengan más empleados») y cierra con los rótulos Personas, Tecnología y Procesos: es el hueco para la voz o el plano de Maikel.
 
 ## R02 · El empresario que conduce a ciegas (33,1 s)
 
