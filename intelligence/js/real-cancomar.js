@@ -462,5 +462,5 @@
     fetch(API + '?accion=salir', { method: 'POST', credentials: 'same-origin' }).finally(function () { datos = null; pantallaClave('Has salido.'); });
   });
   QV.cuentas = QV.cuentas || {};
-  QV.cuentas.cancomar = { arrancar: function () { cargar(false); }, recargar: function () { cargar(true, true); }, pintarBarra: pintarBarra };
+  QV.cuentas.cancomar = { arrancar: function () { cargar(false); }, recargar: function () { cargar(true, true); }, pintarBarra: pintarBarra, moverEtapa: moverEtapa };
 })();

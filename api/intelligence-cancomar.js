@@ -171,6 +171,22 @@ module.exports = async function handler(req, res) {
       const us = await G.usuariosConEmail();
       return res.status(200).json({ destinatarios: us.map(function (u) { const em = u._email.split('@'); return { id: u.id, nombre: u.nombre, email: u._email ? em[0].slice(0, 2) + '…@' + (em[1] || '') : '' }; }) });
     }
+    if (accion === 'convocatorias') return res.status(200).json(await G.datos2027());
+    if (req.method === 'POST' && accion === 'ficha') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || !b.cambios || typeof b.cambios !== 'object') return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const r = await G.fichaAcademica(contacto, b.cambios);
+        cache = null;
+        console.log('[intel-cancomar] ficha académica', contacto, Object.keys(b.cambios).join(','), 'por', yo || 'admin');
+        return res.status(200).json(r);
+      } catch (e) {
+        if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' });
+        if (e.message === 'SIN_CAMBIOS') return res.status(400).json({ error: 'No hay ningún cambio que guardar.' });
+        throw e;
+      }
+    }
     if (req.method === 'POST' && accion === 'propietario') {
       const b = cuerpo(req);
       const id = String(b.id || ''), usuario = String(b.usuario || '');
