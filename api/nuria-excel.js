@@ -226,6 +226,49 @@ async function googleCampanas(desde, hasta) {
   }); });
   return Object.keys(out).map(function (k) { return out[k]; }).filter(function (x) { return x.imp > 0; }).sort(function (a, b) { return b.gasto - a.gasto; });
 }
+// 🟣 M. EVERGREN: Google Ads por mes (todo el Google Ads de Nuria es Evergreen/VSL). Columnas C..N = enero..diciembre,
+// etiquetas en la columna B. Rellena desde agosto: inversión (sin IVA, como venía), CTR, CPC e impresiones.
+// Mismas reglas: solo celdas vacías o propias, nunca fórmulas.
+async function evergreen(t, dry) {
+  const P = '🟣 M. EVERGREN';
+  const dev = process.env.NURIA_GADS_DEV_TOKEN, cli = process.env.NURIA_GADS_CLIENTE, mcc = process.env.NURIA_GADS_MCC;
+  if (!dev || !cli) return { celdas: 0, nota: 'sin Google Ads' };
+  const tg = await N.tokenGoogle('https://www.googleapis.com/auth/adwords');
+  const h = { Authorization: 'Bearer ' + tg, 'developer-token': dev, 'Content-Type': 'application/json' };
+  if (mcc) h['login-customer-id'] = mcc;
+  const hoy = N.diaMadrid(new Date());
+  const r = await fetch('https://googleads.googleapis.com/v25/customers/' + cli + '/googleAds:searchStream', { method: 'POST', headers: h,
+    body: JSON.stringify({ query: 'SELECT segments.month, metrics.cost_micros, metrics.impressions, metrics.clicks FROM customer WHERE segments.date BETWEEN \'2026-08-01\' AND \'' + hoy + '\'' }) });
+  if (!r.ok) throw new Error('Google Ads ' + r.status);
+  const mes = {};
+  (await r.json()).forEach(function (lote) { (lote.results || []).forEach(function (x) {
+    const k = Number(String(x.segments.month).slice(5, 7)), m = x.metrics || {}, o = mes[k] = mes[k] || { gasto: 0, imp: 0, clics: 0 };
+    o.gasto += Number(m.costMicros || 0) / 1e6; o.imp += Number(m.impressions || 0); o.clics += Number(m.clicks || 0);
+  }); });
+  const hoja = (await sheets(t, '/values/' + encodeURIComponent(P + '!A1:O80') + '?valueRenderOption=FORMULA')).values || [];
+  const fila = {}; hoja.forEach(function (f, i) { if (f[1] != null && f[1] !== '') fila[norm(f[1])] = i; });
+  let nuestras = [];
+  try { nuestras = ((await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!F2:F2000'))).values || []).map(function (f) { return f[0]; }).filter(Boolean); } catch (e) { nuestras = []; }
+  const set = new Set(nuestras), datos = [];
+  Object.keys(mes).forEach(function (k) {
+    const o = mes[k], col = 1 + Number(k);   // enero = C (índice 2)
+    const v = { 'inversión publicitaria google': r2(o.gasto), 'ctr google': o.imp ? Math.round(o.clics / o.imp * 10000) / 10000 : null, 'cpc google': r2(div(o.gasto, o.clics)), 'impresiones google': o.imp };
+    Object.keys(v).forEach(function (lab) {
+      if (v[lab] == null || fila[lab] == null) return;
+      const ref = colLetra(col) + (fila[lab] + 1), actual = (hoja[fila[lab]] || [])[col], vacia = actual == null || actual === '';
+      if (typeof actual === 'string' && actual.charAt(0) === '=') return;
+      if (!vacia && !set.has('EVG!' + ref)) return;
+      if (!vacia && actual === v[lab]) return;
+      datos.push({ range: P + '!' + ref, values: [[v[lab]]] }); set.add('EVG!' + ref);
+    });
+  });
+  if (dry || !datos.length) return { celdas: datos.length };
+  await sheets(t, '/values:batchUpdate', { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data: datos }) });
+  const lista = Array.from(set).map(function (x) { return [x]; });
+  await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!F1:F' + (lista.length + 1)) + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: [['Celdas que rellena la tarea']].concat(lista) }) });
+  return { celdas: datos.length };
+}
+
 // Lista de campañas de Google del último mes en ⚙️ SYNC (columnas H a M), para decidir qué es de cada lanzamiento
 async function listaGoogle(t) {
   const hoy = N.diaMadrid(new Date());
@@ -240,7 +283,7 @@ async function estado(t, resultado) {
   try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: '⚙️ SYNC' } } }] }) }); } catch (e) { /* ya existe */ }
   const ahora = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
   const valores = [['Última pasada', 'Resultado', 'Agendas nuevas', 'Ventas nuevas', 'Lanzamientos: celdas'],
-    [ahora, resultado.ok ? 'OK' : 'ERROR: ' + resultado.error, resultado.agendas ? resultado.agendas.nuevas : '', resultado.ventas ? resultado.ventas.nuevas : '', resultado.lanz ? resultado.lanz.celdas : '(cada hora)']];
+    [ahora, resultado.ok ? 'OK' : 'ERROR: ' + resultado.error, resultado.agendas ? resultado.agendas.nuevas : '', resultado.ventas ? resultado.ventas.nuevas : '', resultado.lanz ? resultado.lanz.celdas + ' (+' + (resultado.lanz.evergreen || 0) + ' Google en Evergreen)' : '(cada hora)']];
   try { await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!A1:E2') + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: valores }) }); } catch (e) { /* no bloquea */ }
 }
 
@@ -259,7 +302,7 @@ module.exports = async function (req, res) {
       ((await N.ghl('/users/?locationId=' + LOC())).users || []).forEach(function (u) { usuarios[u.id] = u.name || [u.firstName, u.lastName].filter(Boolean).join(' '); });
       a = await agendas(t, usuarios, dry);
       v = await ventas(t, usuarios, dry);
-      if (toca) l = await lanzamientos(t, dry);
+      if (toca) { l = await lanzamientos(t, dry); l.evergreen = (await evergreen(t, dry).catch(function (e) { return { celdas: 0, error: String(e.message || e).slice(0, 80) }; })).celdas; }
     } catch (e) {
       const r = { ok: false, error: String(e.message || e).slice(0, 300), agendas: a, ventas: v, lanz: l };
       if (!dry) await estado(t, r);
