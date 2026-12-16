@@ -408,7 +408,7 @@
       "maxDuration": 60
     },
     "api/nuria-excel.js": {
-      "maxDuration": 60
+      "maxDuration": 300
     },
     "api/nuria-seo-blog.js": {
       "maxDuration": 60
