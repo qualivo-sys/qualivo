@@ -270,6 +270,10 @@
   "trailingSlash": true,
   "crons": [
     {
+      "path": "/api/nuria-excel/",
+      "schedule": "*/15 * * * *"
+    },
+    {
       "path": "/api/secuencia/",
       "schedule": "0 8 * * *"
     },
@@ -401,6 +405,9 @@
       "maxDuration": 60
     },
     "api/intelligence-dentalmarin.js": {
+      "maxDuration": 60
+    },
+    "api/nuria-excel.js": {
       "maxDuration": 60
     },
     "api/nuria-seo-blog.js": {
