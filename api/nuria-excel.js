@@ -112,6 +112,15 @@ async function ventas(t, usuarios, dry) {
   return anadir(t, P, 19, filas, actual, dry);
 }
 
+// Deja el resultado de cada pasada en la pestaña «⚙️ SYNC» (la crea si no existe), para ver de un vistazo si funciona.
+async function estado(t, resultado) {
+  try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: '⚙️ SYNC' } } }] }) }); } catch (e) { /* ya existe */ }
+  const ahora = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
+  const valores = [['Última pasada', 'Resultado', 'Agendas nuevas', 'Ventas nuevas'],
+    [ahora, resultado.ok ? 'OK' : 'ERROR: ' + resultado.error, resultado.agendas ? resultado.agendas.nuevas : '', resultado.ventas ? resultado.ventas.nuevas : '']];
+  try { await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!A1:D2') + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: valores }) }); } catch (e) { /* no bloquea */ }
+}
+
 module.exports = async function (req, res) {
   const tok = String((req.headers.authorization || '').replace(/^Bearer\s+/, ''));
   const ok = (process.env.CRON_SECRET && tok === process.env.CRON_SECRET) || crypto.createHash('sha256').update(tok).digest('hex') === HASH;
@@ -122,9 +131,18 @@ module.exports = async function (req, res) {
     if (!t) return res.status(500).json({ ok: false, error: 'sin credenciales de Google' });
     const usuarios = {};
     ((await N.ghl('/users/?locationId=' + LOC())).users || []).forEach(function (u) { usuarios[u.id] = u.name || [u.firstName, u.lastName].filter(Boolean).join(' '); });
-    const a = await agendas(t, usuarios, dry);
-    const v = await ventas(t, usuarios, dry);
-    return res.json({ ok: true, agendas: a, ventas: v });
+    let a = null, v = null;
+    try {
+      a = await agendas(t, usuarios, dry);
+      v = await ventas(t, usuarios, dry);
+    } catch (e) {
+      const r = { ok: false, error: String(e.message || e).slice(0, 300), agendas: a, ventas: v };
+      if (!dry) await estado(t, r);
+      return res.status(500).json(r);
+    }
+    const r = { ok: true, agendas: a, ventas: v };
+    if (!dry) await estado(t, r);
+    return res.json(r);
   } catch (e) {
     return res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
   }
