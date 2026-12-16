@@ -206,6 +206,33 @@ async function lanzamientos(t, dry) {
 }
 const PRECIO = { pp: 2200, ds: 1795 };
 
+// Google Ads (MCC de Qualivo): métricas por campaña entre dos fechas
+async function googleCampanas(desde, hasta) {
+  const dev = process.env.NURIA_GADS_DEV_TOKEN, cli = process.env.NURIA_GADS_CLIENTE, mcc = process.env.NURIA_GADS_MCC;
+  if (!dev || !cli) return null;
+  const t = await N.tokenGoogle('https://www.googleapis.com/auth/adwords');
+  if (!t) return null;
+  const h = { Authorization: 'Bearer ' + t, 'developer-token': dev, 'Content-Type': 'application/json' };
+  if (mcc) h['login-customer-id'] = mcc;
+  const r = await fetch('https://googleads.googleapis.com/v25/customers/' + cli + '/googleAds:searchStream', { method: 'POST', headers: h,
+    body: JSON.stringify({ query: 'SELECT campaign.name, campaign.status, metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions FROM campaign WHERE segments.date BETWEEN \'' + desde + '\' AND \'' + hasta + '\'' }) });
+  if (!r.ok) throw new Error('Google Ads ' + r.status);
+  const out = {};
+  (await r.json()).forEach(function (lote) { (lote.results || []).forEach(function (x) {
+    const n = x.campaign.name, m = x.metrics || {}, o = out[n] = out[n] || { nombre: n, estado: x.campaign.status, gasto: 0, imp: 0, clics: 0, conv: 0 };
+    o.gasto += Number(m.costMicros || 0) / 1e6; o.imp += Number(m.impressions || 0); o.clics += Number(m.clicks || 0); o.conv += Number(m.conversions || 0);
+  }); });
+  return Object.keys(out).map(function (k) { return out[k]; }).filter(function (x) { return x.imp > 0; }).sort(function (a, b) { return b.gasto - a.gasto; });
+}
+// Lista de campañas de Google del último mes en ⚙️ SYNC (columnas H a M), para decidir qué es de cada lanzamiento
+async function listaGoogle(t) {
+  const hoy = N.diaMadrid(new Date());
+  let L; try { L = await googleCampanas(N.sumaDias(hoy, -30), hoy); } catch (e) { L = [{ nombre: 'ERROR ' + String(e.message || e).slice(0, 80) }]; }
+  if (!L) L = [{ nombre: 'Sin credenciales de Google Ads' }];
+  const filas = [['Google Ads · últimos 30 días', 'Estado', 'Gasto €', 'Impresiones', 'Clics', 'Conversiones']].concat(L.map(function (x) { return [x.nombre, x.estado || '', r2(x.gasto), x.imp, x.clics, r2(x.conv)]; }));
+  await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!H1:M' + filas.length) + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: filas }) });
+}
+
 // Deja el resultado de cada pasada en la pestaña «⚙️ SYNC» (la crea si no existe), para ver de un vistazo si funciona.
 async function estado(t, resultado) {
   try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: '⚙️ SYNC' } } }] }) }); } catch (e) { /* ya existe */ }
@@ -237,7 +264,7 @@ module.exports = async function (req, res) {
       return res.status(500).json(r);
     }
     const r = { ok: true, agendas: a, ventas: v, lanz: l };
-    if (!dry) await estado(t, r);
+    if (!dry) { await estado(t, r); await listaGoogle(t).catch(function () {}); }
     return res.json(r);
   } catch (e) {
     return res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
