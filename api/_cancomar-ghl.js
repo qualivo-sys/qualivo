@@ -11,7 +11,11 @@
 const GHL = 'https://services.leadconnectorhq.com';
 const VERSION = '2021-07-28';
 const PIPELINE_POR_DEFECTO = 'ZnE9VAi5B95eI8RH0DzV';
-const CAMPOS = ['curso', 'curso_familia', 'convocatoria', 'situacion', 'certificado_caduca', 'origen', 'estado_titulo', 'importe', 'importe_pagado'];
+const CAMPOS = ['curso', 'curso_familia', 'convocatoria', 'situacion', 'certificado_caduca', 'origen', 'estado_titulo', 'importe', 'importe_pagado',
+  // Gestión de alumnos (fase 1, 16-dic)
+  'certificado', 'fecha_matricula', 'ficha_firmada', 'forma_pago', 'pago_confirmado', 'pendiente_matricula', 'plaza_verificada', 'requisitos_verificados', 'datos_revisados', 'comentarios'];
+// Campos de la ficha académica que el equipo puede cambiar desde el panel (nada más)
+const EDITABLES = ['curso', 'convocatoria', 'importe', 'importe_pagado', 'forma_pago', 'pago_confirmado', 'ficha_firmada', 'plaza_verificada', 'requisitos_verificados', 'datos_revisados', 'pendiente_matricula', 'fecha_matricula', 'estado_titulo', 'certificado', 'certificado_caduca', 'comentarios'];
 
 let cacheCampos = null, cachePipeline = null, cacheUsuarios = null;
 
@@ -95,6 +99,37 @@ async function propietario(id, usuario) {
   const cid = o.contactId || (o.contact && o.contact.id);
   if (cid) { try { await put('/contacts/' + encodeURIComponent(cid), { assignedTo: usuario || null }); } catch (e) { /* el trato ya está */ } }
   return { id: id, usuario: usuario || null };
+}
+
+// Ficha académica: cambia SOLO los campos de EDITABLES de un contacto de esta subcuenta
+async function fichaAcademica(contactId, cambios) {
+  const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
+  if (c.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID) throw new Error('CONTACTO');
+  const porId = await campos();
+  const idDe = {}; Object.keys(porId).forEach(function (id) { idDe[porId[id]] = id; });
+  const lista = [];
+  Object.keys(cambios || {}).forEach(function (k) {
+    if (EDITABLES.indexOf(k) < 0 || !idDe[k]) return;
+    let v = cambios[k];
+    if (v == null) v = '';
+    v = String(v).slice(0, 2000);
+    lista.push({ id: idDe[k], field_value: v });
+  });
+  if (!lista.length) throw new Error('SIN_CAMBIOS');
+  await put('/contacts/' + encodeURIComponent(contactId), { customFields: lista });
+  return { ok: true, campos: lista.length };
+}
+
+// Datos 2027 de CANCOMAR (convocatoria activa, precio total, matrícula y requisitos por curso)
+let cacheDatos2027 = null;
+async function datos2027() {
+  if (cacheDatos2027 && Date.now() - cacheDatos2027.t < 600000) return cacheDatos2027.d;
+  const d = await get('/locations/' + loc() + '/customValues');
+  const v = (d.customValues || []).filter(function (x) { return x.name === 'noa_datos_2027'; })[0];
+  let j = { cursos: [] };
+  try { j = JSON.parse((v && v.value) || '{}'); } catch (e) { j = { cursos: [] }; }
+  cacheDatos2027 = { t: Date.now(), d: j };
+  return j;
 }
 
 // Etiquetas de un contacto de esta subcuenta (comprueba la subcuenta). Devuelve sus etiquetas tras el cambio.
@@ -324,4 +359,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario };
+module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario, fichaAcademica: fichaAcademica, datos2027: datos2027 };
