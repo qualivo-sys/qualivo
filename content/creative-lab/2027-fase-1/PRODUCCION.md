@@ -68,3 +68,26 @@ El plano del amanecer traía texto falso en la esquina inferior; se recorta con 
 - Revisión de Maikel de los cuatro montajes y elección de cuáles pasan a producción definitiva.
 - Growth: confirmar las funciones enseñadas (origen de campaña, WhatsApp con preguntas, puntuación, etapas, prioridad, comparación de campañas).
 - Versión final: planos a calidad completa, 1080 × 1920, recorte 4:5, sonido de ambiente y música definitiva. Se presupuesta por pieza.
+
+## Refinamiento tras la auditoría (16-dic, tarde)
+
+Aprobado por Maikel («Generar y montar»). Gasto: **90 créditos [C]** (seis planos de 5 s en borrador; el de reserva no se ha usado). Saldo: 723,01 [C].
+
+Qué cambia en los cuatro: planos de 2-3,5 s encadenados en vez de uno por frase, planos detalle, pantallas reales del entorno de demostración con foco en un dato (oportunidades, conversaciones e Intelligence) en lugar de tarjetas dibujadas, y sonido de los propios planos donde aporta. La voz «Javier» no se acelera.
+
+| Pieza | Duración | Planos nuevos | Job |
+|---|---|---|---|
+| AD03 | 36,3 s | Guante y campana | `0b0592c7-e3a1-4b39-83ba-e88ec6c4506c` |
+| AD03 | | Guantes colgados, salen juntos | `1d598dfe-3b41-4184-a67f-67af0c0ddc0e` |
+| AD01 | 38,7 s | Detalle escuela A (libreta y móvil) | `e5e18395-9a34-4465-8f32-e7872daf53b6` |
+| AD01 | | Detalle escuela B (portátil y lista) | `d6e55cbd-cf9c-4a68-a880-9f30337340d5` |
+| R01 | 37,2 s | Tareas repetitivas (sello y notificaciones) | `58a05670-458c-486b-83c1-43aca2b4a703` |
+| R02 | 33,7 s | Macro del cuadro encendiéndose | `6fd561a9-1e1f-429f-8cbc-bb9d0e2f5a7f` |
+
+Cambios de montaje:
+- AD03: abre con el guante y la campana; primer plano de las miradas antes de congelar; el sistema baja de cuatro pasos a dos pantallas reales; cierra con los guantes colgados. Fuera el plano de la tableta.
+- AD01: pantalla dividida con presentación y detalles; arriba la escuela A y abajo la B con pantallas reales; fuera el plano final de los dos señalando; cierre con la propuesta de Qualivo.
+- R01: abre con los seis brazos y el gancho nuevo; no se repite el plano; entran los detalles de tareas repetitivas.
+- R02: fuera el despacho «conducido» (queda un inserto de 2 s de las pantallas); el cuadro se enciende y da paso a tres acercamientos de pantallas reales; vuelve al coche.
+
+Total de la fase de borradores: 332 créditos [C] (242 + 90).

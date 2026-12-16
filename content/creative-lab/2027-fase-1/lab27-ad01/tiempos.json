@@ -24,7 +24,7 @@
       "a": "Lo apunta a mano",
       "t": "Pregunta y cualifica",
       "tarjeta": "cap",
-      "esc": 0.9,
+      "esc": 0.85,
       "cap": {
        "img": "conversaciones.png",
        "barra": "Qualivo · Conversaciones",
@@ -51,7 +51,7 @@
        "barra": "Qualivo · Oportunidades",
        "w": 2150,
        "x": -960,
-       "h": 560,
+       "h": 500,
        "foco": [
         16,
         118,
@@ -89,7 +89,7 @@
        "barra": "Qualivo · Intelligence",
        "w": 1500,
        "x": -520,
-       "h": 600,
+       "h": 500,
        "foco": [
         576,
         78,
@@ -115,7 +115,7 @@
        "w": 1500,
        "x": -520,
        "y": -400,
-       "h": 600,
+       "h": 500,
        "foco": [
         576,
         258,
@@ -138,7 +138,7 @@
    "b": 38.68,
    "capa": {
     "tipo": "cierre",
-    "size": 88,
+    "size": 72,
     "lineas": [
      "Gestionamos tu captación",
      "Implementamos nuestro sistema",
