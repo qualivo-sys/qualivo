@@ -9,54 +9,178 @@
   "v1": "¿Conducirías un coche sin saber a qué velocidad vas, cuánto combustible tienes ni hacia dónde te diriges?",
   "v2": "Pues así toman decisiones muchas empresas cada día.",
   "v3": "Tienen decenas de herramientas, cientos de métricas y muchísimos datos. Pero no una visión completa de su negocio.",
-  "v4": "El problema no es la falta de información. Es no saber relacionarla para entender qué funciona, qué no y dónde actuar.",
-  "v5": "Tener más datos no te convierte en un mejor empresario. Tomar mejores decisiones con ellos, sí."
+  "v5": "Tener más datos no te convierte en un mejor empresario. Tomar mejores decisiones con ellos, sí.",
+  "v4a": "El problema no es la falta de información.",
+  "v4b": "Es no saber relacionarla para entender qué funciona, qué no y dónde actuar."
  },
  "escenas": [
   {
    "id": "e1",
    "base": {
-    "clip": "a.mp4"
+    "planos": [
+     {
+      "clip": "a.mp4",
+      "ini": 0,
+      "peso": 3,
+      "audio": 0.4
+     },
+     {
+      "clip": "m.mp4",
+      "ini": 0,
+      "peso": 1.4
+     },
+     {
+      "clip": "a.mp4",
+      "ini": 3.0,
+      "peso": 2,
+      "audio": 0.4
+     }
+    ]
    },
    "voz": "v1"
   },
   {
    "id": "e2",
    "base": {
-    "clip": "b.mp4"
+    "planos": [
+     {
+      "clip": "c.mp4",
+      "ini": 0
+     }
+    ]
    },
    "voz": "v2",
-   "cola": 0.6
+   "cola": 0.3
   },
   {
    "id": "e3",
    "base": {
-    "clip": "c.mp4"
+    "planos": [
+     {
+      "clip": "c.mp4",
+      "ini": 1.6,
+      "peso": 3
+     },
+     {
+      "clip": "b.mp4",
+      "ini": 0.5,
+      "zoom": 1.7,
+      "y": 0.1,
+      "peso": 2
+     },
+     {
+      "clip": "c.mp4",
+      "ini": 3.3,
+      "peso": 2
+     }
+    ]
    },
    "voz": "v3"
   },
   {
    "id": "e4",
    "base": {
-    "fondo": "c.mp4"
+    "planos": [
+     {
+      "clip": "m.mp4",
+      "ini": 1.0,
+      "audio": 0.5
+     }
+    ]
    },
-   "voz": "v4",
+   "voz": "v4a"
+  },
+  {
+   "id": "e5",
+   "base": {
+    "fondo": "m.mp4"
+   },
+   "voz": "v4b",
+   "cola": 0.8,
    "capa": {
     "tipo": "sistema",
     "antetitulo": "La información, conectada",
     "pasos": [
      {
-      "t": "Un solo panel",
-      "tarjeta": "intel"
+      "t": "Qué funciona",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "h": 820,
+       "foco": [
+        576,
+        78,
+        400,
+        190
+       ],
+       "pan": [
+        100,
+        0
+       ]
+      }
+     },
+     {
+      "t": "Qué no",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "y": -400,
+       "h": 820,
+       "foco": [
+        576,
+        258,
+        400,
+        330
+       ]
+      }
+     },
+     {
+      "t": "Dónde actuar",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "oportunidades.png",
+       "barra": "Qualivo · Oportunidades",
+       "w": 2150,
+       "x": -960,
+       "h": 760,
+       "foco": [
+        16,
+        118,
+        968,
+        140
+       ],
+       "pan": [
+        120,
+        0
+       ]
+      }
      }
     ]
    }
   },
   {
-   "id": "e5",
+   "id": "e6",
    "base": {
-    "clip": "d.mp4",
-    "zoom": 1.1
+    "planos": [
+     {
+      "clip": "m.mp4",
+      "ini": 3.4,
+      "peso": 1.4
+     },
+     {
+      "clip": "d.mp4",
+      "ini": 0,
+      "zoom": 1.1,
+      "y": 0,
+      "peso": 4
+     }
+    ]
    },
    "voz": "v5",
    "cola": 1.0

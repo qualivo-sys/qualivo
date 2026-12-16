@@ -34,7 +34,7 @@ def tiempos(P):
     NUM = {'cuarenta': '40', 'doce': '12'}
     for e in S['escenas']:
         w = json.load(open(f'{P}/voz/{e["voz"]}.json')) if e.get('voz') else None
-        d = e.get('dur') or round(PRE + w[-1]['e'] + POST + e.get('cola', 0), 2); x = {'id': e['id'], 'a': round(t, 2), 'b': round(t + d, 2), 'capa': e.get('capa'), 'claro': 'fondo' in e['base'], 'ilus': e.get('ilustrativa', False)}
+        d = e.get('dur') or round(PRE + w[-1]['e'] + POST + e.get('cola', 0), 2); x = {'id': e['id'], 'a': round(t, 2), 'b': round(t + d, 2), 'capa': e.get('capa'), 'claro': 'fondo' in e['base'], 'sinvelo': e.get('sinvelo', False), 'ilus': e.get('ilustrativa', False)}
         if w:
             x['v0'] = round(t + PRE, 2); cur = []
             for p in w:
@@ -57,11 +57,32 @@ def tiempos(P):
     open(f'{P}/t.js', 'w').write('window.J=' + json.dumps(J, ensure_ascii=False) + ';'); json.dump(J, open(f'{P}/tiempos.json', 'w'), ensure_ascii=False, indent=1)
     return S, J
 
+def secuencia(planos, d, w, h, C, T, nombre, t0, aud):
+    """Varios planos cortos seguidos que suman d segundos, a w × h. Cada plano: {clip, ini?, peso?, audio?, zoom?, frio?}.
+    Van a velocidad real; si al plano no le queda material suficiente, se ralentiza lo justo."""
+    tot = sum(p.get('peso', 1) for p in planos); partes = []; t = 0
+    for n, p in enumerate(planos):
+        dd = round(d * p.get('peso', 1) / tot, 3) if n < len(planos) - 1 else round(d - t, 3)
+        f = f'{C}/{p["clip"]}'; ini = p.get('ini', 0); disp = dur(f) - ini - .05; z = p.get('zoom', 1); o = f'{T}/{nombre}-{n}.mp4'
+        vf = f'fps={FPS},scale={int(w*z)//2*2}:{int(h*z)//2*2}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}:(iw-{w})/2:(ih-{h})*{p.get("y", .3)},setsar=1'
+        if p.get('frio'): vf += ',eq=saturation=0.82:brightness=-0.015'
+        if disp < dd: vf += f',setpts=PTS*{dd / disp + .01:.4f}'
+        run('-ss', ini, '-i', f, '-vf', vf, '-t', dd, '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', o); partes.append(o)
+        if p.get('audio'): aud.append((f, ini, min(dd, disp), t0 + t, p['audio']))
+        t += dd
+    open(f'{T}/{nombre}.txt', 'w').write(''.join(f"file '{s}'\n" for s in partes))
+    run('-f', 'concat', '-safe', 0, '-i', f'{T}/{nombre}.txt', '-c', 'copy', f'{T}/{nombre}.mp4'); return f'{T}/{nombre}.mp4'
+
 def montar(P, C, OUT):
     S, J = tiempos(P); T = f'{C}/_tmp'; os.makedirs(T, exist_ok=True); segs = []; aud = []
     for e, x in zip(S['escenas'], J['E']):
         b = e['base']; d = round(x['b'] - x['a'], 3); o = f'{T}/{e["id"]}.mp4'
-        if 'partida' in b:   # pantalla dividida: mitad izquierda y mitad derecha, cada una con su plano
+        if 'planos' in b:    # varios planos cortos dentro de la misma escena
+            os.replace(secuencia(b['planos'], d, W, H, C, T, e['id'] + 's', x['a'], aud), o)
+        elif 'mitades' in b:  # pantalla dividida con planos cortos en cada mitad
+            l = secuencia(b['mitades'][0], d, W // 2, H, C, T, e['id'] + 'l', x['a'], aud); r = secuencia(b['mitades'][1], d, W // 2, H, C, T, e['id'] + 'r', x['a'], aud)
+            run('-i', l, '-i', r, '-filter_complex', f'[0:v][1:v]hstack=2,drawbox=x={W//2-2}:y=0:w=4:h={H}:color=0xF2EEE6:t=fill', '-t', d, '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', o)
+        elif 'partida' in b:   # pantalla dividida: mitad izquierda y mitad derecha, cada una con su plano
             fi, fd = f'{C}/{b["partida"][0]}', f'{C}/{b["partida"][1]}'; k = max(1.0, (d + .1) / min(dur(fi), dur(fd)))
             m2 = f'fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W//2}:{H},setpts=PTS*{k:.4f},setsar=1'
             run('-i', fi, '-i', fd, '-filter_complex', f'[0:v]{m2},eq=saturation=0.8:brightness=-0.02[l];[1:v]{m2}[r];[l][r]hstack=2,drawbox=x={W//2-2}:y=0:w=4:h={H}:color=0xF2EEE6:t=fill', '-t', d, '-an', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', o)

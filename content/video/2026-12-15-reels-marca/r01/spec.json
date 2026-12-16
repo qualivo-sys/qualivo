@@ -6,48 +6,110 @@
   "vol": 0.08
  },
  "bloques": {
-  "v1": "Creo que muchas empresas están entendiendo mal lo que significa incorporar inteligencia artificial.",
   "v2": "No se trata de sustituir personas ni de instalar veinte herramientas nuevas.",
   "v3": "Se trata de dejar de utilizar a personas cualificadas para hacer tareas que no requieren su talento.",
   "v4": "Automatizar lo repetitivo y dedicar el tiempo humano a las conversaciones, la estrategia y las decisiones importantes.",
   "v5a": "Creo que las empresas más competitivas de 2027 no serán necesariamente las que tengan más empleados.",
-  "v5b": "Serán las que mejor sepan combinar personas, tecnología y procesos."
+  "v5b": "Serán las que mejor sepan combinar personas, tecnología y procesos.",
+  "g1": "Incorporar inteligencia artificial a tu empresa no significa conseguir que una persona haga el trabajo de seis."
  },
  "escenas": [
   {
    "id": "e1",
    "base": {
-    "clip": "a.mp4"
+    "planos": [
+     {
+      "clip": "b.mp4",
+      "ini": 0,
+      "peso": 3
+     },
+     {
+      "clip": "b.mp4",
+      "ini": 2.6,
+      "zoom": 1.25,
+      "y": 0.25,
+      "peso": 2.4
+     }
+    ]
    },
-   "voz": "v1"
+   "voz": "g1"
   },
   {
    "id": "e2",
    "base": {
-    "clip": "b.mp4"
+    "planos": [
+     {
+      "clip": "a.mp4",
+      "ini": 0.3
+     },
+     {
+      "clip": "e.mp4",
+      "ini": 0,
+      "audio": 0.5
+     }
+    ]
    },
-   "voz": "v2",
-   "cola": 0.8
+   "voz": "v2"
   },
   {
    "id": "e3",
    "base": {
-    "clip": "c.mp4"
+    "planos": [
+     {
+      "clip": "e.mp4",
+      "ini": 1.9,
+      "audio": 0.5
+     },
+     {
+      "clip": "a.mp4",
+      "ini": 2.8
+     },
+     {
+      "clip": "e.mp4",
+      "ini": 3.3,
+      "zoom": 1.3,
+      "y": 0.6,
+      "audio": 0.5
+     }
+    ]
    },
    "voz": "v3"
   },
   {
    "id": "e4",
    "base": {
-    "clip": "d.mp4"
+    "planos": [
+     {
+      "clip": "c.mp4",
+      "ini": 0
+     },
+     {
+      "clip": "c.mp4",
+      "ini": 2.6
+     },
+     {
+      "clip": "d.mp4",
+      "ini": 0
+     }
+    ]
    },
    "voz": "v4"
   },
   {
    "id": "e5",
    "base": {
-    "clip": "b.mp4",
-    "ini": 1.0
+    "planos": [
+     {
+      "clip": "d.mp4",
+      "ini": 1.6
+     },
+     {
+      "clip": "d.mp4",
+      "ini": 3.2,
+      "zoom": 1.2,
+      "y": 0.2
+     }
+    ]
    },
    "voz": "v5a"
   },

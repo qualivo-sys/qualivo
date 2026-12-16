@@ -9,16 +9,48 @@
   "v1": "Dos escuelas de formación online. El mismo presupuesto en publicidad, pero dos formas completamente diferentes de gestionar sus oportunidades.",
   "v2": "Mientras una trabaja con herramientas desconectadas, la otra conecta cada solicitud con su campaña, cualifica al interesado y organiza su seguimiento comercial.",
   "v3": "Su equipo sabe a quién priorizar, en qué etapa está cada oportunidad y qué campañas generan mejores resultados comerciales.",
-  "v4": "En Qualivo gestionamos tu captación, implementamos nuestro propio sistema de seguimiento comercial y mejoramos contigo mes a mes.",
-  "v5": "Solicita tu diagnóstico de captación y ventas."
+  "v4c": "En Qualivo gestionamos tu captación, implementamos nuestro propio sistema de seguimiento comercial y mejoramos contigo mes a mes. Solicita tu diagnóstico de captación y ventas."
  },
  "escenas": [
   {
    "id": "e1",
    "base": {
-    "partida": [
-     "a1.mp4",
-     "b1.mp4"
+    "mitades": [
+     [
+      {
+       "clip": "a1.mp4",
+       "ini": 0.2,
+       "peso": 3
+      },
+      {
+       "clip": "da.mp4",
+       "ini": 0,
+       "peso": 3,
+       "audio": 0.35
+      },
+      {
+       "clip": "da.mp4",
+       "ini": 2.2,
+       "peso": 2.7
+      }
+     ],
+     [
+      {
+       "clip": "b1.mp4",
+       "ini": 0.5,
+       "peso": 3
+      },
+      {
+       "clip": "db.mp4",
+       "ini": 0.8,
+       "peso": 3
+      },
+      {
+       "clip": "db.mp4",
+       "ini": 2.6,
+       "peso": 2.7
+      }
+     ]
     ]
    },
    "voz": "v1",
@@ -30,8 +62,23 @@
   {
    "id": "e2",
    "base": {
-    "clip": "a1.mp4",
-    "frio": true
+    "planos": [
+     {
+      "clip": "da.mp4",
+      "ini": 0,
+      "y": 0.1
+     },
+     {
+      "clip": "a1.mp4",
+      "ini": 2.4,
+      "y": 0.1
+     },
+     {
+      "clip": "da.mp4",
+      "ini": 2.4,
+      "y": 0.1
+     }
+    ]
    },
    "voz": "v2",
    "ilustrativa": true,
@@ -40,23 +87,46 @@
     "pasos": [
      {
       "a": "Lo apunta a mano",
-      "t": "Registra de dónde viene",
-      "tarjeta": "origen",
-      "esc": 0.95
+      "t": "Pregunta y cualifica",
+      "tarjeta": "cap",
+      "esc": 0.85,
+      "cap": {
+       "img": "conversaciones.png",
+       "barra": "Qualivo · Conversaciones",
+       "w": 960,
+       "x": 0,
+       "h": 617,
+       "foco": [
+        282,
+        12,
+        650,
+        150
+       ]
+      }
      },
      {
-      "a": "No sabe quién encaja",
-      "t": "Cualifica al interesado",
-      "tarjeta": "wa",
+      "a": "No sabe a quién llamar",
+      "t": "Puntúa y prioriza",
+      "tarjeta": "cap",
       "cue": "cualifica",
-      "esc": 0.78
-     },
-     {
-      "a": "Lo sigue en una libreta",
-      "t": "Organiza el seguimiento",
-      "tarjeta": "pipe",
-      "cue": "organiza",
-      "esc": 0.95
+      "esc": 1.0,
+      "cap": {
+       "img": "oportunidades.png",
+       "barra": "Qualivo · Oportunidades",
+       "w": 2150,
+       "x": -960,
+       "h": 500,
+       "foco": [
+        16,
+        118,
+        968,
+        140
+       ],
+       "pan": [
+        120,
+        0
+       ]
+      }
      }
     ]
    }
@@ -64,8 +134,19 @@
   {
    "id": "e3",
    "base": {
-    "clip": "a2.mp4",
-    "frio": true
+    "planos": [
+     {
+      "clip": "a2.mp4",
+      "ini": 0,
+      "y": 0.1
+     },
+     {
+      "clip": "a2.mp4",
+      "ini": 2.6,
+      "zoom": 1.15,
+      "y": 0.1
+     }
+    ]
    },
    "voz": "v3",
    "ilustrativa": true,
@@ -73,17 +154,48 @@
     "tipo": "versus",
     "pasos": [
      {
-      "a": "Llama por orden de llegada",
-      "t": "Sabe a quién priorizar",
-      "tarjeta": "prio",
-      "esc": 0.95
+      "a": "Marketing cuenta formularios",
+      "t": "Sabe qué campaña trae matrículas",
+      "tarjeta": "cap",
+      "esc": 1.0,
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "h": 500,
+       "foco": [
+        576,
+        78,
+        400,
+        190
+       ],
+       "pan": [
+        100,
+        0
+       ]
+      }
      },
      {
       "a": "Marketing cuenta formularios",
-      "t": "Ve qué campañas funcionan",
-      "tarjeta": "camp",
+      "t": "Y dónde se pierden",
+      "tarjeta": "cap",
       "cue": "campañas",
-      "esc": 0.95
+      "esc": 1.0,
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "y": -400,
+       "h": 500,
+       "foco": [
+        576,
+        258,
+        400,
+        330
+       ]
+      }
      }
     ]
    }
@@ -91,23 +203,23 @@
   {
    "id": "e4",
    "base": {
-    "clip": "b2.mp4"
+    "fondo": "db.mp4"
    },
-   "voz": "v4"
-  },
-  {
-   "id": "e5",
-   "base": {
-    "fondo": "b2.mp4"
-   },
-   "voz": "v5",
-   "cola": 1.6,
+   "voz": "v4c",
+   "cola": 1.4,
    "capa": {
     "tipo": "cierre",
+    "size": 72,
     "lineas": [
-     "Captación",
-     "Seguimiento comercial",
-     "<em>Mejora continua</em>"
+     "Gestionamos tu captación",
+     "Implementamos nuestro sistema",
+     "<em>Mejoramos contigo mes a mes</em>"
+    ],
+    "cues": [
+     "gestionamos",
+     "implementamos",
+     "mejoramos",
+     "solicita"
     ],
     "cta": "Solicita tu diagnóstico de captación y ventas"
    }

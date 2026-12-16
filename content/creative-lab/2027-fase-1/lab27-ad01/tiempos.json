@@ -1,5 +1,5 @@
 {
- "DUR": 39.66,
+ "DUR": 38.68,
  "E": [
   {
    "id": "e1",
@@ -9,6 +9,7 @@
     "tipo": "mitades"
    },
    "claro": false,
+   "sinvelo": false,
    "ilus": true,
    "v0": 0.3
   },
@@ -21,30 +22,53 @@
     "pasos": [
      {
       "a": "Lo apunta a mano",
-      "t": "Registra de dónde viene",
-      "tarjeta": "origen",
-      "esc": 0.95,
+      "t": "Pregunta y cualifica",
+      "tarjeta": "cap",
+      "esc": 0.9,
+      "cap": {
+       "img": "conversaciones.png",
+       "barra": "Qualivo · Conversaciones",
+       "w": 960,
+       "x": 0,
+       "h": 617,
+       "foco": [
+        282,
+        12,
+        650,
+        150
+       ]
+      },
       "t0": 8.95
      },
      {
-      "a": "No sabe quién encaja",
-      "t": "Cualifica al interesado",
-      "tarjeta": "wa",
+      "a": "No sabe a quién llamar",
+      "t": "Puntúa y prioriza",
+      "tarjeta": "cap",
       "cue": "cualifica",
-      "esc": 0.78,
+      "esc": 1.0,
+      "cap": {
+       "img": "oportunidades.png",
+       "barra": "Qualivo · Oportunidades",
+       "w": 2150,
+       "x": -960,
+       "h": 560,
+       "foco": [
+        16,
+        118,
+        968,
+        140
+       ],
+       "pan": [
+        120,
+        0
+       ]
+      },
       "t0": 14.36
-     },
-     {
-      "a": "Lo sigue en una libreta",
-      "t": "Organiza el seguimiento",
-      "tarjeta": "pipe",
-      "cue": "organiza",
-      "esc": 0.95,
-      "t0": 15.87
      }
     ]
    },
    "claro": false,
+   "sinvelo": false,
    "ilus": true,
    "v0": 9.0
   },
@@ -56,51 +80,88 @@
     "tipo": "versus",
     "pasos": [
      {
-      "a": "Llama por orden de llegada",
-      "t": "Sabe a quién priorizar",
-      "tarjeta": "prio",
-      "esc": 0.95,
+      "a": "Marketing cuenta formularios",
+      "t": "Sabe qué campaña trae matrículas",
+      "tarjeta": "cap",
+      "esc": 1.0,
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "h": 600,
+       "foco": [
+        576,
+        78,
+        400,
+        190
+       ],
+       "pan": [
+        100,
+        0
+       ]
+      },
       "t0": 18.69
      },
      {
       "a": "Marketing cuenta formularios",
-      "t": "Ve qué campañas funcionan",
-      "tarjeta": "camp",
+      "t": "Y dónde se pierden",
+      "tarjeta": "cap",
       "cue": "campañas",
-      "esc": 0.95,
+      "esc": 1.0,
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "y": -400,
+       "h": 600,
+       "foco": [
+        576,
+        258,
+        400,
+        330
+       ]
+      },
       "t0": 22.66
      }
     ]
    },
    "claro": false,
+   "sinvelo": false,
    "ilus": true,
    "v0": 18.74
   },
   {
    "id": "e4",
    "a": 26.02,
-   "b": 34.8,
-   "capa": null,
-   "claro": false,
-   "ilus": false,
-   "v0": 26.32
-  },
-  {
-   "id": "e5",
-   "a": 34.8,
-   "b": 39.66,
+   "b": 38.68,
    "capa": {
     "tipo": "cierre",
+    "size": 88,
     "lineas": [
-     "Captación",
-     "Seguimiento comercial",
-     "<em>Mejora continua</em>"
+     "Gestionamos tu captación",
+     "Implementamos nuestro sistema",
+     "<em>Mejoramos contigo mes a mes</em>"
     ],
-    "cta": "Solicita tu diagnóstico de captación y ventas"
+    "cues": [
+     "gestionamos",
+     "implementamos",
+     "mejoramos",
+     "solicita"
+    ],
+    "cta": "Solicita tu diagnóstico de captación y ventas",
+    "tc": [
+     26.75,
+     28.14,
+     31.94,
+     33.81
+    ]
    },
    "claro": true,
+   "sinvelo": false,
    "ilus": false,
-   "v0": 35.1
+   "v0": 26.32
   }
  ],
  "SUB": [
@@ -161,22 +222,22 @@
   ],
   [
    26.32,
-   28.69,
+   28.24,
    "En Qualivo gestionamos tu captación"
   ],
   [
-   28.69,
-   32.12,
+   28.24,
+   31.76,
    "implementamos nuestro propio sistema de seguimiento comercial"
   ],
   [
-   32.12,
-   34.7,
+   31.76,
+   33.91,
    "y mejoramos contigo mes a mes."
   ],
   [
-   35.1,
-   37.96,
+   33.91,
+   37.18,
    "Solicita tu diagnóstico de captación y ventas."
   ]
  ],

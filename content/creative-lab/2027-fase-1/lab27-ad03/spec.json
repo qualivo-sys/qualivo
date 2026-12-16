@@ -3,8 +3,8 @@
  "voz": "javier",
  "musica": {
   "archivo": "musica-pulso.mp3",
-  "vol": 0.1,
-  "desde": 9.1
+  "vol": 0.09,
+  "desde": 11.6
  },
  "bloques": {
   "v1": "Si diriges una escuela de formación online, probablemente conozcas esta discusión.",
@@ -13,13 +13,33 @@
  },
  "escenas": [
   {
+   "id": "e0",
+   "base": {
+    "planos": [
+     {
+      "clip": "g.mp4",
+      "ini": 0,
+      "peso": 1.1,
+      "audio": 1.0
+     },
+     {
+      "clip": "g.mp4",
+      "ini": 2.3,
+      "peso": 1.5,
+      "audio": 1.0
+     }
+    ]
+   },
+   "dur": 2.6
+  },
+  {
    "id": "e1",
    "base": {
     "clip": "a.mp4",
     "ini": 0,
-    "audio": 1.0
+    "audio": 0.7
    },
-   "dur": 3.0,
+   "dur": 2.0,
    "capa": {
     "tipo": "rotulo",
     "titulo": "Marketing <em>vs.</em> Admisiones",
@@ -34,7 +54,7 @@
     "ini": 0,
     "audio": 1.0
    },
-   "dur": 3.5,
+   "dur": 3.3,
    "sub": "¡Te estoy consiguiendo solicitudes de alumnos!",
    "sub_ini": 0.05
   },
@@ -45,15 +65,24 @@
     "ini": 0,
     "audio": 1.0
    },
-   "dur": 2.6,
+   "dur": 2.4,
    "sub": "¡Pues nadie se matricula!",
    "sub_ini": 0.05
   },
   {
+   "id": "e3b",
+   "base": {
+    "clip": "a.mp4",
+    "ini": 3.5,
+    "audio": 0.5
+   },
+   "dur": 1.3
+  },
+  {
    "id": "e4",
    "base": {
-    "congela": "c.mp4",
-    "en": 2.5
+    "congela": "a.mp4",
+    "en": 4.8
    },
    "voz": "v1",
    "capa": {
@@ -66,50 +95,79 @@
   {
    "id": "e5",
    "base": {
-    "fondo": "d.mp4"
+    "fondo": "f.mp4"
    },
    "voz": "v2",
+   "cola": 0.8,
    "capa": {
     "tipo": "sistema",
     "antetitulo": "Campañas y proceso comercial, conectados",
     "pasos": [
      {
-      "t": "Conectamos",
-      "tarjeta": "origen"
+      "t": "A quién llamar primero",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "oportunidades.png",
+       "barra": "Qualivo · Oportunidades",
+       "w": 2150,
+       "x": -960,
+       "h": 760,
+       "foco": [
+        16,
+        118,
+        968,
+        140
+       ],
+       "pan": [
+        120,
+        0
+       ]
+      }
      },
      {
-      "t": "Cualificamos",
-      "tarjeta": "wa",
-      "cue": "cualificamos"
-     },
-     {
-      "t": "Organizamos",
-      "tarjeta": "pipe",
-      "cue": "organizamos"
-     },
-     {
-      "t": "Analizamos",
-      "tarjeta": "camp",
-      "cue": "analizamos"
+      "t": "Qué campaña funciona",
+      "tarjeta": "cap",
+      "cue": "analizamos",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "h": 900,
+       "foco": [
+        576,
+        78,
+        400,
+        190
+       ],
+       "pan": [
+        100,
+        0
+       ]
+      }
      }
     ]
-   },
-   "cola": 1.0
+   }
   },
   {
    "id": "e6",
    "base": {
-    "clip": "d.mp4",
-    "ini": 0
+    "planos": [
+     {
+      "clip": "f.mp4",
+      "ini": 0.2,
+      "audio": 0.5
+     }
+    ]
    },
    "voz": "v3"
   },
   {
    "id": "e7",
    "base": {
-    "fondo": "d.mp4"
+    "fondo": "f.mp4"
    },
-   "dur": 3.8,
+   "dur": 3.6,
    "capa": {
     "tipo": "cierre",
     "lineas": [

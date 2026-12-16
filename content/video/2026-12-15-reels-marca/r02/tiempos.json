@@ -1,5 +1,5 @@
 {
- "DUR": 33.1,
+ "DUR": 33.66,
  "E": [
   {
    "id": "e1",
@@ -7,54 +7,127 @@
    "b": 6.62,
    "capa": null,
    "claro": false,
+   "sinvelo": false,
    "ilus": false,
    "v0": 0.3
   },
   {
    "id": "e2",
    "a": 6.62,
-   "b": 10.64,
+   "b": 10.34,
    "capa": null,
    "claro": false,
+   "sinvelo": false,
    "ilus": false,
    "v0": 6.92
   },
   {
    "id": "e3",
-   "a": 10.64,
-   "b": 18.06,
+   "a": 10.34,
+   "b": 17.76,
    "capa": null,
    "claro": false,
+   "sinvelo": false,
    "ilus": false,
-   "v0": 10.94
+   "v0": 10.64
   },
   {
    "id": "e4",
-   "a": 18.06,
-   "b": 25.88,
+   "a": 17.76,
+   "b": 20.46,
+   "capa": null,
+   "claro": false,
+   "sinvelo": false,
+   "ilus": false,
+   "v0": 18.06
+  },
+  {
+   "id": "e5",
+   "a": 20.46,
+   "b": 26.44,
    "capa": {
     "tipo": "sistema",
     "antetitulo": "La información, conectada",
     "pasos": [
      {
-      "t": "Un solo panel",
-      "tarjeta": "intel",
-      "t0": 18.31
+      "t": "Qué funciona",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "h": 820,
+       "foco": [
+        576,
+        78,
+        400,
+        190
+       ],
+       "pan": [
+        100,
+        0
+       ]
+      },
+      "t0": 20.71
+     },
+     {
+      "t": "Qué no",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "y": -400,
+       "h": 820,
+       "foco": [
+        576,
+        258,
+        400,
+        330
+       ]
+      },
+      "t0": 22.45
+     },
+     {
+      "t": "Dónde actuar",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "oportunidades.png",
+       "barra": "Qualivo · Oportunidades",
+       "w": 2150,
+       "x": -960,
+       "h": 760,
+       "foco": [
+        16,
+        118,
+        968,
+        140
+       ],
+       "pan": [
+        120,
+        0
+       ]
+      },
+      "t0": 24.45
      }
     ]
    },
    "claro": true,
+   "sinvelo": false,
    "ilus": false,
-   "v0": 18.36
+   "v0": 20.76
   },
   {
-   "id": "e5",
-   "a": 25.88,
-   "b": 33.1,
+   "id": "e6",
+   "a": 26.44,
+   "b": 33.66,
    "capa": null,
    "claro": false,
+   "sinvelo": false,
    "ilus": false,
-   "v0": 26.18
+   "v0": 26.74
   }
  ],
  "SUB": [
@@ -84,58 +157,63 @@
    "día."
   ],
   [
-   10.94,
-   12.74,
+   10.64,
+   12.44,
    "Tienen decenas de herramientas"
   ],
   [
-   12.74,
-   15.42,
+   12.44,
+   15.12,
    "cientos de métricas y muchísimos datos."
   ],
   [
-   15.42,
-   17.1,
+   15.12,
+   16.8,
    "Pero no una visión completa de su"
   ],
   [
-   17.1,
-   17.96,
+   16.8,
+   17.66,
    "negocio."
   ],
   [
-   18.36,
-   19.7,
+   18.06,
+   19.32,
    "El problema no es la falta de"
   ],
   [
-   19.7,
-   22.8,
-   "información. Es no saber relacionarla para entender"
+   19.32,
+   20.36,
+   "información."
   ],
   [
-   22.8,
-   25.78,
-   "qué funciona, qué no y dónde actuar."
+   20.76,
+   22.85,
+   "Es no saber relacionarla para entender qué"
   ],
   [
-   26.18,
-   27.89,
+   22.85,
+   25.54,
+   "funciona, qué no y dónde actuar."
+  ],
+  [
+   26.74,
+   28.45,
    "Tener más datos no te convierte en"
   ],
   [
-   27.89,
-   29.14,
+   28.45,
+   29.7,
    "un mejor empresario."
   ],
   [
-   29.14,
-   31.46,
+   29.7,
+   32.02,
    "Tomar mejores decisiones con ellos"
   ],
   [
-   31.46,
-   32.0,
+   32.02,
+   32.56,
    "sí."
   ]
  ],
