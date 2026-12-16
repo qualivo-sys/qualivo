@@ -1,0 +1,68 @@
+{
+ "nombre": "R01 · La empresa de 2027",
+ "voz": "javier",
+ "musica": {
+  "archivo": "musica-pulso.mp3",
+  "vol": 0.08
+ },
+ "bloques": {
+  "v1": "Creo que muchas empresas están entendiendo mal lo que significa incorporar inteligencia artificial.",
+  "v2": "No se trata de sustituir personas ni de instalar veinte herramientas nuevas.",
+  "v3": "Se trata de dejar de utilizar a personas cualificadas para hacer tareas que no requieren su talento.",
+  "v4": "Automatizar lo repetitivo y dedicar el tiempo humano a las conversaciones, la estrategia y las decisiones importantes.",
+  "v5": "Creo que las empresas más competitivas de 2027 no serán necesariamente las que tengan más empleados. Serán las que mejor sepan combinar personas, tecnología y procesos."
+ },
+ "escenas": [
+  {
+   "id": "e1",
+   "base": {
+    "clip": "a.mp4"
+   },
+   "voz": "v1"
+  },
+  {
+   "id": "e2",
+   "base": {
+    "clip": "b.mp4"
+   },
+   "voz": "v2",
+   "cola": 0.8
+  },
+  {
+   "id": "e3",
+   "base": {
+    "clip": "c.mp4"
+   },
+   "voz": "v3"
+  },
+  {
+   "id": "e4",
+   "base": {
+    "clip": "d.mp4"
+   },
+   "voz": "v4"
+  },
+  {
+   "id": "e5",
+   "base": {
+    "fondo": "d.mp4"
+   },
+   "voz": "v5",
+   "cola": 1.2,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Personas",
+     "Tecnología",
+     "<em>Procesos</em>"
+    ],
+    "cues": [
+     "personas",
+     "tecnología",
+     "procesos"
+    ],
+    "firma": "Maikel Echevarría · Qualivo"
+   }
+  }
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "DUR": 36.22,
+ "E": [
+  {
+   "id": "e1",
+   "a": 0,
+   "b": 5.74,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 0.3
+  },
+  {
+   "id": "e2",
+   "a": 5.74,
+   "b": 11.08,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 6.04
+  },
+  {
+   "id": "e3",
+   "a": 11.08,
+   "b": 16.74,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 11.38
+  },
+  {
+   "id": "e4",
+   "a": 16.74,
+   "b": 23.68,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 17.04
+  },
+  {
+   "id": "e5",
+   "a": 23.68,
+   "b": 36.22,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Personas",
+     "Tecnología",
+     "<em>Procesos</em>"
+    ],
+    "cues": [
+     "personas",
+     "tecnología",
+     "procesos"
+    ],
+    "firma": "Maikel Echevarría · Qualivo",
+    "tc": [
+     32.1,
+     32.89,
+     33.87
+    ]
+   },
+   "claro": true,
+   "ilus": false,
+   "v0": 23.98
+  }
+ ],
+ "SUB": [
+  [
+   0.3,
+   2.49,
+   "Creo que muchas empresas están entendiendo mal"
+  ],
+  [
+   2.49,
+   5.64,
+   "lo que significa incorporar inteligencia artificial."
+  ],
+  [
+   6.04,
+   7.91,
+   "No se trata de sustituir personas ni"
+  ],
+  [
+   7.91,
+   10.18,
+   "de instalar veinte herramientas nuevas."
+  ],
+  [
+   11.38,
+   12.87,
+   "Se trata de dejar de utilizar a"
+  ],
+  [
+   12.87,
+   15.11,
+   "personas cualificadas para hacer tareas que no"
+  ],
+  [
+   15.11,
+   16.64,
+   "requieren su talento."
+  ],
+  [
+   17.04,
+   19.49,
+   "Automatizar lo repetitivo y dedicar el tiempo"
+  ],
+  [
+   19.49,
+   20.88,
+   "humano a las conversaciones"
+  ],
+  [
+   20.88,
+   23.58,
+   "la estrategia y las decisiones importantes."
+  ],
+  [
+   23.98,
+   26.06,
+   "Creo que las empresas más competitivas de"
+  ],
+  [
+   26.06,
+   28.98,
+   "2027 no serán necesariamente las que tengan"
+  ],
+  [
+   28.98,
+   31.71,
+   "más empleados. Serán las que mejor sepan"
+  ],
+  [
+   31.71,
+   34.92,
+   "combinar personas, tecnología y procesos."
+  ]
+ ],
+ "borrador": true
+}

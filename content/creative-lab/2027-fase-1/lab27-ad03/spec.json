@@ -1,0 +1,123 @@
+{
+ "nombre": "lab27-ad03 · Marketing contra ventas",
+ "voz": "javier",
+ "musica": {
+  "archivo": "musica-pulso.mp3",
+  "vol": 0.1,
+  "desde": 9.1
+ },
+ "bloques": {
+  "v1": "Si diriges una escuela de formación online, probablemente conozcas esta discusión.",
+  "v2": "En Qualivo conectamos tus campañas con tu proceso comercial. Cualificamos las solicitudes, organizamos su seguimiento y analizamos qué oportunidades avanzan realmente.",
+  "v3": "Porque marketing y ventas deberían jugar en el mismo equipo."
+ },
+ "escenas": [
+  {
+   "id": "e1",
+   "base": {
+    "clip": "a.mp4",
+    "ini": 0,
+    "audio": 1.0
+   },
+   "dur": 3.0,
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "Marketing <em>vs.</em> Admisiones",
+    "top": 1050,
+    "size": 120
+   }
+  },
+  {
+   "id": "e2",
+   "base": {
+    "clip": "b.mp4",
+    "ini": 0,
+    "audio": 1.0
+   },
+   "dur": 3.5,
+   "sub": "¡Te estoy consiguiendo solicitudes de alumnos!",
+   "sub_ini": 0.05
+  },
+  {
+   "id": "e3",
+   "base": {
+    "clip": "c.mp4",
+    "ini": 0,
+    "audio": 1.0
+   },
+   "dur": 2.6,
+   "sub": "¡Pues nadie se matricula!",
+   "sub_ini": 0.05
+  },
+  {
+   "id": "e4",
+   "base": {
+    "congela": "c.mp4",
+    "en": 2.5
+   },
+   "voz": "v1",
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "¿Te <em>suena?</em>",
+    "size": 170,
+    "entra": 0.1
+   }
+  },
+  {
+   "id": "e5",
+   "base": {
+    "fondo": "d.mp4"
+   },
+   "voz": "v2",
+   "capa": {
+    "tipo": "sistema",
+    "antetitulo": "Campañas y proceso comercial, conectados",
+    "pasos": [
+     {
+      "t": "Conectamos",
+      "tarjeta": "origen"
+     },
+     {
+      "t": "Cualificamos",
+      "tarjeta": "wa",
+      "cue": "cualificamos"
+     },
+     {
+      "t": "Organizamos",
+      "tarjeta": "pipe",
+      "cue": "organizamos"
+     },
+     {
+      "t": "Analizamos",
+      "tarjeta": "camp",
+      "cue": "analizamos"
+     }
+    ]
+   },
+   "cola": 1.0
+  },
+  {
+   "id": "e6",
+   "base": {
+    "clip": "d.mp4",
+    "ini": 0
+   },
+   "voz": "v3"
+  },
+  {
+   "id": "e7",
+   "base": {
+    "fondo": "d.mp4"
+   },
+   "dur": 3.8,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Marketing y ventas,",
+     "<em>en el mismo equipo</em>"
+    ],
+    "cta": "Solicita tu diagnóstico de captación y ventas"
+   }
+  }
+ ]
+}

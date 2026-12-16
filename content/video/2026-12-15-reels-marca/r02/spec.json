@@ -1,0 +1,65 @@
+{
+ "nombre": "R02 · El empresario que conduce a ciegas",
+ "voz": "javier",
+ "musica": {
+  "archivo": "musica-pulso.mp3",
+  "vol": 0.08
+ },
+ "bloques": {
+  "v1": "¿Conducirías un coche sin saber a qué velocidad vas, cuánto combustible tienes ni hacia dónde te diriges?",
+  "v2": "Pues así toman decisiones muchas empresas cada día.",
+  "v3": "Tienen decenas de herramientas, cientos de métricas y muchísimos datos. Pero no una visión completa de su negocio.",
+  "v4": "El problema no es la falta de información. Es no saber relacionarla para entender qué funciona, qué no y dónde actuar.",
+  "v5": "Tener más datos no te convierte en un mejor empresario. Tomar mejores decisiones con ellos, sí."
+ },
+ "escenas": [
+  {
+   "id": "e1",
+   "base": {
+    "clip": "a.mp4"
+   },
+   "voz": "v1"
+  },
+  {
+   "id": "e2",
+   "base": {
+    "clip": "b.mp4"
+   },
+   "voz": "v2",
+   "cola": 0.6
+  },
+  {
+   "id": "e3",
+   "base": {
+    "clip": "c.mp4"
+   },
+   "voz": "v3"
+  },
+  {
+   "id": "e4",
+   "base": {
+    "fondo": "c.mp4"
+   },
+   "voz": "v4",
+   "capa": {
+    "tipo": "sistema",
+    "antetitulo": "La información, conectada",
+    "pasos": [
+     {
+      "t": "Un solo panel",
+      "tarjeta": "intel"
+     }
+    ]
+   }
+  },
+  {
+   "id": "e5",
+   "base": {
+    "clip": "d.mp4",
+    "zoom": 1.1
+   },
+   "voz": "v5",
+   "cola": 1.0
+  }
+ ]
+}

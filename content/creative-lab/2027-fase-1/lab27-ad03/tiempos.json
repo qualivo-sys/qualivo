@@ -1,0 +1,155 @@
+{
+ "DUR": 34.24,
+ "E": [
+  {
+   "id": "e1",
+   "a": 0,
+   "b": 3.0,
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "Marketing <em>vs.</em> Admisiones",
+    "top": 1050,
+    "size": 120
+   },
+   "claro": false
+  },
+  {
+   "id": "e2",
+   "a": 3.0,
+   "b": 6.5,
+   "capa": null,
+   "claro": false
+  },
+  {
+   "id": "e3",
+   "a": 6.5,
+   "b": 9.1,
+   "capa": null,
+   "claro": false
+  },
+  {
+   "id": "e4",
+   "a": 9.1,
+   "b": 14.28,
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "¿Te <em>suena?</em>",
+    "size": 170,
+    "entra": 0.1
+   },
+   "claro": false,
+   "v0": 9.4
+  },
+  {
+   "id": "e5",
+   "a": 14.28,
+   "b": 26.62,
+   "capa": {
+    "tipo": "sistema",
+    "antetitulo": "Campañas y proceso comercial, conectados",
+    "pasos": [
+     {
+      "t": "Conectamos",
+      "tarjeta": "origen",
+      "t0": 14.53
+     },
+     {
+      "t": "Cualificamos",
+      "tarjeta": "wa",
+      "cue": "cualificamos",
+      "t0": 18.2
+     },
+     {
+      "t": "Organizamos",
+      "tarjeta": "pipe",
+      "cue": "organizamos",
+      "t0": 20.33
+     },
+     {
+      "t": "Analizamos",
+      "tarjeta": "camp",
+      "cue": "analizamos",
+      "t0": 22.17
+     }
+    ]
+   },
+   "claro": true,
+   "v0": 14.58
+  },
+  {
+   "id": "e6",
+   "a": 26.62,
+   "b": 30.44,
+   "capa": null,
+   "claro": false,
+   "v0": 26.92
+  },
+  {
+   "id": "e7",
+   "a": 30.44,
+   "b": 34.24,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Marketing y ventas,",
+     "<em>en el mismo equipo</em>"
+    ],
+    "cta": "Solicita tu diagnóstico de captación y ventas"
+   },
+   "claro": true
+  }
+ ],
+ "SUB": [
+  [
+   3.05,
+   6.4,
+   "¡Te estoy consiguiendo solicitudes de alumnos!"
+  ],
+  [
+   6.55,
+   9.0,
+   "¡Pues nadie se matricula!"
+  ],
+  [
+   9.4,
+   11.84,
+   "Si diriges una escuela de formación online"
+  ],
+  [
+   11.84,
+   14.18,
+   "probablemente conozcas esta discusión."
+  ],
+  [
+   14.58,
+   17.03,
+   "En Qualivo conectamos tus campañas con tu"
+  ],
+  [
+   17.03,
+   20.63,
+   "proceso comercial. Cualificamos las solicitudes"
+  ],
+  [
+   20.63,
+   23.99,
+   "organizamos su seguimiento y analizamos qué oportunidades"
+  ],
+  [
+   23.99,
+   25.52,
+   "avanzan realmente."
+  ],
+  [
+   26.92,
+   29.05,
+   "Porque marketing y ventas deberían jugar en"
+  ],
+  [
+   29.05,
+   30.34,
+   "el mismo equipo."
+  ]
+ ],
+ "borrador": true
+}

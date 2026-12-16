@@ -1,0 +1,116 @@
+{
+ "nombre": "lab27-ad01 · Dos escuelas, dos formas de crecer",
+ "voz": "javier",
+ "musica": {
+  "archivo": "musica-pulso.mp3",
+  "vol": 0.09
+ },
+ "bloques": {
+  "v1": "Dos escuelas de formación online. El mismo presupuesto en publicidad, pero dos formas completamente diferentes de gestionar sus oportunidades.",
+  "v2": "Mientras una trabaja con herramientas desconectadas, la otra conecta cada solicitud con su campaña, cualifica al interesado y organiza su seguimiento comercial.",
+  "v3": "Su equipo sabe a quién priorizar, en qué etapa está cada oportunidad y qué campañas generan mejores resultados comerciales.",
+  "v4": "En Qualivo gestionamos tu captación, implementamos nuestro propio sistema de seguimiento comercial y mejoramos contigo mes a mes.",
+  "v5": "Solicita tu diagnóstico de captación y ventas."
+ },
+ "escenas": [
+  {
+   "id": "e1",
+   "base": {
+    "partida": [
+     "a1.mp4",
+     "b1.mp4"
+    ]
+   },
+   "voz": "v1",
+   "ilustrativa": true,
+   "capa": {
+    "tipo": "mitades"
+   }
+  },
+  {
+   "id": "e2",
+   "base": {
+    "clip": "a1.mp4",
+    "frio": true
+   },
+   "voz": "v2",
+   "ilustrativa": true,
+   "capa": {
+    "tipo": "versus",
+    "pasos": [
+     {
+      "a": "Lo apunta a mano",
+      "t": "Registra de dónde viene",
+      "tarjeta": "origen",
+      "esc": 0.95
+     },
+     {
+      "a": "No sabe quién encaja",
+      "t": "Cualifica al interesado",
+      "tarjeta": "wa",
+      "cue": "cualifica",
+      "esc": 0.78
+     },
+     {
+      "a": "Lo sigue en una libreta",
+      "t": "Organiza el seguimiento",
+      "tarjeta": "pipe",
+      "cue": "organiza",
+      "esc": 0.95
+     }
+    ]
+   }
+  },
+  {
+   "id": "e3",
+   "base": {
+    "clip": "a2.mp4",
+    "frio": true
+   },
+   "voz": "v3",
+   "ilustrativa": true,
+   "capa": {
+    "tipo": "versus",
+    "pasos": [
+     {
+      "a": "Llama por orden de llegada",
+      "t": "Sabe a quién priorizar",
+      "tarjeta": "prio",
+      "esc": 0.95
+     },
+     {
+      "a": "Marketing cuenta formularios",
+      "t": "Ve qué campañas funcionan",
+      "tarjeta": "camp",
+      "cue": "campañas",
+      "esc": 0.95
+     }
+    ]
+   }
+  },
+  {
+   "id": "e4",
+   "base": {
+    "clip": "b2.mp4"
+   },
+   "voz": "v4"
+  },
+  {
+   "id": "e5",
+   "base": {
+    "fondo": "b2.mp4"
+   },
+   "voz": "v5",
+   "cola": 1.6,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Captación",
+     "Seguimiento comercial",
+     "<em>Mejora continua</em>"
+    ],
+    "cta": "Solicita tu diagnóstico de captación y ventas"
+   }
+  }
+ ]
+}

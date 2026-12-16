@@ -1,0 +1,143 @@
+{
+ "DUR": 33.1,
+ "E": [
+  {
+   "id": "e1",
+   "a": 0,
+   "b": 6.62,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 0.3
+  },
+  {
+   "id": "e2",
+   "a": 6.62,
+   "b": 10.64,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 6.92
+  },
+  {
+   "id": "e3",
+   "a": 10.64,
+   "b": 18.06,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 10.94
+  },
+  {
+   "id": "e4",
+   "a": 18.06,
+   "b": 25.88,
+   "capa": {
+    "tipo": "sistema",
+    "antetitulo": "La información, conectada",
+    "pasos": [
+     {
+      "t": "Un solo panel",
+      "tarjeta": "intel",
+      "t0": 18.31
+     }
+    ]
+   },
+   "claro": true,
+   "ilus": false,
+   "v0": 18.36
+  },
+  {
+   "id": "e5",
+   "a": 25.88,
+   "b": 33.1,
+   "capa": null,
+   "claro": false,
+   "ilus": false,
+   "v0": 26.18
+  }
+ ],
+ "SUB": [
+  [
+   0.3,
+   2.12,
+   "¿Conducirías un coche sin saber a qué"
+  ],
+  [
+   2.12,
+   5.31,
+   "velocidad vas, cuánto combustible tienes ni hacia"
+  ],
+  [
+   5.31,
+   6.52,
+   "dónde te diriges?"
+  ],
+  [
+   6.92,
+   9.38,
+   "Pues así toman decisiones muchas empresas cada"
+  ],
+  [
+   9.38,
+   9.94,
+   "día."
+  ],
+  [
+   10.94,
+   12.74,
+   "Tienen decenas de herramientas"
+  ],
+  [
+   12.74,
+   15.42,
+   "cientos de métricas y muchísimos datos."
+  ],
+  [
+   15.42,
+   17.1,
+   "Pero no una visión completa de su"
+  ],
+  [
+   17.1,
+   17.96,
+   "negocio."
+  ],
+  [
+   18.36,
+   19.7,
+   "El problema no es la falta de"
+  ],
+  [
+   19.7,
+   22.8,
+   "información. Es no saber relacionarla para entender"
+  ],
+  [
+   22.8,
+   25.78,
+   "qué funciona, qué no y dónde actuar."
+  ],
+  [
+   26.18,
+   27.89,
+   "Tener más datos no te convierte en"
+  ],
+  [
+   27.89,
+   29.14,
+   "un mejor empresario."
+  ],
+  [
+   29.14,
+   31.46,
+   "Tomar mejores decisiones con ellos"
+  ],
+  [
+   31.46,
+   32.0,
+   "sí."
+  ]
+ ],
+ "borrador": true
+}
