@@ -160,7 +160,7 @@ def sofa(f, modelo, out):
             s = 'Solicitud enviada'; fn = MONT(30); w = d.textlength(s, font=fn); bx, by = min(px + 60, 720 - w - 68), py - 110 + (1 - k) * 20
             d.rounded_rectangle((bx, by, bx + w + 44, by + 62), 20, fill=(37, 211, 102, int(240 * k))); texto(im, (bx + 22, by + 31), s, fn, NEGRO, k, 'lm', sombra=False)
             d.polygon([(bx + 14, by + 60), (bx + 40, by + 60), (px + 20, py - 20)], fill=(37, 211, 102, int(240 * k)))
-        for (xy, s1, s2, col, t0) in (((36, 120), 'A', 'Nadie responde', (190, 190, 195), 1.7), ((360, 120), 'B', 'Responde y puntúa', NARANJA, 2.1)):
+        for (xy, s1, s2, col, t0) in (((36, 120), 'A', 'Nadie responde', (190, 190, 195), 1.7), ((360, 120), 'B', 'Registrada y con responsable', NARANJA, 2.1)):
             k = ez((t - t0) / .3)
             if k > 0: texto(im, xy, s1, ANTON(96), col, k); texto(im, (xy[0] + 62, xy[1] + 50), s2, MONT(26), CREMA, k)
         res.append(mezclar(y, im))
