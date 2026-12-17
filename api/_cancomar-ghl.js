@@ -134,7 +134,7 @@ async function datos2027() {
 
 // ---- Gestión académica (fase 2): profesores, aulas y grupos (sesiones y asistencia) ----
 // Se guarda en un valor personalizado privado de su subcuenta, «academico_cancomar» (JSON). Nada en el repo.
-// Estructura: { profesores:[{id,nombre,email}], aulas:[{id,nombre}], grupos:{ <clave curso>: { profesor, aula, sesiones:[{id,fecha,inicio,fin,tipo,profesor}], asistencia:{ <sesion>:{ <contacto>:1 } } } } }
+// Estructura: { profesores:[{id,nombre,email}], aulas:[{id,nombre}], grupos:{ <clave curso>: { profesor, aula, codigo, sesiones:[{id,fecha,inicio,fin,tipo,profesor}], asistencia:{ <sesion>:{ <contacto>:1 } } } } }
 const ACADEMICO = 'academico_cancomar';
 let idAcademico = null;
 async function leerAcademico() {
@@ -162,7 +162,7 @@ async function academico(op) {
     case 'profesor-quitar': j.profesores = j.profesores.filter(function (x) { return x.id !== op.id; }); break;
     case 'aula': if (!txt(op.nombre)) throw new Error('DATOS'); j.aulas.push({ id: nuevoId(), nombre: txt(op.nombre, 80) }); break;
     case 'aula-quitar': j.aulas = j.aulas.filter(function (x) { return x.id !== op.id; }); break;
-    case 'grupo': { const g = grupo(op.clave); if ('profesor' in op) g.profesor = txt(op.profesor, 40); if ('aula' in op) g.aula = txt(op.aula, 40); break; }
+    case 'grupo': { const g = grupo(op.clave); if ('profesor' in op) g.profesor = txt(op.profesor, 40); if ('aula' in op) g.aula = txt(op.aula, 40); if ('codigo' in op) g.codigo = txt(op.codigo, 30); break; }
     case 'sesiones': {
       const g = grupo(op.clave);
       if (!Array.isArray(op.sesiones) || op.sesiones.length > 120) throw new Error('DATOS');

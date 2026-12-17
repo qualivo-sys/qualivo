@@ -173,17 +173,18 @@
         '<div><h2 class="mj-h2">6 · Gestión de alumnos <small>nuevo · pestaña «Alumnos»</small></h2><ol class="mj-lista">' +
           '<li><b>Convocatorias activas</b> con sus alumnos, sus fechas y lo cobrado.</li>' +
           '<li><b>Pagos:</b> matrícula y resto de cada alumno, con «Registrar pago» y la lista de pendientes.</li>' +
-          '<li><b>Ficha firmada en la tablet</b>, requisitos comprobados y qué le falta a cada uno.</li>' +
-          '<li><b>Grupo:</b> profesor, aula, sesiones, pasar lista, calendario para Google y listado de asistencia en PDF.</li>' +
-          '<li><b>Renovaciones:</b> a quién le caduca el certificado, por meses o por año.</li>' +
+          '<li><b>Ficha del alumno firmada en la tablet</b>, con vuestro formato y vuestro texto de protección de datos (y la declaración de natación en Formación Básica).</li>' +
+          '<li><b>Grupo:</b> vuestros 45 profesores y 7 aulas, código de grupo, sesiones, pasar lista, calendario para Google y <b>hojas de control de asistencia</b> con vuestro formato.</li>' +
+          '<li><b>Renovaciones:</b> los 6 títulos, 5 años desde la última formación, avisos a 6, 3 y 1 mes, caducados e historial de cada alumno.</li>' +
         '</ol></div>' +
         '<div><h2 class="mj-h2">7 · Lo que nos falta de vosotras</h2><ul class="mj-check">' +
           '<li class="hecho">Tarifas, requisitos y convocatorias 2027 (ya en Noa y en la web)</li>' +
           '<li>Contrato firmado</li>' +
-          '<li>Plantillas de los impresos de Pesca, Capitanía y Marina Mercante</li>' +
-          '<li>Profesores (con su correo de Google) y aulas de Avilés y Gijón</li>' +
-          '<li>Vuestro texto de protección de datos para la ficha y acceso a la carpeta de fichas en Drive</li>' +
-          '<li>Alojamientos y criterios del filtro de renovaciones</li>' +
+          '<li class="hecho">Profesores, aulas, texto de protección de datos, alojamientos y criterios de renovaciones</li>' +
+          '<li class="hecho">Primeras plantillas (ficha del alumno y control de asistencia ya en el panel)</li>' +
+          '<li>Resto de plantillas de Ágora (listados, aptos, solicitudes, representación)</li>' +
+          '<li>Acceso a la carpeta de fichas en Drive (Fico)</li>' +
+          '<li>Exportación de Ágora para la prueba</li>' +
         '</ul></div>' +
       '</div>' +
 

@@ -193,6 +193,7 @@
       '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px">' +
         '<label class="gris" style="display:flex;gap:8px;align-items:center">Profesor <select data-cc-gprof="' + esc(cv.clave) + '" ' + sel + '>' + opt(acad.profesores, g.profesor, 'Sin asignar') + '</select></label>' +
         '<label class="gris" style="display:flex;gap:8px;align-items:center">Aula <select data-cc-gaula="' + esc(cv.clave) + '" ' + sel + '>' + opt(acad.aulas, g.aula, 'Sin asignar') + '</select></label>' +
+        '<label class="gris" style="display:flex;gap:8px;align-items:center">Grupo <input data-cc-gcod="' + esc(cv.clave) + '" value="' + esc(g.codigo || '') + '" placeholder="09MP/0426" style="height:32px;width:110px;border:1px solid var(--borde);border-radius:8px;font:inherit;padding:0 8px"></label>' +
         (!(acad.profesores || []).length || !(acad.aulas || []).length ? '<span class="gris" style="font-size:12px">Añade profesores y aulas abajo, en «Profesores y aulas».</span>' : '') + '</div>' +
       '<div style="margin:14px 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="font-size:13.5px">Sesiones</b> <span class="gris" style="font-size:12.5px">' + (ses.length ? ses.length + ' · ' + corta(ses[0].fecha) + ' → ' + corta(ses[ses.length - 1].fecha) : 'todavía sin sesiones') + '</span>' +
         (!ses.length && cv.inicio ? '<button class="btn btn-mini btn-primario" type="button" data-cc-generar="' + esc(cv.clave) + '">Crear las sesiones desde «' + esc(cv.fechas) + '»</button>' : '') +
@@ -201,38 +202,93 @@
       tabla +
       '<div class="al-botones">' +
         (ses.length ? '<button class="btn btn-mini" type="button" data-cc-ics="' + esc(cv.clave) + '">' + ico('calendario') + 'Calendario del grupo (.ics)</button>' : '') +
-        (al.length ? '<button class="btn btn-mini" type="button" data-cc-asispdf="' + esc(cv.clave) + '">' + ico('formulario') + 'Listado de asistencia (PDF)</button>' : '') +
+        (al.length ? '<button class="btn btn-mini" type="button" data-cc-asispdf="' + esc(cv.clave) + '">' + ico('formulario') + 'Hojas de control de asistencia (PDF)</button>' : '') +
         (al.length ? '<button class="btn btn-mini btn-primario" type="button" data-cc-firmar="' + esc(cv.clave) + '">' + ico('persona') + 'Firmar fichas en la tablet</button>' : '') +
-      '</div><p class="gris" style="font-size:12px;margin-top:6px">El calendario se importa en Google Calendar del profesor. Los impresos oficiales de Pesca, Capitanía y Marina Mercante se añadirán con vuestras plantillas.</p></div>';
+      '</div><p class="gris" style="font-size:12px;margin-top:6px">El calendario se importa en Google Calendar del profesor. La ficha y las hojas de asistencia salen con el formato de vuestras plantillas; el resto de impresos oficiales se irán añadiendo.</p></div>';
   }
-  // Renovaciones (Fico, 11-dic): a quién le caduca el certificado, por los próximos meses o por año
-  function renovacionesHtml(cs) {
+  // Renovaciones (criterios de CANCOMAR, 17-dic): 6 títulos que caducan a los 5 años de la ÚLTIMA formación
+  // (curso completo o actualización). Avisos a 6, 3 y 1 mes y lista de caducados. Historial por alumno.
+  const TITULOS = [
+    ['Formación Básica en Seguridad', /formacion basica/],
+    ['Sanitario Inicial', /sanitari[ao].*inicial|inicial.*sanitari/],
+    ['Avanzado en Lucha Contra Incendios', /lucha contra incendios|\balci\b/],
+    ['Buques de Pasaje', /pasaje/],
+    ['Operador Restringido del SMSSM', /operador restringido|\bors\b/],
+    ['Operador General del SMSSM', /operador general|\bogs\b/]
+  ];
+  const tituloDe = function (t) { t = norm(t); for (let i = 0; i < TITULOS.length; i++) if (TITULOS[i][1].test(t)) return i; return -1; };
+  const esRenov = function (t) { return /actualizacion|renovacion/.test(norm(t)); };
+  const mas5 = function (d) { const x = new Date(d); x.setFullYear(x.getFullYear() + 5); return x; };
+  const menos5 = function (d) { const x = new Date(d); x.setFullYear(x.getFullYear() - 5); return x; };
+  // Último día de una convocatoria («14 al 26 de enero de 2026»); el año sale del texto o de la fecha de matrícula
+  function finDeTexto(txt, anioRef) {
+    const t = norm(txt), ms = t.match(/de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/g);
+    if (!ms) return null;
+    const mes = ms[ms.length - 1].slice(3), pos = t.lastIndexOf(ms[ms.length - 1]);
+    const nums = (t.slice(0, pos).match(/\b\d{1,2}\b/g) || []).filter(function (n) { return +n >= 1 && +n <= 31; });
+    const anio = (t.match(/\b(20\d\d)\b/) || [])[1] || anioRef;
+    if (!nums.length || !anio) return null;
+    return new Date(+anio, MESES.indexOf(mes), +nums[nums.length - 1]);
+  }
+  let renTitulo = '';
+  function renovaciones(cs) {
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    const filas = [];
+    const porClave = {};
     cs.forEach(function (c) {
-      const f = campos(c);
-      [['certificado', 'certificado_caduca']].forEach(function (k) {
-        const t = Date.parse(f[k[1]]); if (isNaN(t)) return;
-        filas.push({ c: c, cert: f[k[0]] || f.curso || 'Certificado', fecha: new Date(t) });
-      });
+      const f = campos(c), ev = [];
+      const tc = Date.parse(f.certificado_caduca);
+      if (!isNaN(tc)) {
+        const ti = tituloDe(f.certificado || f.curso);
+        if (ti >= 0) ev.push({ ti: ti, ref: menos5(new Date(tc)), tipo: esRenov(f.certificado || f.curso) ? 'Actualización' : 'Título', fuente: 'ficha' });
+      }
+      // terminado: matrícula confirmada o cerrado, con la convocatoria ya acabada («Cerrado» cuenta aunque el panel lo pinte como cerrado)
+      const hecho = c.etapaId === 'Matrícula confirmada' || c.etapaId === 'Cerrado';
+      const ti2 = tituloDe(f.curso);
+      if (hecho && ti2 >= 0 && f.convocatoria) {
+        const fm = Date.parse(f.fecha_matricula);
+        const fin = finDeTexto(f.convocatoria, isNaN(fm) ? null : new Date(fm).getFullYear());
+        if (fin && fin < hoy) ev.push({ ti: ti2, ref: fin, tipo: esRenov(f.curso) ? 'Actualización' : 'Curso completo', fuente: 'crm' });
+      }
+      ev.forEach(function (x) { const k = c.id + '|' + x.ti; (porClave[k] = porClave[k] || { c: c, ti: x.ti, ev: [] }).ev.push(x); });
     });
-    const anios = Array.from(new Set(filas.map(function (x) { return x.fecha.getFullYear(); }))).sort();
+    return Object.keys(porClave).map(function (k) {
+      const r = porClave[k];
+      r.ev.sort(function (a, b) { return a.ref - b.ref; });
+      r.ultima = r.ev[r.ev.length - 1];
+      r.caduca = mas5(r.ultima.ref);
+      r.dias = Math.round((r.caduca - hoy) / 86400000);
+      return r;
+    });
+  }
+  function renovacionesHtml(cs) {
+    const filas = renovaciones(cs);
+    const tramo = function (d) { return d < 0 ? 'caducados' : d <= 31 ? '1' : d <= 92 ? '3' : d <= 183 ? '6' : d <= 366 ? '12' : 'mas'; };
+    const cuenta = function (t) { return filas.filter(function (x) { return (!renTitulo || String(x.ti) === renTitulo) && tramo(x.dias) === t; }).length; };
+    const lim = { '1': 31, '3': 92, '6': 183, '12': 366 };
+    const anios = Array.from(new Set(filas.map(function (x) { return x.caduca.getFullYear(); }))).sort();
     const pasa = function (x) {
-      if (renFiltro === 'caducados') return x.fecha < hoy;
-      if (/^\d{4}$/.test(renFiltro)) return x.fecha.getFullYear() === +renFiltro;
-      const lim = new Date(hoy); lim.setMonth(lim.getMonth() + (+renFiltro || 6));
-      return x.fecha >= hoy && x.fecha <= lim;
+      if (renTitulo && String(x.ti) !== renTitulo) return false;
+      if (renFiltro === 'caducados') return x.dias < 0;
+      if (/^\d{4}$/.test(renFiltro)) return x.caduca.getFullYear() === +renFiltro;
+      return x.dias >= 0 && x.dias <= (lim[renFiltro] || 183);
     };
-    const vis = filas.filter(pasa).sort(function (a, b) { return a.fecha - b.fecha; });
-    const opts = [['6', 'Caducan en los próximos 6 meses'], ['12', 'Caducan en los próximos 12 meses'], ['caducados', 'Ya caducados']].concat(anios.map(function (a) { return [String(a), 'Caducan en ' + a]; }));
+    const vis = filas.filter(pasa).sort(function (a, b) { return a.caduca - b.caduca; });
     const fmt = function (d) { return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }); };
-    return '<div class="tarjeta" style="margin-top:12px"><h3>' + ico('ciclo') + 'Renovaciones <span class="sub">' + filas.length + ' con fecha de caducidad en el CRM</span></h3>' +
-      '<div style="margin:10px 0"><select data-cc-ren style="height:32px;border:1px solid var(--borde);border-radius:8px;font:inherit">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === renFiltro ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>' +
+    const chip = function (v, txt, n, color) { return '<button type="button" class="btn btn-mini' + (renFiltro === v ? ' btn-primario' : '') + '" data-cc-renf="' + v + '"><b style="color:' + (renFiltro === v ? 'inherit' : color) + '">' + n + '</b>&nbsp;' + txt + '</button>'; };
+    const opts = [['1', 'Caducan en el próximo mes'], ['3', 'Caducan en los próximos 3 meses'], ['6', 'Caducan en los próximos 6 meses'], ['12', 'Caducan en los próximos 12 meses'], ['caducados', 'Ya caducados']].concat(anios.map(function (a) { return [String(a), 'Caducan en ' + a]; }));
+    const selSt = 'style="height:32px;border:1px solid var(--borde);border-radius:8px;font:inherit"';
+    const c1 = cuenta('1'), c3 = c1 + cuenta('3'), c6 = c3 + cuenta('6');
+    return '<div class="tarjeta" style="margin-top:12px"><h3>' + ico('ciclo') + 'Renovaciones <span class="sub">' + filas.length + ' títulos con fecha · validez de 5 años desde la última formación</span></h3>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">' + chip('caducados', 'caducados', cuenta('caducados'), '#c0392b') + chip('1', 'en 1 mes', c1, '#d35400') + chip('3', 'en 3 meses', c3, '#b7791f') + chip('6', 'en 6 meses', c6, '#2b6cb0') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><select data-cc-ren ' + selSt + '>' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === renFiltro ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
+        '<select data-cc-rent ' + selSt + '><option value="">Los 6 títulos</option>' + TITULOS.map(function (t, i) { return '<option value="' + i + '"' + (String(i) === renTitulo ? ' selected' : '') + '>' + esc(t[0]) + '</option>'; }).join('') + '</select></div>' +
       (vis.length ? '<div class="al-plazas">' + vis.map(function (x) {
-        const dias = Math.round((x.fecha - hoy) / 86400000);
-        return '<div class="al-plaza"><span class="al-link" data-abrir="' + esc(x.c.id) + '">' + QV.avatar(x.c) + '<span><b>' + esc(x.c.n) + '</b><span class="gris">' + esc(x.cert) + '</span></span></span><span style="text-align:right"><b>' + fmt(x.fecha) + '</b><br><span class="gris" style="font-size:11.5px">' + (dias < 0 ? 'caducado' : 'en ' + (dias < 60 ? dias + ' días' : Math.round(dias / 30) + ' meses')) + '</span></span></div>';
+        const d = x.dias, col = d < 0 ? '#c0392b' : d <= 31 ? '#d35400' : d <= 92 ? '#b7791f' : '#2b6cb0';
+        const hist = x.ev.map(function (e) { return e.tipo + ' ' + e.ref.toLocaleDateString('es-ES', { month: '2-digit', year: 'numeric' }); }).join(' · ');
+        return '<div class="al-plaza"><span class="al-link" data-abrir="' + esc(x.c.id) + '">' + QV.avatar(x.c) + '<span><b>' + esc(x.c.n) + '</b><span class="gris">' + esc(TITULOS[x.ti][0]) + '</span><span class="gris" style="display:block;font-size:11.5px">Historial: ' + esc(hist) + '</span></span></span>' +
+          '<span style="text-align:right"><b>' + fmt(x.caduca) + '</b><br><span style="font-size:11.5px;font-weight:700;color:' + col + '">' + (d < 0 ? 'caducado hace ' + (-d < 60 ? -d + ' días' : Math.round(-d / 30) + ' meses') : 'en ' + (d < 60 ? d + ' días' : Math.round(d / 30) + ' meses')) + '</span></span></div>';
       }).join('') + '</div>'
-        : '<p class="gris" style="font-size:13px">' + (filas.length ? 'Nadie en este filtro.' : 'Todavía no hay fechas de caducidad en el CRM. Se rellenan en la ficha de cada persona (campo «Certificado caduca») y se completarán al cruzar con vuestra base de alumnos.') + '</p>') + '</div>';
+        : '<p class="gris" style="font-size:13px">' + (filas.length ? 'Nadie en este filtro.' : 'Todavía no hay títulos con fecha. Se calculan solos cuando un alumno termina uno de estos 6 cursos en el panel, o desde el campo «Certificado caduca» de su ficha. Con la exportación de Ágora se completará el histórico.') + '</p>') + '</div>';
   }
   function ajustesHtml() {
     const lista = function (xs, tipo) { return xs.length ? xs.map(function (x) { return '<div class="al-plaza"><span><b>' + esc(x.nombre) + '</b>' + (x.email ? '<span class="gris" style="font-size:12px;display:block">' + esc(x.email) + '</span>' : '') + '</span><button class="btn btn-mini" type="button" data-cc-quitar="' + tipo + '" data-id="' + esc(x.id) + '">Quitar</button></div>'; }).join('') : '<p class="gris" style="font-size:13px">Ninguno todavía.</p>'; };
@@ -260,42 +316,128 @@
     sc.onload = function () { fn(window.jspdf.jsPDF); }; sc.onerror = function () { QV.aviso('No se ha podido cargar el generador de PDF.', 'alerta'); };
     document.head.appendChild(sc);
   }
+  // ---- Textos oficiales de CANCOMAR (17-dic) para la ficha de matrícula ----
+  const EMPRESA = ['Cantábrica Consultores Marítimos S.L.', 'C/ Pedro Solís, 1', '33401 Avilés - Asturias', 'cancomar@cancomar.es', 'Teléfono: 684 658681'];
+  const RGPD = [
+    'Mediante la firma del presente documento, usted manifiesta su consentimiento para que, de conformidad con el Reglamento (UE) 2016/679, General de Protección de Datos (RGPD), y la Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD), los datos personales solicitados y facilitados por usted sean incorporados a un fichero de titularidad privada cuyo responsable es CANTÁBRICA CONSULTORES MARÍTIMOS, S.L.',
+    'Únicamente serán solicitados aquellos datos estrictamente necesarios para prestar adecuadamente los servicios solicitados. Asimismo, podrá ser necesario recoger datos de contacto de terceros, tales como representantes legales, tutores o personas designadas a cargo del interesado. Los datos recogidos serán tratados con carácter confidencial y se aplicarán las medidas de seguridad legalmente establecidas. No serán cedidos a terceros, salvo en aquellos casos en los que resulte imprescindible para la correcta prestación del servicio o exista una obligación legal.',
+    'Los datos facilitados serán incluidos en el tratamiento denominado «CLIENTES» de CANTÁBRICA CONSULTORES MARÍTIMOS, S.L., con la finalidad de gestionar la actividad formativa y los servicios solicitados, emitir facturas, mantener el contacto con los alumnos y realizar las gestiones administrativas relacionadas con dicha actividad.',
+    'Asimismo, se informa de que la publicación de imágenes tomadas durante las actividades formativas, sin incluir datos identificativos, requerirá la correspondiente autorización.',
+    'El interesado podrá ejercer sus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad, mediante solicitud dirigida a: CANTÁBRICA CONSULTORES MARÍTIMOS, S.L. C/ Pedro Solís, 1 33401 Avilés (Asturias).'
+  ];
+  const NADAR_TIT = 'DECLARACIÓN RESPONSABLE – CONOCIMIENTO DE NATACIÓN';
+  const NADAR = ['Para el desarrollo de las prácticas de «Supervivencia en la mar en caso de abandono del buque», módulo que forma parte de la acción formativa arriba indicada, es imprescindible que el alumno sepa nadar y/o mantenerse a flote en el agua.', 'Por medio de la firma del presente documento, el alumno declara que sabe nadar y/o mantenerse a flote en el agua.'];
+  const IMAGENES = 'Autorizo la publicación de imágenes tomadas durante las actividades formativas, sin incluir datos identificativos.';
+  const esFB = function (cv) { return norm(cv.curso).indexOf('formacion basica') >= 0; };
+  const dmy = function (d) { return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(); };
+  function fechasGrupo(cv) {
+    const ses = grupoDe(cv).sesiones || [], ds = ses.length ? ses.map(function (x) { return x.fecha; }) : diasDe(cv);
+    return { ini: ds.length ? dmy(deIso(ds[0])) : (cv.inicio ? dmy(cv.inicio) : ''), fin: ds.length ? dmy(deIso(ds[ds.length - 1])) : '' };
+  }
+  const separa = function (n) { const p = String(n || '').trim().split(/\s+/); return [p[0] || '', p.slice(1).join(' ')]; };
+  // Cabecera común de los impresos (como sus plantillas)
+  function cabecera(doc, titulo) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(20, 60, 140); doc.text('CANCOMAR', 15, 18);
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(10); doc.text(EMPRESA[0], 195, 14, { align: 'right' });
+    doc.setFontSize(8.5); EMPRESA.slice(1).forEach(function (l, i) { doc.text(l, 195, 19 + i * 4, { align: 'right' }); });
+    doc.setTextColor(0, 0, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(titulo, 105, 42, { align: 'center' });
+    const w = doc.getTextWidth(titulo); doc.line(105 - w / 2, 43.2, 105 + w / 2, 43.2); doc.setFont('helvetica', 'normal');
+  }
+  function bloqueTitulo(doc, y, txt) { doc.setFillColor(235, 235, 235); doc.rect(15, y, 180, 8, 'FD'); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(txt, 105, y + 5.6, { align: 'center' }); doc.setFont('helvetica', 'normal'); }
+  function parrafos(doc, y, lista, tam) {
+    doc.setFontSize(tam || 8);
+    lista.forEach(function (p) {
+      const ls = doc.splitTextToSize(p, 180);
+      if (y + ls.length * (tam || 8) * 0.42 > 287) { doc.addPage(); y = 20; }
+      doc.text(ls, 15, y); y += ls.length * (tam || 8) * 0.42 + 1.6;
+    });
+    return y;
+  }
+  // Ficha del alumno en PDF, con el formato de su plantilla. Los datos solo existen en el navegador y en el PDF.
+  function fichaPdf(J, cv, d, firma) {
+    const doc = new J({ unit: 'mm', format: 'a4' }), g = grupoDe(cv), fg = fechasGrupo(cv);
+    cabecera(doc, 'FICHA DEL ALUMNO');
+    bloqueTitulo(doc, 50, 'DATOS DEL ALUMNO');
+    doc.rect(15, 58, 180, 52);
+    const campo = function (x, y, lab, val, w) { doc.setFontSize(8.5); doc.setTextColor(80, 80, 80); doc.text(lab, x, y); doc.setTextColor(0, 0, 0); doc.setFontSize(10); doc.text(String(val || ''), x, y + 5); doc.setDrawColor(190, 190, 190); doc.line(x, y + 6.5, x + w, y + 6.5); doc.setDrawColor(0, 0, 0); };
+    campo(19, 64, 'Nombre', d.nombre, 70); campo(100, 64, 'Apellidos', d.apellidos, 90);
+    campo(19, 76, 'Dirección', d.direccion, 130); campo(160, 76, 'C.P.', d.cp, 30);
+    campo(19, 88, 'Población', d.poblacion, 70); campo(100, 88, 'Provincia', d.provincia, 40); campo(150, 88, 'Nacionalidad', d.nacionalidad, 40);
+    campo(19, 100, 'DNI/NIE/PAS', d.dni, 40); campo(65, 100, 'Fecha de nacimiento', d.nacimiento, 30); campo(100, 100, 'Móvil / Fijo', [d.movil, d.fijo].filter(Boolean).join(' / '), 40); campo(145, 100, 'e-mail', d.email, 45);
+    bloqueTitulo(doc, 114, 'CURSO / GRUPO');
+    doc.rect(15, 122, 180, 16); doc.setFontSize(8.5); doc.setTextColor(80, 80, 80);
+    doc.text('Curso', 19, 127); doc.text('Grupo', 125, 127); doc.text('Inicio', 152, 127); doc.text('Fin', 176, 127);
+    doc.setTextColor(0, 0, 0); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+    doc.text(doc.splitTextToSize(cv.curso.toUpperCase(), 100)[0], 19, 134); doc.text(g.codigo || '', 125, 134); doc.text(fg.ini, 152, 134); doc.text(fg.fin, 176, 134);
+    doc.setFont('helvetica', 'normal');
+    doc.rect(15, 142, 180, 40); doc.setFontSize(10); doc.text('Avilés a ' + dmy(new Date()), 105, 148, { align: 'center' }); doc.text('Firma', 105, 153, { align: 'center' });
+    doc.addImage(firma, 'PNG', 70, 155, 70, 23);
+    let y = 188;
+    if (esFB(cv)) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text(NADAR_TIT, 15, y); doc.setFont('helvetica', 'normal');
+      y = parrafos(doc, y + 4, NADAR, 7.6);
+      doc.setFontSize(8.5); doc.text('[X] Declaro que sé nadar y/o mantenerme a flote en el agua.', 15, y); y += 6;
+    }
+    y = parrafos(doc, y, RGPD, 7.4);
+    if (y > 287) { doc.addPage(); y = 20; }
+    doc.setFontSize(8.5); doc.text((d.imagenes ? '[X] ' : '[  ] ') + IMAGENES, 15, y + 1);
+    return doc;
+  }
+  // Hojas de control de asistencia (una por sesión), con el formato de su plantilla
   function asistenciaPdf(cv, al) {
-    const g = grupoDe(cv), ses = g.sesiones || [];
+    const g = grupoDe(cv), ses = (g.sesiones || []).length ? g.sesiones : [{ fecha: '', inicio: '', fin: '' }], fg = fechasGrupo(cv);
+    const prof = nombreDe(acad.profesores, g.profesor), aula = nombreDe(acad.aulas, g.aula);
     conPdf(function (J) {
-      const doc = new J({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-      doc.setFontSize(14); doc.text('CANCOMAR · Listado de asistencia', 14, 16);
-      doc.setFontSize(10); doc.text(cv.curso + ' · ' + cv.fechas, 14, 23);
-      doc.text('Profesor: ' + (nombreDe(acad.profesores, g.profesor) || '—') + '    Aula: ' + (nombreDe(acad.aulas, g.aula) || '—'), 14, 29);
-      const cols = ses.length ? ses.slice(0, 14) : [{ fecha: '' }];
-      const x0 = 14, wN = 70, wC = Math.min(14, (283 - x0 - wN - 40) / cols.length), y0 = 38, h = 9;
-      doc.setFontSize(8);
-      doc.rect(x0, y0, wN, h); doc.text('Alumno', x0 + 2, y0 + 6);
-      cols.forEach(function (c, i) { doc.rect(x0 + wN + i * wC, y0, wC, h); doc.text(c.fecha ? corta(c.fecha) : 'Fecha', x0 + wN + i * wC + 1, y0 + 6); });
-      doc.rect(x0 + wN + cols.length * wC, y0, 40, h); doc.text('Firma', x0 + wN + cols.length * wC + 2, y0 + 6);
-      al.forEach(function (c, r) {
-        const y = y0 + h * (r + 1);
-        doc.rect(x0, y, wN, h); doc.text(String(c.n), x0 + 2, y + 6);
-        cols.forEach(function (s2, i) { doc.rect(x0 + wN + i * wC, y, wC, h); if (s2.id && ((g.asistencia || {})[s2.id] || {})[c.ghl]) doc.text('X', x0 + wN + i * wC + wC / 2 - 1, y + 6); });
-        doc.rect(x0 + wN + cols.length * wC, y, 40, h);
+      const doc = new J({ unit: 'mm', format: 'a4' });
+      ses.forEach(function (s2, n) {
+        if (n) doc.addPage();
+        cabecera(doc, 'CONTROL DE ASISTENCIA');
+        doc.setDrawColor(170, 170, 170); doc.rect(15, 48, 180, 44); doc.setDrawColor(0, 0, 0);
+        const et = function (x, y, l, v, b) { doc.setFontSize(8.5); doc.setFont('helvetica', 'normal'); doc.text(l, x, y); doc.setFont('helvetica', 'bold'); doc.setFontSize(b || 9.5); doc.text(String(v || ''), x + doc.getTextWidth(l) + 3, y); doc.setFont('helvetica', 'normal'); };
+        et(19, 56, 'CURSO:', doc.splitTextToSize(cv.curso.toUpperCase(), 120)[0], 11); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(g.codigo || '', 191, 56, { align: 'right' }); doc.setFont('helvetica', 'normal');
+        et(19, 64, 'AULA:', doc.splitTextToSize(aula.toUpperCase(), 60)[0], 8.5); et(94, 64, 'FECHA DE INICIO:', fg.ini); et(150, 64, 'FECHA FIN:', fg.fin);
+        et(19, 71, 'PROFESOR:', prof.toUpperCase());
+        const tarde = s2.inicio && s2.inicio >= '14:00';
+        et(19, 79, 'SESIÓN Nº:', s2.fecha ? String(n + 1) : ''); et(55, 79, 'FECHA:', s2.fecha ? dmy(deIso(s2.fecha)) : ''); et(95, 79, 'MAÑANA/TARDE:', s2.inicio ? (tarde ? 'TARDE' : 'MAÑANA') : ''); et(145, 79, 'HORARIO:', s2.inicio ? s2.inicio + ' a ' + s2.fin : '');
+        doc.setFontSize(8.5); doc.text('FIRMADO:', 19, 86); doc.text('(profesor)', 19, 90);
+        const x = [15, 50, 92, 120, 157.5, 195], y0 = 96, h = 9.5;
+        doc.setFillColor(245, 245, 245); doc.rect(15, y0, 105, 6, 'FD'); doc.rect(120, y0, 37.5, 12, 'FD'); doc.rect(157.5, y0, 37.5, 12, 'FD');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('DATOS DE LOS ASISTENTES', 67.5, y0 + 4.3, { align: 'center' }); doc.text('ENTRADA', 138.75, y0 + 7.5, { align: 'center' }); doc.text('SALIDA', 176.25, y0 + 7.5, { align: 'center' });
+        [['NOMBRE', 0], ['APELLIDOS', 1], ['DNI/NIE/PAS', 2]].forEach(function (c) { doc.rect(x[c[1]], y0 + 6, x[c[1] + 1] - x[c[1]], 6); doc.text(c[0], (x[c[1]] + x[c[1] + 1]) / 2, y0 + 10.3, { align: 'center' }); });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+        const filas = al.concat([null, null]).slice(0, 18);
+        filas.forEach(function (c, r) {
+          const y = y0 + 12 + r * h;
+          for (let k = 0; k < 5; k++) doc.rect(x[k], y, x[k + 1] - x[k], h);
+          if (c) { const nm = separa(c.n); doc.text(doc.splitTextToSize(nm[0].toUpperCase(), 33)[0], x[0] + 2, y + 6); doc.text(doc.splitTextToSize(nm[1].toUpperCase(), 40)[0], x[1] + 2, y + 6); }
+        });
+        const yo = y0 + 12 + filas.length * h + 4;
+        doc.setDrawColor(170, 170, 170); doc.rect(15, yo, 180, Math.max(14, 280 - yo)); doc.setDrawColor(0, 0, 0);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.text('OBSERVACIONES GENERALES:', 19, yo + 6);
+        doc.text('Hoja ' + (n + 1) + ' de ' + ses.length, 195, 291, { align: 'right' }); doc.setFont('helvetica', 'normal');
       });
-      doc.setFontSize(7); doc.text('Generado desde el panel de CANCOMAR · ' + new Date().toLocaleDateString('es-ES') + (ses.length > 14 ? ' · se muestran las 14 primeras sesiones' : ''), 14, 200);
-      doc.save('Asistencia-' + cv.clave.replace(/ /g, '-') + '.pdf');
+      doc.save('Control-asistencia-' + cv.clave.replace(/ /g, '-') + '.pdf');
     });
   }
-  // Firma en la tablet: el alumno escribe su nombre completo y DNI (no salen del navegador: solo van al PDF) y firma
+  // Firma en la tablet: el alumno rellena sus datos (no salen del navegador: solo van al PDF) y firma
   function firmar(cv, al) {
     let i = 0;
+    const fb = esFB(cv);
     const capa = document.createElement('div');
     capa.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:16px';
+    const inp = function (k, l, ph, w) { return '<label style="display:block;font-size:12.5px;flex:1 1 ' + (w || '45%') + ';min-width:140px">' + l + '<input data-f="' + k + '" value="' + esc(ph || '') + '" style="display:block;width:100%;height:38px;border:1px solid #ccd;border-radius:8px;padding:0 10px;font:inherit;margin-top:3px;box-sizing:border-box"></label>'; };
     const pinta = function () {
-      const c = al[i];
-      capa.innerHTML = '<div style="background:#fff;color:#111;border-radius:16px;max-width:640px;width:100%;max-height:94vh;overflow:auto;padding:20px">' +
-        '<p style="font-size:12px;color:#667;margin:0 0 4px">Ficha de matrícula · ' + (i + 1) + ' de ' + al.length + '</p><h2 style="margin:0 0 4px;font-size:20px">' + esc(cv.curso) + '</h2><p style="margin:0 0 12px;color:#556">' + esc(cv.fechas) + '</p>' +
-        '<label style="display:block;font-size:13px;margin-bottom:8px">Nombre y apellidos<input data-f="nombre" style="display:block;width:100%;height:40px;border:1px solid #ccd;border-radius:8px;padding:0 10px;font:inherit;margin-top:4px" placeholder="' + esc(c.n) + '"></label>' +
-        '<label style="display:block;font-size:13px;margin-bottom:12px">DNI o NIE<input data-f="dni" style="display:block;width:100%;height:40px;border:1px solid #ccd;border-radius:8px;padding:0 10px;font:inherit;margin-top:4px"></label>' +
-        '<p style="font-size:12px;line-height:1.45;color:#334;background:#f5f7fa;border-radius:8px;padding:10px">Protección de datos: sus datos se incorporan a un fichero titularidad de CANTABRICA CONSULTORES MARITIMOS S.L. para gestionar su formación, la expedición de certificados y las comunicaciones relacionadas. Puede ejercer sus derechos de acceso, rectificación, supresión y oposición en calle Puerto de Somiedo, 2 – Bajo (33207) Gijón o en cancomar@cancomar.es.</p>' +
-        '<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" data-f="acepto"> He revisado mis datos y acepto el tratamiento de mis datos</label>' +
+      const c = al[i], nm = separa(c.n);
+      capa.innerHTML = '<div style="background:#fff;color:#111;border-radius:16px;max-width:680px;width:100%;max-height:94vh;overflow:auto;padding:20px">' +
+        '<p style="font-size:12px;color:#667;margin:0 0 4px">Ficha del alumno · ' + (i + 1) + ' de ' + al.length + '</p><h2 style="margin:0 0 4px;font-size:20px">' + esc(cv.curso) + '</h2><p style="margin:0 0 12px;color:#556">' + esc(cv.fechas) + '</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px 10px">' +
+          inp('nombre', 'Nombre *', nm[0]) + inp('apellidos', 'Apellidos *', nm[1]) + inp('dni', 'DNI / NIE / Pasaporte *', '', '30%') + inp('nacimiento', 'Fecha de nacimiento', '', '30%') + inp('nacionalidad', 'Nacionalidad', '', '30%') +
+          inp('direccion', 'Dirección', '', '60%') + inp('cp', 'C.P.', '', '25%') + inp('poblacion', 'Población', '', '45%') + inp('provincia', 'Provincia', 'Asturias', '45%') +
+          inp('movil', 'Móvil', '', '30%') + inp('fijo', 'Teléfono fijo', '', '30%') + inp('email', 'e-mail', '', '30%') + '</div>' +
+        '<div style="font-size:11.5px;line-height:1.45;color:#334;background:#f5f7fa;border-radius:8px;padding:10px;margin-top:12px;max-height:150px;overflow:auto">' + RGPD.map(function (p) { return '<p style="margin:0 0 6px">' + esc(p) + '</p>'; }).join('') + '</div>' +
+        '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:10px 0 4px"><input type="checkbox" data-f="acepto" style="margin-top:3px"> He leído la información sobre protección de datos y doy mi consentimiento *</label>' +
+        '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:4px 0"><input type="checkbox" data-f="imagenes" style="margin-top:3px"> ' + esc(IMAGENES) + ' (opcional)</label>' +
+        (fb ? '<div style="font-size:11.5px;line-height:1.45;background:#fff7e6;border-radius:8px;padding:10px;margin-top:8px"><b>' + esc(NADAR_TIT) + '</b><p style="margin:4px 0 0">' + esc(NADAR[0]) + '</p></div><label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0"><input type="checkbox" data-f="nadar" style="margin-top:3px"> Declaro que sé nadar y/o mantenerme a flote en el agua *</label>' : '') +
         '<p style="font-size:13px;margin:8px 0 4px">Firma</p><canvas width="560" height="180" style="width:100%;border:1px dashed #99a;border-radius:10px;touch-action:none;background:#fff"></canvas>' +
         '<div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn" data-acc="borrar">Borrar firma</button><span style="display:flex;gap:8px"><button type="button" class="btn" data-acc="cerrar">Cerrar</button>' +
         (i + 1 < al.length ? '<button type="button" class="btn" data-acc="saltar">Saltar</button>' : '') + '<button type="button" class="btn btn-primario" data-acc="ok">Firmar y guardar PDF</button></span></div></div>';
@@ -309,19 +451,15 @@
       capa.querySelector('[data-acc="cerrar"]').onclick = function () { capa.remove(); };
       const salta = capa.querySelector('[data-acc="saltar"]'); if (salta) salta.onclick = function () { i++; pinta(); };
       capa.querySelector('[data-acc="ok"]').onclick = function () {
-        const nom = capa.querySelector('[data-f="nombre"]').value.trim(), dni = capa.querySelector('[data-f="dni"]').value.trim();
-        if (!nom || !dni) { alert('Escribe el nombre completo y el DNI o NIE.'); return; }
-        if (!capa.querySelector('[data-f="acepto"]').checked) { alert('Marca la casilla de aceptación.'); return; }
+        const d = {};
+        capa.querySelectorAll('[data-f]').forEach(function (el) { d[el.getAttribute('data-f')] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
+        if (!d.nombre || !d.apellidos || !d.dni) { alert('Escribe nombre, apellidos y DNI / NIE / pasaporte.'); return; }
+        if (!d.acepto) { alert('Marca la casilla de protección de datos.'); return; }
+        if (fb && !d.nadar) { alert('Para este curso hay que marcar la declaración de natación.'); return; }
         if (!hay) { alert('Falta la firma.'); return; }
         const img = cv2.toDataURL('image/png');
         conPdf(function (J) {
-          const doc = new J({ unit: 'mm', format: 'a4' });
-          doc.setFontSize(15); doc.text('CANCOMAR · Ficha de matrícula', 15, 20);
-          doc.setFontSize(11); doc.text('Curso: ' + cv.curso, 15, 32); doc.text('Convocatoria: ' + cv.fechas, 15, 39);
-          doc.text('Alumno: ' + nom, 15, 50); doc.text('DNI/NIE: ' + dni, 15, 57); doc.text('Fecha de firma: ' + new Date().toLocaleString('es-ES'), 15, 64);
-          doc.setFontSize(9); doc.text(doc.splitTextToSize('Protección de datos: sus datos se incorporan a un fichero titularidad de CANTABRICA CONSULTORES MARITIMOS S.L. para gestionar su formación, la expedición de certificados y las comunicaciones relacionadas. Puede ejercer sus derechos de acceso, rectificación, supresión y oposición en calle Puerto de Somiedo, 2 – Bajo (33207) Gijón o en cancomar@cancomar.es. El alumno declara haber revisado sus datos y acepta su tratamiento.', 180), 15, 76);
-          doc.setFontSize(11); doc.text('Firma del alumno:', 15, 108); doc.addImage(img, 'PNG', 15, 112, 120, 38);
-          doc.save('Ficha-' + nom.replace(/[^\wÁÉÍÓÚÑáéíóúñ ]/g, '').replace(/ +/g, '-') + '.pdf');
+          fichaPdf(J, cv, d, img).save('Ficha-' + (d.nombre + ' ' + d.apellidos).replace(/[^\wÁÉÍÓÚÑáéíóúñ ]/g, '').replace(/ +/g, '-') + '.pdf');
           guardar(c, { ficha_firmada: 'Sí' }, 'Ficha de ' + c.n.split(' ')[0] + ' firmada. Guarda el PDF en vuestra carpeta de fichas.');
           i++; if (i < al.length) pinta(); else capa.remove();
         });
@@ -335,6 +473,8 @@
     if (!QV.estado || !QV.estado.cfg || QV.estado.cfg.cuenta !== 'cancomar') return;
     const g2 = e.target.closest && e.target.closest('[data-cc-asis],[data-cc-generar],[data-cc-sesion],[data-cc-quitarses],[data-cc-ics],[data-cc-asispdf],[data-cc-firmar],[data-cc-nuevo],[data-cc-quitar]');
     if (g2) { accionGrupo(g2); return; }
+    const rf = e.target.closest && e.target.closest('[data-cc-renf]');
+    if (rf) { renFiltro = rf.getAttribute('data-cc-renf'); QV.pintarVista(); return; }
     const t = e.target.closest && e.target.closest('[data-cc-conv],[data-cc-pago],[data-cc-si],[data-cc-falta],[data-cc-todas]');
     if (!t) return;
     if (t.hasAttribute('data-cc-todas')) { verTodas = !verTodas; QV.pintarVista(); return; }
@@ -428,6 +568,10 @@
     if (!QV.estado || !QV.estado.cfg || QV.estado.cfg.cuenta !== 'cancomar') return;
     const rn = e.target.closest && e.target.closest('[data-cc-ren]');
     if (rn) { renFiltro = rn.value; QV.pintarVista(); return; }
+    const rt = e.target.closest && e.target.closest('[data-cc-rent]');
+    if (rt) { renTitulo = rt.value; QV.pintarVista(); return; }
+    const gc = e.target.closest && e.target.closest('[data-cc-gcod]');
+    if (gc) { api({ tipo: 'grupo', clave: gc.getAttribute('data-cc-gcod'), codigo: gc.value.trim() }).then(function () { QV.aviso('Código de grupo guardado', 'check'); }).catch(function () {}); return; }
     const gp = e.target.closest && e.target.closest('[data-cc-gprof],[data-cc-gaula]');
     if (gp) {
       const op = { tipo: 'grupo', clave: gp.getAttribute('data-cc-gprof') || gp.getAttribute('data-cc-gaula') };
