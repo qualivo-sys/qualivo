@@ -112,6 +112,12 @@ def main():
     grande = "--grande" in sys.argv
     if grande:
         pref, rangos = "g", ["51,200"]
+    # --sinads (17-dic, idea de Maikel): formación SIN píxel de anuncios, con CRM, 11-200 personas → campaña 4864156.
+    # Va con --edu --presencial (reutiliza los filtros de presencial: sector de formación y exclusiones).
+    sinads = "--sinads" in sys.argv
+    if sinads:
+        pref, rangos, pres_min = "s", ["11,20", "21,50", "51,200"], 11
+    TECH = ["hubspot", "salesforce", "zoho_crm", "pipedrive", "clientify", "activecampaign", "odoo"] if sinads else ADS
     FUERA_P = re.compile(r"autoescuela|auto escuela|guarder|infantil|escuela infantil|colegio|universidad|universitat|gimnasio|gym|"
                          r"crossfit|dental|clinica|danza|baile|musica|conservatori|surf|equitaci|golf|tenis|padel|natacion|nataci|"
                          # 11-dic, revisión a mano de la primera tanda: cámaras, fondos públicos, editoriales y colegios fuera
@@ -173,7 +179,7 @@ def main():
         pag = estado["pagina"].get(pref + str(fi), 1)
         for _ in range(npag):
             r = api("organizations/search", {"organization_locations": ["Spain"], "organization_num_employees_ranges": rangos,
-                                             "currently_using_any_of_technology_uids": ADS, "q_organization_keyword_tags": fam,
+                                             "currently_using_any_of_technology_uids": TECH, "q_organization_keyword_tags": fam,
                                              "per_page": 100, "page": pag})
             cred += 1
             lista = (r.get("organizations") or []) + (r.get("accounts") or [])
@@ -278,7 +284,7 @@ def main():
                 por = "sin comprobar en Smartlead"
         if por: caidas[por] = caidas.get(por, 0) + 1; continue
         r = dict(r); r.pop("emp")
-        r["puerta"] = "meta_ads" if edu or re.search(r"education|e-learning|training|higher", r["industry"] or "") else "google_ads"
+        r["puerta"] = "edu_sinads" if sinads else "meta_ads" if edu or re.search(r"education|e-learning|training|higher", r["industry"] or "") else "google_ads"
         ok.append(r)
     fich = os.path.join(S, (f"auto_edu_{hoy}_{time.strftime('%H%M')}_ok.json" if edu else f"auto_{hoy}_ok.json"))
     json.dump(ok, open(fich, "w"), ensure_ascii=False, indent=1)
@@ -298,7 +304,7 @@ def main():
             try:
                 req = urllib.request.Request(f"https://server.smartlead.ai/api/v1/leads/?api_key={sl_key}&email={r['email']}", headers={"User-Agent": UA})
                 d = json.load(urllib.request.urlopen(req, timeout=30))
-                if d and any(c.get("campaign_id") in (3963336, 4635534) for c in d.get("lead_campaign_data", [])):
+                if d and any(c.get("campaign_id") in (3963336, 4635534, 4864156) for c in d.get("lead_campaign_data", [])):
                     env.add(r["email"].lower()); cargados += 1
             except Exception:
                 pass
