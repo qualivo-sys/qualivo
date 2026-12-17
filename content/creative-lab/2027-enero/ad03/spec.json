@@ -1,0 +1,149 @@
+{
+ "nombre": "Enero · AD03 · Dos recorridos para una misma solicitud",
+ "voz": "javier",
+ "musica": {
+  "archivo": "musica-pulso.mp3",
+  "vol": 0.08
+ },
+ "bloques": {
+  "v1": "Esta solicitud te ha costado dinero. ¿Qué pasa con ella ahora?",
+  "v2": "Recorrido A: la solicitud queda pendiente. Admisiones no tiene contexto para saber a quién llamar primero.",
+  "v3": "Recorrido B: queda registrada, con su origen, su prioridad y un responsable. Admisiones sabe a quién llamar primero.",
+  "v4": "Misma solicitud. Misma inversión. Distinto recorrido.",
+  "v5": "Qualivo. Conectamos tu captación con tu proceso de ventas."
+ },
+ "escenas": [
+  {
+   "id": "e1",
+   "base": {
+    "clip": "sofai.mp4",
+    "ini": 0
+   },
+   "voz": "v1",
+   "ilustrativa": true,
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "¿Qué pasa con ella <em>ahora?</em>",
+    "size": 104,
+    "top": 960,
+    "entra": 2.0
+   }
+  },
+  {
+   "id": "e2",
+   "base": {
+    "planos": [
+     {
+      "clip": "c1.mp4",
+      "ini": 0.2,
+      "peso": 3,
+      "frio": true
+     },
+     {
+      "clip": "c1.mp4",
+      "ini": 2.6,
+      "peso": 3,
+      "zoom": 1.3,
+      "y": 0.2,
+      "frio": true
+     }
+    ]
+   },
+   "voz": "v2",
+   "ilustrativa": true,
+   "capa": {
+    "tipo": "rotulo",
+    "pie": "Recorrido A",
+    "titulo": "Queda <em>pendiente</em>",
+    "size": 110,
+    "top": 900
+   }
+  },
+  {
+   "id": "e3",
+   "base": {
+    "fondo": "c1.mp4"
+   },
+   "voz": "v3",
+   "cola": 0.6,
+   "capa": {
+    "tipo": "sistema",
+    "antetitulo": "Recorrido B",
+    "pasos": [
+     {
+      "t": "Registrada, con origen",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "conversaciones.png",
+       "barra": "Qualivo · Conversaciones",
+       "w": 960,
+       "x": 0,
+       "h": 617,
+       "foco": [
+        282,
+        12,
+        650,
+        150
+       ]
+      }
+     },
+     {
+      "t": "Prioridad clara",
+      "tarjeta": "cap",
+      "cue": "prioridad",
+      "cap": {
+       "img": "oportunidades.png",
+       "barra": "Qualivo · Oportunidades",
+       "w": 2150,
+       "x": -960,
+       "h": 760,
+       "foco": [
+        16,
+        118,
+        968,
+        140
+       ],
+       "pan": [
+        120,
+        0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "e4",
+   "base": {
+    "congela": "sofaz.mp4",
+    "en": 3.0
+   },
+   "voz": "v4",
+   "cola": 0.3,
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "Misma solicitud.<br>Misma inversión.<br><em>Distinto recorrido.</em>",
+    "size": 96,
+    "entra": 0.2
+   }
+  },
+  {
+   "id": "e5",
+   "base": {
+    "fondo": "sofaz.mp4"
+   },
+   "voz": "v5",
+   "cola": 2.2,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Conectamos tu captación",
+     "<em>con tu proceso de ventas</em>"
+    ],
+    "frase": "Para empresas de formación.",
+    "cta": "Solicita tu diagnóstico gratuito",
+    "size": 76
+   }
+  }
+ ]
+}

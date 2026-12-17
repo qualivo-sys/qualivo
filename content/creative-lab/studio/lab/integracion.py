@@ -166,5 +166,43 @@ def sofa(f, modelo, out):
         res.append(mezclar(y, im))
     escribir(res, out)
 
+def coche2(f, modelo, out):
+    """AD02 (maqueta de enero): plano del cuadro ya reencuadrado; tres rótulos anclados a los relojes."""
+    fr, fps = leer(f, 0, 5); M = np.eye(3); res = []; prev = None
+    ET = [((200, 610), 'INVERSIÓN', 1.3, (88, 760)), ((500, 610), 'SOLICITUDES', 2.1, (632, 760)), ((360, 520), 'ENTREVISTAS', 2.9, (360, 715))]
+    for i, x in enumerate(fr):
+        t = i / fps
+        if prev is not None: M = seguir_fondo(prev, x) @ M
+        prev = x; im = capa(); d = ImageDraw.Draw(im)
+        for (xy, s, t0, pt) in ET:
+            k = ez((t - t0) / .35)
+            if k <= 0: continue
+            n = max(1, int(len(s) * min(1, (t - t0) / .45)))
+            texto(im, (xy[0], xy[1] - (1 - k) * 14), s[:n], MONT(30), CREMA, k, 'ma', espaciado=5)
+            d.line((xy[0], xy[1] + 44, pt[0], pt[1]), fill=(*NARANJA, int(200 * k)), width=2)
+            d.ellipse((pt[0] - 6, pt[1] - 6, pt[0] + 6, pt[1] + 6), fill=(*NARANJA, int(240 * k)))
+        res.append(mezclar(x, im, M))
+    escribir(res, out)
+
+def sofa2(f, modelo, out):
+    """AD03 (maqueta de enero): encuadre cerrado; la burbuja «Solicitud enviada» cuelga del móvil y lo sigue."""
+    fr, fps = leer(f, 0.2, 4.9); res = []; prev = None
+    pts = np.array([[[232 + dx, 660 + dy]] for dx in (-45, 0, 45) for dy in (-40, 0, 40)], np.float32); cen = pts.mean(axis=0).ravel()
+    for i, x in enumerate(fr):
+        t = i / fps
+        if prev is not None:
+            p1, st, _ = cv2.calcOpticalFlowPyrLK(cv2.cvtColor(prev, cv2.COLOR_BGR2GRAY), cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), pts, None, winSize=(25, 25), maxLevel=3)
+            ok = st.ravel() == 1
+            if ok.sum() >= 3: pts = p1; cen = cen * .5 + np.median(p1[ok], axis=0).ravel() * .5
+        prev = x; px, py = float(cen[0]), float(cen[1]) - 70
+        im = capa(); d = ImageDraw.Draw(im); k = ez((t - .5) / .3)
+        if k > 0:
+            s = 'Solicitud enviada'; fn = MONT(34); w = d.textlength(s, font=fn); bx = max(28, px - 150); by = 150 + (1 - k) * 20
+            d.line((bx + 60, by + 66, px, py), fill=(37, 211, 102, int(230 * k)), width=4)
+            d.ellipse((px - 9, py - 9, px + 9, py + 9), fill=(37, 211, 102, int(255 * k)))
+            d.rounded_rectangle((bx, by, bx + w + 48, by + 70), 22, fill=(37, 211, 102, int(245 * k))); texto(im, (bx + 24, by + 35), s, fn, NEGRO, k, 'lm', sombra=False)
+        res.append(mezclar(x, im))
+    escribir(res, out)
+
 if __name__ == '__main__':
-    {'ring': ring, 'coche': coche, 'sofa': sofa}[sys.argv[1]](*sys.argv[2:5])
+    {'ring': ring, 'coche': coche, 'sofa': sofa, 'coche2': coche2, 'sofa2': sofa2}[sys.argv[1]](*sys.argv[2:5])

@@ -1,0 +1,174 @@
+{
+ "DUR": 28.1,
+ "E": [
+  {
+   "id": "e1",
+   "a": 0,
+   "b": 4.22,
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "Tu escuela invierte cada mes.<br><em>¿A ciegas?</em>",
+    "size": 104,
+    "top": 760,
+    "entra": 0.1
+   },
+   "claro": false,
+   "sinvelo": false,
+   "ilus": false,
+   "v0": 0.3
+  },
+  {
+   "id": "e2",
+   "a": 4.22,
+   "b": 9.0,
+   "capa": null,
+   "claro": false,
+   "sinvelo": false,
+   "ilus": true,
+   "v0": 4.52
+  },
+  {
+   "id": "e3",
+   "a": 9.0,
+   "b": 13.3,
+   "capa": null,
+   "claro": false,
+   "sinvelo": false,
+   "ilus": false,
+   "v0": 9.3
+  },
+  {
+   "id": "e4",
+   "a": 13.3,
+   "b": 19.44,
+   "capa": {
+    "tipo": "sistema",
+    "antetitulo": "El cuadro de tu captación",
+    "pasos": [
+     {
+      "t": "Qué campaña funciona",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "h": 900,
+       "foco": [
+        576,
+        78,
+        400,
+        190
+       ],
+       "pan": [
+        100,
+        0
+       ]
+      },
+      "t0": 13.55
+     },
+     {
+      "t": "Dónde se pierden",
+      "tarjeta": "cap",
+      "cue": "dónde",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "y": -400,
+       "h": 820,
+       "foco": [
+        576,
+        258,
+        400,
+        330
+       ]
+      },
+      "t0": 16.47
+     }
+    ]
+   },
+   "claro": true,
+   "sinvelo": false,
+   "ilus": false,
+   "v0": 13.6
+  },
+  {
+   "id": "e5",
+   "a": 19.44,
+   "b": 21.04,
+   "capa": null,
+   "claro": false,
+   "sinvelo": false,
+   "ilus": false
+  },
+  {
+   "id": "e6",
+   "a": 21.04,
+   "b": 28.1,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Conectamos tu captación",
+     "<em>con tu proceso de ventas</em>"
+    ],
+    "frase": "Para empresas de formación.",
+    "cta": "Solicita tu diagnóstico gratuito",
+    "size": 76
+   },
+   "claro": true,
+   "sinvelo": false,
+   "ilus": false,
+   "v0": 21.34
+  }
+ ],
+ "SUB": [
+  [
+   0.3,
+   2.62,
+   "Tu escuela invierte cada mes en publicidad."
+  ],
+  [
+   2.62,
+   4.12,
+   "¿A ciegas?"
+  ],
+  [
+   4.52,
+   7.18,
+   "Muchas escuelas de formación invierten sin ver"
+  ],
+  [
+   7.18,
+   8.9,
+   "qué anuncio les trae alumnos."
+  ],
+  [
+   9.3,
+   11.12,
+   "Qualivo enciende el cuadro."
+  ],
+  [
+   13.6,
+   15.63,
+   "Qué campaña trae solicitudes"
+  ],
+  [
+   15.63,
+   18.54,
+   "cuáles avanzan y dónde se pierden."
+  ],
+  [
+   21.34,
+   24.81,
+   "Qualivo. Conectamos tu captación con tu proceso"
+  ],
+  [
+   24.81,
+   25.8,
+   "de ventas."
+  ]
+ ],
+ "borrador": true
+}

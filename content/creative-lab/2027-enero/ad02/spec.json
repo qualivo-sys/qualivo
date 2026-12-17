@@ -1,0 +1,143 @@
+{
+ "nombre": "Enero · AD02 · Conducir a ciegas",
+ "voz": "javier",
+ "musica": {
+  "archivo": "musica-pulso.mp3",
+  "vol": 0.08
+ },
+ "bloques": {
+  "v1": "Tu escuela invierte cada mes en publicidad. ¿A ciegas?",
+  "v2": "Muchas escuelas de formación invierten sin ver qué anuncio les trae alumnos.",
+  "v3": "Qualivo enciende el cuadro.",
+  "v4": "Qué campaña trae solicitudes, cuáles avanzan y dónde se pierden.",
+  "v5": "Qualivo. Conectamos tu captación con tu proceso de ventas."
+ },
+ "escenas": [
+  {
+   "id": "e1",
+   "base": {
+    "clip": "coche.mp4",
+    "ini": 0.3,
+    "audio": 0.5
+   },
+   "voz": "v1",
+   "capa": {
+    "tipo": "rotulo",
+    "titulo": "Tu escuela invierte cada mes.<br><em>¿A ciegas?</em>",
+    "size": 104,
+    "top": 760,
+    "entra": 0.1
+   }
+  },
+  {
+   "id": "e2",
+   "base": {
+    "planos": [
+     {
+      "clip": "director.mp4",
+      "ini": 0.2,
+      "peso": 3
+     },
+     {
+      "clip": "director.mp4",
+      "ini": 3.2,
+      "peso": 2,
+      "zoom": 1.25,
+      "y": 0.2
+     }
+    ]
+   },
+   "voz": "v2",
+   "ilustrativa": true
+  },
+  {
+   "id": "e3",
+   "base": {
+    "clip": "cuadro.mp4",
+    "ini": 0.5
+   },
+   "dur": 4.3,
+   "voz": "v3"
+  },
+  {
+   "id": "e4",
+   "base": {
+    "fondo": "mz.mp4"
+   },
+   "voz": "v4",
+   "cola": 0.8,
+   "capa": {
+    "tipo": "sistema",
+    "antetitulo": "El cuadro de tu captación",
+    "pasos": [
+     {
+      "t": "Qué campaña funciona",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "h": 900,
+       "foco": [
+        576,
+        78,
+        400,
+        190
+       ],
+       "pan": [
+        100,
+        0
+       ]
+      }
+     },
+     {
+      "t": "Dónde se pierden",
+      "tarjeta": "cap",
+      "cue": "dónde",
+      "cap": {
+       "img": "intel-campanas.png",
+       "barra": "Qualivo · Intelligence",
+       "w": 1500,
+       "x": -520,
+       "y": -400,
+       "h": 820,
+       "foco": [
+        576,
+        258,
+        400,
+        330
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "e5",
+   "base": {
+    "clip": "amanecer.mp4",
+    "ini": 0.5
+   },
+   "dur": 1.6
+  },
+  {
+   "id": "e6",
+   "base": {
+    "fondo": "amanecer.mp4"
+   },
+   "voz": "v5",
+   "cola": 2.2,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Conectamos tu captación",
+     "<em>con tu proceso de ventas</em>"
+    ],
+    "frase": "Para empresas de formación.",
+    "cta": "Solicita tu diagnóstico gratuito",
+    "size": 76
+   }
+  }
+ ]
+}
