@@ -197,6 +197,12 @@ def main():
                     if malo:
                         vistas_p.add(oid); continue
                     orgs[oid] = dom; vistas_p.add(oid); continue
+                # 17-dic: en --grande solo sectores de venta consultiva (el 51-200 sin filtro traía industria, clubes, farma, ONG)
+                if grande and not re.search(r"management consulting|marketing|advertising|financial services|insurance|real estate|construction|"
+                                            r"renewables|environmental services|professional training|education|e-learning|legal services|"
+                                            r"accounting|hospitality|events services|health, wellness|individual & family|consumer services|"
+                                            r"architecture|building materials|leisure|travel|human resources|wholesale", o.get("industry") or "", re.I):
+                    vistas.add(oid); continue
                 if not oid or not dom or oid in vistas or dom in env_dom or NO_ICP.search(o.get("name") or "") or (micro and not es_escuela) \
                         or (edu and not es_online(o.get("name") or "", dom, o.get("industry") or "", claves)):
                     vistas.add(oid); continue
