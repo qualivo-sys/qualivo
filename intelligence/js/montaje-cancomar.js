@@ -170,31 +170,32 @@
       '</div>' +
 
       '<div class="mj-dos">' +
-        '<div><h2 class="mj-h2">6 · Hoy decidimos</h2><ol class="mj-lista">' +
-          '<li><b>Por la noche, en la fase 1:</b> ¿Noa responde sola lo sencillo o deja un «te contestamos mañana»?</li>' +
-          '<li><b>Avisos de nueva convocatoria:</b> por tandas a lo largo del día.</li>' +
-          '<li><b>Plazas:</b> quién apunta las plazas de cada convocatoria.</li>' +
-          '<li><b>Caducidad y acceso:</b> autorización para los avisos y quién entra al panel.</li>' +
+        '<div><h2 class="mj-h2">6 · Gestión de alumnos <small>nuevo · pestaña «Alumnos»</small></h2><ol class="mj-lista">' +
+          '<li><b>Convocatorias activas</b> con sus alumnos, sus fechas y lo cobrado.</li>' +
+          '<li><b>Pagos:</b> matrícula y resto de cada alumno, con «Registrar pago» y la lista de pendientes.</li>' +
+          '<li><b>Ficha firmada en la tablet</b>, requisitos comprobados y qué le falta a cada uno.</li>' +
+          '<li><b>Grupo:</b> profesor, aula, sesiones, pasar lista, calendario para Google y listado de asistencia en PDF.</li>' +
+          '<li><b>Renovaciones:</b> a quién le caduca el certificado, por meses o por año.</li>' +
         '</ol></div>' +
         '<div><h2 class="mj-h2">7 · Lo que nos falta de vosotras</h2><ul class="mj-check">' +
-          '<li class="hecho">Catálogo, horas y precios: los tomamos de vuestra web</li>' +
-          '<li>Confirmar si los precios valen en enero de 2027 y el importe de la reserva</li>' +
-          '<li>Fechas de las próximas convocatorias y el PDF de cada curso</li>' +
-          '<li>Requisitos y documentación de cada curso</li>' +
-          '<li>Condiciones de matrícula y de devoluciones</li>' +
-          '<li>Dirección de Gijón, alojamientos, asistencia y renovaciones</li>' +
+          '<li class="hecho">Tarifas, requisitos y convocatorias 2027 (ya en Noa y en la web)</li>' +
+          '<li>Contrato firmado</li>' +
+          '<li>Plantillas de los impresos de Pesca, Capitanía y Marina Mercante</li>' +
+          '<li>Profesores (con su correo de Google) y aulas de Avilés y Gijón</li>' +
+          '<li>Vuestro texto de protección de datos para la ficha y acceso a la carpeta de fichas en Drive</li>' +
+          '<li>Alojamientos y criterios del filtro de renovaciones</li>' +
         '</ul></div>' +
       '</div>' +
 
       '<h2 class="mj-h2">8 · Calendario</h2>' +
       '<div class="mj-tl">' +
         tl('mj-hecho', '27 nov', 'Arranque y decisiones') +
-        tl('mj-hecho', '30 nov – 4 dic', 'Montaje: WhatsApp, CRM y etapas') +
-        tl('mj-hecho', '5 – 10 dic', 'Web conectada y vuestros textos en los mensajes') +
-        tl('mj-hoy', 'Hoy, 11 dic', 'Lo vemos juntos y decidimos') +
-        tl('', '14 – 18 dic', 'Noa en fase 1') +
-        tl('', '21 dic – 8 ene', 'Ajustes') +
-        tl('', 'Enero', 'A pleno rendimiento') +
+        tl('mj-hecho', '30 nov – 10 dic', 'WhatsApp, CRM, web y vuestros textos') +
+        tl('mj-hecho', '11 dic', 'Panel, usuarios y propietarios') +
+        tl('mj-hecho', '15 – 16 dic', 'Tarifas y convocatorias 2027 en Noa y en la web') +
+        tl('mj-hoy', 'Hoy, 18 dic', 'Gestión de alumnos') +
+        tl('', 'Enero', 'Primeras convocatorias en el sistema') +
+        tl('', 'Marzo', 'Prueba real junto a Ágora') +
       '</div>' +
       '<p class="mj-nota" style="margin-top:18px">Reunión de seguimiento todos los viernes a las 11:00.</p>' +
     '</div>';

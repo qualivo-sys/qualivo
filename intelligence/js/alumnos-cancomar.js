@@ -13,7 +13,7 @@
   const API = '/api/intelligence-cancomar/';
   const ETAPAS_ALUMNO = ['Solicitud de matrícula', 'Plaza reservada', 'Matrícula en tramitación', 'Matrícula confirmada'];
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  let datos = null, cargando = false, sel = null, error = '', verTodas = false, acad = { profesores: [], aulas: [], grupos: {} };
+  let renFiltro = '6', datos = null, cargando = false, sel = null, error = '', verTodas = false, acad = { profesores: [], aulas: [], grupos: {} };
 
   const norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); };
   const num = function (v) { const n = Number(String(v == null ? '' : v).replace(/[^\d.,-]/g, '').replace(',', '.')); return isFinite(n) ? n : 0; };
@@ -146,7 +146,7 @@
       }).join('') + '</div>' : '<p class="gris" style="margin-top:8px">No hay pagos pendientes de los alumnos en convocatorias.</p>') + '</div>';
 
     return cab + kp + tarjetas + detalle + '<div class="rejilla r-2" style="margin-top:12px">' + pagos +
-      ajustesHtml() + '</div>';
+      ajustesHtml() + '</div>' + renovacionesHtml(cs);
   }
 
   // ---- Fase 2: grupo (profesor, aula, sesiones, asistencia, calendario, PDF y firma) ----
@@ -204,6 +204,35 @@
         (al.length ? '<button class="btn btn-mini" type="button" data-cc-asispdf="' + esc(cv.clave) + '">' + ico('formulario') + 'Listado de asistencia (PDF)</button>' : '') +
         (al.length ? '<button class="btn btn-mini btn-primario" type="button" data-cc-firmar="' + esc(cv.clave) + '">' + ico('persona') + 'Firmar fichas en la tablet</button>' : '') +
       '</div><p class="gris" style="font-size:12px;margin-top:6px">El calendario se importa en Google Calendar del profesor. Los impresos oficiales de Pesca, Capitanía y Marina Mercante se añadirán con vuestras plantillas.</p></div>';
+  }
+  // Renovaciones (Fico, 11-dic): a quién le caduca el certificado, por los próximos meses o por año
+  function renovacionesHtml(cs) {
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const filas = [];
+    cs.forEach(function (c) {
+      const f = campos(c);
+      [['certificado', 'certificado_caduca']].forEach(function (k) {
+        const t = Date.parse(f[k[1]]); if (isNaN(t)) return;
+        filas.push({ c: c, cert: f[k[0]] || f.curso || 'Certificado', fecha: new Date(t) });
+      });
+    });
+    const anios = Array.from(new Set(filas.map(function (x) { return x.fecha.getFullYear(); }))).sort();
+    const pasa = function (x) {
+      if (renFiltro === 'caducados') return x.fecha < hoy;
+      if (/^\d{4}$/.test(renFiltro)) return x.fecha.getFullYear() === +renFiltro;
+      const lim = new Date(hoy); lim.setMonth(lim.getMonth() + (+renFiltro || 6));
+      return x.fecha >= hoy && x.fecha <= lim;
+    };
+    const vis = filas.filter(pasa).sort(function (a, b) { return a.fecha - b.fecha; });
+    const opts = [['6', 'Caducan en los próximos 6 meses'], ['12', 'Caducan en los próximos 12 meses'], ['caducados', 'Ya caducados']].concat(anios.map(function (a) { return [String(a), 'Caducan en ' + a]; }));
+    const fmt = function (d) { return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    return '<div class="tarjeta" style="margin-top:12px"><h3>' + ico('ciclo') + 'Renovaciones <span class="sub">' + filas.length + ' con fecha de caducidad en el CRM</span></h3>' +
+      '<div style="margin:10px 0"><select data-cc-ren style="height:32px;border:1px solid var(--borde);border-radius:8px;font:inherit">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === renFiltro ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>' +
+      (vis.length ? '<div class="al-plazas">' + vis.map(function (x) {
+        const dias = Math.round((x.fecha - hoy) / 86400000);
+        return '<div class="al-plaza"><span class="al-link" data-abrir="' + esc(x.c.id) + '">' + QV.avatar(x.c) + '<span><b>' + esc(x.c.n) + '</b><span class="gris">' + esc(x.cert) + '</span></span></span><span style="text-align:right"><b>' + fmt(x.fecha) + '</b><br><span class="gris" style="font-size:11.5px">' + (dias < 0 ? 'caducado' : 'en ' + (dias < 60 ? dias + ' días' : Math.round(dias / 30) + ' meses')) + '</span></span></div>';
+      }).join('') + '</div>'
+        : '<p class="gris" style="font-size:13px">' + (filas.length ? 'Nadie en este filtro.' : 'Todavía no hay fechas de caducidad en el CRM. Se rellenan en la ficha de cada persona (campo «Certificado caduca») y se completarán al cruzar con vuestra base de alumnos.') + '</p>') + '</div>';
   }
   function ajustesHtml() {
     const lista = function (xs, tipo) { return xs.length ? xs.map(function (x) { return '<div class="al-plaza"><span><b>' + esc(x.nombre) + '</b>' + (x.email ? '<span class="gris" style="font-size:12px;display:block">' + esc(x.email) + '</span>' : '') + '</span><button class="btn btn-mini" type="button" data-cc-quitar="' + tipo + '" data-id="' + esc(x.id) + '">Quitar</button></div>'; }).join('') : '<p class="gris" style="font-size:13px">Ninguno todavía.</p>'; };
@@ -397,6 +426,8 @@
   }
   document.addEventListener('change', function (e) {
     if (!QV.estado || !QV.estado.cfg || QV.estado.cfg.cuenta !== 'cancomar') return;
+    const rn = e.target.closest && e.target.closest('[data-cc-ren]');
+    if (rn) { renFiltro = rn.value; QV.pintarVista(); return; }
     const gp = e.target.closest && e.target.closest('[data-cc-gprof],[data-cc-gaula]');
     if (gp) {
       const op = { tipo: 'grupo', clave: gp.getAttribute('data-cc-gprof') || gp.getAttribute('data-cc-gaula') };
