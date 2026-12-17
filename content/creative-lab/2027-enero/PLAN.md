@@ -171,3 +171,14 @@ Dato medido hasta hoy: los seis borradores (F01 y los cuatro del Lab) han gastad
 | 7 ene | Ronda única de cambios de los tres |
 | 8 ene | Entrega a Paid y Contenido, con tu autorización en sus chats |
 | 11 ene | Lanzamiento |
+
+## 11. Tanda de validación en borrador (17-dic, 60 créditos)
+
+Autorizada por Maikel el 17-dic: validar primero a baja resolución y pasar a 1080p solo lo aprobado.
+
+| Plano | Job | Lectura por fotogramas |
+|---|---|---|
+| AD02 · coche sin emblema, cuadro apagado | `5df4472c-5707-4257-a906-c3b7e412a400` | Válido: volante liso, cuadro oscuro, amanecer. |
+| AD02 · director de escuela online | `6eec9239-effd-4a29-b420-75ec253912c9` | Válido: clase en pantalla, aro de luz y auriculares, gesto de agobio. |
+| AD03 · sofá con luz de tarde | `af10d50c-b655-40a3-9319-781ddb89238a` | Válido con reserva: es de día, pero está apoyada sobre el respaldo, postura poco natural. |
+| AD03 · pantalla partida | `248a532a-e891-44b4-b25e-9d413a1b3d9a` | No válido: parece de noche y la mujer no es la misma que la del sofá. Repetir con referencia de imagen. |
