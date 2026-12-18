@@ -636,7 +636,7 @@ module.exports = async function (req, res) {
   // Conversión del equipo comercial por embudo y mes (pestaña «📊 CONVERSIÓN» del Excel de Qualivo, que rellena api/nuria-excel.js)
   if (accion === 'conversion') {
     try {
-      const t = await N.tokenGoogle();
+      const t = await SEMANA.tokenGoogle();
       if (!t) return res.status(502).json({ error: 'Sin acceso a la hoja.' });
       const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/1e5OXPbxE7d98DCzZSA8eqeu5cVUBot08UbCDsoTVg1E/values/' + encodeURIComponent('📊 CONVERSIÓN!A2:M2000') + '?valueRenderOption=UNFORMATTED_VALUE', { headers: { Authorization: 'Bearer ' + t } });
       if (!r.ok) return res.status(502).json({ error: 'Hoja ' + r.status });
