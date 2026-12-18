@@ -644,7 +644,11 @@ module.exports = async function (req, res) {
         const n = function (x) { return x === '' || x == null ? null : Number(x); };
         return { mes: String(f[0]), embudo: String(f[1]), leads: n(f[2]), agendadas: n(f[3]), hechas: n(f[4]), canceladas: n(f[5]), ventas: n(f[6]), facturacion: n(f[7]), actualizado: String(f[12] || '') };
       });
-      return res.status(200).json({ filas: filas });
+      const r2 = await fetch('https://sheets.googleapis.com/v4/spreadsheets/1e5OXPbxE7d98DCzZSA8eqeu5cVUBot08UbCDsoTVg1E/values/' + encodeURIComponent('📊 CONVERSIÓN CLOSERS!A2:K4000') + '?valueRenderOption=UNFORMATTED_VALUE', { headers: { Authorization: 'Bearer ' + t } });
+      const closers = r2.ok ? ((await r2.json()).values || []).filter(function (f) { return f[0] && f[1]; }).map(function (f) {
+        return { mes: String(f[0]), closer: String(f[1]), embudo: String(f[2]), agendadas: Number(f[3]) || 0, hechas: Number(f[4]) || 0, noShow: Number(f[5]) || 0, canceladas: Number(f[6]) || 0, ventas: Number(f[7]) || 0, facturacion: Number(f[8]) || 0 };
+      }) : [];
+      return res.status(200).json({ filas: filas, closers: closers });
     } catch (e) {
       return res.status(502).json({ error: 'No se ha podido leer la conversión: ' + String(e.message || e).slice(0, 80) });
     }

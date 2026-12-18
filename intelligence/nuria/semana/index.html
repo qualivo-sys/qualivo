@@ -576,8 +576,28 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       h += tabla('Cierre: ventas ÷ llamadas hechas', function (x) { return x.hechas ? pc(x.ventas, x.hechas, 0) + ' <small>' + num(x.ventas) + '/' + num(x.hechas) + '</small>' : (x.ventas ? num(x.ventas) + ' <small>sin llamadas</small>' : '—'); });
       h += tabla('Asistencia: llamadas hechas ÷ agendadas', function (x) { return x.agendadas ? pc(x.hechas, x.agendadas, 0) + ' <small>' + num(x.hechas) + '/' + num(x.agendadas) + '</small>' : '—'; });
       h += tabla('Ventas y facturación', function (x) { return num(x.ventas || 0) + (x.facturacion ? ' <small>' + eur(x.facturacion) + '</small>' : ''); });
-      h += '<p class="nota"><b>Cómo se cuenta</b> (igual que la comparativa de embudos): citas de cada agenda de Kliking por la fecha de la llamada; «hechas» = marcadas como asistió; las citas sin marcar no cuentan como hechas. Ventas de la hoja de ventas, asignadas al embudo de la última cita de esa persona antes de comprar (o a la columna «Fuente» si no tiene cita). El mes en curso se recalcula cada hora; los meses cerrados quedan fijos. Los datos están también en el Excel de métricas, pestaña «📊 CONVERSIÓN».</p>';
+      // Closers: cierre por mes y, del mes elegido, por embudo
+      var C = d.closers || [];
+      if (C.length) {
+        var mesesC = []; C.forEach(function (x) { if (mesesC.indexOf(x.mes) < 0) mesesC.push(x.mes); }); mesesC.sort();
+        var nombres = []; C.forEach(function (x) { if (nombres.indexOf(x.closer) < 0) nombres.push(x.closer); });
+        var sumC = function (f) { var a = { agendadas: 0, hechas: 0, noShow: 0, canceladas: 0, ventas: 0, facturacion: 0 }; C.forEach(function (x) { if (f(x)) ['agendadas', 'hechas', 'noShow', 'canceladas', 'ventas', 'facturacion'].forEach(function (k) { a[k] += x[k] || 0; }); }); return a; };
+        nombres.sort(function (a, b) { return sumC(function (x) { return x.closer === b; }).ventas - sumC(function (x) { return x.closer === a; }).ventas; });
+        var fc = function (a) { return a.hechas ? pc(a.ventas, a.hechas, 0) + ' <small>' + num(a.ventas) + '/' + num(a.hechas) + '</small>' : (a.ventas ? num(a.ventas) + ' <small>ventas</small>' : '—'); };
+        h += '<h2>Cierre por closer y mes</h2><div class="card tabla"><table><tr><th>Closer</th>' + mesesC.map(function (m) { return '<th>' + nm(m) + '</th>'; }).join('') + '<th>Total</th></tr>' +
+          nombres.map(function (n) { return '<tr><td class="txt">' + esc(n) + '</td>' + mesesC.map(function (m) { var a = sumC(function (x) { return x.closer === n && x.mes === m; }); return '<td>' + (a.agendadas || a.ventas ? fc(a) : '—') + '</td>'; }).join('') + '<td><b>' + fc(sumC(function (x) { return x.closer === n; })) + '</b></td></tr>'; }).join('') + '</table></div>';
+        var mesSel = st.convMes && mesesC.indexOf(st.convMes) >= 0 ? st.convMes : mesesC[mesesC.length - 1];
+        var embC = []; C.forEach(function (x) { if (x.mes === mesSel && embC.indexOf(x.embudo) < 0) embC.push(x.embudo); });
+        h += '<h2>Closers por embudo · ' + nm(mesSel) + '</h2><div class="tabs" role="group" aria-label="Mes">' + mesesC.map(function (m) { return '<button class="btn" type="button" data-convmes="' + m + '" aria-pressed="' + (m === mesSel) + '">' + nm(m) + '</button>'; }).join('') + '</div>' +
+          '<div class="card tabla"><table><tr><th>Closer</th>' + embC.map(function (e) { return '<th>' + esc(e) + '</th>'; }).join('') + '<th>Agendadas</th><th>No-show</th><th>Canceladas</th><th>Facturación</th></tr>' +
+          nombres.filter(function (n) { return C.some(function (x) { return x.closer === n && x.mes === mesSel; }); }).map(function (n) {
+            var tot = sumC(function (x) { return x.closer === n && x.mes === mesSel; });
+            return '<tr><td class="txt">' + esc(n) + '</td>' + embC.map(function (e) { var a = sumC(function (x) { return x.closer === n && x.mes === mesSel && x.embudo === e; }); return '<td>' + (a.agendadas || a.ventas ? fc(a) : '—') + '</td>'; }).join('') + '<td>' + num(tot.agendadas) + '</td><td>' + num(tot.noShow) + '</td><td>' + num(tot.canceladas) + '</td><td>' + eur(tot.facturacion) + '</td></tr>';
+          }).join('') + '</table></div>';
+      }
+      h += '<p class="nota"><b>Cómo se cuenta</b> (igual que la comparativa de embudos): citas de cada agenda de Kliking por la fecha de la llamada; «hechas» = marcadas como asistió; las citas sin marcar no cuentan como hechas. Ventas de la hoja de ventas, asignadas al embudo de la última cita de esa persona antes de comprar (o a la columna «Fuente» si no tiene cita). El mes en curso se recalcula cada hora; los meses cerrados quedan fijos. Closers: la persona asignada a cada cita; las ventas, por la columna «Closer» de la hoja. Los datos están también en el Excel de métricas, pestañas «📊 CONVERSIÓN» y «📊 CONVERSIÓN CLOSERS».</p>';
       app.innerHTML = h; enlazar();
+      Array.prototype.forEach.call(document.querySelectorAll('[data-convmes]'), function (b) { b.onclick = function () { st.convMes = b.getAttribute('data-convmes'); vConversion(); }; });
     }).catch(fallo);
   }
 

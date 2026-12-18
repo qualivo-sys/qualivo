@@ -276,6 +276,8 @@ async function evergreen(t, dry) {
 // la última cita antes de comprar. Cada pasada horaria recalcula el mes en curso y completa hasta 2 meses que falten
 // (los meses cerrados no se recalculan). Intelligence lee esta pestaña.
 const P_CONV = '📊 CONVERSIÓN';
+const P_CONV_CL = '📊 CONVERSIÓN CLOSERS';
+const CAB_CONV_CL = ['Mes', 'Closer', 'Embudo', 'Citas agendadas', 'Llamadas hechas', 'No-show', 'Canceladas', 'Ventas', 'Facturación €', '% cierre (ventas / hechas)', 'Actualizado'];
 const CAB_CONV = ['Mes', 'Embudo', 'Leads', 'Citas agendadas', 'Llamadas hechas', 'Canceladas', 'Ventas', 'Facturación €', '% hechas / agendadas', '% cierre (ventas / hechas)', '% ventas / agendadas', '% ventas / leads', 'Actualizado'];
 async function conversion(t, dry) {
   try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: P_CONV } } }] }) }); } catch (e) { /* ya existe */ }
@@ -283,13 +285,22 @@ async function conversion(t, dry) {
   const hoy = N.diaMadrid(new Date()), mesHoy = hoy.slice(0, 7);
   const meses = []; for (let m = 1; ; m++) { const k = '2026-' + String(m).padStart(2, '0'); if (k > mesHoy || m > 12) break; meses.push(k); }
   if (mesHoy > '2026-12') meses.push(mesHoy);
-  const hechos = new Set(hoja.map(function (f) { return String(f[0]); }));
+  // Pestaña de closers (closer × embudo × mes), del mismo cálculo
+  try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: P_CONV_CL } } }] }) }); } catch (e) { /* ya existe */ }
+  const hojaCl = ((await sheets(t, '/values/' + encodeURIComponent(P_CONV_CL + '!A2:K4000') + LECTURA)).values || []).filter(function (f) { return f[0]; });
+  const conCl = new Set(hojaCl.map(function (f) { return String(f[0]); }));
+  const hechos = new Set(hoja.map(function (f) { return String(f[0]); }).filter(function (m) { return conCl.has(m); }));
   const toca = [mesHoy].concat(meses.filter(function (m) { return m !== mesHoy && !hechos.has(m); }).slice(0, 2));
   const siguiente = function (m) { const d = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 1)); return d.toISOString().slice(0, 10); };
   const pc = function (a, b) { return a != null && b ? Math.round(a / b * 1000) / 1000 : ''; };
-  const nuevas = [];
+  const nuevas = [], nuevasCl = [];
   for (const m of toca) {
     const d = await COMPARA.comparativa(m + '-01', siguiente(m));
+    Object.keys(d.closersPorEmbudo || {}).forEach(function (emb) {
+      d.closersPorEmbudo[emb].forEach(function (c) {
+        nuevasCl.push([m, c.closer, emb, c.agendadas, c.presentadas, c.noShow, c.canceladas, c.ventas, r2(c.facturacion), pc(c.ventas, c.presentadas), hoy]);
+      });
+    });
     d.filas.forEach(function (f) {
       if (!(f.agendadas || f.ventas || f.leads)) return;
       nuevas.push([m, f.embudo, f.leads == null ? '' : f.leads, f.agendadas == null ? '' : f.agendadas, f.presentadas == null ? '' : f.presentadas, f.canceladas == null ? '' : f.canceladas,
@@ -301,6 +312,10 @@ async function conversion(t, dry) {
   if (dry) return { meses: toca, filas: nuevas.length };
   await sheets(t, '/values/' + encodeURIComponent(P_CONV + '!A1:M2000') + ':clear', { method: 'POST', body: '{}' });
   await sheets(t, '/values/' + encodeURIComponent(P_CONV + '!A1:M' + (todas.length + 1)) + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: [CAB_CONV].concat(todas) }) });
+  const todasCl = hojaCl.filter(function (f) { return toca.indexOf(String(f[0])) < 0; }).concat(nuevasCl)
+    .sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])) || String(a[2]).localeCompare(String(b[2])) || (Number(b[7]) || 0) - (Number(a[7]) || 0); });
+  await sheets(t, '/values/' + encodeURIComponent(P_CONV_CL + '!A1:K4000') + ':clear', { method: 'POST', body: '{}' });
+  await sheets(t, '/values/' + encodeURIComponent(P_CONV_CL + '!A1:K' + (todasCl.length + 1)) + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: [CAB_CONV_CL].concat(todasCl) }) });
   return { meses: toca, filas: nuevas.length };
 }
 
