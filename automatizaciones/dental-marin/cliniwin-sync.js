@@ -103,7 +103,17 @@ async function cliniwin(sede) {
   await Promise.all([p.waitForLoadState('domcontentloaded'), p.click('#aLoginUsuario_LoginButton')]);
   await p.waitForTimeout(4000);
   const otra = await p.$('#btnAcceptUsuCon'); if (otra && await otra.isVisible()) { await otra.click(); await p.waitForTimeout(4000); }
-  if (await p.$('#aLoginUsuario_UserName')) throw new Error('Cliniwin: no se ha podido entrar (usuario o contraseña)');
+  const login = await p.$('#aLoginUsuario_UserName');
+  if (login && await login.isVisible()) {
+    // Mensaje que enseña Cliniwin en la pantalla de entrada (sin datos de pacientes: aún no se ha entrado)
+    const msg = await p.evaluate(function () {
+      const vis = function (x) { return x.offsetParent && (x.innerText || '').trim(); };
+      const cand = Array.prototype.filter.call(document.querySelectorAll('span,div,p,label,td,li'), function (x) { return vis(x) && x.children.length === 0 && /incorrect|inv[aá]lid|bloque|no existe|error|intentos|caduc|horario|acceso|c[oó]digo|verific|sesi[oó]n/i.test(x.innerText); });
+      return cand.map(function (x) { return x.innerText.trim().replace(/\s+/g, ' ').slice(0, 120); }).slice(0, 3).join(' | ');
+    }).catch(function () { return ''; });
+    const pista = 'usuario de ' + U.length + ' caracteres, contraseña de ' + P.length + ' caracteres' + (/^\s|\s$/.test(P) ? ' (¡con espacios al principio o al final!)' : '');
+    throw new Error('Cliniwin: no se ha podido entrar · ' + (msg || 'sin mensaje en pantalla') + ' · ' + pista);
+  }
   async function abrir(id) {
     const nueva = ctx.waitForEvent('page', { timeout: 20000 }).catch(function () { return null; });
     await p.evaluate(function (i) { const e = document.getElementById(i); if (!e) throw new Error('Cliniwin: no existe ' + i); e.click(); if (window.jQuery) window.jQuery(e).trigger('click'); }, id);
