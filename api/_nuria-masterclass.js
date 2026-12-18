@@ -37,7 +37,16 @@ async function personas(tag, tipo) {
       const a = c.attributionSource || {};
       let lp = 'Sin dato'; try { lp = new URL(a.url).pathname.replace(/\/$/, '') || '/'; } catch (e) { }
       const nom = String(c.firstName || c.contactName || '').trim().split(/\s+/)[0], ap = String(c.lastName || '').trim();
-      out.push({ id: c.id, tipo: tipo, email: c.email ? String(c.email).toLowerCase() : null, alta: N.diaMadrid(new Date(c.dateAdded)), lp: lp, camp: a.campaign || '', fuenteUtm: a.utmSource || a.sessionSource || '', anuncio: a.utmContent || '', tags: c.tags || [], nombre: nom ? nom + (ap ? ' ' + ap.charAt(0) + '.' : '') : 'Sin nombre' });
+      // Último canal: última visita que guarda Kliking (lastAttributionSource) y campos de UTM finales de la ficha
+      const la = c.lastAttributionSource || {}, cfv = function (id) { const x = (c.customFields || []).find(function (f) { return f.id === id; }); return x ? String(x.value || '').trim() : ''; };
+      let ultimo = '';
+      if (/link\.kliking\.io\/r\//.test(la.url || '')) {
+        try { const pl = JSON.parse(Buffer.from(String(la.url).split('/').pop().split('.')[1], 'base64url').toString()); ultimo = pl.messageType === 'email' ? 'Clic en un email de Kliking' : pl.messageType === 'sms' ? 'Clic en un SMS' : 'Clic en un mensaje de Kliking (' + (pl.messageType || '?') + ')'; } catch (e) { ultimo = 'Clic en un mensaje de Kliking'; }
+      } else if (la.utmSource || la.campaign) ultimo = [la.utmSource, la.utmMedium || la.medium, la.campaign].filter(Boolean).join(' · ');
+      else if (/widget\/booking/.test(la.url || '')) ultimo = 'Directo al calendario';
+      else if (la.sessionSource) ultimo = la.sessionSource;
+      const fin = [cfv('c0JRDARsF5g1oMJBlm2O'), cfv('FmatDvADtaTL3H3Uk2k0'), cfv('qh8dWUKAxCVKMbL5i2a8')].filter(Boolean).join(' · ');
+      out.push({ id: c.id, tipo: tipo, email: c.email ? String(c.email).toLowerCase() : null, alta: N.diaMadrid(new Date(c.dateAdded)), lp: lp, camp: a.campaign || '', fuenteUtm: a.utmSource || a.sessionSource || '', anuncio: a.utmContent || '', tags: c.tags || [], ultimo: ultimo, utmFinal: fin, nombre: nom ? nom + (ap ? ' ' + ap.charAt(0) + '.' : '') : 'Sin nombre' });
     });
     if (!r.contacts || r.contacts.length < 500) break;
     await espera(250);
@@ -167,7 +176,7 @@ async function masterclass() {
       const p = porMail[v.email];
       return { dia: v.dia, nombre: p ? p.nombre : 'No inscrita', closer: String(v.closer || '').trim().split(/\s+/)[0] || '—', fuenteVenta: v.fuente || '—', producto: v.producto || '—', importe: v.importe || 0, cobrado: v.cobrado || 0,
         inscrita: !!p, registro: p ? (p.tipo === 'ads' ? 'Anuncios' : 'Orgánico') : '—', alta: p ? p.alta : null, nueva: p ? p.alta >= MC.inicioCaptacion : null,
-        calendario: p && calDeC[p.id] ? calDeC[p.id] : (p ? 'Sin cita en esta edición' : '—'), campana: p ? corto(p.camp) || 'Sin dato' : '—', anuncio: p ? p.anuncio : '', landing: p ? p.lp : '—', fuenteUtm: p ? p.fuenteUtm : '' };
+        calendario: p && calDeC[p.id] ? calDeC[p.id] : (p ? 'Sin cita en esta edición' : '—'), campana: p ? corto(p.camp) || 'Sin dato' : '—', anuncio: p ? p.anuncio : '', landing: p ? p.lp : '—', fuenteUtm: p ? p.fuenteUtm : '', ultimo: p ? p.ultimo : '', utmFinal: p ? p.utmFinal : '' };
     });
     venta = { detalle: detalle, todas: suma(enVentana), deRegistradas: suma(deRegistradas), porProducto: Object.keys(porProd).map(function (k) { return porProd[k]; }), porDia: Object.keys(porDiaV).sort().map(function (k) { return porDiaV[k]; }), _mails: deRegistradas.map(function (v) { return v.email; }) };
     // Ventas por closer (columna «Closer» de la hoja), sumadas a la tabla de closers de las citas
