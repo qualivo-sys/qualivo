@@ -403,8 +403,10 @@ async function mensajesDeContacto(contactId) {
 
 async function leerTableroCompleto() {
   const t = await leerTablero();
+  // Los contactos de prueba de Qualivo no se enseñan en su panel (18-dic, Maikel: «quita las pruebas»). Siguen en GHL para probar.
+  t.contactos = (t.contactos || []).filter(function (c) { return !c.prueba; });
   let convs = [];
-  try { convs = await leerConversaciones(); t.totalConversaciones = convs.length; } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
+  try { convs = (await leerConversaciones()).filter(function (c) { return !c.prueba; }); t.totalConversaciones = convs.length; } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
   const porContacto = {};
   convs.forEach(function (c) { if (c.contacto && !porContacto[c.contacto]) porContacto[c.contacto] = c; });
   // Las 60 conversaciones más recientes (la de prueba, siempre), para que lo último que ha entrado tenga sus mensajes

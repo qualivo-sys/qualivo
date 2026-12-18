@@ -58,7 +58,7 @@ async function tablero(fresco) {
 }
 async function conversaciones(fresco) {
   if (!cacheConv || fresco || Date.now() - cacheConv.t > CACHE_CONV_MS) {
-    const lista = await G.leerConversaciones();
+    const lista = (await G.leerConversaciones()).filter(function (c) { return !c.prueba; });
     // La etapa del trato, si el contacto tiene uno en el embudo
     let etapa = {};
     try { (await tablero(false)).contactos.forEach(function (c) { if (c.contacto) etapa[c.contacto] = c.etapaNombre; }); } catch (e) { etapa = {}; }
