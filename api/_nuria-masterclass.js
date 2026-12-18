@@ -22,7 +22,10 @@ const MC = {
   dias: ['2026-12-14', '2026-12-15', '2026-12-16'],
   cierreVenta: '2026-12-22',          // provisional: el valor «webinar cierre carrito» de Kliking está PENDIENTE
   etiquetas: { ads: '14-12-2026 [registro webinar] ads', org: '14-12-2026 [registro webinar] org' },
-  asistencia: function (n) { return 'asiste masterclass día ' + n + ' · 2026-12-14'; }
+  asistencia: function (n) { return 'asiste masterclass día ' + n + ' · 2026-12-14'; },
+  // Asistentes en el Zoom de cada día según el informe de Zoom (puesto a mano; el enlace con seguimiento no se usó).
+  // null = sin dato todavía. Si se mide por enlace y sale más, manda el enlace.
+  asistenciaZoom: [381, 262, null]
 };
 
 async function personas(tag, tipo) {
@@ -113,7 +116,10 @@ async function masterclass() {
   const mails = new Set(P.map(function (p) { return p.email; }).filter(Boolean));
 
   // Asistencia por día (etiquetas del enlace de Zoom con seguimiento)
-  const asistencia = MC.dias.map(function (d, i) { return { dia: d, personas: P.filter(function (p) { return p.tags.indexOf(MC.asistencia(i + 1)) >= 0; }).length }; });
+  const asistencia = MC.dias.map(function (d, i) {
+    const enlace = P.filter(function (p) { return p.tags.indexOf(MC.asistencia(i + 1)) >= 0; }).length, zoom = MC.asistenciaZoom[i];
+    return { dia: d, personas: zoom != null && zoom > enlace ? zoom : (enlace || zoom), enlace: enlace, zoom: zoom, fuente: zoom != null && zoom >= enlace ? 'zoom' : (enlace ? 'enlace' : null) };
+  });
 
   // Citas reservadas desde el día 1 por personas registradas
   let citas = null;
