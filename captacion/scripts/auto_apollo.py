@@ -118,6 +118,9 @@ def main():
     if sinads:
         pref, rangos, pres_min = "s", ["11,20", "21,50", "51,200"], 11
     TECH = ["hubspot", "salesforce", "zoho_crm", "pipedrive", "clientify", "activecampaign", "odoo"] if sinads else ADS
+    # --sincrm (18-dic): el universo con CRM se agotó en 2 días; sin filtro de tecnología (sigue exigiendo sector formación y 11-200)
+    if sinads and "--sincrm" in sys.argv:
+        TECH, pref = None, "t"
     FUERA_P = re.compile(r"autoescuela|auto escuela|guarder|infantil|escuela infantil|colegio|universidad|universitat|gimnasio|gym|"
                          r"crossfit|dental|clinica|danza|baile|musica|conservatori|surf|equitaci|golf|tenis|padel|natacion|nataci|"
                          # 11-dic, revisión a mano de la primera tanda: cámaras, fondos públicos, editoriales y colegios fuera
@@ -178,9 +181,11 @@ def main():
             break
         pag = estado["pagina"].get(pref + str(fi), 1)
         for _ in range(npag):
-            r = api("organizations/search", {"organization_locations": ["Spain"], "organization_num_employees_ranges": rangos,
-                                             "currently_using_any_of_technology_uids": TECH, "q_organization_keyword_tags": fam,
-                                             "per_page": 100, "page": pag})
+            cuerpo = {"organization_locations": ["Spain"], "organization_num_employees_ranges": rangos,
+                      "q_organization_keyword_tags": fam, "per_page": 100, "page": pag}
+            if TECH:
+                cuerpo["currently_using_any_of_technology_uids"] = TECH
+            r = api("organizations/search", cuerpo)
             cred += 1
             lista = (r.get("organizations") or []) + (r.get("accounts") or [])
             pag += 1
