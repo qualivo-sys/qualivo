@@ -66,3 +66,26 @@ Planos: el sofá existe. Hacen falta dos nuevos: la oficina de admisiones con la
 - **Motor de montaje:** que las capturas se vean sobre la escena oscurecida y entren desde un objeto, y que la burbuja de AD03 viaje entre escenas. Es trabajo de programación, sin créditos.
 - **Planos nuevos en borrador:** tres (Admisiones sin auriculares, oficina de admisiones, final del sofá), 45 créditos.
 - **Orden de trabajo:** primero AD01 completo. Cuando esté aprobado, AD02 y AD03.
+
+## Correcciones del 18-dic (revisión pasada por Maikel)
+
+Límite de duración: 35 s. Los planos pueden durar menos de 3 s cuando aportan información (una notificación, un guante, un indicador).
+
+**AD01 (32–35 s)**
+- Diálogos sin repetir las cifras: «¡Cada mes os conseguimos más solicitudes!» / «¡Pero muchas no llegan a matricularse!».
+- Giro más corto: «El problema no es marketing ni admisiones. Es que trabajan con información diferente.» La frase empieza sobre la imagen congelada y sigue sobre ellos sin guantes.
+- Demo: «Con Qualivo, los dos ven lo mismo: de dónde viene cada solicitud, en qué etapa está y quién la lleva.»
+- Se mantienen los guantes colgados (3 s).
+
+**AD02 (30–34 s)**
+- Gancho: «¿Tu escuela invierte a ciegas en publicidad?»
+- La transición del cuadro a la captura es el momento visual principal: indicadores que se encienden, acercamiento a uno y transformación en dato real.
+- Final: «Así puedes decidir dónde invertir y qué parte de tu proceso comercial mejorar.»
+- Sin cifras ni atribución a matrícula que Growth no haya validado.
+
+**AD03 (30–34 s)**
+- Recorrido A: equipo ocupado, con información dispersa y sin prioridad clara. Nadie ignora nada a propósito.
+- Se mantiene el rebobinado.
+- Final: «Misma solicitud. Dos formas de gestionarla.» Se reutiliza el plano inicial; no se genera el plano del móvil sobre el cojín.
+
+Estado: AD01 montado en borrador con estas correcciones (ficha en `ad01b/`, 36,1 s). AD02 y AD03 esperan a que AD01 esté aprobado.

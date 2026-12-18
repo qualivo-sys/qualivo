@@ -1,0 +1,152 @@
+{
+ "nombre": "Enero · AD01 · Marketing contra Admisiones (storyboard aprobado 18-dic)",
+ "voz": "javier",
+ "musica": {
+  "archivo": "musica-pulso.mp3",
+  "vol": 0.07,
+  "desde": 13.3
+ },
+ "bloques": {
+  "n0": "Cuarenta solicitudes. Cuatro matrículas. Y cada mes, la misma discusión.",
+  "n1": "El problema no es marketing ni admisiones. Es que trabajan con información diferente.",
+  "n2": "Con Qualivo, los dos ven lo mismo: de dónde viene cada solicitud, en qué etapa está y quién la lleva.",
+  "n3": "Marketing y admisiones, en el mismo equipo.",
+  "n4": "Qualivo. Conectamos tu captación con tu proceso de ventas."
+ },
+ "escenas": [
+  {
+   "id": "e1",
+   "base": {
+    "clip": "ring5.mp4",
+    "ini": 0,
+    "audio": 0.6
+   },
+   "voz": "n0",
+   "dur": 5.3
+  },
+  {
+   "id": "e2",
+   "base": {
+    "clip": "b3.mp4",
+    "ini": 0.9,
+    "audio": 1.0
+   },
+   "dur": 4.0,
+   "sub": "¡Cada mes os conseguimos más solicitudes!",
+   "sub_ini": 0.1
+  },
+  {
+   "id": "e3",
+   "base": {
+    "clip": "c3.mp4",
+    "ini": 0.8,
+    "audio": 1.0
+   },
+   "dur": 4.0,
+   "sub": "¡Pero muchas no llegan a matricularse!",
+   "sub_ini": 0.1
+  },
+  {
+   "id": "e4",
+   "base": {
+    "congela": "a.mp4",
+    "en": 4.8
+   },
+   "voz": "n1",
+   "dur": 2.4
+  },
+  {
+   "id": "e5",
+   "base": {
+    "clip": "d.mp4",
+    "ini": 0.2,
+    "audio": 0.3
+   },
+   "dur": 3.0
+  },
+  {
+   "id": "e6",
+   "base": {
+    "congela": "d.mp4",
+    "en": 4.6
+   },
+   "voz": "n2",
+   "cola": 0.5,
+   "capa": {
+    "tipo": "pantalla",
+    "origen": [
+     620,
+     1010
+    ],
+    "pasos": [
+     {
+      "t": "De dónde viene <em>cada solicitud</em>",
+      "tarjeta": "cap",
+      "cap": {
+       "img": "conversaciones.png",
+       "barra": "Qualivo · Conversaciones",
+       "w": 960,
+       "x": 0,
+       "h": 617,
+       "foco": [
+        282,
+        12,
+        650,
+        150
+       ]
+      }
+     },
+     {
+      "t": "En qué etapa está <em>y quién la lleva</em>",
+      "tarjeta": "cap",
+      "cue": "etapa",
+      "cap": {
+       "img": "oportunidades.png",
+       "barra": "Qualivo · Oportunidades",
+       "w": 2150,
+       "x": -960,
+       "h": 760,
+       "foco": [
+        16,
+        118,
+        968,
+        140
+       ],
+       "pan": [
+        120,
+        0
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "e7",
+   "base": {
+    "clip": "f.mp4",
+    "ini": 0.2,
+    "audio": 0.5
+   },
+   "voz": "n3"
+  },
+  {
+   "id": "e8",
+   "base": {
+    "fondo": "f.mp4"
+   },
+   "voz": "n4",
+   "cola": 1.4,
+   "capa": {
+    "tipo": "cierre",
+    "lineas": [
+     "Conectamos tu captación",
+     "<em>con tu proceso de ventas</em>"
+    ],
+    "frase": "Para empresas de formación.",
+    "cta": "Solicita tu diagnóstico gratuito",
+    "size": 76
+   }
+  }
+ ]
+}

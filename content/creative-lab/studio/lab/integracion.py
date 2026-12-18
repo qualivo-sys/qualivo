@@ -87,7 +87,7 @@ def cabeza(m, x0, x1):
     return (x0 + cols.mean(), float(y))
 
 def ring(f, modelo, out):
-    fr, fps = leer(f, 0, 3.4); seg = segmentador(modelo); M = np.eye(3); res = []; hL = hR = None; prev = None; pm = None
+    fr, fps = leer(f, 0, float(os.environ.get('T1', 3.4))); seg = segmentador(modelo); M = np.eye(3); res = []; hL = hR = None; prev = None; pm = None
     for i, x in enumerate(fr):
         t = i / fps; m = seg(x)
         if prev is not None: M = seguir_fondo(prev, x, pm) @ M
