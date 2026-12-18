@@ -395,14 +395,42 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         ['Nuevas en la base', num(R.nuevos), pc(R.nuevos, R.total, 0) + ' · el resto ya estaban en Kliking'],
         ['Coste por inscrita', eur(g && R.ads ? g / R.ads : null, 2), 'anuncios · ' + eur(g && R.nuevos ? g / R.nuevos : null, 2) + ' por inscrita nueva']
       ]);
-      // Resumen comercial: agendadas, coste por agendada, ventas, facturación y retorno
-      var c0 = d.citas || {}, v0 = d.venta ? d.venta.deRegistradas : null;
-      h += kpis([
-        ['Llamadas agendadas', num(c0.agendadas), num(c0.hechas) + ' hechas · ' + pc(c0.hechas, c0.agendadas, 0)],
-        ['Coste por agendada', eur(g && c0.agendadas ? g / c0.agendadas : null, 2), 'inversión ÷ llamadas agendadas'],
+      // Resumen comercial completo
+      var c0 = d.citas || {}, v0 = d.venta ? d.venta.deRegistradas : null, grp = d.grupo ? d.grupo.total.siguen : null;
+      var ret = function (a, b) { return a != null && b ? (a / b).toFixed(1).replace('.', ',') + ' x' : '—'; };
+      h += '<h2>Resultado comercial</h2>' + kpis([
+        ['Llamadas agendadas', num(c0.agendadas), pc(c0.agendadas, R.total, 1) + ' de las inscritas'],
+        ['Llamadas hechas', num(c0.hechas), pc(c0.hechas, c0.agendadas, 0) + ' de las agendadas'],
         ['Ventas', num(v0 ? v0.compras : null), pc(v0 ? v0.compras : null, c0.hechas, 0) + ' de las llamadas hechas'],
-        ['Facturación', eur(v0 ? v0.facturacion : null), (g && v0 ? (v0.facturacion / g).toFixed(1).replace('.', ',') + ' veces la inversión' : '')]
+        ['Facturación', eur(v0 ? v0.facturacion : null), 'retorno ' + ret(v0 ? v0.facturacion : null, g)]
       ]);
+      h += kpis([
+        ['Coste por inscrita', eur(g && R.total ? g / R.total : null, 2), 'anuncios: ' + eur(g && R.ads ? g / R.ads : null, 2)],
+        ['Coste por agendada', eur(g && c0.agendadas ? g / c0.agendadas : null, 0), 'inversión ÷ llamadas agendadas'],
+        ['Coste por llamada hecha', eur(g && c0.hechas ? g / c0.hechas : null, 0), ''],
+        ['Coste por venta', eur(g && v0 && v0.compras ? g / v0.compras : null, 0), 'inversión ÷ ventas']
+      ]);
+      h += kpis([
+        ['Cash cobrado', eur(v0 ? v0.cobrado : null), pc(v0 ? v0.cobrado : null, v0 ? v0.facturacion : null, 0) + ' de la facturación · retorno ' + ret(v0 ? v0.cobrado : null, g)],
+        ['Ticket medio', eur(v0 && v0.compras ? v0.facturacion / v0.compras : null), ''],
+        ['No-show y canceladas', num((c0.noShow || 0) + (c0.canceladas || 0)), num(c0.noShow) + ' no-show · ' + num(c0.canceladas) + ' canceladas · ' + pc((c0.noShow || 0) + (c0.canceladas || 0), c0.agendadas, 0)],
+        ['Pendientes', num(c0.pendientes), 'citas futuras o sin marcar']
+      ]);
+      // Embudo paso a paso
+      var pasos = [['Inscritas', R.total], ['En el grupo de WhatsApp', grp], ['Agendan llamada', c0.agendadas], ['Hacen la llamada', c0.hechas], ['Compran', v0 ? v0.compras : null]];
+      h += '<h2>Embudo paso a paso</h2><div class="card tabla"><table><tr><th>Paso</th><th>Personas</th><th>% del paso anterior</th><th>% de las inscritas</th><th>Coste por persona</th></tr>' +
+        pasos.map(function (x, i) { return '<tr><td class="txt">' + x[0] + '</td><td>' + num(x[1]) + '</td><td>' + (i ? pc(x[1], pasos[i - 1][1], 1) : '—') + '</td><td>' + pc(x[1], R.total, 1) + '</td><td>' + eur(g && x[1] ? g / x[1] : null, 2) + '</td></tr>'; }).join('') + '</table></div>';
+      // Closers de esta edición
+      if (d.closers && d.closers.length) {
+        h += '<h2>Closers · Semana del Sueño</h2><div class="card tabla"><table><tr><th>Closer</th><th>Agendadas</th><th>Hechas</th><th>No-show</th><th>Canceladas</th><th>Pendientes</th><th>Ventas</th><th>Cierre</th><th>Facturación</th><th>Cobrado</th><th>Ticket medio</th></tr>' +
+          d.closers.map(function (x) { return '<tr><td class="txt">' + esc(x.closer) + '</td><td>' + num(x.agendadas) + '</td><td>' + num(x.hechas) + ' <small>' + pc(x.hechas, x.agendadas, 0) + '</small></td><td>' + num(x.noShow) + '</td><td>' + num(x.canceladas) + '</td><td>' + num(x.pendientes) + '</td><td><b>' + num(x.ventas) + '</b></td><td>' + (x.hechas ? pc(x.ventas, x.hechas, 0) : '—') + '</td><td>' + eur(x.facturacion) + '</td><td>' + eur(x.cobrado) + '</td><td>' + eur(x.ventas ? x.facturacion / x.ventas : null) + '</td></tr>'; }).join('') + '</table></div>' +
+          '<p class="nota">Citas: la persona asignada a la cita de cada inscrita (la última que no está cancelada). Ventas: columna «Closer» de la hoja de ventas, de personas inscritas, del ' + dia(d.dias[0]) + ' al ' + dia(d.cierreVenta) + '. Cierre = ventas ÷ llamadas hechas.</p>';
+      }
+      if (d.venta && d.venta.porDia && d.venta.porDia.length) {
+        var vd = {}; d.venta.porDia.forEach(function (x) { vd[x.dia] = x; });
+        h += '<div class="grid2" style="margin-top:12px">' + tarjeta('Ventas por día', 'personas inscritas', barras(serieDias(d.dias[0], d.hoy < d.cierreVenta ? d.hoy : d.cierreVenta, vd, 'ventas'))) +
+          tarjeta('Facturación por día', '', barras(serieDias(d.dias[0], d.hoy < d.cierreVenta ? d.hoy : d.cierreVenta, vd, 'facturacion'), { fmt: function (x) { return eur(x); } })) + '</div>';
+      }
       // Comparación con las Semanas del Sueño anteriores (cifras finales del Excel de métricas, pestaña M.LANZAMIENTOS)
       var ANT = [
         { e: 'Enero', inv: 9834, ins: 5943, grupo: 4396, d1: 1115, ag: 114, ve: 34, fa: 64326 },

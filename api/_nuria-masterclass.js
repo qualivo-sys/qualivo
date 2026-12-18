@@ -121,20 +121,27 @@ async function masterclass() {
     citas = { agendadas: 0, hechas: 0, noShow: 0, canceladas: 0, pendientes: 0 };
     const cals = ((await N.ghl('/calendars/?locationId=' + LOC(), { version: '2021-04-15' })).calendars || []);
     const a = Date.parse(MC.dias[0] + 'T00:00:00+01:00'), b = Date.parse(N.sumaDias(MC.cierreVenta, 30) + 'T23:59:59+01:00');
-    const por = {};
+    const por = {}, quien = {};
+    const usuarios = {};
+    ((await N.ghl('/users/?locationId=' + LOC())).users || []).forEach(function (u) { usuarios[u.id] = String(u.firstName || u.name || '').trim().split(/\s+/)[0] || 'Sin nombre'; });
     for (const c of cals) {
       const ev = (await N.ghl('/calendars/events?locationId=' + LOC() + '&calendarId=' + c.id + '&startTime=' + a + '&endTime=' + b, { version: '2021-04-15' })).events || [];
       ev.forEach(function (e) {
         const creada = N.diaMadrid(new Date(e.dateAdded || e.startTime));
         if (!ids.has(e.contactId) || e.appointmentStatus === 'invalid' || creada < MC.dias[0] || creada > MC.cierreVenta) return;
         (por[e.contactId] = por[e.contactId] || []).push(e.appointmentStatus || '');
+        if (e.appointmentStatus !== 'cancelled' || !quien[e.contactId]) quien[e.contactId] = usuarios[e.assignedUserId] || 'Sin asignar';
       });
       await espera(150);
     }
+    const cl = {};
     Object.keys(por).forEach(function (k) {
       const L = por[k]; citas.agendadas++;
-      if (L.indexOf('showed') >= 0) citas.hechas++; else if (L.indexOf('noshow') >= 0) citas.noShow++; else if (L.indexOf('cancelled') >= 0) citas.canceladas++; else citas.pendientes++;
+      const o = cl[quien[k]] = cl[quien[k]] || { closer: quien[k], agendadas: 0, hechas: 0, noShow: 0, canceladas: 0, pendientes: 0, ventas: 0, facturacion: 0, cobrado: 0 };
+      o.agendadas++;
+      if (L.indexOf('showed') >= 0) { citas.hechas++; o.hechas++; } else if (L.indexOf('noshow') >= 0) { citas.noShow++; o.noShow++; } else if (L.indexOf('cancelled') >= 0) { citas.canceladas++; o.canceladas++; } else { citas.pendientes++; o.pendientes++; }
     });
+    citas._closers = cl;
     citas._por = por;
   }
 
@@ -145,7 +152,17 @@ async function masterclass() {
     const deRegistradas = enVentana.filter(function (v) { return v.email && mails.has(v.email); });
     const suma = function (L) { return { compras: L.length, facturacion: L.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: L.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) }; };
     const porProd = {}; deRegistradas.forEach(function (v) { const k = v.producto || 'Sin producto'; const o = porProd[k] = porProd[k] || { producto: k, compras: 0, facturacion: 0 }; o.compras++; o.facturacion += v.importe || 0; });
-    venta = { todas: suma(enVentana), deRegistradas: suma(deRegistradas), porProducto: Object.keys(porProd).map(function (k) { return porProd[k]; }), _mails: deRegistradas.map(function (v) { return v.email; }) };
+    const porDiaV = {}; deRegistradas.forEach(function (v) { const o = porDiaV[v.dia] = porDiaV[v.dia] || { dia: v.dia, ventas: 0, facturacion: 0 }; o.ventas++; o.facturacion += v.importe || 0; });
+    venta = { todas: suma(enVentana), deRegistradas: suma(deRegistradas), porProducto: Object.keys(porProd).map(function (k) { return porProd[k]; }), porDia: Object.keys(porDiaV).sort().map(function (k) { return porDiaV[k]; }), _mails: deRegistradas.map(function (v) { return v.email; }) };
+    // Ventas por closer (columna «Closer» de la hoja), sumadas a la tabla de closers de las citas
+    if (citas && citas._closers) {
+      deRegistradas.forEach(function (v) {
+        const n = String(v.closer || '').trim().split(/\s+/)[0] || 'Sin asignar';
+        const k = Object.keys(citas._closers).find(function (x) { return x.toLowerCase() === n.toLowerCase(); }) || n;
+        const o = citas._closers[k] = citas._closers[k] || { closer: k, agendadas: 0, hechas: 0, noShow: 0, canceladas: 0, pendientes: 0, ventas: 0, facturacion: 0, cobrado: 0 };
+        o.ventas++; o.facturacion += v.importe || 0; o.cobrado += v.cobrado || 0;
+      });
+    }
   }
 
   // Captación: totales, por día y por campaña
@@ -172,7 +189,8 @@ async function masterclass() {
     });
     return Object.keys(o).map(function (k) { return o[k]; }).filter(function (t) { return t.registros >= (minimo || 1); }).sort(function (a, b) { return b.registros - a.registros; });
   };
-  if (citas) delete citas._por;
+  const closers = citas && citas._closers ? Object.keys(citas._closers).map(function (k) { return citas._closers[k]; }).sort(function (a, b) { return b.ventas - a.ventas || b.agendadas - a.agendadas; }) : null;
+  if (citas) { delete citas._por; delete citas._closers; }
   if (venta) delete venta._mails;
 
   return {
@@ -181,7 +199,7 @@ async function masterclass() {
     meta: M ? { total: tot, porDia: Object.keys(porDia).sort().map(function (k) { return porDia[k]; }), porCampana: Object.keys(porCamp).map(function (k) { return porCamp[k]; }).sort(function (a, b) { return b.gasto - a.gasto; }) } : null,
     registros: { total: P.length, ads: ads.length, org: org.length, nuevos: P.filter(function (p) { return p.alta >= MC.inicioCaptacion; }).length },
     asistencia: asistencia,
-    citas: citas, venta: venta, emails: E, grabaciones: V,
+    citas: citas, venta: venta, closers: closers, emails: E, grabaciones: V,
     grupo: (function () {
       const t = GRUPO.porDia.reduce(function (a, x) { a.clics += x.clics; a.entran += x.entran; a.salen += x.salen; return a; }, { clics: 0, entran: 0, salen: 0 });
       return { foto: GRUPO.foto, grupos: GRUPO.grupos, total: Object.assign(t, { siguen: t.entran - t.salen }), porDia: GRUPO.porDia, anteriores: GRUPO.anteriores };
