@@ -291,6 +291,16 @@ function corto(nombre, apellido) {
   const cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(); };
   return cap(p[0]) + (p[1] && !/[@\d]/.test(p[1]) ? ' ' + p[1].charAt(0).toUpperCase() + '.' : '');
 }
+// Nombre y apellidos completos (para el equipo de la clínica en su panel). Sin teléfonos ni emails
+function completo(nombre, apellido) {
+  const limpio = function (x) { return String(x || '').replace(/prueba qualivo/i, '').trim(); };
+  const p = (limpio(nombre) + ' ' + limpio(apellido)).split(/\s+/).filter(function (w) { return w && !/[@\d]/.test(w); });
+  if (!p.length) return '';
+  const cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(); };
+  const r = [];
+  p.forEach(function (w) { if (r.map(function (y) { return y.toLowerCase(); }).indexOf(w.toLowerCase()) < 0) r.push(cap(w)); });
+  return r.join(' ').slice(0, 60);
+}
 // Quita teléfonos y emails de cualquier texto que vaya al navegador
 function sinDatos(x) {
   return String(x || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\+?\d[\d\s().-]{7,}\d/g, '[teléfono]');
@@ -341,7 +351,7 @@ async function leerTableroSede(s) {
     const cid = o.contactId || (o.contact && o.contact.id), c = fichas[cid] || {};
     const x = datosDe(c), e = etapaDe[o.pipelineStageId] || { i: 0, n: 'Petición nueva' };
     return {
-      id: o.id, sede: s, sedeNombre: S.nombre, contacto: cid || null, n: corto(c.firstName || (o.contact && o.contact.name) || o.name, c.lastName),
+      id: o.id, sede: s, sedeNombre: S.nombre, contacto: cid || null, n: corto(c.firstName || (o.contact && o.contact.name) || o.name, c.lastName), nc: completo(c.firstName || (o.contact && o.contact.name) || o.name, c.lastName),
       etapa: e.i, etapaNombre: e.n, estado: o.status || 'open', propietario: o.assignedTo || null, prueba: x.prueba, etiquetas: x.tags, campos: x.v,
       valor: Number(o.monetaryValue) || 0,
       creado: Date.parse(o.createdAt || c.dateAdded) || null, cambio: Date.parse(o.lastStageChangeAt || o.updatedAt) || null
@@ -349,7 +359,7 @@ async function leerTableroSede(s) {
   });
   const sinEmbudo = sueltos.map(function (c) {
     const x = datosDe(c);
-    return { id: c.id, sede: s, sedeNombre: S.nombre, contacto: c.id, n: corto(c.firstName || c.contactName, c.lastName), etapa: -1, etapaNombre: 'Aún sin trato en el embudo', estado: 'open', propietario: c.assignedTo || null, prueba: x.prueba, etiquetas: x.tags, campos: x.v, valor: 0, creado: Date.parse(c.dateAdded) || null, cambio: null };
+    return { id: c.id, sede: s, sedeNombre: S.nombre, contacto: c.id, n: corto(c.firstName || c.contactName, c.lastName), nc: completo(c.firstName || c.contactName, c.lastName), etapa: -1, etapaNombre: 'Aún sin trato en el embudo', estado: 'open', propietario: c.assignedTo || null, prueba: x.prueba, etiquetas: x.tags, campos: x.v, valor: 0, creado: Date.parse(c.dateAdded) || null, cambio: null };
   });
   return { sede: s, embudo: p.nombre, etapas: p.stages.map(function (x) { return String(x.name).trim(); }), contactos: contactos.concat(sinEmbudo) };
 }

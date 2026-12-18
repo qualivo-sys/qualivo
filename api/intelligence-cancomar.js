@@ -58,7 +58,7 @@ async function tablero(fresco) {
 }
 async function conversaciones(fresco) {
   if (!cacheConv || fresco || Date.now() - cacheConv.t > CACHE_CONV_MS) {
-    const lista = await G.leerConversaciones();
+    const lista = (await G.leerConversaciones()).filter(function (c) { return !c.prueba; });
     // La etapa del trato, si el contacto tiene uno en el embudo
     let etapa = {};
     try { (await tablero(false)).contactos.forEach(function (c) { if (c.contacto) etapa[c.contacto] = c.etapaNombre; }); } catch (e) { etapa = {}; }
@@ -213,6 +213,28 @@ module.exports = async function handler(req, res) {
         if (e.message === 'USUARIO') return res.status(400).json({ error: 'Ese usuario no existe.' });
         throw e;
       }
+    }
+    if (req.method === 'POST' && accion === 'apodo') {
+      const b = cuerpo(req);
+      const contacto = String(b.contacto || '');
+      if (!/^[A-Za-z0-9]{8,40}$/.test(contacto) || typeof b.apodo !== 'string') return res.status(400).json({ error: 'Datos no válidos.' });
+      try {
+        const t = await G.ponerApodo(contacto, b.apodo);
+        cache = null; cacheConv = null;
+        console.log('[intel-cancomar] apodo', contacto, t ? 'puesto' : 'quitado', 'por', yo || 'admin');
+        return res.status(200).json({ ok: true, apodo: t });
+      } catch (e) { if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' }); throw e; }
+    }
+    if (accion === 'noa-general' && req.method === 'GET') return res.status(200).json(await G.noaGeneral());
+    if (req.method === 'POST' && accion === 'noa-general') {
+      const b = cuerpo(req);
+      if (typeof b.on !== 'boolean') return res.status(400).json({ error: 'Datos no válidos.' });
+      let por = 'Administración';
+      try { if (yo) { const u = (await G.usuarios()).filter(function (x) { return x.id === yo; })[0]; if (u) por = u.nombre; } } catch (e) { /* sin nombre */ }
+      const r = await G.ponerNoaGeneral(b.on, por);
+      cache = null;
+      console.log('[intel-cancomar] Noa para todos', b.on ? 'ON' : 'OFF', 'por', por);
+      return res.status(200).json(r);
     }
     if (req.method === 'POST' && accion === 'noa') {
       const b = cuerpo(req);

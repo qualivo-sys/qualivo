@@ -170,31 +170,33 @@
       '</div>' +
 
       '<div class="mj-dos">' +
-        '<div><h2 class="mj-h2">6 · Hoy decidimos</h2><ol class="mj-lista">' +
-          '<li><b>Por la noche, en la fase 1:</b> ¿Noa responde sola lo sencillo o deja un «te contestamos mañana»?</li>' +
-          '<li><b>Avisos de nueva convocatoria:</b> por tandas a lo largo del día.</li>' +
-          '<li><b>Plazas:</b> quién apunta las plazas de cada convocatoria.</li>' +
-          '<li><b>Caducidad y acceso:</b> autorización para los avisos y quién entra al panel.</li>' +
+        '<div><h2 class="mj-h2">6 · Gestión de alumnos <small>nuevo · pestaña «Alumnos»</small></h2><ol class="mj-lista">' +
+          '<li><b>Convocatorias activas</b> con sus alumnos, sus fechas y lo cobrado.</li>' +
+          '<li><b>Pagos:</b> matrícula y resto de cada alumno, con «Registrar pago» y la lista de pendientes.</li>' +
+          '<li><b>Ficha del alumno firmada en la tablet</b>, con vuestro formato y vuestro texto de protección de datos (y la declaración de natación en Formación Básica).</li>' +
+          '<li><b>Grupo:</b> vuestros 45 profesores y 7 aulas, código de grupo, sesiones, pasar lista, calendario para Google y <b>hojas de control de asistencia</b> con vuestro formato.</li>' +
+          '<li><b>Renovaciones:</b> los 6 títulos, 5 años desde la última formación, avisos a 6, 3 y 1 mes, caducados e historial de cada alumno.</li>' +
         '</ol></div>' +
         '<div><h2 class="mj-h2">7 · Lo que nos falta de vosotras</h2><ul class="mj-check">' +
-          '<li class="hecho">Catálogo, horas y precios: los tomamos de vuestra web</li>' +
-          '<li>Confirmar si los precios valen en enero de 2027 y el importe de la reserva</li>' +
-          '<li>Fechas de las próximas convocatorias y el PDF de cada curso</li>' +
-          '<li>Requisitos y documentación de cada curso</li>' +
-          '<li>Condiciones de matrícula y de devoluciones</li>' +
-          '<li>Dirección de Gijón, alojamientos, asistencia y renovaciones</li>' +
+          '<li class="hecho">Tarifas, requisitos y convocatorias 2027 (ya en Noa y en la web)</li>' +
+          '<li>Contrato firmado</li>' +
+          '<li class="hecho">Profesores, aulas, texto de protección de datos, alojamientos y criterios de renovaciones</li>' +
+          '<li class="hecho">Primeras plantillas (ficha del alumno y control de asistencia ya en el panel)</li>' +
+          '<li>Resto de plantillas de Ágora (listados, aptos, solicitudes, representación)</li>' +
+          '<li>Acceso a la carpeta de fichas en Drive (Fico)</li>' +
+          '<li>Exportación de Ágora para la prueba</li>' +
         '</ul></div>' +
       '</div>' +
 
       '<h2 class="mj-h2">8 · Calendario</h2>' +
       '<div class="mj-tl">' +
         tl('mj-hecho', '27 nov', 'Arranque y decisiones') +
-        tl('mj-hecho', '30 nov – 4 dic', 'Montaje: WhatsApp, CRM y etapas') +
-        tl('mj-hecho', '5 – 10 dic', 'Web conectada y vuestros textos en los mensajes') +
-        tl('mj-hoy', 'Hoy, 11 dic', 'Lo vemos juntos y decidimos') +
-        tl('', '14 – 18 dic', 'Noa en fase 1') +
-        tl('', '21 dic – 8 ene', 'Ajustes') +
-        tl('', 'Enero', 'A pleno rendimiento') +
+        tl('mj-hecho', '30 nov – 10 dic', 'WhatsApp, CRM, web y vuestros textos') +
+        tl('mj-hecho', '11 dic', 'Panel, usuarios y propietarios') +
+        tl('mj-hecho', '15 – 16 dic', 'Tarifas y convocatorias 2027 en Noa y en la web') +
+        tl('mj-hoy', 'Hoy, 18 dic', 'Gestión de alumnos') +
+        tl('', 'Enero', 'Primeras convocatorias en el sistema') +
+        tl('', 'Marzo', 'Prueba real junto a Ágora') +
       '</div>' +
       '<p class="mj-nota" style="margin-top:18px">Reunión de seguimiento todos los viernes a las 11:00.</p>' +
     '</div>';
