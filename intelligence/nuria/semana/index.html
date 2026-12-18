@@ -395,6 +395,27 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         ['Nuevas en la base', num(R.nuevos), pc(R.nuevos, R.total, 0) + ' · el resto ya estaban en Kliking'],
         ['Coste por inscrita', eur(g && R.ads ? g / R.ads : null, 2), 'anuncios · ' + eur(g && R.nuevos ? g / R.nuevos : null, 2) + ' por inscrita nueva']
       ]);
+      // Resumen comercial: agendadas, coste por agendada, ventas, facturación y retorno
+      var c0 = d.citas || {}, v0 = d.venta ? d.venta.deRegistradas : null;
+      h += kpis([
+        ['Llamadas agendadas', num(c0.agendadas), num(c0.hechas) + ' hechas · ' + pc(c0.hechas, c0.agendadas, 0)],
+        ['Coste por agendada', eur(g && c0.agendadas ? g / c0.agendadas : null, 2), 'inversión ÷ llamadas agendadas'],
+        ['Ventas', num(v0 ? v0.compras : null), pc(v0 ? v0.compras : null, c0.hechas, 0) + ' de las llamadas hechas'],
+        ['Facturación', eur(v0 ? v0.facturacion : null), (g && v0 ? (v0.facturacion / g).toFixed(1).replace('.', ',') + ' veces la inversión' : '')]
+      ]);
+      // Comparación con las Semanas del Sueño anteriores (cifras finales del Excel de métricas, pestaña M.LANZAMIENTOS)
+      var ANT = [
+        { e: 'Enero', inv: 9834, ins: 5943, grupo: 4396, d1: 1115, ag: 114, ve: 34, fa: 64326 },
+        { e: 'Marzo', inv: 12393, ins: 4942, grupo: 3375, d1: 864, ag: 80, ve: 30, fa: 55498 },
+        { e: 'Abril', inv: 14235, ins: 4537, grupo: 2255, d1: 681, ag: 99, ve: 25, fa: 44875 },
+        { e: 'Mayo', inv: 9980, ins: 3402, grupo: 2429, d1: 586, ag: 99, ve: 30, fa: 53850 },
+        { e: 'Junio', inv: 10443, ins: 2874, grupo: 2027, d1: 497, ag: 44, ve: 14, fa: 30800 },
+        { e: 'Julio', inv: 8532, ins: 2960, grupo: 1879, d1: 465, ag: 95, ve: 19, fa: 41800 }
+      ];
+      var actual = { e: '<b>Diciembre (en curso)</b>', inv: g, ins: R.total, grupo: d.grupo ? d.grupo.total.siguen : null, d1: null, ag: c0.agendadas, ve: v0 ? v0.compras : null, fa: v0 ? v0.facturacion : null };
+      var filaC = function (x) { return '<tr><td class="txt">' + x.e + '</td><td>' + eur(x.inv) + '</td><td>' + num(x.ins) + '</td><td>' + eur(x.inv && x.ins ? x.inv / x.ins : null, 2) + '</td><td>' + num(x.grupo) + ' <small>' + pc(x.grupo, x.ins, 0) + '</small></td><td>' + (x.d1 == null ? '—' : num(x.d1)) + '</td><td>' + num(x.ag) + '</td><td>' + eur(x.inv && x.ag ? x.inv / x.ag : null, 0) + '</td><td>' + num(x.ve) + '</td><td>' + eur(x.fa) + '</td><td>' + (x.inv && x.fa != null ? (x.fa / x.inv).toFixed(1).replace('.', ',') : '—') + '</td></tr>'; };
+      h += '<h2>Comparación con otras Semanas del Sueño</h2><div class="card tabla"><table><tr><th>Edición</th><th>Inversión (con IVA)</th><th>Inscritas</th><th>€/inscrita</th><th>Grupo WhatsApp</th><th>Asistentes día 1</th><th>Agendadas</th><th>€/agendada</th><th>Ventas</th><th>Facturación</th><th>Retorno</th></tr>' +
+        ANT.map(filaC).join('') + filaC(actual) + '</table></div><p class="nota">Ediciones anteriores: cifras finales del Excel de métricas (pestaña M.LANZAMIENTOS). Diciembre: datos en directo, con el carrito todavía abierto; ventas y agendadas de personas inscritas en esta edición. Retorno = facturación ÷ inversión. En diciembre no hay dato fiable de asistentes al directo (ver «Directos por Zoom»).</p>';
       // Recorrido
       var max = R.total || 1, c = d.citas || {}, v = d.venta ? d.venta.deRegistradas : null;
       var paso = function (l, sub, n, base, txt) { return '<div class="lab">' + l + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="bar"><i style="width:' + (n ? Math.max(0.4, n / max * 100) : 0) + '%"></i></div><div class="val">' + (n == null ? '—' : num(n)) + '<small>' + (txt != null ? txt : (n != null && base ? pc(n, base, 0) : '')) + '</small></div>'; };
