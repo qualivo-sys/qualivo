@@ -468,7 +468,9 @@
       return '<div class="columna" data-etapa-crm="' + esc(id) + '"><h4><span>' + esc(txt) + '</span><span class="gris-2">' + cs.length + '</span></h4>' +
         (nota ? '<p class="gris" style="font-size:11px;margin:-4px 0 8px">' + esc(nota) + '</p>' : '') +
         cs.map(function (c) {
-          return '<div class="chipc"' + (estado.cfg.cuenta && !(estado.cfg.moverFichas && c.etapaId) ? '' : ' draggable="true" data-mover="' + c.id + '"') + ' data-abrir="' + c.id + '"><b>' + esc(c.n) + '</b><span>' + pillPrio(c.x.prio) + '<em style="font-style:normal">' + M.euros(c.valor) + '</em></span></div>';
+          // Un sector puede pintar su propia tarjeta (cfg.tarjetaCrm devuelve el HTML de dentro)
+          const dentro = typeof estado.cfg.tarjetaCrm === 'function' ? estado.cfg.tarjetaCrm(c) : '<b>' + esc(c.n) + '</b><span>' + pillPrio(c.x.prio) + '<em style="font-style:normal">' + M.euros(c.valor) + '</em></span>';
+          return '<div class="chipc"' + (estado.cfg.cuenta && !(estado.cfg.moverFichas && c.etapaId) ? '' : ' draggable="true" data-mover="' + c.id + '"') + ' data-abrir="' + c.id + '">' + dentro + '</div>';
         }).join('') + '</div>';
     };
     return (estado.cfg.cuenta ? '' : col('', 'Sin trato en el CRM', sin, 'Arrástralo a una etapa para crearle el trato')) +

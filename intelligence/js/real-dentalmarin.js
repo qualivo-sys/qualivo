@@ -104,6 +104,36 @@
   // Etiquetas que se destacan en las listas
   const MARCAS = [['prioridad-alta', '🔴 Prioridad alta'], ['solo-info', 'ℹ️ Solo info'], ['lejos', '📍 Lejos'], ['prueba', '🧪 Prueba']];
   const marcasDe = function (tg) { return MARCAS.filter(function (m) { return tg.indexOf(m[0]) >= 0; }).map(function (m) { return m[1]; }); };
+  // Prioridad que se ve en la tarjeta: la del formulario (etiquetas del puente), no la del motor genérico
+  function prioDe(tg) {
+    if (tg.indexOf('prioridad-alta') >= 0) return { txt: '🔴 Prioridad alta', bg: '#fde8e8', fg: '#a11' };
+    if (tg.indexOf('lejos') >= 0) return { txt: '📍 Lejos', bg: '#eef1f5', fg: '#555' };
+    if (tg.indexOf('solo-info') >= 0) return { txt: 'ℹ️ Solo info', bg: '#eef5fc', fg: '#1d5b9a' };
+    if (tg.indexOf('origen-meta') >= 0) return { txt: 'Sin clasificar', bg: '#f4f5f7', fg: '#666' };
+    return null;
+  }
+  // La prioridad de la cabecera de la ficha sigue a la del formulario (si no, el motor genérico la ponía siempre «Baja»)
+  function forzarDe(tg, ult, f) {
+    const espera = !!(ult && ult.dir === 'entra');
+    const trat = f.tratamiento ? ' (' + String(f.tratamiento).toLowerCase() + ')' : '';
+    if (tg.indexOf('prioridad-alta') >= 0) return { prio: espera ? 'urgente' : 'alta', porque: 'Prioridad ' + (espera ? 'urgente' : 'alta') + ': en el formulario pidió un tratamiento de los que buscamos' + trat + ', quiere empezar pronto y le queda cerca' + (espera ? ', y está esperando respuesta' : '') + '.' };
+    if (tg.indexOf('lejos') >= 0) return { prio: 'baja', porque: 'Prioridad baja: en el formulario dijo que la clínica le queda lejos.' };
+    if (tg.indexOf('solo-info') >= 0) return { prio: espera ? 'media' : 'baja', porque: 'Prioridad ' + (espera ? 'media' : 'baja') + ': en el formulario dijo que de momento solo quiere información' + (espera ? ', pero está esperando respuesta' : '') + '.' };
+    return null;
+  }
+  const horaEntrada = function (t) { return t ? new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+  // Tarjeta del tablero de Recorrido: nombre, prioridad, tratamiento, sede, cuándo entró y si espera respuesta
+  function tarjetaCrm(c) {
+    const f = (c._ficha && c._ficha.campos) || {};
+    const p = c.prioMarca;
+    const pill = p ? '<span class="pill" style="background:' + p.bg + ';color:' + p.fg + ';font-weight:600;font-size:11px">' + esc(p.txt) + '</span>' : '';
+    const linea = [f.tratamiento, c.sede].filter(Boolean).join(' · ');
+    return '<b>' + esc(c.n) + '</b>' +
+      '<span style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">' + pill + (c.valor ? '<em style="font-style:normal">' + esc(Mo2(c.valor)) + '</em>' : '') + '</span>' +
+      (linea ? '<small style="display:block;color:var(--gris,#666);font-size:11.5px;margin-top:4px">' + esc(linea) + '</small>' : '') +
+      '<small style="display:block;color:var(--gris,#666);font-size:11px">Entró ' + esc(horaEntrada(c._entro)) + (c.persona ? ' · 👤 lo lleva una persona' : '') + '</small>' +
+      (c._espera ? '<small style="display:block;color:#a11;font-weight:600;font-size:11px;margin-top:2px">💬 Espera respuesta</small>' : '');
+  }
   // Fuente (campaña) del sector: Meta o el resto, por sede
   function fuenteDe(sede, origen) { return (sede === 'torrent' ? 2 : 1) + (/Meta/.test(origen) ? 0 : 2); }
   const hace = function (t, ahora) { return t == null ? null : Math.max(0, Math.round((ahora - t) / MIN)); };
@@ -129,7 +159,7 @@
     const persona = tg.indexOf('no-bot') >= 0;
     return {
       persona: persona,
-      id: r.id, n: r.n + (r.prueba ? ' (PRUEBA)' : ''), sede: sedeTxt, _sede: r.sede,
+      forzar: forzarDe(tg, ult, f), id: r.id, n: (r.nc || r.n) + (r.prueba ? ' (PRUEBA)' : ''), prioMarca: prioDe(tg), _entro: r.creado, _espera: !!(ult && ult.dir === 'entra'), sede: sedeTxt, _sede: r.sede,
       rol: [sedeTxt, f.tratamiento, origen].concat(marcas.filter(function (m) { return !/Prueba/.test(m); })).filter(Boolean).join(' · '),
       emp: '', seg: 'nuevo', ciudad: '—',
       prod: f.tratamiento || 'Tratamiento sin indicar', orig: 'c' + fuenteDe(r.sede, origen), canal: 'wa',
@@ -205,6 +235,7 @@
       vistasOcultas: ['anuncios', 'agenda', 'agentes'].concat(base.vistasOcultas || []),
       columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
       moverFichas: true,
+      tarjetaCrm: tarjetaCrm,
       fichaTitulo: 'Todo lo que sabemos de este paciente',
       nba: nba,
       // Preguntas del Copilot (responde el motor, nada sale hacia la IA): las de la demo, sin las que hablan de
@@ -280,6 +311,7 @@
     const fechaMs = function (t) { return t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
     const cita = [fecha(f.fecha_cita), f.hora_cita].filter(Boolean).join(' · ');
     const filas = [
+      ['Nombre', c.n], ['Prioridad', c.prioMarca ? c.prioMarca.txt : ''], ['Entró', horaEntrada(fi.alta)],
       ['Sede', c.sede + (f.sede && f.sede !== c.sede ? ' (en la ficha pone ' + f.sede + ')' : '')], ['Tratamiento', f.tratamiento],
       ['Interés en financiación', f.interes_financiacion], ['Primera visita', cita],
       ['Importe del presupuesto', f.importe_presupuesto ? Mo2(num(f.importe_presupuesto)) : ''], ['Estado del presupuesto', f.estado_presupuesto],
