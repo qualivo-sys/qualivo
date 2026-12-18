@@ -633,6 +633,23 @@ module.exports = async function (req, res) {
     }
   }
 
+  // Conversión del equipo comercial por embudo y mes (pestaña «📊 CONVERSIÓN» del Excel de Qualivo, que rellena api/nuria-excel.js)
+  if (accion === 'conversion') {
+    try {
+      const t = await N.tokenGoogle();
+      if (!t) return res.status(502).json({ error: 'Sin acceso a la hoja.' });
+      const r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/1e5OXPbxE7d98DCzZSA8eqeu5cVUBot08UbCDsoTVg1E/values/' + encodeURIComponent('📊 CONVERSIÓN!A2:M2000') + '?valueRenderOption=UNFORMATTED_VALUE', { headers: { Authorization: 'Bearer ' + t } });
+      if (!r.ok) return res.status(502).json({ error: 'Hoja ' + r.status });
+      const filas = ((await r.json()).values || []).filter(function (f) { return f[0] && f[1]; }).map(function (f) {
+        const n = function (x) { return x === '' || x == null ? null : Number(x); };
+        return { mes: String(f[0]), embudo: String(f[1]), leads: n(f[2]), agendadas: n(f[3]), hechas: n(f[4]), canceladas: n(f[5]), ventas: n(f[6]), facturacion: n(f[7]), actualizado: String(f[12] || '') };
+      });
+      return res.status(200).json({ filas: filas });
+    } catch (e) {
+      return res.status(502).json({ error: 'No se ha podido leer la conversión: ' + String(e.message || e).slice(0, 80) });
+    }
+  }
+
   if (accion === 'comparativa') {
     const desde = String((req.query && req.query.desde) || ''), hasta = String((req.query && req.query.hasta) || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta) || hasta <= desde) return res.status(400).json({ error: 'Periodo no válido.' });

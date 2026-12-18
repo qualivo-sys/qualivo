@@ -13,6 +13,7 @@ const crypto = require('crypto');
 const N = require('./_nuria-semana');
 const EDIC = require('./_nuria-edicion');
 const MASTER = require('./_nuria-masterclass');
+const COMPARA = require('./_nuria-comparativa');
 
 const HOJA = '1e5OXPbxE7d98DCzZSA8eqeu5cVUBot08UbCDsoTVg1E';
 const HASH = '17c9347f6cf0b96e1de1abe15a8bf7fbadd4dfaf6b19f7be0ae3241eca30f3bf';
@@ -269,6 +270,40 @@ async function evergreen(t, dry) {
   return { celdas: datos.length };
 }
 
+// ---------- 📊 CONVERSIÓN (pedido por Nuria el 18-dic) ----------
+// Conversión del equipo comercial por embudo y mes, desde enero de 2026, con el mismo cálculo que la «comparativa de
+// embudos» de Intelligence: citas por fecha de la llamada; hechas = «showed»; ventas de la hoja asignadas al embudo de
+// la última cita antes de comprar. Cada pasada horaria recalcula el mes en curso y completa hasta 2 meses que falten
+// (los meses cerrados no se recalculan). Intelligence lee esta pestaña.
+const P_CONV = '📊 CONVERSIÓN';
+const CAB_CONV = ['Mes', 'Embudo', 'Leads', 'Citas agendadas', 'Llamadas hechas', 'Canceladas', 'Ventas', 'Facturación €', '% hechas / agendadas', '% cierre (ventas / hechas)', '% ventas / agendadas', '% ventas / leads', 'Actualizado'];
+async function conversion(t, dry) {
+  try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: P_CONV } } }] }) }); } catch (e) { /* ya existe */ }
+  const hoja = ((await sheets(t, '/values/' + encodeURIComponent(P_CONV + '!A2:M2000') + LECTURA)).values || []).filter(function (f) { return f[0]; });
+  const hoy = N.diaMadrid(new Date()), mesHoy = hoy.slice(0, 7);
+  const meses = []; for (let m = 1; ; m++) { const k = '2026-' + String(m).padStart(2, '0'); if (k > mesHoy || m > 12) break; meses.push(k); }
+  if (mesHoy > '2026-12') meses.push(mesHoy);
+  const hechos = new Set(hoja.map(function (f) { return String(f[0]); }));
+  const toca = [mesHoy].concat(meses.filter(function (m) { return m !== mesHoy && !hechos.has(m); }).slice(0, 2));
+  const siguiente = function (m) { const d = new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 1)); return d.toISOString().slice(0, 10); };
+  const pc = function (a, b) { return a != null && b ? Math.round(a / b * 1000) / 1000 : ''; };
+  const nuevas = [];
+  for (const m of toca) {
+    const d = await COMPARA.comparativa(m + '-01', siguiente(m));
+    d.filas.forEach(function (f) {
+      if (!(f.agendadas || f.ventas || f.leads)) return;
+      nuevas.push([m, f.embudo, f.leads == null ? '' : f.leads, f.agendadas == null ? '' : f.agendadas, f.presentadas == null ? '' : f.presentadas, f.canceladas == null ? '' : f.canceladas,
+        f.ventas, r2(f.facturacion), pc(f.presentadas, f.agendadas), pc(f.ventas, f.presentadas), pc(f.ventas, f.agendadas), pc(f.ventas, f.leads), hoy]);
+    });
+  }
+  const resto = hoja.filter(function (f) { return toca.indexOf(String(f[0])) < 0; });
+  const todas = resto.concat(nuevas).sort(function (a, b) { return String(b[0]).localeCompare(String(a[0])) || String(a[1]).localeCompare(String(b[1])); });
+  if (dry) return { meses: toca, filas: nuevas.length };
+  await sheets(t, '/values/' + encodeURIComponent(P_CONV + '!A1:M2000') + ':clear', { method: 'POST', body: '{}' });
+  await sheets(t, '/values/' + encodeURIComponent(P_CONV + '!A1:M' + (todas.length + 1)) + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: [CAB_CONV].concat(todas) }) });
+  return { meses: toca, filas: nuevas.length };
+}
+
 // Lista de campañas de Google del último mes en ⚙️ SYNC (columnas H a M), para decidir qué es de cada lanzamiento
 async function listaGoogle(t) {
   const hoy = N.diaMadrid(new Date());
@@ -283,7 +318,7 @@ async function estado(t, resultado) {
   try { await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title: '⚙️ SYNC' } } }] }) }); } catch (e) { /* ya existe */ }
   const ahora = new Date().toLocaleString('es-ES', { timeZone: 'Europe/Madrid' });
   const valores = [['Última pasada', 'Resultado', 'Agendas nuevas', 'Ventas nuevas', 'Lanzamientos: celdas'],
-    [ahora, resultado.ok ? 'OK' : 'ERROR: ' + resultado.error, resultado.agendas ? resultado.agendas.nuevas : '', resultado.ventas ? resultado.ventas.nuevas : '', resultado.lanz ? resultado.lanz.celdas + ' (+' + (resultado.lanz.evergreen || 0) + ' Google en Evergreen)' : '(cada hora)']];
+    [ahora, resultado.ok ? 'OK' : 'ERROR: ' + resultado.error, resultado.agendas ? resultado.agendas.nuevas : '', resultado.ventas ? resultado.ventas.nuevas : '', resultado.lanz ? resultado.lanz.celdas + ' (+' + (resultado.lanz.evergreen || 0) + ' Google en Evergreen; conversión: ' + (resultado.lanz.conversion && resultado.lanz.conversion.meses ? resultado.lanz.conversion.meses.join(', ') : 'error ' + (resultado.lanz.conversion || {}).error) + ')' : '(cada hora)']];
   try { await sheets(t, '/values/' + encodeURIComponent('⚙️ SYNC!A1:E2') + '?valueInputOption=RAW', { method: 'PUT', body: JSON.stringify({ values: valores }) }); } catch (e) { /* no bloquea */ }
 }
 
@@ -302,7 +337,11 @@ module.exports = async function (req, res) {
       ((await N.ghl('/users/?locationId=' + LOC())).users || []).forEach(function (u) { usuarios[u.id] = u.name || [u.firstName, u.lastName].filter(Boolean).join(' '); });
       a = await agendas(t, usuarios, dry);
       v = await ventas(t, usuarios, dry);
-      if (toca) { l = await lanzamientos(t, dry); l.evergreen = (await evergreen(t, dry).catch(function (e) { return { celdas: 0, error: String(e.message || e).slice(0, 80) }; })).celdas; }
+      if (toca) {
+        l = await lanzamientos(t, dry);
+        l.evergreen = (await evergreen(t, dry).catch(function (e) { return { celdas: 0, error: String(e.message || e).slice(0, 80) }; })).celdas;
+        l.conversion = await conversion(t, dry).catch(function (e) { return { error: String(e.message || e).slice(0, 80) }; });
+      }
     } catch (e) {
       const r = { ok: false, error: String(e.message || e).slice(0, 300), agendas: a, ventas: v, lanz: l };
       if (!dry) await estado(t, r);
