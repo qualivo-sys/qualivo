@@ -47,7 +47,7 @@ async function main() {
   let codigo = 0;
   try {
     const ctx = await b.newContext({ acceptDownloads: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' });
-    const p = await ctx.newPage();
+    let p = await ctx.newPage();
     p.setDefaultTimeout(cfg.espera || 30000);
     async function correr(lista, nombre) {
       for (let i = 0; i < (lista || []).length; i++) {
@@ -57,6 +57,14 @@ async function main() {
           else if (s.rellenar) await p.fill(s.rellenar, val(s.con));
           else if (s.elegir) await p.selectOption(s.elegir, val(s.valor));
           else if (s.clic) await p.click(s.clic);
+          else if (s.siVisible) { const e = await p.$(s.siVisible); if (e && await e.isVisible()) await e.click(); }
+          else if (s.mosaico) {
+            // Los mosaicos del menú de Cliniwin están ocultos hasta pasar por su grupo y abren otra ventana
+            const nueva = ctx.waitForEvent('page', { timeout: 15000 }).catch(function () { return null; });
+            await p.evaluate(function (id) { const e = document.getElementById(id.replace('#', '')); if (!e) throw new Error('no existe ' + id); e.click(); if (window.jQuery) window.jQuery(e).trigger('click'); }, s.mosaico);
+            const np = await nueva;
+            if (np) { p = np; p.setDefaultTimeout(cfg.espera || 30000); await p.waitForLoadState('domcontentloaded'); }
+          }
           else if (s.esperar) await p.waitForSelector(s.esperar);
           else if (s.pausa) await p.waitForTimeout(s.pausa);
           else if (s.descargar) {

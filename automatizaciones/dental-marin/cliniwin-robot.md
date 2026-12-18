@@ -10,6 +10,13 @@ Objetivo: **cuando recepción da una cita en Cliniwin a un lead de anuncios, el 
 | `cliniwin-pasos.json` | Los clics de la pantalla de Cliniwin (selectores) | **Plantilla: falta rellenarla con Chrome** |
 | `cliniwin-a-ghl.py` | Cruza por teléfono **solo con leads de anuncios (origen-meta)**, pone `fecha_cita`, `hora_cita`, `id_clinic`, etiquetas `cita-confirmada` y `cita-cliniwin`, y mueve el trato a «Cita agendada» (nunca hacia atrás). No repite lo que ya está. Vista previa por defecto; `--aplicar` para escribir | Hecho y probado con datos inventados |
 
+## Hecho el 18-dic (Torrent)
+
+- Creado en Cliniwin Torrent el nivel **«NUEVO NIVEL»** (Cliniwin no deja renombrarlo desde la web) con solo **Citas pendientes, Listados y Próximas citas** permitidas; las otras 42 pantallas (Historia clínica, Ficha paciente, Agenda, Facturas…) denegadas.
+- Creado el usuario **QUALIVO** con ese nivel. Entra bien y abre los listados. La contraseña la tiene Maikel (no está en el repo).
+- Mapeado el acceso: selectores de entrada y mosaicos del menú (ver `cliniwin-pasos.json`). «Citas pendientes» es la **lista de espera**; para las citas dadas se usará **Próximas citas**.
+- No se ha abierto ninguna pantalla con pacientes. Falta mapear los filtros y el botón de exportar de «Próximas citas» y «Presupuestos», que ya enseñan pacientes: **con el Anexo I firmado**.
+
 ## Antes de encenderlo (bloqueantes)
 
 1. **Anexo I firmado.**
