@@ -385,7 +385,9 @@ async function leerMensajes(id) {
     return {
       id: m.id, cuando: Date.parse(m.dateAdded) || null, dir: actividad ? 'sistema' : (m.direction === 'outbound' ? 'sale' : 'entra'),
       canal: canal(tipo), texto: textoPlano(m.body || (m.meta && m.meta.email && m.meta.email.subject) || '').slice(0, 4000),
-      quien: actividad ? null : quien(m), estado: m.status || '', adjuntos: (m.attachments || []).length
+      quien: actividad ? null : quien(m), estado: m.status || '', adjuntos: (m.attachments || []).length,
+      // Fotos, audios y documentos que manda la persona (o el equipo): solo enlaces https, para verlos en su panel
+      archivos: (m.attachments || []).map(String).filter(function (u) { return /^https:\/\/[^\s"'<>]+$/.test(u); }).slice(0, 10)
     };
   }).sort(function (a, b) { return (a.cuando || 0) - (b.cuando || 0); });
 }
@@ -401,10 +403,50 @@ async function mensajesDeContacto(contactId) {
   return { nombre: String(c.firstName || '').split(' ')[0], mensajes: await leerMensajes(cv.id) };
 }
 
+
+// ---- Valores privados pequeños (JSON) de su subcuenta: apodos de contactos y el interruptor general de Noa ----
+const idsValor = {};
+async function leerValor(nombre) {
+  let v = null;
+  if (idsValor[nombre]) { try { v = ((await get('/locations/' + loc() + '/customValues/' + encodeURIComponent(idsValor[nombre]))) || {}).customValue || null; } catch (e) { v = null; } }
+  if (!v) { const d = await get('/locations/' + loc() + '/customValues'); v = (d.customValues || []).filter(function (x) { return x.name === nombre; })[0] || null; }
+  if (v && v.id) idsValor[nombre] = v.id;
+  let j = {}; try { j = JSON.parse((v && v.value) || '{}') || {}; } catch (e) { j = {}; }
+  return { id: v ? v.id : null, datos: j };
+}
+async function guardarValor(nombre, id, j) {
+  const valor = JSON.stringify(j);
+  if (valor.length > 60000) throw new Error('GRANDE');
+  if (id) return put('/locations/' + loc() + '/customValues/' + encodeURIComponent(id), { name: nombre, value: valor });
+  const r = await post('/locations/' + loc() + '/customValues', { name: nombre, value: valor });
+  const cv = (r && (r.customValue || r)) || {}; if (cv.id) idsValor[nombre] = cv.id;
+}
+// Apodo de un contacto («Juan posible MP»): como lo tienen guardado en el WhatsApp del centro (reunión 18-dic)
+async function apodos() { return (await leerValor('apodos_cancomar')).datos; }
+async function ponerApodo(contactId, apodo) {
+  const c = ((await get('/contacts/' + encodeURIComponent(contactId))) || {}).contact || {};
+  if (c.locationId !== process.env.CANCOMAR_GHL_LOCATION_ID) throw new Error('CONTACTO');
+  const a = await leerValor('apodos_cancomar');
+  const t = String(apodo || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60);
+  if (t) a.datos[contactId] = t; else delete a.datos[contactId];
+  await guardarValor('apodos_cancomar', a.id, a.datos);
+  return t;
+}
+// Noa para todos (reunión 18-dic: «que vaya contestando Noa» lunes a miércoles). Apagado por defecto.
+async function noaGeneral() { const d = (await leerValor('noa_general_cancomar')).datos; return { on: !!d.on, por: d.por || '', cuando: d.cuando || null }; }
+async function ponerNoaGeneral(on, por) {
+  const a = await leerValor('noa_general_cancomar');
+  const j = { on: !!on, por: String(por || '').slice(0, 60), cuando: Date.now() };
+  await guardarValor('noa_general_cancomar', a.id, j);
+  return j;
+}
+
 async function leerTableroCompleto() {
   const t = await leerTablero();
   // Los contactos de prueba de Qualivo no se enseñan en su panel (18-dic, Maikel: «quita las pruebas»). Siguen en GHL para probar.
   t.contactos = (t.contactos || []).filter(function (c) { return !c.prueba; });
+  try { const ap = await apodos(); t.contactos.forEach(function (c) { if (c.contacto && ap[c.contacto]) { c.apodo = ap[c.contacto]; c.n = ap[c.contacto]; } }); } catch (e) { /* sin apodos */ }
+  try { t.noaGeneral = await noaGeneral(); } catch (e) { t.noaGeneral = { on: false }; }
   let convs = [];
   try { convs = (await leerConversaciones()).filter(function (c) { return !c.prueba; }); t.totalConversaciones = convs.length; } catch (e) { t.avisoConversaciones = /→ 401/.test(e.message) ? 'La integración de GHL no tiene permiso para leer conversaciones (conversations.readonly y conversations/message.readonly).' : 'No se han podido leer las conversaciones.'; }
   const porContacto = {};
@@ -423,4 +465,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario, fichaAcademica: fichaAcademica, datos2027: datos2027, leerAcademico: leerAcademico, academico: academico };
+module.exports = { apodos: apodos, ponerApodo: ponerApodo, noaGeneral: noaGeneral, ponerNoaGeneral: ponerNoaGeneral, configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario, fichaAcademica: fichaAcademica, datos2027: datos2027, leerAcademico: leerAcademico, academico: academico };

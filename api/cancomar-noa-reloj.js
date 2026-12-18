@@ -1,5 +1,5 @@
 // Reloj de Noa (cron cada 2 min): busca conversaciones de CANCOMAR cuyo último mensaje es ENTRANTE y reciente,
-// de personas con «noa-auto», y le pasa cada una a _cancomar-noa-auto.responder (que vuelve a comprobarlo todo).
+// de personas con «noa-auto» (o de todos si «Noa para todos» está encendido), y le pasa cada una a _cancomar-noa-auto.responder (que vuelve a comprobarlo todo).
 const AUTO = require('./_cancomar-noa-auto.js');
 const G = require('./_cancomar-ghl.js');
 const VENTANA_MS = 30 * 60000;
@@ -12,8 +12,12 @@ module.exports = async function handler(req, res) {
   const resumen = { miradas: 0, respondidas: 0, detalle: [] };
   try {
     const convs = await G.leerConversacionesRaw();
+    let general = false; try { general = (await G.noaGeneral()).on; } catch (e) { general = false; }
+    resumen.general = general;
     const toca = convs.filter(function (c) {
-      return c.contacto && c.direccion === 'inbound' && c.cuando && Date.now() - c.cuando < VENTANA_MS && (c.tags || []).indexOf('noa-auto') >= 0;
+      const t = c.tags || [];
+      if (t.indexOf('atencion-humana') >= 0 || t.indexOf('no-bot') >= 0 || c.prueba) return false;
+      return c.contacto && c.direccion === 'inbound' && c.cuando && Date.now() - c.cuando < VENTANA_MS && (general || t.indexOf('noa-auto') >= 0);
     });
     for (const c of toca.slice(0, 8)) {
       resumen.miradas++;

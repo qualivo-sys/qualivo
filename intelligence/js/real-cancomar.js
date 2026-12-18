@@ -137,6 +137,7 @@
         convocatoria: f.convocatoria || undefined, revision: e.etapa === 6 || undefined, revisionTxt: e.etapa === 6 ? 'Renovación a 5 años' + (cad ? ' (caduca ' + cad + ')' : '') : undefined },
       conv: ms.map(function (m) { return [hace(m.cuando, ahora), m.dir === 'sale' && /persona/i.test(m.quien || '') ? 'h' : DE[m.dir], /mail/i.test(m.canal) ? 'email' : 'wa', m.texto || '(adjunto)']; }),
       _quien: ms.map(function (m) { return m.dir === 'sale' ? (m.quien || 'Envío') : null; }),
+      _archivos: ms.map(function (m) { return m.archivos && m.archivos.length ? m.archivos : null; }),
       ev: [], llamadas: []
     };
   }
@@ -172,6 +173,27 @@
       vistasOcultas: ['anuncios'].concat(base.vistasOcultas || []), // sin anuncios por ahora: solo lo que tienen
       columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
       moverFichas: true,
+      // Reunión 18-dic: buscador como en su WhatsApp, cambiar el nombre, menos ruido en la conversación, filtro por curso y «Noa para todos»
+      convBuscador: true,
+      sinNba: true,
+      renombrar: renombrar,
+      convBarra: function () {
+        const g = d.noaGeneral || { on: false };
+        const cuando = g.cuando ? new Date(g.cuando).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid var(--borde);border-radius:12px;background:' + (g.on ? '#e9f8f0' : 'var(--superficie)') + '">' +
+          '<span style="font-size:13.5px">' + (g.on ? '🤖 <b>Noa responde sola a todos</b> los mensajes nuevos, en unos minutos. No escribe a los pausados ni si vosotras habéis escrito hace menos de 10 min.' + (g.por ? ' <span class="gris">· encendido por ' + esc(g.por) + (cuando ? ', ' + esc(cuando) : '') + '</span>' : '') : '<b>Noa para todos: apagado.</b> <span class="gris">Noa solo propone respuestas (y responde sola con quien la activéis una a una).</span>') + '</span>' +
+          '<button class="btn btn-mini' + (g.on ? '' : ' btn-primario') + '" type="button" data-cc-noagen="' + (g.on ? '0' : '1') + '">' + (g.on ? 'Apagar' : '🤖 Encender Noa para todos') + '</button></div>';
+      },
+      filtroOpp: {
+        pasa: function (c) { return !filtroCurso || normCurso(c.prod) === filtroCurso; },
+        html: function () {
+          const vistos = {};
+          (QV.estado && QV.estado.contactos || []).forEach(function (c) { if (c.prod && c.prod !== 'Curso sin indicar') vistos[normCurso(c.prod)] = c.prod; });
+          const ks = Object.keys(vistos).sort();
+          return '<label class="gris" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-left:6px">Curso <select data-cc-fcurso style="height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;max-width:240px"><option value="">Todos los cursos</option>' +
+            ks.map(function (k) { return '<option value="' + esc(k) + '"' + (k === filtroCurso ? ' selected' : '') + '>' + esc(vistos[k]) + '</option>'; }).join('') + '</select></label>';
+        }
+      },
       fichaTitulo: 'Todo lo que sabemos de esta persona',
       // Fico (11-dic): cuántas peticiones entran por cada canal, para ver si la web funciona
       resumenExtra: function (E) {
@@ -232,13 +254,18 @@
       moverEtapa: moverEtapa,
       selectorEtapa: function (c) {
         if (!c.etapaId) return '';
+        const cur = (c._ficha && c._ficha.campos && c._ficha.campos.curso) || '';
+        const lista = cursosLista.slice(); if (cur && lista.indexOf(cur) < 0) lista.unshift(cur);
+        const selCurso = c.ghl ? '<label class="gris" style="display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0 6px">Curso de interés' +
+          '<select data-cc-curso="' + esc(c.id) + '" style="flex:1;min-width:0;height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)">' +
+          '<option value="">Sin indicar</option>' + lista.map(function (n) { return '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' : '';
         return '<label class="gris" style="display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0">Etapa en el CRM' +
           '<select data-cc-etapa="' + esc(c.id) + '" style="flex:1;min-width:0;height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)">' +
           (d.etapas || []).map(function (n) { return '<option' + (n === c.etapaId ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
           (sesion.usuarios.length ? '<label class="gris" style="display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0 6px">Propietario' +
           '<select data-cc-prop="' + esc(c.id) + '" style="flex:1;min-width:0;height:32px;border:1px solid var(--borde);border-radius:8px;padding:0 8px;font:inherit;color:var(--tinta);background:var(--superficie)">' +
           '<option value="">Sin asignar</option>' + sesion.usuarios.map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === c.propietario ? ' selected' : '') + '>' + esc(u.nombre) + (sesion.usuario && u.id === sesion.usuario.id ? ' (yo)' : '') + '</option>'; }).join('') + '</select>' +
-          (sesion.usuario && c.propietario !== sesion.usuario.id ? '<button class="btn btn-mini" type="button" data-cc-mio="' + esc(c.id) + '">Para mí</button>' : '') + '</label>' : '');
+          (sesion.usuario && c.propietario !== sesion.usuario.id ? '<button class="btn btn-mini" type="button" data-cc-mio="' + esc(c.id) + '">Para mí</button>' : '') + '</label>' : '') + selCurso;
       },
       mesDatos: { respuestaAntes: 0, respuestaAhora: 0, agendadas: contactos.filter(function (c) { return c.etapa >= 4; }).length },
       t: Object.assign({}, base.t, { comercial: 'admisiones', Comercial: 'Admisiones' }),
@@ -283,6 +310,55 @@
         QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
       });
   }
+  // ---- Reunión 18-dic ----
+  let filtroCurso = '', cursosLista = [];
+  const normCurso = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+  function leerCursos() {
+    if (cursosLista.length) return;
+    fetch(API + '?accion=convocatorias', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (x) { if (x && x.cursos) { cursosLista = x.cursos.map(function (k) { return k.curso; }).filter(Boolean); if (QV.estado && QV.estado.vista === 'conversaciones') QV.pintarVista(); } }).catch(function () {});
+  }
+  function postar(accion, cuerpo) {
+    return fetch(API + '?accion=' + accion, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); });
+  }
+  // Nombre con el que lo reconocéis (como en el WhatsApp del centro): «Juan posible MP»
+  function renombrar(id) {
+    const c = QV.contacto ? QV.contacto(id) : null;
+    if (!c || !c.ghl) return;
+    const v = window.prompt('¿Cómo queréis ver a esta persona en el panel?\n(por ejemplo, el nombre que tenéis en el WhatsApp: «Juan posible MP»). Déjalo vacío para volver al nombre original.', c.n);
+    if (v == null) return;
+    postar('apodo', { contacto: c.ghl, apodo: v.trim() }).then(function (x) {
+      QV.aviso(x.apodo ? 'Ahora se llama «' + x.apodo + '» en el panel' : 'Vuelve a su nombre original', 'check');
+      cargar(true, true);
+    }).catch(function (err) { QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cc-noagen]');
+    if (!b) return;
+    const on = b.getAttribute('data-cc-noagen') === '1';
+    if (on && !window.confirm('Noa responderá SOLA, por el WhatsApp del centro, a todas las personas que escriban a partir de ahora (menos a las pausadas o excluidas, y no si alguna de vosotras ha escrito hace menos de 10 minutos).\n\nPodéis apagarlo cuando queráis con este mismo botón. ¿Encender?')) return;
+    b.disabled = true; b.textContent = on ? 'Encendiendo…' : 'Apagando…';
+    postar('noa-general', { on: on }).then(function (x) {
+      if (datos) datos.noaGeneral = x;
+      QV.aviso(on ? 'Noa responde sola a todos a partir de ahora' : 'Noa ya no responde sola a todos', 'check');
+      cargar(true, true);
+    }).catch(function (err) { b.disabled = false; QV.aviso('No se ha podido cambiar: ' + err.message, 'alerta'); });
+  });
+  document.addEventListener('change', function (e) {
+    const f = e.target.closest && e.target.closest('[data-cc-fcurso]');
+    if (f) { filtroCurso = f.value; QV.pintarVista && QV.pintarVista(); return; }
+    const s2 = e.target.closest && e.target.closest('[data-cc-curso]');
+    if (!s2) return;
+    const c = QV.contacto ? QV.contacto(s2.getAttribute('data-cc-curso')) : null;
+    if (!c || !c.ghl) return;
+    postar('ficha', { contacto: c.ghl, cambios: { curso: s2.value } }).then(function () {
+      if (c._ficha && c._ficha.campos) c._ficha.campos.curso = s2.value;
+      c.prod = s2.value || 'Curso sin indicar';
+      QV.aviso(s2.value ? 'Curso de ' + c.n.split(' ')[0] + ': ' + s2.value : 'Curso quitado', 'check');
+    }).catch(function (err) { QV.aviso('No se ha guardado: ' + err.message, 'alerta'); });
+  });
+
   // Noa responde sola con una persona (etiqueta noa-auto): al activarla, contesta ya si hay algo pendiente
   document.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('[data-cc-noa]');
@@ -427,6 +503,7 @@
 
   function montar(d, silencioso) {
     datos = d;
+    leerCursos();
     QV.montajeCancomar = QV.montajeCancomar || {}; QV.montajeCancomar.datos = d;
     const cfg = construir(d);
     window.QV_SECTORES.cancomarReal = cfg;
@@ -439,7 +516,7 @@
       const porId = {}; cfg.contactos.forEach(function (c) { porId[c.id] = c; });
       QV.estado.contactos.forEach(function (c) {
         const o = porId[c.id]; if (!o) return;
-        c.conv.forEach(function (m, i) { if (o._quien[i]) m.quien = o._quien[i]; });
+        c.conv.forEach(function (m, i) { if (o._quien[i]) m.quien = o._quien[i]; if (o._archivos && o._archivos[i]) m.archivos = o._archivos[i]; });
       });
       if (sel) QV.estado.convSel = sel;
       QV.pintarVista && QV.pintarVista();

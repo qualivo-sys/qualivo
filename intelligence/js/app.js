@@ -422,6 +422,23 @@
     const dom = limpio(c.emp) ? limpio(c.emp).slice(0, 18) + '.es' : 'correo.es';
     return { tel: num, email: limpio(c.n.split(' ')[0]) + '@' + dom, web: c.emp ? 'www.' + dom : '', ghl: '#' };
   }
+  // Fotos, audios y documentos de un mensaje (solo enlaces https que manda el servidor)
+  function archivosHtml(xs) {
+    if (!xs || !xs.length) return '';
+    return '<div class="adjuntos">' + xs.filter(function (u) { return /^https:\/\//.test(u); }).map(function (u) {
+      const limpio = u.split('?')[0].toLowerCase();
+      if (/\.(jpe?g|png|gif|webp)$/.test(limpio)) return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Imagen" loading="lazy"></a>';
+      if (/\.(ogg|oga|opus|mp3|m4a|aac|wav|amr|webm)$/.test(limpio)) return '<audio controls preload="none" src="' + esc(u) + '"></audio><a class="adj-doc" href="' + esc(u) + '" target="_blank" rel="noopener">Descargar audio</a>';
+      if (/\.(mp4|mov|3gp)$/.test(limpio)) return '<video controls preload="none" src="' + esc(u) + '"></video>';
+      let nom = limpio.split('/').pop(); try { nom = decodeURIComponent(nom); } catch (e) { /* tal cual */ }
+      return '<a class="adj-doc" href="' + esc(u) + '" target="_blank" rel="noopener">📎 ' + esc(nom.slice(0, 60) || 'Archivo') + '</a>';
+    }).join('') + '</div>';
+  }
+  function normBusca(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }
+  function aplicarBusca() {
+    const q = normBusca(estado.convBusca || '').trim();
+    document.querySelectorAll('.conv-el[data-busca]').forEach(function (el) { el.hidden = !!q && el.getAttribute('data-busca').indexOf(q) < 0; });
+  }
   function contactoRealHtml(c) {
     const real = estado.cfg.real;
     const d = real ? c : contactoDemo(c);
@@ -480,7 +497,7 @@
   function pintarVista() {
     const f = VISTA_FN[estado.vista] || VISTA_FN.resumen;
     $('#vista').innerHTML = f();
-    if (estado.vista === 'conversaciones') { const b = document.querySelector('.burbujas'); if (b) b.scrollTop = b.scrollHeight; }
+    if (estado.vista === 'conversaciones') { const b = document.querySelector('.burbujas'); if (b) b.scrollTop = b.scrollHeight; aplicarBusca(); }
   }
 
   // ---------------------------------------------------------------------------
@@ -635,10 +652,10 @@
       const f = estado.filtro;
       const cuenta = { atencion: 0, todos: estado.contactos.length, urgente: 0, alta: 0, media: 0, baja: 0 };
       estado.contactos.forEach(function (c) { cuenta[c.x.prio]++; if (c.x.atencion) cuenta.atencion++; });
-      const lista = estado.contactos.filter(function (c) { return f === 'todos' ? true : f === 'atencion' ? c.x.atencion : c.x.prio === f; });
+      const lista = estado.contactos.filter(function (c) { return (f === 'todos' ? true : f === 'atencion' ? c.x.atencion : c.x.prio === f) && (!cfg.filtroOpp || cfg.filtroOpp.pasa(c)); });
       const filtros = [['atencion', 'Requieren atención'], ['todos', 'Todos'], ['urgente', 'Urgente'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']];
       return cabecera('Oportunidades', '¿Dónde existe una oportunidad?', 'Ordenadas por prioridad. Pulsa en cualquier ' + T.contacto + ' para ver por qué está ahí y qué va a pasar ahora.') +
-        '<div class="filtros">' + filtros.map(function (x) { return '<button class="filtro" type="button" data-filtro="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + ' <small>' + cuenta[x[0]] + '</small></button>'; }).join('') + '</div>' +
+        '<div class="filtros">' + filtros.map(function (x) { return '<button class="filtro" type="button" data-filtro="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + ' <small>' + cuenta[x[0]] + '</small></button>'; }).join('') + (cfg.filtroOpp ? cfg.filtroOpp.html() : '') + '</div>' +
         '<div class="tabla-caja"><table class="tabla tabla-op"><colgroup><col style="width:27%"><col class="ocultar-movil" style="width:17%"><col class="ocultar-movil" style="width:150px"><col style="width:96px"><col class="ocultar-movil"></colgroup><thead><tr><th>' + esc(T.Contacto) + '</th><th class="ocultar-movil">Etapa</th><th class="ocultar-movil">Puntuaciones</th><th>Prioridad</th><th class="ocultar-movil">Siguiente acción</th></tr></thead><tbody>' +
         lista.map(function (c) {
           const us = ultimaSenal(c);
@@ -657,21 +674,23 @@
       const lado = con.map(function (c) {
         const u = c.conv[c.conv.length - 1];
         const qui = u.quien ? u.quien + ': ' : u.de === 'c' ? '' : u.de === 'h' ? (cfg.persona || 'Equipo') + ': ' : estado.sinTecno ? 'Automático: ' : 'Agente: ';
-        return '<div class="conv-el" data-conv="' + c.id + '" aria-current="' + (c.id === estado.convSel) + '"><div class="l1"><b>' + esc(c.n) + '</b><time>' + M.fechaCorta(u.t, estado.ahora) + '</time></div><p>' + esc(qui + u.texto) + '</p><div class="l3">' + (estado.cfg.cuenta && c.origen ? '<span class="pill" style="background:#eef5fc;color:#1b5a8f">' + esc(c.origen) + '</span>' + (c.etapaTxt ? '<span class="pill t-gris">' + esc(c.etapaTxt) + '</span>' : '') + '<span class="pill" style="background:' + (c.propietarioTxt ? '#f3eefc;color:#5b3a99' : '#fff4e5;color:#8a5a00') + '">' + (c.propietarioTxt ? '👤 ' + esc(c.propietarioTxt.split(' ')[0]) : 'Sin asignar') + '</span>' : pillPrio(c.x.prio) + '<span class="pill t-gris">' + esc(M.ESTADOS[c.x.nba.estado]) + '</span>') + '</div></div>';
+        const busca = cfg.convBuscador ? ' data-busca="' + esc(normBusca(c.n + ' ' + (c.prod || '') + ' ' + c.conv.map(function (x) { return x.texto; }).join(' ')).slice(0, 4000)) + '"' : '';
+        return '<div class="conv-el" data-conv="' + c.id + '"' + busca + ' aria-current="' + (c.id === estado.convSel) + '"><div class="l1"><b>' + esc(c.n) + '</b><time>' + M.fechaCorta(u.t, estado.ahora) + '</time></div><p>' + esc(qui + u.texto) + '</p><div class="l3">' + (estado.cfg.cuenta && c.origen ? '<span class="pill" style="background:#eef5fc;color:#1b5a8f">' + esc(c.origen) + '</span>' + (c.etapaTxt ? '<span class="pill t-gris">' + esc(c.etapaTxt) + '</span>' : '') + '<span class="pill" style="background:' + (c.propietarioTxt ? '#f3eefc;color:#5b3a99' : '#fff4e5;color:#8a5a00') + '">' + (c.propietarioTxt ? '👤 ' + esc(c.propietarioTxt.split(' ')[0]) : 'Sin asignar') + '</span>' : pillPrio(c.x.prio) + '<span class="pill t-gris">' + esc(M.ESTADOS[c.x.nba.estado]) + '</span>') + '</div></div>';
       }).join('');
       let hilo = '<p class="vacio">Sin conversaciones.</p>';
       if (sel) {
-        hilo = '<div class="hilo-conv"><div class="hilo-cab"><div class="quien-fila">' + avatar(sel) + '<div><div class="nombre">' + esc(sel.n) + '</div><div class="meta">' + esc(metaContacto(sel)) + '</div></div></div><button class="btn btn-mini" data-abrir="' + sel.id + '">Ver ficha</button></div>' + '<div class="hilo-contacto">' + contactoRealHtml(sel) + '</div>' +
+        hilo = '<div class="hilo-conv"><div class="hilo-cab"><div class="quien-fila">' + avatar(sel) + '<div><div class="nombre">' + esc(sel.n) + '</div><div class="meta">' + esc(metaContacto(sel)) + '</div></div></div><span style="display:flex;gap:6px">' + (cfg.renombrar && sel.ghl ? '<button class="btn btn-mini" type="button" data-renombrar="' + sel.id + '">✏️ Nombre</button>' : '') + '<button class="btn btn-mini" data-abrir="' + sel.id + '">Ver ficha</button></span></div>' + '<div class="hilo-contacto">' + contactoRealHtml(sel) + '</div>' +
           '<div class="burbujas">' + sel.conv.filter(function (m) { return m.t <= estado.ahora; }).map(function (m) {
             const quien = m.quien ? m.quien : m.de === 'c' ? sel.n.split(' ')[0] : m.de === 'a' ? (estado.cfg.cuenta || estado.sinTecno ? 'Envío automático' : 'Agente de WhatsApp') : m.de === 'v' ? 'Agente de voz' : (estado.cfg.persona || 'Equipo');
             const ic = m.canal === 'email' ? 'correo' : m.canal === 'voz' ? 'voz' : m.canal === 'ig' ? 'instagram' : 'whatsapp';
-            return '<div class="burbuja ' + m.de + '"><small>' + ico(ic) + esc(quien) + ' · ' + M.fechaCorta(m.t, estado.ahora) + '</small>' + esc(m.texto) + '</div>';
+            return '<div class="burbuja ' + m.de + '"><small>' + ico(ic) + esc(quien) + ' · ' + M.fechaCorta(m.t, estado.ahora) + '</small>' + (m.archivos && m.archivos.length && m.texto === '(adjunto)' ? '' : esc(m.texto)) + archivosHtml(m.archivos) + '</div>';
           }).join('') + '</div>' +
-          '<div class="hilo-pie">' + ico(icoAccion(sel.x.nba.tipo)) + '<span><b>' + esc(sel.x.nba.accion) + '</b> · ' + esc(sel.x.nba.quien) + ' · ' + esc(M.ESTADOS[sel.x.nba.estado]) + '</span></div>' +
+          (cfg.sinNba ? '' : '<div class="hilo-pie">' + ico(icoAccion(sel.x.nba.tipo)) + '<span><b>' + esc(sel.x.nba.accion) + '</b> · ' + esc(sel.x.nba.quien) + ' · ' + esc(M.ESTADOS[sel.x.nba.estado]) + '</span></div>') +
           '<div class="hilo-acciones">' + accionesRealHtml(sel) + '</div></div>';
       }
       return cabecera('Conversaciones', estado.cfg.sinAgentes || estado.sinTecno ? '¿Qué hemos hablado con cada uno?' : '¿Qué está haciendo el sistema?', estado.sinTecno ? 'WhatsApp, correo y llamadas en un solo sitio, con la ficha al lado.' : estado.cfg.sinAgentes ? 'WhatsApp, correo y llamadas en un solo sitio, con la ficha al lado. Todo lo escribe una persona del equipo.' : 'WhatsApp, correo y llamadas en un solo sitio. El agente escribe con el contexto de cada ' + T.contacto + ' y se aparta cuando hace falta una persona.') +
-        '<div class="conv-caja"><div class="conv-lista">' + lado + '</div>' + hilo + '</div>';
+        (cfg.convBarra ? cfg.convBarra() : '') +
+        '<div class="conv-caja"><div class="conv-lista">' + (cfg.convBuscador ? '<div class="conv-busca"><input type="search" id="conv-busca" data-conv-busca placeholder="Buscar nombre, curso o palabra (p. ej. «posible MP»)" value="' + esc(estado.convBusca || '') + '" autocomplete="off"></div>' : '') + lado + '</div>' + hilo + '</div>';
     },
 
     recorrido: function () {
@@ -895,6 +914,16 @@
     if (t.dataset.generar) { if (QV.copilot) { QV.copilot.generar(t.dataset.generar); if (window.innerWidth <= 1180) { cerrarFicha(); $('#copilot').classList.add('abierto'); } } return; }
     if (t.dataset.timeline) { abrirFicha(t.dataset.timeline, 'timeline'); return; }
     if (t.dataset.abrir) { abrirFicha(t.dataset.abrir); return; }
+  });
+  // Buscador de conversaciones (oculta las que no coinciden sin repintar, para no perder el foco)
+  document.addEventListener('input', function (e) {
+    if (!e.target.matches || !e.target.matches('[data-conv-busca]')) return;
+    estado.convBusca = e.target.value; aplicarBusca();
+  });
+  // Cambiar el nombre con el que el equipo reconoce a la persona (lo guarda el sector)
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-renombrar]');
+    if (b && estado.cfg.renombrar) estado.cfg.renombrar(b.getAttribute('data-renombrar'));
   });
   $('#velo').addEventListener('click', cerrarFicha);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarFicha(); });
