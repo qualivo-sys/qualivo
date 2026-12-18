@@ -86,6 +86,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       <a href="#vsl">VSL</a>
       <a href="#ventas">Ventas</a>
       <a href="#comercial">Closers y setters</a>
+      <a href="#conversion">Conversión por embudo</a>
       <div class="grupo">Más</div>
       <a href="../completo/">Intelligence completo</a>
     </nav>
@@ -552,8 +553,36 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
     }).catch(fallo);
   }
 
+  // ---------- conversión del equipo comercial por embudo y mes ----------
+  function vConversion() {
+    cargando('Conversión por embudo');
+    pedir('conversion', '').then(function (d) {
+      var F = d.filas || [];
+      var meses = []; F.forEach(function (x) { if (meses.indexOf(x.mes) < 0) meses.push(x.mes); }); meses.sort();
+      var embs = []; F.forEach(function (x) { if (embs.indexOf(x.embudo) < 0) embs.push(x.embudo); });
+      var NOM = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      var nm = function (m) { return NOM[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(2, 4); };
+      var celda = function (e, m) { return F.find(function (x) { return x.embudo === e && x.mes === m; }); };
+      var tot = function (e) { var a = { agendadas: 0, hechas: 0, ventas: 0, facturacion: 0 }; F.forEach(function (x) { if (x.embudo === e) { a.agendadas += x.agendadas || 0; a.hechas += x.hechas || 0; a.ventas += x.ventas || 0; a.facturacion += x.facturacion || 0; } }); return a; };
+      embs.sort(function (a, b) { return tot(b).ventas - tot(a).ventas; });
+      var act = F.reduce(function (m, x) { return x.actualizado > m ? x.actualizado : m; }, '');
+      var h = cabecera('Conversión del equipo comercial', 'por embudo y mes · desde enero de 2026' + (act ? ' · actualizado el ' + dia(act) : ''), '');
+      var T = embs.reduce(function (a, e) { var x = tot(e); a.agendadas += x.agendadas; a.hechas += x.hechas; a.ventas += x.ventas; a.facturacion += x.facturacion; return a; }, { agendadas: 0, hechas: 0, ventas: 0, facturacion: 0 });
+      h += kpis([['Citas agendadas', num(T.agendadas), ''], ['Llamadas hechas', num(T.hechas), pc(T.hechas, T.agendadas, 0) + ' de las agendadas'], ['Ventas', num(T.ventas), eur(T.facturacion)], ['Cierre', pc(T.ventas, T.hechas, 0), 'ventas ÷ llamadas hechas']]);
+      var tabla = function (titulo, fn, nota) {
+        return '<h2>' + titulo + '</h2><div class="card tabla"><table><tr><th>Embudo</th>' + meses.map(function (m) { return '<th>' + nm(m) + '</th>'; }).join('') + '<th>Total</th></tr>' +
+          embs.map(function (e) { return '<tr><td class="txt">' + esc(e) + '</td>' + meses.map(function (m) { var x = celda(e, m); return '<td>' + (x ? fn(x) : '—') + '</td>'; }).join('') + '<td><b>' + fn(tot(e)) + '</b></td></tr>'; }).join('') + '</table></div>' + (nota ? '<p class="nota">' + nota + '</p>' : '');
+      };
+      h += tabla('Cierre: ventas ÷ llamadas hechas', function (x) { return x.hechas ? pc(x.ventas, x.hechas, 0) + ' <small>' + num(x.ventas) + '/' + num(x.hechas) + '</small>' : (x.ventas ? num(x.ventas) + ' <small>sin llamadas</small>' : '—'); });
+      h += tabla('Asistencia: llamadas hechas ÷ agendadas', function (x) { return x.agendadas ? pc(x.hechas, x.agendadas, 0) + ' <small>' + num(x.hechas) + '/' + num(x.agendadas) + '</small>' : '—'; });
+      h += tabla('Ventas y facturación', function (x) { return num(x.ventas || 0) + (x.facturacion ? ' <small>' + eur(x.facturacion) + '</small>' : ''); });
+      h += '<p class="nota"><b>Cómo se cuenta</b> (igual que la comparativa de embudos): citas de cada agenda de Kliking por la fecha de la llamada; «hechas» = marcadas como asistió; las citas sin marcar no cuentan como hechas. Ventas de la hoja de ventas, asignadas al embudo de la última cita de esa persona antes de comprar (o a la columna «Fuente» si no tiene cita). El mes en curso se recalcula cada hora; los meses cerrados quedan fijos. Los datos están también en el Excel de métricas, pestaña «📊 CONVERSIÓN».</p>';
+      app.innerHTML = h; enlazar();
+    }).catch(fallo);
+  }
+
   // ---------- navegación ----------
-  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, calidad: vCalidad, masterclass: vMasterclass, ciclo: vCiclo, vsl: vVsl, ventas: vVentas, comercial: vComercial };
+  var VISTAS = { resumen: vResumen, edicion: vEdicion, captacion: vCaptacion, calidad: vCalidad, masterclass: vMasterclass, ciclo: vCiclo, vsl: vVsl, ventas: vVentas, comercial: vComercial, conversion: vConversion };
   function ruta() {
     var v = (location.hash || '#edicion').slice(1); if (!VISTAS[v]) v = 'edicion';
     Array.prototype.forEach.call(document.querySelectorAll('#menu a'), function (a) { var on = a.getAttribute('href') === '#' + v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
