@@ -169,12 +169,21 @@
       vozAuto: false, // sin llamadas simuladas: aquí solo lo que pasó de verdad
       prontoResponder: true, // si no hay responderHtml (contacto sin ficha en GHL), «Pronto podréis responder desde aquí»
       historias: null, historiaDefecto: null, campanas: campanas, contactos: contactos,
-      vistasExtra: [{ id: 'montaje', txt: 'Lo montado', ico: 'rayo' }].concat(base.vistasExtra || []),
+      vistasExtra: [{ id: 'montaje', txt: 'Lo montado', ico: 'rayo' }, { id: 'contactos', txt: 'Contactos', ico: 'persona' }].concat(base.vistasExtra || []),
       vistasOcultas: ['anuncios'].concat(base.vistasOcultas || []), // sin anuncios por ahora: solo lo que tienen
       columnasCrm: (d.etapas || []).map(function (n) { return { id: n, txt: n }; }),
       moverFichas: true,
       // Reunión 18-dic: buscador como en su WhatsApp, cambiar el nombre, menos ruido en la conversación, filtro por curso y «Noa para todos»
       convBuscador: true,
+      // Como los no leídos del WhatsApp: a quién no habéis contestado, los vuestros, todos
+      convFiltros: {
+        pasa: function (c) { return filtroConv === 'pendientes' ? sinResponder(c) : filtroConv === 'mios' ? !!(sesion.usuario && c.propietario === sesion.usuario.id) : filtroConv === 'sinasignar' ? !c.propietario : true; },
+        html: function (con) {
+          const n = { pendientes: con.filter(sinResponder).length, mios: sesion.usuario ? con.filter(function (c) { return c.propietario === sesion.usuario.id; }).length : 0, sinasignar: con.filter(function (c) { return !c.propietario; }).length, todos: con.length };
+          const ops = [['pendientes', 'Sin responder'], ['todos', 'Todos']].concat(sesion.usuario ? [['mios', 'Míos']] : []).concat([['sinasignar', 'Sin asignar']]);
+          return '<div class="conv-filtros">' + ops.map(function (o) { return '<button type="button" class="filtro" data-cc-cfil="' + o[0] + '" aria-pressed="' + (filtroConv === o[0]) + '">' + o[1] + ' <small>' + n[o[0]] + '</small></button>'; }).join('') + '</div>';
+        }
+      },
       sinNba: true,
       renombrar: renombrar,
       convBarra: function () {
@@ -182,7 +191,8 @@
         const cuando = g.cuando ? new Date(g.cuando).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
         return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border:1px solid var(--borde);border-radius:12px;background:' + (g.on ? '#e9f8f0' : 'var(--superficie)') + '">' +
           '<span style="font-size:13.5px">' + (g.on ? '🤖 <b>Noa responde sola a todos</b> los mensajes nuevos, en unos minutos. No escribe a los pausados ni si vosotras habéis escrito hace menos de 10 min.' + (g.por ? ' <span class="gris">· encendido por ' + esc(g.por) + (cuando ? ', ' + esc(cuando) : '') + '</span>' : '') : '<b>Noa para todos: apagado.</b> <span class="gris">Noa solo propone respuestas (y responde sola con quien la activéis una a una).</span>') + '</span>' +
-          '<button class="btn btn-mini' + (g.on ? '' : ' btn-primario') + '" type="button" data-cc-noagen="' + (g.on ? '0' : '1') + '">' + (g.on ? 'Apagar' : '🤖 Encender Noa para todos') + '</button></div>';
+          '<span style="display:flex;gap:6px;flex-wrap:wrap">' + (sinCurso().length ? '<button class="btn btn-mini" type="button" data-cc-detectar>🎯 Detectar el curso de ' + sinCurso().length + (sinCurso().length === 1 ? ' persona' : ' personas') + '</button>' : '') +
+          '<button class="btn btn-mini' + (g.on ? '' : ' btn-primario') + '" type="button" data-cc-noagen="' + (g.on ? '0' : '1') + '">' + (g.on ? 'Apagar' : '🤖 Encender Noa para todos') + '</button></span></div>';
       },
       filtroOpp: {
         pasa: function (c) { return !filtroCurso || normCurso(c.prod) === filtroCurso; },
@@ -237,19 +247,25 @@
       },
       responderHtml: function (c) {
         if (!c.ghl) return '';
-        const ag = c.agente || 'activo';
-        const btn = function (txt, attr, prim) { return '<button class="btn btn-mini' + (prim ? ' btn-primario' : '') + '" type="button" ' + attr + '>' + txt + '</button>'; };
-        const est = {
-          auto: ['🤖 <b>Noa responde sola</b> a esta persona · contesta a cada mensaje en unos minutos', '#e9f8f0', btn('Desactivar', 'data-cc-noa="' + esc(c.id) + '" data-auto="0"')],
-          activo: ['<b>Noa:</b> solo propone respuestas (fase 1) · no escribe sola', '#eef5fc', btn('🤖 Activar: que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true) + btn('Pausar', 'data-cc-agente="' + esc(c.id) + '" data-activo="0"')],
-          pausado: ['<b>Noa:</b> pausada con esta persona · la lleváis vosotras', 'var(--fondo,#f4f5f7)', btn('Reactivar', 'data-cc-agente="' + esc(c.id) + '" data-activo="1"') + btn('🤖 Que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true)],
-          excluido: ['<b>Noa:</b> nunca escribe a este número (excluido)', 'var(--fondo,#f4f5f7)', '']
-        }[ag];
-        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + est[1] + '">' +
-          '<span style="font-size:13px">' + est[0] + '</span><span style="display:flex;gap:6px">' + est[2] + '</span></div>';
-        return interruptor + '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Noa propone, vosotras revisáis y enviáis. Sale por el WhatsApp del centro.</span>' +
-          '<span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-cc-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button><button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
+        return interruptorNoa(c) + cajaRespuesta(c);
+      },
+      // Reunión 18-dic: conversación tipo WhatsApp: escribir arriba; etapa, propietario, curso y Noa, plegados
+      accionesConv: function (c) {
+        if (!c.ghl) return '';
+        const g = d.noaGeneral && d.noaGeneral.on, ag = c.agente || 'activo';
+        const noa = ag === 'excluido' ? 'Noa nunca le escribe' : ag === 'pausado' ? 'Noa pausada' : ag === 'auto' || g ? '🤖 Noa responde sola' : 'Noa solo propone';
+        const cfg2 = QV.estado.cfg;
+        return cajaRespuesta(c) +
+          '<details class="cc-mas"' + (masAbierto ? ' open' : '') + '><summary>Más opciones <span class="gris">· ' + esc(c.etapaId || 'sin etapa') + ' · ' + esc(c.propietarioTxt || 'sin asignar') + ' · ' + esc(noa) + '</span></summary>' +
+          '<div style="padding-top:6px">' + (cfg2.selectorEtapa ? cfg2.selectorEtapa(c) : '') + interruptorNoa(c) + '</div></details>';
+      },
+      // Lista de conversaciones: solo cómo llegó (icono), el curso y de quién es
+      convPills: function (c) {
+        const ico2 = String(c.origen || '').match(/^\S+/);
+        const curso = c.prod && c.prod !== 'Curso sin indicar' ? c.prod : '';
+        return (ico2 ? '<span title="' + esc(c.origen) + '">' + esc(ico2[0]) + '</span>' : '') +
+          (curso ? '<span class="pill t-gris">' + esc(curso.length > 34 ? curso.slice(0, 32) + '…' : curso) + '</span>' : '') +
+          (c.propietarioTxt ? '<span class="pill" style="background:#f3eefc;color:#5b3a99">👤 ' + esc(c.propietarioTxt.split(' ')[0]) + '</span>' : '');
       },
       moverEtapa: moverEtapa,
       selectorEtapa: function (c) {
@@ -310,7 +326,134 @@
         QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
       });
   }
+  // ---- Conversación: interruptor de Noa con una persona y caja para responder ----
+  let masAbierto = false;
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.classList && e.target.classList.contains('cc-mas')) masAbierto = e.target.open; }, true);
+  function interruptorNoa(c) {
+        const ag = c.agente || 'activo';
+        const btn = function (txt, attr, prim) { return '<button class="btn btn-mini' + (prim ? ' btn-primario' : '') + '" type="button" ' + attr + '>' + txt + '</button>'; };
+        const est = {
+          auto: ['🤖 <b>Noa responde sola</b> a esta persona · contesta a cada mensaje en unos minutos', '#e9f8f0', btn('Desactivar', 'data-cc-noa="' + esc(c.id) + '" data-auto="0"')],
+          activo: ['<b>Noa:</b> solo propone respuestas (fase 1) · no escribe sola', '#eef5fc', btn('🤖 Activar: que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true) + btn('Pausar', 'data-cc-agente="' + esc(c.id) + '" data-activo="0"')],
+          pausado: ['<b>Noa:</b> pausada con esta persona · la lleváis vosotras', 'var(--fondo,#f4f5f7)', btn('Reactivar', 'data-cc-agente="' + esc(c.id) + '" data-activo="1"') + btn('🤖 Que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true)],
+          excluido: ['<b>Noa:</b> nunca escribe a este número (excluido)', 'var(--fondo,#f4f5f7)', '']
+        }[ag];
+        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + est[1] + '">' +
+          '<span style="font-size:13px">' + est[0] + '</span><span style="display:flex;gap:6px">' + est[2] + '</span></div>';
+        return interruptor;
+  }
+  function cajaRespuesta(c) {
+        return '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="' + (/^sin nombre/i.test(c.n) ? 'Escribe tu respuesta…' : 'Escribe a ' + esc(c.n.split(' ')[0]) + '…') + '" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Noa propone, vosotras revisáis y enviáis. Sale por el WhatsApp del centro.</span>' +
+          '<span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-cc-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button><button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
+
+  }
+  // ---- Contactos (reunión 18-dic): todos, con teléfono y email; buscar, filtrar y exportar ----
+  const ct = { lista: null, cargando: false, error: '', q: '', etapa: '', curso: '', prop: '', solo: '' };
+  function cargarContactos() {
+    if (ct.cargando) return; ct.cargando = true; ct.error = '';
+    fetch(API + '?accion=contactos', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || ('Error ' + r.status)); return x; }); })
+      .then(function (x) { ct.lista = x.contactos || []; ct.cargando = false; if (QV.estado.vista === 'contactos') QV.pintarVista(); })
+      .catch(function (e) { ct.cargando = false; ct.error = e.message; if (QV.estado.vista === 'contactos') QV.pintarVista(); });
+  }
+  const normC = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  const nombreDe = function (c) { return c.apodo || c.nombre || 'Sin nombre'; };
+  function pasaContacto(c) {
+    if (ct.etapa && (c.etapa || 'Sin trato') !== ct.etapa) return false;
+    if (ct.curso && (c.curso || 'Sin curso') !== ct.curso) return false;
+    if (ct.prop && (c.propietario || 'nadie') !== ct.prop) return false;
+    if (ct.solo === 'tel' && !c.telefono) return false;
+    if (ct.solo === 'email' && !c.email) return false;
+    if (ct.solo === 'sinnombre' && (c.apodo || c.nombre)) return false;
+    return true;
+  }
+  function filaBusca(c) { return normC([nombreDe(c), c.nombre, c.telefono, String(c.telefono).replace(/\D/g, ''), c.email, c.curso, c.etapa, c.certificado, (c.etiquetas || []).join(' ')].join(' ')); }
+  function vistaContactos() {
+    if (!ct.lista && !ct.cargando && !ct.error) cargarContactos();
+    const cab = QV.cabecera('Contactos', '¿Con quién hemos hablado?', 'Todas las personas de vuestro CRM, con su teléfono y su email. Buscad por nombre, teléfono, curso o cualquier palabra, filtrad y descargad la lista. Es la base para cruzar con Ágora.');
+    if (ct.error) return cab + '<div class="tarjeta"><p>No se han podido leer los contactos: ' + esc(ct.error) + '</p><button class="btn" type="button" data-ct-recargar>Reintentar</button></div>';
+    if (!ct.lista) return cab + '<div class="tarjeta"><p class="gris">Leyendo vuestros contactos…</p></div>';
+    const L = ct.lista;
+    const uniq = function (f) { const o = {}; L.forEach(function (c) { const v = f(c); o[v] = (o[v] || 0) + 1; }); return Object.keys(o).sort().map(function (k) { return [k, o[k]]; }); };
+    const sel = function (k, vacio, ops, fmt) { return '<select data-ct-f="' + k + '" class="ct-sel"><option value="">' + vacio + '</option>' + ops.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (ct[k] === o[0] ? ' selected' : '') + '>' + esc(fmt ? fmt(o[0]) : o[0]) + ' (' + o[1] + ')</option>'; }).join('') + '</select>'; };
+    const vis = L.filter(pasaContacto).sort(function (a, b) { return (b.actividad || b.alta || 0) - (a.actividad || a.alta || 0); });
+    const fecha = function (t) { return t ? new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : ''; };
+    const filas = vis.map(function (c) {
+      const tel = c.telefono, wa = String(tel).replace(/\D/g, '');
+      return '<tr data-ct-busca="' + esc(filaBusca(c)) + '"' + (c.trato ? ' class="clic" data-abrir="' + esc(c.trato) + '"' : '') + '>' +
+        '<td><b>' + esc(nombreDe(c)) + '</b>' + (c.apodo && c.nombre && c.apodo !== c.nombre ? '<div class="gris" style="font-size:12px">' + esc(c.nombre) + '</div>' : '') + '</td>' +
+        '<td style="white-space:nowrap">' + (tel ? '<a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener" data-ct-no>' + esc(tel) + '</a>' : '<span class="gris">—</span>') + '</td>' +
+        '<td>' + (c.email ? '<a href="mailto:' + esc(c.email) + '" data-ct-no>' + esc(c.email) + '</a>' : '<span class="gris">—</span>') + '</td>' +
+        '<td>' + (c.curso ? esc(c.curso) : '<span class="gris">—</span>') + '</td>' +
+        '<td>' + (c.etapa ? esc(c.etapa) : '<span class="gris">Sin trato</span>') + '</td>' +
+        '<td>' + esc(nombreUsuario(c.propietario) || '') + '</td>' +
+        '<td style="white-space:nowrap">' + esc(fecha(c.alta)) + '</td></tr>';
+    }).join('');
+    return cab +
+      '<div class="ct-barra"><input type="search" id="ct-busca" data-ct-busca-in placeholder="Buscar nombre, teléfono, email, curso…" value="' + esc(ct.q) + '" autocomplete="off">' +
+        sel('etapa', 'Todas las etapas', uniq(function (c) { return c.etapa || 'Sin trato'; })) +
+        sel('curso', 'Todos los cursos', uniq(function (c) { return c.curso || 'Sin curso'; })) +
+        (sesion.usuarios.length ? sel('prop', 'Cualquier propietario', uniq(function (c) { return c.propietario || 'nadie'; }), function (v) { return v === 'nadie' ? 'Sin asignar' : nombreUsuario(v) || 'Otro'; }) : '') +
+        '<select data-ct-f="solo" class="ct-sel"><option value="">Todos</option><option value="tel"' + (ct.solo === 'tel' ? ' selected' : '') + '>Con teléfono</option><option value="email"' + (ct.solo === 'email' ? ' selected' : '') + '>Con email</option><option value="sinnombre"' + (ct.solo === 'sinnombre' ? ' selected' : '') + '>Sin nombre</option></select>' +
+        '<button class="btn btn-mini" type="button" data-ct-csv>Descargar (CSV)</button><button class="btn btn-mini" type="button" data-ct-recargar>Actualizar</button></div>' +
+      '<p class="gris" style="font-size:12.5px;margin:6px 0 10px"><b data-ct-n>' + vis.length + '</b> de ' + L.length + ' contactos · ' + L.filter(function (c) { return c.telefono; }).length + ' con teléfono · ' + L.filter(function (c) { return c.email; }).length + ' con email. Pulsa en una persona con trato para abrir su ficha.</p>' +
+      '<div class="tabla-caja"><table class="tabla ct-tabla"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Curso</th><th>Etapa</th><th>Propietario</th><th>Alta</th></tr></thead><tbody>' + filas + '</tbody></table>' + (vis.length ? '' : '<p class="vacio">Nadie con estos filtros.</p>') + '</div>';
+  }
+  function aplicarBuscaContactos() {
+    const q = normC(ct.q).trim(); let n = 0;
+    document.querySelectorAll('[data-ct-busca]').forEach(function (tr) { const ok = !q || tr.getAttribute('data-ct-busca').indexOf(q) >= 0; tr.hidden = !ok; if (ok) n++; });
+    const el = document.querySelector('[data-ct-n]'); if (el) el.textContent = n;
+  }
+  QV.VISTA_FN.contactos = function () { const h = vistaContactos(); setTimeout(aplicarBuscaContactos, 0); return h; };
+  document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('[data-ct-busca-in]')) { ct.q = e.target.value; aplicarBuscaContactos(); } });
+  document.addEventListener('change', function (e) { const f = e.target.closest && e.target.closest('[data-ct-f]'); if (f) { ct[f.getAttribute('data-ct-f')] = f.value; QV.pintarVista(); } });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-ct-no]')) { e.stopPropagation(); return; }
+    if (e.target.closest && e.target.closest('[data-ct-recargar]')) { ct.lista = null; ct.error = ''; cargarContactos(); QV.pintarVista(); return; }
+    if (!(e.target.closest && e.target.closest('[data-ct-csv]')) || !ct.lista) return;
+    const q = normC(ct.q).trim();
+    const vis = ct.lista.filter(pasaContacto).filter(function (c) { return !q || filaBusca(c).indexOf(q) >= 0; });
+    const col = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    const csv = '\ufeff' + ['Nombre;Nombre en el CRM;Teléfono;Email;Curso;Etapa;Propietario;Certificado;Caduca;Alta']
+      .concat(vis.map(function (c) { return [nombreDe(c), c.nombre, c.telefono, c.email, c.curso, c.etapa, nombreUsuario(c.propietario), c.certificado, c.caduca, c.alta ? new Date(c.alta).toLocaleDateString('es-ES') : ''].map(col).join(';'); })).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'contactos-cancomar.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    QV.aviso(vis.length + ' contactos descargados', 'check');
+  }, true);
+
   // ---- Reunión 18-dic ----
+  let filtroConv = 'todos', detectando = false;
+  // Sin responder: lo último que hay es suyo (no de CANCOMAR)
+  const sinResponder = function (c) { const u = c.conv && c.conv[c.conv.length - 1]; return !!(u && u.de === 'c'); };
+  const sinCurso = function () { return ((QV.estado && QV.estado.contactos) || []).filter(function (c) { return c.ghl && c.conv && c.conv.some(function (m) { return m.de === 'c'; }) && !(c._ficha && c._ficha.campos && c._ficha.campos.curso); }); };
+  document.addEventListener('click', function (e) {
+    const f = e.target.closest && e.target.closest('[data-cc-cfil]');
+    if (f) { filtroConv = f.getAttribute('data-cc-cfil'); QV.pintarVista && QV.pintarVista(); return; }
+    const b = e.target.closest && e.target.closest('[data-cc-detectar]');
+    if (!b || detectando) return;
+    const lista = sinCurso();
+    if (!lista.length) return;
+    if (!window.confirm('Noa va a leer las conversaciones de ' + lista.length + ' personas sin curso y les pondrá el curso que les interesa (solo si está claro). No se envía nada a nadie.\n\n¿Empezar?')) return;
+    detectando = true;
+    let hechos = 0, puestos = 0;
+    const lotes = []; for (let i = 0; i < lista.length; i += 6) lotes.push(lista.slice(i, i + 6));
+    const sig = function () {
+      const lote = lotes.shift();
+      if (!lote) { detectando = false; QV.aviso('Listo: curso puesto a ' + puestos + ' de ' + hechos + ' personas. El resto no habla de ningún curso concreto.', 'check'); cargar(true, true); return; }
+      b.textContent = 'Leyendo conversaciones… ' + hechos + '/' + lista.length;
+      postar('detectar-cursos', { contactos: lote.map(function (c) { return c.ghl; }) }).then(function (x) {
+        (x.resultados || []).forEach(function (r) {
+          hechos++;
+          if (!r.curso) return;
+          puestos++;
+          const c = lote.filter(function (k) { return k.ghl === r.contacto; })[0];
+          if (c) { if (c._ficha && c._ficha.campos) c._ficha.campos.curso = r.curso; c.prod = r.curso; }
+        });
+        sig();
+      }).catch(function (err) { detectando = false; QV.aviso('Se ha parado: ' + err.message + '. Puedes volver a pulsar para seguir.', 'alerta'); QV.pintarVista && QV.pintarVista(); });
+    };
+    sig();
+  });
   let filtroCurso = '', cursosLista = [];
   const normCurso = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
   function leerCursos() {

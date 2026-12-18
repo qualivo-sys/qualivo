@@ -150,4 +150,36 @@ async function sugerir(mensajes, nombre, etapaActual) {
   return { texto: cuerpo.replace(/^["«]|["»]$/g, '').trim(), etapa: etapa, motivo: motivo, derivar: der };
 }
 
-module.exports = { sugerir: sugerir, catalogo: catalogo };
+
+// ---- Curso de interés detectado al leer la conversación (reunión 18-dic) ----
+// Devuelve el nombre EXACTO de uno de sus cursos 2027, o '' si no está claro. No envía nada a nadie.
+const MODELO_RAPIDO = process.env.ANTHROPIC_MODEL_RAPIDO || 'claude-haiku-5-5';
+async function detectarCurso(mensajes, cursos) {
+  const clave = process.env.ANTHROPIC_API_KEY;
+  if (!clave) throw new Error('SIN_CLAVE');
+  const conv = (mensajes || []).filter(function (m) { return m.dir !== 'sistema' && m.texto; }).slice(-30)
+    .map(function (m) { return (m.dir === 'entra' ? 'Persona: ' : 'CANCOMAR: ') + String(m.texto).slice(0, 500); }).join('\n');
+  if (!conv) return '';
+  const pedido = 'Cursos de CANCOMAR (centro de formación marítima):\n' + cursos.map(function (c) { return '- ' + c; }).join('\n') +
+    '\n\nConversación de WhatsApp:\n' + conv +
+    '\n\n¿En qué curso de la lista está interesada esta persona? Ten en cuenta abreviaturas y formas de hablar (MP = Marinero Pescador, PLP = Patrón Local de Pesca, PCP = Patrón Costero Polivalente, FB = Formación Básica, «el de pesca», «para embarcar», etc.). ' +
+    'Si pregunta por varios, el principal. Responde SOLO con el nombre exacto de la lista, o NINGUNO si no está claro.';
+  const llamar = function (modelo) {
+    const ctl = new AbortController(); const t = setTimeout(function () { ctl.abort(); }, 20000);
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: Object.assign({ 'Content-Type': 'application/json', 'x-api-key': clave, 'anthropic-version': '2023-06-01' },
+        process.env.ANTHROPIC_WORKSPACE_ID ? { 'anthropic-workspace-id': process.env.ANTHROPIC_WORKSPACE_ID } : {}),
+      body: JSON.stringify({ model: modelo, max_tokens: 40, messages: [{ role: 'user', content: pedido }] })
+    }).finally(function () { clearTimeout(t); });
+  };
+  let r = await llamar(MODELO_RAPIDO);
+  if (r.status === 404 || r.status === 400) r = await llamar(MODELO); // si el modelo rápido no está disponible
+  if (!r.ok) throw new Error('anthropic ' + r.status);
+  const d = await r.json();
+  const txt = (d.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('').trim().replace(/^[-«"\s]+|[»".\s]+$/g, '');
+  const norm = function (x) { return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+  return cursos.filter(function (c) { return norm(c) === norm(txt); })[0] || '';
+}
+
+module.exports = { sugerir: sugerir, catalogo: catalogo, detectarCurso: detectarCurso };

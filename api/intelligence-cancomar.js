@@ -225,6 +225,34 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, apodo: t });
       } catch (e) { if (e.message === 'CONTACTO') return res.status(404).json({ error: 'Ese contacto no es de vuestro CRM.' }); throw e; }
     }
+    // Rellena el curso de interés de quien aún no lo tiene, leyendo su conversación (de 6 en 6; lo llama el panel)
+    if (req.method === 'POST' && accion === 'detectar-cursos') {
+      const b = cuerpo(req);
+      const ids = Array.isArray(b.contactos) ? b.contactos.filter(function (x) { return /^[A-Za-z0-9]{8,40}$/.test(String(x)); }).slice(0, 6) : [];
+      if (!ids.length) return res.status(400).json({ error: 'Datos no válidos.' });
+      const cursos = ((await G.datos2027()).cursos || []).map(function (c) { return c.curso; }).filter(Boolean);
+      if (!cursos.length) return res.status(503).json({ error: 'Faltan los cursos 2027.' });
+      const out = await Promise.all(ids.map(async function (id) {
+        try {
+          const h = await G.mensajesDeContacto(id);
+          const curso = await NOA.detectarCurso(h.mensajes, cursos);
+          if (curso) await G.fichaAcademica(id, { curso: curso });
+          return { contacto: id, curso: curso };
+        } catch (e) { return { contacto: id, curso: '', error: e.message === 'CONTACTO' ? 'contacto' : 'error' }; }
+      }));
+      cache = null;
+      console.log('[intel-cancomar] detectar cursos', out.filter(function (x) { return x.curso; }).length + '/' + ids.length, 'por', yo || 'admin');
+      return res.status(200).json({ resultados: out });
+    }
+    if (accion === 'contactos') {
+      const lista = await G.leerContactos();
+      // La etapa del embudo, si tiene trato
+      let etapa = {};
+      try { (await tablero(false)).contactos.forEach(function (c) { if (c.contacto) etapa[c.contacto] = { e: c.etapaNombre, id: c.id }; }); } catch (e) { etapa = {}; }
+      lista.forEach(function (c) { const x = etapa[c.id]; c.etapa = x ? x.e : ''; c.trato = x ? x.id : ''; });
+      console.log('[intel-cancomar] contactos', lista.length, 'por', yo || 'admin');
+      return res.status(200).json({ generado: Date.now(), contactos: lista });
+    }
     if (accion === 'noa-general' && req.method === 'GET') return res.status(200).json(await G.noaGeneral());
     if (req.method === 'POST' && accion === 'noa-general') {
       const b = cuerpo(req);
