@@ -158,7 +158,15 @@ async function masterclass() {
       o.agendadas++;
       if (L.indexOf('showed') >= 0) { citas.hechas++; o.hechas++; } else if (L.indexOf('noshow') >= 0) { citas.noShow++; o.noShow++; } else if (L.indexOf('cancelled') >= 0) { citas.canceladas++; o.canceladas++; } else { citas.pendientes++; o.pendientes++; }
     });
-    citas._closers = cl; citas._cal = calDe;
+    // Por calendario (el de la última cita no cancelada de cada persona)
+    const porCal = {};
+    Object.keys(por).forEach(function (k) {
+      const L = por[k], n = calDe[k] || 'Sin calendario';
+      const o = porCal[n] = porCal[n] || { calendario: n, agendadas: 0, hechas: 0, noShow: 0, canceladas: 0, pendientes: 0, ventas: 0, facturacion: 0 };
+      o.agendadas++;
+      if (L.indexOf('showed') >= 0) o.hechas++; else if (L.indexOf('noshow') >= 0) o.noShow++; else if (L.indexOf('cancelled') >= 0) o.canceladas++; else o.pendientes++;
+    });
+    citas._closers = cl; citas._cal = calDe; citas._porCal = porCal;
     citas._por = por;
   }
 
@@ -178,6 +186,7 @@ async function masterclass() {
         inscrita: !!p, registro: p ? (p.tipo === 'ads' ? 'Anuncios' : 'Orgánico') : '—', alta: p ? p.alta : null, nueva: p ? p.alta >= MC.inicioCaptacion : null,
         calendario: p && calDeC[p.id] ? calDeC[p.id] : (p ? 'Sin cita en esta edición' : '—'), campana: p ? corto(p.camp) || 'Sin dato' : '—', anuncio: p ? p.anuncio : '', landing: p ? p.lp : '—', fuenteUtm: p ? p.fuenteUtm : '', ultimo: p ? p.ultimo : '', utmFinal: p ? p.utmFinal : '' };
     });
+    if (citas && citas._porCal) detalle.forEach(function (x) { if (!x.inscrita) return; const o = citas._porCal[x.calendario]; if (o) { o.ventas++; o.facturacion += x.importe || 0; } });
     venta = { detalle: detalle, todas: suma(enVentana), deRegistradas: suma(deRegistradas), porProducto: Object.keys(porProd).map(function (k) { return porProd[k]; }), porDia: Object.keys(porDiaV).sort().map(function (k) { return porDiaV[k]; }), _mails: deRegistradas.map(function (v) { return v.email; }) };
     // Ventas por closer (columna «Closer» de la hoja), sumadas a la tabla de closers de las citas
     if (citas && citas._closers) {
@@ -215,7 +224,8 @@ async function masterclass() {
     return Object.keys(o).map(function (k) { return o[k]; }).filter(function (t) { return t.registros >= (minimo || 1); }).sort(function (a, b) { return b.registros - a.registros; });
   };
   const closers = citas && citas._closers ? Object.keys(citas._closers).map(function (k) { return citas._closers[k]; }).sort(function (a, b) { return b.ventas - a.ventas || b.agendadas - a.agendadas; }) : null;
-  if (citas) { delete citas._por; delete citas._closers; delete citas._cal; }
+  const porCalendario = citas && citas._porCal ? Object.keys(citas._porCal).map(function (k) { return citas._porCal[k]; }).sort(function (a, b) { return b.agendadas - a.agendadas; }) : null;
+  if (citas) { delete citas._por; delete citas._closers; delete citas._cal; delete citas._porCal; }
   if (venta) delete venta._mails;
 
   return {
@@ -224,7 +234,7 @@ async function masterclass() {
     meta: M ? { total: tot, porDia: Object.keys(porDia).sort().map(function (k) { return porDia[k]; }), porCampana: Object.keys(porCamp).map(function (k) { return porCamp[k]; }).sort(function (a, b) { return b.gasto - a.gasto; }) } : null,
     registros: { total: P.length, ads: ads.length, org: org.length, nuevos: P.filter(function (p) { return p.alta >= MC.inicioCaptacion; }).length },
     asistencia: asistencia,
-    citas: citas, venta: venta, closers: closers, emails: E, grabaciones: V,
+    citas: citas, venta: venta, closers: closers, porCalendario: porCalendario, emails: E, grabaciones: V,
     grupo: (function () {
       const t = GRUPO.porDia.reduce(function (a, x) { a.clics += x.clics; a.entran += x.entran; a.salen += x.salen; return a; }, { clics: 0, entran: 0, salen: 0 });
       return { foto: GRUPO.foto, grupos: GRUPO.grupos, total: Object.assign(t, { siguen: t.entran - t.salen }), porDia: GRUPO.porDia, anteriores: GRUPO.anteriores };

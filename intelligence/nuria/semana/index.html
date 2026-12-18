@@ -420,6 +420,11 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       var pasos = [['Inscritas', R.total], ['En el grupo de WhatsApp', grp], ['Agendan llamada', c0.agendadas], ['Hacen la llamada', c0.hechas], ['Compran', v0 ? v0.compras : null]];
       h += '<h2>Embudo paso a paso</h2><div class="card tabla"><table><tr><th>Paso</th><th>Personas</th><th>% del paso anterior</th><th>% de las inscritas</th><th>Coste por persona</th></tr>' +
         pasos.map(function (x, i) { return '<tr><td class="txt">' + x[0] + '</td><td>' + num(x[1]) + '</td><td>' + (i ? pc(x[1], pasos[i - 1][1], 1) : '—') + '</td><td>' + pc(x[1], R.total, 1) + '</td><td>' + eur(g && x[1] ? g / x[1] : null, 2) + '</td></tr>'; }).join('') + '</table></div>';
+      // Llamadas por calendario (cada vía por separado)
+      if (d.porCalendario && d.porCalendario.length) {
+        h += '<h2>Llamadas por calendario · cada vía por separado</h2><div class="card tabla"><table><tr><th>Calendario</th><th>Inscritas con cita</th><th>Hechas</th><th>No-show</th><th>Canceladas</th><th>Pendientes</th><th>Ventas</th><th>Cierre</th><th>Facturación</th></tr>' +
+          d.porCalendario.map(function (x) { return '<tr><td class="txt">' + esc(x.calendario) + '</td><td>' + num(x.agendadas) + '</td><td>' + num(x.hechas) + ' <small>' + pc(x.hechas, x.agendadas, 0) + '</small></td><td>' + num(x.noShow) + '</td><td>' + num(x.canceladas) + '</td><td>' + num(x.pendientes) + '</td><td><b>' + num(x.ventas) + '</b></td><td>' + (x.hechas ? pc(x.ventas, x.hechas, 0) : '—') + '</td><td>' + eur(x.facturacion) + '</td></tr>'; }).join('') + '</table></div><p class="nota">Inscritas en la Semana del Sueño con cita desde el día 1, según el calendario de su última cita no cancelada: el propio de la Semana del Sueño y las demás vías (cold callers, setter de Instagram, perpetuo, VSL…). Ventas desde la apertura del carrito.</p>';
+      }
       // Closers de esta edición
       if (d.closers && d.closers.length) {
         h += '<h2>Closers · Semana del Sueño</h2><div class="card tabla"><table><tr><th>Closer</th><th>Agendadas</th><th>Hechas</th><th>No-show</th><th>Canceladas</th><th>Pendientes</th><th>Ventas</th><th>Cierre</th><th>Facturación</th><th>Cobrado</th><th>Ticket medio</th></tr>' +
