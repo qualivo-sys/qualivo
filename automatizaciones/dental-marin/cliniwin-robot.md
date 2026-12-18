@@ -1,0 +1,46 @@
+# Marín · Robot Cliniwin → CRM
+
+Objetivo: **cuando recepción da una cita en Cliniwin a un lead de anuncios, el CRM lo sabe solo**: le pone fecha y hora, pasa su trato a «Cita agendada», paran los seguimientos y Meta recibe la señal de cita. Después, lo mismo con presupuestos y aceptados.
+
+## Piezas
+
+| Archivo | Qué hace | Estado |
+|---|---|---|
+| `cliniwin-robot.js` | Entra en Cliniwin con el usuario «Qualivo», descarga «Citas pendientes» (y «Presupuestos») y llama al importador. Borra los Excel al acabar. Sin capturas ni HTML guardado | Hecho y probado con una pantalla simulada |
+| `cliniwin-pasos.json` | Los clics de la pantalla de Cliniwin (selectores) | **Plantilla: falta rellenarla con Chrome** |
+| `cliniwin-a-ghl.py` | Cruza por teléfono **solo con leads de anuncios (origen-meta)**, pone `fecha_cita`, `hora_cita`, `id_clinic`, etiquetas `cita-confirmada` y `cita-cliniwin`, y mueve el trato a «Cita agendada» (nunca hacia atrás). No repite lo que ya está. Vista previa por defecto; `--aplicar` para escribir | Hecho y probado con datos inventados |
+
+## Antes de encenderlo (bloqueantes)
+
+1. **Anexo I firmado.**
+2. **Usuario «Qualivo» en Cliniwin**, en cada instalación (Torrent es `dentalmarintorrent`; Patraix por confirmar): Configuración → Seguridad → nivel «Qualivo» solo con Agenda, Citas pendientes, Presupuestos y sus listados; sin Ficha paciente ni Historia clínica.
+3. **Decidir la confirmación**: al poner la fecha de cita, el workflow 2 manda una confirmación por WhatsApp. Si Cliniwin ya manda la suya, en el W2 añadir «si tiene la etiqueta `cita-cliniwin` → no enviar» (solo cambia la etapa).
+
+## Paso con Chrome (una vez por instalación, ~15 min)
+
+> Entra en Cliniwin con el usuario «Qualivo» (no con el de Carlos). No copies nombres, teléfonos ni ningún dato de pacientes: solo la estructura de la pantalla.
+> 1. Dime la URL de entrada y el selector (id, name o texto) del campo usuario, del campo contraseña y del botón de entrar, y algo que aparezca siempre al entrar.
+> 2. Ve a Listados → Citas pendientes. Dime los clics para llegar, los selectores de los campos de fecha desde y hasta (y su formato), del botón de buscar y del botón de exportar a Excel. ¿Descarga un .xls, .xlsx o .csv? ¿El listado trae una columna de hora o la hora va dentro de la fecha?
+> 3. Lo mismo con Listados → Presupuestos.
+> 4. ¿Hay botón de cerrar sesión? Su selector.
+> 5. Si algo está dentro de un iframe o abre una ventana nueva, dímelo.
+
+Con eso se rellena `cliniwin-pasos.json` y se prueba con `--solo-descargar` y luego en vista previa.
+
+## Dónde corre
+
+Este repositorio es **público**: el robot no debe correr aquí con GitHub Actions (los registros serían públicos). Opciones:
+- **Recomendado:** un repositorio **privado** solo para robots, con GitHub Actions programado cada hora de 8:00 a 21:00 (lunes a sábado) y las claves como secretos. Coste 0.
+- Alternativa: un servidor pequeño (o Browserless llamado desde n8n).
+
+Variables: `CLINIWIN_<SEDE>_URL`, `CLINIWIN_<SEDE>_USUARIO`, `CLINIWIN_<SEDE>_CLAVE`, y las de GHL de cada sede (`DENTALMARIN_GHL_API_KEY` / `DENTALMARIN_GHL_LOCATION_ID`, `DENTALMARIN_TORRENT_GHL_API_KEY` / `DENTALMARIN_TORRENT_GHL_LOCATION_ID`).
+
+## Orden de puesta en marcha
+
+1. Chrome: rellenar los pasos (Torrent primero).
+2. `node cliniwin-robot.js --sede torrent --solo-descargar` → descarga bien.
+3. `node cliniwin-robot.js --sede torrent` → vista previa: qué leads cruzan y qué se cambiaría.
+4. Revisión con Maikel → `--aplicar` una vez a mano → programarlo.
+5. Repetir con Patraix. Después: «vino» (listado de citas pasadas) y presupuestos.
+
+Mientras tanto, recepción apunta la cita en el panel (Recorrido → «Cita agendada» con la hora).

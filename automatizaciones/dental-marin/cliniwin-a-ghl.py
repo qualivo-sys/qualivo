@@ -42,6 +42,16 @@ def fecha(v):
     return f'{y}-{int(mo):02d}-{int(d):02d}'
 
 
+def hora(v, aparte=None):
+    """Hora de la cita: de una columna «Hora» o de la propia fecha («18/12/2026 11:00» o un datetime)."""
+    for x in (aparte, v):
+        if isinstance(x, datetime.datetime) and (x.hour or x.minute): return x.strftime('%H:%M')
+        if isinstance(x, datetime.time): return x.strftime('%H:%M')
+        m = re.search(r'(\d{1,2})[:.h](\d{2})', str(x or ''))
+        if m and int(m.group(1)) < 24: return f'{int(m.group(1)):02d}:{m.group(2)}'
+    return None
+
+
 def importe(v):
     if isinstance(v, (int, float)): return round(float(v), 2)
     s = re.sub(r'[^\d,.-]', '', str(v or ''))
@@ -53,6 +63,9 @@ def importe(v):
 
 def si(v):
     return str(v or '').strip().lower() in ('sí', 'si', 's', 'x', '1', 'true', 'aceptado', 'yes')
+
+
+OPCIONALES = {'Hora', 'Móvil', 'Teléfono', 'Fecha Aceptado'}
 
 
 def leer(ruta, quiero):
@@ -71,7 +84,7 @@ def leer(ruta, quiero):
     if cab is None: sys.exit(f'{ruta}: no encuentro la fila de cabecera (con «Código»).')
     nombres = [str(c or '').strip().lower() for c in raw[cab]]
     idx = {k: nombres.index(k.lower()) for k in quiero if k.lower() in nombres}
-    falta = [k for k in quiero if k not in idx]
+    falta = [k for k in quiero if k not in idx and k not in OPCIONALES]
     if falta: print(f'  aviso: {os.path.basename(ruta)} sin columnas {falta}')
     for r in raw[cab + 1:]:
         if not any(c not in (None, '') for c in r): continue
@@ -103,18 +116,38 @@ def contactos_ghl(token, loc):
         page += 1
 
 
+ETAPA_CITA = 'cita agendada'
+
+
+def mover_a_cita(token, loc, cid):
+    """Pasa el trato del contacto a «Cita agendada» si está antes (Petición nueva o Contactado). Nunca lo mueve hacia atrás."""
+    pipes = ghl(token, 'GET', f'/opportunities/pipelines?locationId={loc}').get('pipelines', [])
+    pipe = next((p for p in pipes if p.get('name', '').startswith('Marín')), pipes[0] if pipes else None)
+    if not pipe: print(f'  aviso: sin embudo en la subcuenta; el contacto {cid} no se mueve'); return
+    orden = [st['id'] for st in pipe['stages']]
+    destino = next((st['id'] for st in pipe['stages'] if st['name'].strip().lower() == ETAPA_CITA), None)
+    if not destino: print('  aviso: el embudo no tiene la etapa «Cita agendada»'); return
+    ops = ghl(token, 'GET', f'/opportunities/search?location_id={loc}&pipeline_id={pipe["id"]}&contact_id={cid}&status=open').get('opportunities', [])
+    for o in ops:
+        if o.get('pipelineStageId') in orden and orden.index(o['pipelineStageId']) < orden.index(destino):
+            ghl(token, 'PUT', f'/opportunities/{o["id"]}', {'pipelineStageId': destino})
+            print(f'  trato {o["id"]} → Cita agendada')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--sede', required=True, choices=['patraix', 'torrent'])
     ap.add_argument('--citas'); ap.add_argument('--presupuestos')
     ap.add_argument('--aplicar', action='store_true')
+    ap.add_argument('--todos', action='store_true', help='cruzar con todos los contactos, no solo los que vienen de anuncios (origen-meta)')
+    ap.add_argument('--env-location-torrent', default='DENTALMARIN_TORRENT_GHL_LOCATION_ID')
     ap.add_argument('--contactos', help='JSON de contactos de prueba (sin red)')
     ap.add_argument('--env-token', default='DENTALMARIN_GHL_API_KEY')
     ap.add_argument('--env-location', default='DENTALMARIN_GHL_LOCATION_ID')
     a = ap.parse_args()
     if not (a.citas or a.presupuestos): sys.exit('Falta --citas y/o --presupuestos')
 
-    citas = leer(a.citas, ['Fecha', 'Código', 'Teléfono', 'Móvil']) if a.citas else []
+    citas = leer(a.citas, ['Fecha', 'Hora', 'Código', 'Teléfono', 'Móvil']) if a.citas else []
     pptos = leer(a.presupuestos, ['Fecha', 'Código', 'Total', 'Aceptado', 'Fecha Aceptado']) if a.presupuestos else []
     print(f'Leídas {len(citas)} citas y {len(pptos)} presupuestos (sede {a.sede}).')
 
@@ -129,9 +162,14 @@ def main():
         campos = {c['fieldKey'].split('.')[-1]: c['id'] for c in ghl(token, 'GET', f'/locations/{loc}/customFields').get('customFields', [])}
         contactos = contactos_ghl(token, loc)
     if a.contactos:
-        campos = {k: k for k in ['id_clinic', 'fecha_cita', 'sede', 'importe_presupuesto', 'fecha_presupuesto', 'estado_presupuesto']}
+        campos = {k: k for k in ['id_clinic', 'fecha_cita', 'hora_cita', 'sede', 'importe_presupuesto', 'fecha_presupuesto', 'estado_presupuesto']}
     inv = {v: k for k, v in campos.items()}
 
+    if not a.todos:  # Solo leads de anuncios: el resto son pacientes de la clínica y no se tocan
+        contactos = [c for c in contactos if 'origen-meta' in [str(t).lower() for t in (c.get('tags') or [])]]
+    actual = {}  # contacto → {campo: valor actual} para no repetir cambios
+    for c in contactos:
+        actual[c['id']] = {inv.get(f.get('id')): str(f.get('value') or '') for f in (c.get('customFields') or []) if inv.get(f.get('id'))}
     por_tel, por_cod = {}, {}
     for c in contactos:
         t = norm_tel(c.get('phone'))
@@ -145,12 +183,17 @@ def main():
         x['campos'].update(campos_); x['tags'].update(tags)
 
     sin = 0
+    citas_nuevas = set()
     for r in citas:
         cod = str(r.get('Código') or '').strip()
         c = next((por_tel[t] for t in (norm_tel(r.get('Móvil')), norm_tel(r.get('Teléfono'))) if t and t in por_tel), None)
         if not c: sin += 1; continue
         if cod: por_cod[cod] = c
-        poner(c, {'id_clinic': cod, 'fecha_cita': fecha(r.get('Fecha')), 'sede': a.sede.capitalize()}, {'cita-confirmada'})
+        fc, hc = fecha(r.get('Fecha')), hora(r.get('Fecha'), r.get('Hora'))
+        ya = actual.get(c['id'], {})
+        if fc and ya.get('fecha_cita', '').startswith(fc) and (not hc or ya.get('hora_cita') == hc): continue  # ya estaba
+        poner(c, {'id_clinic': cod, 'fecha_cita': fc, 'hora_cita': hc, 'sede': a.sede.capitalize()}, {'cita-confirmada', 'cita-cliniwin'})
+        citas_nuevas.add(c['id'])
     print(f'Citas: {len(citas) - sin} cruzan con un contacto de GHL · {sin} no (pacientes que no vienen de anuncios).')
 
     sinp = 0
@@ -171,6 +214,7 @@ def main():
         if a.aplicar:
             if cf: ghl(token, 'PUT', f'/contacts/{cid}', {'customFields': cf})
             ghl(token, 'POST', f'/contacts/{cid}/tags', {'tags': sorted(x['tags'])})
+            if cid in citas_nuevas: mover_a_cita(token, loc, cid)
     print(f'{len(cambios)} contactos {"actualizados" if a.aplicar else "a actualizar (vista previa, no se ha escrito nada)"}.')
 
 

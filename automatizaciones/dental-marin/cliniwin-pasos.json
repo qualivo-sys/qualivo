@@ -1,0 +1,24 @@
+{
+  "_nota": "Pasos de pantalla de Cliniwin. Se rellenan una vez con Chrome (cliniwin-robot.md). Variables: $URL $USUARIO $CLAVE $HOY $DESDE (hoy-7) $HASTA (hoy+dias). Acciones: ir, rellenar+con, elegir+valor, clic, esperar, pausa, descargar+como (citas | presupuestos).",
+  "dias": 60,
+  "espera": 30000,
+  "comun": {
+    "login": [
+      { "ir": "$URL" },
+      { "rellenar": "SELECTOR_USUARIO", "con": "$USUARIO" },
+      { "rellenar": "SELECTOR_CLAVE", "con": "$CLAVE" },
+      { "clic": "SELECTOR_BOTON_ENTRAR" },
+      { "esperar": "SELECTOR_ALGO_DE_LA_PANTALLA_PRINCIPAL" }
+    ],
+    "citas": [
+      { "clic": "SELECTOR_MENU_LISTADOS" },
+      { "clic": "SELECTOR_CITAS_PENDIENTES" },
+      { "rellenar": "SELECTOR_FECHA_DESDE", "con": "$HOY" },
+      { "rellenar": "SELECTOR_FECHA_HASTA", "con": "$HASTA" },
+      { "clic": "SELECTOR_BOTON_BUSCAR" },
+      { "descargar": "SELECTOR_BOTON_EXCEL", "como": "citas" }
+    ],
+    "presupuestos": [],
+    "salir": []
+  }
+}
