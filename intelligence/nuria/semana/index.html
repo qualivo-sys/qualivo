@@ -441,7 +441,7 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
         { e: 'Julio', inv: 8532, ins: 2960, grupo: 1879, d1: 465, d2: 320, d3: 271, ag: 95, ve: 19, fa: 41800 }
       ];
       // Asistentes de diciembre: del informe de Zoom, puestos a mano en el Excel (el enlace con seguimiento no se usó). null = sin dato.
-      var ASIST_DIC = [381, 262, null];
+      var ASIST_DIC = d.asistencia.map(function (x) { return x.personas != null ? x.personas : null; });
       var actual = { e: '<b>Diciembre (en curso)</b>', inv: g, ins: R.total, grupo: d.grupo ? d.grupo.total.siguen : null, d1: ASIST_DIC[0], d2: ASIST_DIC[1], d3: ASIST_DIC[2], ag: c0.agendadas, ve: v0 ? v0.compras : null, fa: v0 ? v0.facturacion : null };
       var asis = function (n, ins) { return n == null ? '<small>sin dato</small>' : num(n) + ' <small>' + pc(n, ins, 1) + '</small>'; };
       var filaC = function (x) { return '<tr><td class="txt">' + x.e + '</td><td>' + eur(x.inv) + '</td><td>' + num(x.ins) + '</td><td>' + eur(x.inv && x.ins ? x.inv / x.ins : null, 2) + '</td><td>' + num(x.grupo) + ' <small>' + pc(x.grupo, x.ins, 0) + '</small></td><td>' + asis(x.d1, x.ins) + '</td><td>' + asis(x.d2, x.ins) + '</td><td>' + asis(x.d3, x.ins) + '</td><td>' + num(x.ag) + '</td><td>' + eur(x.inv && x.ag ? x.inv / x.ag : null, 0) + '</td><td>' + num(x.ve) + '</td><td>' + eur(x.fa) + '</td><td>' + (x.inv && x.fa != null ? (x.fa / x.inv).toFixed(1).replace('.', ',') : '—') + '</td></tr>'; };
@@ -451,12 +451,22 @@ svg.ch g.m:hover .b,svg.ch g.m:hover .b2{opacity:.8}
       var max = R.total || 1, c = d.citas || {}, v = d.venta ? d.venta.deRegistradas : null;
       var paso = function (l, sub, n, base, txt) { return '<div class="lab">' + l + (sub ? '<small>' + sub + '</small>' : '') + '</div><div class="bar"><i style="width:' + (n ? Math.max(0.4, n / max * 100) : 0) + '%"></i></div><div class="val">' + (n == null ? '—' : num(n)) + '<small>' + (txt != null ? txt : (n != null && base ? pc(n, base, 0) : '')) + '</small></div>'; };
       var f = '<div class="fun"><div class="fase">Captación</div>' + paso('Se inscriben', num(R.ads) + ' anuncios · ' + num(R.org) + ' orgánico', R.total, null, eur(g) + ' de inversión') +
-        '<div class="fase">Directos por Zoom</div>' + d.asistencia.map(function (x, i) { return paso('Día ' + (i + 1), dia(x.dia) + ' · entran por el enlace con seguimiento', d.hoy >= x.dia ? x.personas : null, R.total, d.hoy >= x.dia ? null : 'aún no'); }).join('') +
+        '<div class="fase">Directos por Zoom</div>' + d.asistencia.map(function (x, i) { return paso('Día ' + (i + 1), dia(x.dia) + (x.fuente === 'zoom' ? ' · informe de Zoom' : ' · enlace con seguimiento'), d.hoy >= x.dia && x.personas != null ? x.personas : null, R.total, d.hoy < x.dia ? 'aún no' : (x.personas == null ? 'falta el dato de Zoom' : null)); }).join('') +
         (d.grabaciones && d.grabaciones.dias.length ? '<div class="fase">Grabaciones en Vimeo</div>' + d.grabaciones.dias.map(function (x) { return paso('Día ' + x.dia, 'reproducciones de la grabación', x.reproducciones, null, 'reproducciones'); }).join('') : '') +
         '<div class="fase">Llamadas y venta · ' + dia(d.dias[0]) + ' al ' + dia(d.cierreVenta) + '</div>' +
         paso('Reservan llamada', 'personas inscritas', d.citas ? c.agendadas : null, R.total, d.citas ? null : 'desde el día 1') + paso('Hacen la llamada', '', d.citas ? c.hechas : null, c.agendadas) +
         (d.hoy < d.dias[0] ? paso('Compran', '', null, null, 'desde el día 1') : paso('Compran', v ? eur(v.facturacion) : '', v ? v.compras : null, c.hechas, v && c.hechas ? pc(v.compras, c.hechas, 0) + ' de las llamadas hechas' : '')) + '</div>';
       h += tarjeta('El recorrido de la masterclass', 'cada barra, sobre las inscritas', f);
+      // Directos y grabaciones, día a día
+      var gD = {}; ((d.grabaciones && d.grabaciones.dias) || []).forEach(function (x) { gD[x.dia] = x; });
+      var LEIDOS = { 1: [876, 1125], 2: [599, 1132] };   // mensaje de WhatsApp con la grabación: leído / enviado (Funnelchat, foto del 16-dic)
+      var gr = d.grupo ? d.grupo.total.siguen : null;
+      h += '<h2>Directos y grabaciones</h2><div class="card tabla"><table><tr><th>Día</th><th>En directo (Zoom)</th><th>% de inscritas</th><th>% del grupo</th><th>Reproducciones de la grabación</th><th>Mensaje con la grabación leído</th><th>Directo + grabación</th></tr>' +
+        d.asistencia.map(function (x, i) {
+          var n = i + 1, rep = gD[n] ? gD[n].reproducciones : null, ld = LEIDOS[n];
+          var pas = d.hoy >= x.dia;
+          return '<tr><td class="txt">Día ' + n + ' · ' + dia(x.dia) + '</td><td>' + (!pas ? 'aún no' : x.personas == null ? '<small>falta el dato</small>' : num(x.personas)) + '</td><td>' + (x.personas != null ? pc(x.personas, R.total, 1) : '—') + '</td><td>' + (x.personas != null ? pc(x.personas, gr, 1) : '—') + '</td><td>' + (rep != null ? num(rep) : '<small>sin vídeo todavía</small>') + '</td><td>' + (ld ? num(ld[0]) + ' <small>de ' + num(ld[1]) + ' (' + pc(ld[0], ld[1], 0) + ')</small>' : '—') + '</td><td><b>' + (x.personas != null || rep != null ? num((x.personas || 0) + (rep || 0)) : '—') + '</b></td></tr>';
+        }).join('') + '</table></div><p class="nota">En directo: personas en el Zoom de cada día según el informe de Zoom (el enlace con seguimiento no se usó en esta edición). Reproducciones: Vimeo, en directo; si alguien abre la grabación dos veces, cuenta dos. «Directo + grabación» suma las dos cosas y puede contar dos veces a la misma persona. Mensaje leído: WhatsApp del grupo con la grabación (Funnelchat).</p>';
       if (d.meta) {
         var md = porDia(d.meta.porDia), hasta = d.hoy < d.dias[2] ? d.hoy : d.dias[2];
         h += '<div class="grid2" style="margin-top:12px">' + tarjeta('Inversión por día', 'Meta, campañas «161226»', barras(serieDias(d.inicioCaptacion, hasta, md, 'gasto').map(function (x) { x.v = x.v * ivaF(); return x; }), { fmt: function (x) { return eur(x); } })) +
