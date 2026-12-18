@@ -441,6 +441,33 @@ async function ponerNoaGeneral(on, por) {
   return j;
 }
 
+
+// ---- Contactos (reunión 18-dic): todos los de su CRM, con teléfono y email, para buscar, filtrar y exportar ----
+// Solo para su panel con sesión. Sin los de prueba. Base para cruzar con Ágora.
+async function leerContactos() {
+  const porId = await campos();
+  let ap = {}; try { ap = await apodos(); } catch (e) { ap = {}; }
+  const out = [];
+  for (let pagina = 1; pagina <= 30; pagina++) {
+    const d = await post('/contacts/search', { locationId: loc(), page: pagina, pageLimit: 100 });
+    const cs = (d && d.contacts) || [];
+    cs.forEach(function (c) {
+      const tags = (c.tags || []).map(function (t) { return String(t).toLowerCase(); });
+      if (tags.indexOf('prueba') >= 0 || /prueba qualivo/i.test(String(c.firstName || '') + ' ' + String(c.lastName || ''))) return;
+      const v = {}; (c.customFields || []).forEach(function (x) { const k = porId[x.id]; if (CAMPOS.indexOf(k) > -1) v[k] = texto(x.value != null ? x.value : x.fieldValue); });
+      const nombre = [c.firstName, c.lastName].filter(Boolean).join(' ').trim() || c.contactName || '';
+      out.push({
+        id: c.id, nombre: nombre.slice(0, 80), apodo: ap[c.id] || '', telefono: String(c.phone || '').slice(0, 30), email: String(c.email || '').slice(0, 120),
+        curso: v.curso || '', certificado: v.certificado || '', caduca: v.certificado_caduca || '', origen: v.origen || '',
+        etiquetas: tags.filter(function (t) { return !/^(nuevo|noa-auto|atencion-humana)$/.test(t); }).slice(0, 12),
+        propietario: c.assignedTo || '', alta: Date.parse(c.dateAdded) || null, actividad: Date.parse(c.lastActivity || c.dateUpdated) || null
+      });
+    });
+    if (cs.length < 100) break;
+  }
+  return out;
+}
+
 async function leerTableroCompleto() {
   const t = await leerTablero();
   // Los contactos de prueba de Qualivo no se enseñan en su panel (18-dic, Maikel: «quita las pruebas»). Siguen en GHL para probar.
@@ -465,4 +492,4 @@ async function leerTableroCompleto() {
   return t;
 }
 
-module.exports = { apodos: apodos, ponerApodo: ponerApodo, noaGeneral: noaGeneral, ponerNoaGeneral: ponerNoaGeneral, configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario, fichaAcademica: fichaAcademica, datos2027: datos2027, leerAcademico: leerAcademico, academico: academico };
+module.exports = { leerContactos: leerContactos, apodos: apodos, ponerApodo: ponerApodo, noaGeneral: noaGeneral, ponerNoaGeneral: ponerNoaGeneral, configurada: configurada, leerTablero: leerTablero, leerTableroCompleto: leerTableroCompleto, leerConversaciones: leerConversaciones, leerMensajes: leerMensajes, moverTrato: moverTrato, enviarWhatsApp: enviarWhatsApp, agente: agente, mensajesDeContacto: mensajesDeContacto, etiquetas: etiquetas, tratoDe: tratoDe, leerConversacionesRaw: leerConversaciones, usuarios: usuarios, usuariosConEmail: usuariosConEmail, propietario: propietario, fichaAcademica: fichaAcademica, datos2027: datos2027, leerAcademico: leerAcademico, academico: academico };

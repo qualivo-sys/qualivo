@@ -671,7 +671,7 @@
       const con = estado.contactos.filter(function (c) { return c.conv.length; }).sort(function (a, b) { return b.conv[b.conv.length - 1].t - a.conv[a.conv.length - 1].t; });
       if (!estado.convSel || !contacto(estado.convSel) || !contacto(estado.convSel).conv.length) estado.convSel = con[0] && con[0].id;
       const sel = contacto(estado.convSel);
-      const lado = con.map(function (c) {
+      const lado = (cfg.convFiltros ? con.filter(cfg.convFiltros.pasa) : con).map(function (c) {
         const u = c.conv[c.conv.length - 1];
         const qui = u.quien ? u.quien + ': ' : u.de === 'c' ? '' : u.de === 'h' ? (cfg.persona || 'Equipo') + ': ' : estado.sinTecno ? 'Automático: ' : 'Agente: ';
         const busca = cfg.convBuscador ? ' data-busca="' + esc(normBusca(c.n + ' ' + (c.prod || '') + ' ' + c.conv.map(function (x) { return x.texto; }).join(' ')).slice(0, 4000)) + '"' : '';
@@ -690,7 +690,7 @@
       }
       return cabecera('Conversaciones', estado.cfg.sinAgentes || estado.sinTecno ? '¿Qué hemos hablado con cada uno?' : '¿Qué está haciendo el sistema?', estado.sinTecno ? 'WhatsApp, correo y llamadas en un solo sitio, con la ficha al lado.' : estado.cfg.sinAgentes ? 'WhatsApp, correo y llamadas en un solo sitio, con la ficha al lado. Todo lo escribe una persona del equipo.' : 'WhatsApp, correo y llamadas en un solo sitio. El agente escribe con el contexto de cada ' + T.contacto + ' y se aparta cuando hace falta una persona.') +
         (cfg.convBarra ? cfg.convBarra() : '') +
-        '<div class="conv-caja"><div class="conv-lista">' + (cfg.convBuscador ? '<div class="conv-busca"><input type="search" id="conv-busca" data-conv-busca placeholder="Buscar nombre, curso o palabra (p. ej. «posible MP»)" value="' + esc(estado.convBusca || '') + '" autocomplete="off"></div>' : '') + lado + '</div>' + hilo + '</div>';
+        '<div class="conv-caja"><div class="conv-lista">' + (cfg.convBuscador ? '<div class="conv-busca"><input type="search" id="conv-busca" data-conv-busca placeholder="Buscar nombre, curso o palabra (p. ej. «posible MP»)" value="' + esc(estado.convBusca || '') + '" autocomplete="off"></div>' : '') + (cfg.convFiltros ? cfg.convFiltros.html(con) : '') + lado + '</div>' + hilo + '</div>';
     },
 
     recorrido: function () {
