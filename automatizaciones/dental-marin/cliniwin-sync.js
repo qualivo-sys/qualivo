@@ -125,7 +125,16 @@ async function cliniwin(sede) {
   async function filas(q, cols, filtro) {
     return q.evaluate(function (a) {
       const t = document.getElementById('aTablaConsulta');
-      const ths = Array.prototype.map.call(t.querySelectorAll('thead tr:last-child th'), function (x) { return x.innerText.trim(); });
+      // Cliniwin pinta las cabeceras en otra tabla (scroll de DataTables): se leen de ahí o de la configuración de columnas
+      const limpia = function (h) { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').trim(); };
+      let ths = Array.prototype.map.call(t.querySelectorAll('thead tr:last-child th'), function (x) { return (x.textContent || '').trim(); });
+      if (!ths.some(Boolean)) {
+        const cab = document.querySelector('#aTablaConsulta_wrapper .dataTables_scrollHead thead tr:last-child');
+        if (cab) ths = Array.prototype.map.call(cab.children, function (x) { return (x.textContent || '').trim(); });
+      }
+      if (!ths.some(Boolean) && window.jQuery && window.jQuery.fn.dataTable) {
+        try { ths = window.jQuery(t).dataTable().fnSettings().aoColumns.map(function (c) { return limpia(c.sTitle); }); } catch (e) {}
+      }
       const idx = {}; a.cols.forEach(function (c) { idx[c] = ths.indexOf(c); });
       const out = [];
       t.querySelectorAll('tbody tr').forEach(function (tr) {
