@@ -178,9 +178,9 @@ async function lanzamientos(t, dry) {
       v = filasMeta(M.meta ? M.meta.total : null);
       v['lead registro a meta. tf'] = M.registros.ads; v['total lead org'] = M.registros.org;
       if (M.grupo) v['comunidad whatsapp'] = M.grupo.total.siguen;
-      ['asistentes en directo día 1 /grabacion', 'asistentes en directo día 2 /grabacion 2', 'asistentes en directo día 3'].forEach(function (k, n) {
-        const a = M.asistencia[n]; if (a && M.hoy >= a.dia) v[k] = a.personas;
-      });
+      // La asistencia a los directos no se mide sola (el enlace con seguimiento no se usó): se pone a mano desde el informe de Zoom.
+      // Se vacían las celdas que esta tarea hubiera escrito antes (salía 0).
+      ['asistentes en directo día 1 /grabacion', 'asistentes en directo día 2 /grabacion 2', 'asistentes en directo día 3'].forEach(function (k) { v[k] = ''; });
       if (M.citas) { v['número sesiones agendadas'] = M.citas.agendadas; v['número de sesiones realizadas'] = M.citas.hechas; }
       if (M.venta) {
         const pp = M.venta.porProducto.filter(function (x) { return !/11 pasos|joven/i.test(x.producto); }).reduce(function (s, x) { return s + x.compras; }, 0);
