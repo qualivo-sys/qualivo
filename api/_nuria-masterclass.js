@@ -20,6 +20,7 @@ const MC = {
   codigoMeta: '161226',
   inicioCaptacion: '2026-12-04',
   dias: ['2026-12-14', '2026-12-15', '2026-12-16'],
+  aperturaCarrito: '2026-12-16',      // las ventas de la edición cuentan desde que se abre el carrito (las del 14-15 son de la edición anterior)
   cierreVenta: '2026-12-22',          // provisional: el valor «webinar cierre carrito» de Kliking está PENDIENTE
   etiquetas: { ads: '14-12-2026 [registro webinar] ads', org: '14-12-2026 [registro webinar] org' },
   asistencia: function (n) { return 'asiste masterclass día ' + n + ' · 2026-12-14'; },
@@ -154,7 +155,7 @@ async function masterclass() {
   // Ventas de la hoja desde el día 1 hasta el cierre: todas, y las de personas registradas
   let venta = null;
   if (ventas) {
-    const enVentana = ventas.filter(function (v) { return v.dia >= MC.dias[0] && v.dia <= MC.cierreVenta; });
+    const enVentana = ventas.filter(function (v) { return v.dia >= MC.aperturaCarrito && v.dia <= MC.cierreVenta; });
     const deRegistradas = enVentana.filter(function (v) { return v.email && mails.has(v.email); });
     const suma = function (L) { return { compras: L.length, facturacion: L.reduce(function (s, x) { return s + (x.importe || 0); }, 0), cobrado: L.reduce(function (s, x) { return s + (x.cobrado || 0); }, 0) }; };
     const porProd = {}; deRegistradas.forEach(function (v) { const k = v.producto || 'Sin producto'; const o = porProd[k] = porProd[k] || { producto: k, compras: 0, facturacion: 0 }; o.compras++; o.facturacion += v.importe || 0; });
@@ -200,7 +201,7 @@ async function masterclass() {
   if (venta) delete venta._mails;
 
   return {
-    generado: Date.now(), hoy: hoy, nombre: MC.nombre, dias: MC.dias, inicioCaptacion: MC.inicioCaptacion, cierreVenta: MC.cierreVenta,
+    generado: Date.now(), hoy: hoy, nombre: MC.nombre, dias: MC.dias, inicioCaptacion: MC.inicioCaptacion, aperturaCarrito: MC.aperturaCarrito, cierreVenta: MC.cierreVenta,
     estado: hoy < MC.dias[0] ? 'captando' : hoy <= MC.dias[2] ? 'directos' : hoy <= MC.cierreVenta ? 'venta abierta' : 'cerrada',
     meta: M ? { total: tot, porDia: Object.keys(porDia).sort().map(function (k) { return porDia[k]; }), porCampana: Object.keys(porCamp).map(function (k) { return porCamp[k]; }).sort(function (a, b) { return b.gasto - a.gasto; }) } : null,
     registros: { total: P.length, ads: ads.length, org: org.length, nuevos: P.filter(function (p) { return p.alta >= MC.inicioCaptacion; }).length },
