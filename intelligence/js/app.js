@@ -675,7 +675,7 @@
         const u = c.conv[c.conv.length - 1];
         const qui = u.quien ? u.quien + ': ' : u.de === 'c' ? '' : u.de === 'h' ? (cfg.persona || 'Equipo') + ': ' : estado.sinTecno ? 'Automático: ' : 'Agente: ';
         const busca = cfg.convBuscador ? ' data-busca="' + esc(normBusca(c.n + ' ' + (c.prod || '') + ' ' + c.conv.map(function (x) { return x.texto; }).join(' ')).slice(0, 4000)) + '"' : '';
-        return '<div class="conv-el" data-conv="' + c.id + '"' + busca + ' aria-current="' + (c.id === estado.convSel) + '"><div class="l1"><b>' + esc(c.n) + '</b><time>' + M.fechaCorta(u.t, estado.ahora) + '</time></div><p>' + esc(qui + u.texto) + '</p><div class="l3">' + (estado.cfg.cuenta && c.origen ? '<span class="pill" style="background:#eef5fc;color:#1b5a8f">' + esc(c.origen) + '</span>' + (c.etapaTxt ? '<span class="pill t-gris">' + esc(c.etapaTxt) + '</span>' : '') + '<span class="pill" style="background:' + (c.propietarioTxt ? '#f3eefc;color:#5b3a99' : '#fff4e5;color:#8a5a00') + '">' + (c.propietarioTxt ? '👤 ' + esc(c.propietarioTxt.split(' ')[0]) : 'Sin asignar') + '</span>' : pillPrio(c.x.prio) + '<span class="pill t-gris">' + esc(M.ESTADOS[c.x.nba.estado]) + '</span>') + '</div></div>';
+        return '<div class="conv-el" data-conv="' + c.id + '"' + busca + ' aria-current="' + (c.id === estado.convSel) + '"><div class="l1"><b>' + esc(c.n) + '</b><time>' + M.fechaCorta(u.t, estado.ahora) + '</time></div><p>' + esc(qui + u.texto) + '</p><div class="l3">' + (cfg.convPills ? cfg.convPills(c) : estado.cfg.cuenta && c.origen ? '<span class="pill" style="background:#eef5fc;color:#1b5a8f">' + esc(c.origen) + '</span>' + (c.etapaTxt ? '<span class="pill t-gris">' + esc(c.etapaTxt) + '</span>' : '') + '<span class="pill" style="background:' + (c.propietarioTxt ? '#f3eefc;color:#5b3a99' : '#fff4e5;color:#8a5a00') + '">' + (c.propietarioTxt ? '👤 ' + esc(c.propietarioTxt.split(' ')[0]) : 'Sin asignar') + '</span>' : pillPrio(c.x.prio) + '<span class="pill t-gris">' + esc(M.ESTADOS[c.x.nba.estado]) + '</span>') + '</div></div>';
       }).join('');
       let hilo = '<p class="vacio">Sin conversaciones.</p>';
       if (sel) {
@@ -686,7 +686,7 @@
             return '<div class="burbuja ' + m.de + '"><small>' + ico(ic) + esc(quien) + ' · ' + M.fechaCorta(m.t, estado.ahora) + '</small>' + (m.archivos && m.archivos.length && m.texto === '(adjunto)' ? '' : esc(m.texto)) + archivosHtml(m.archivos) + '</div>';
           }).join('') + '</div>' +
           (cfg.sinNba ? '' : '<div class="hilo-pie">' + ico(icoAccion(sel.x.nba.tipo)) + '<span><b>' + esc(sel.x.nba.accion) + '</b> · ' + esc(sel.x.nba.quien) + ' · ' + esc(M.ESTADOS[sel.x.nba.estado]) + '</span></div>') +
-          '<div class="hilo-acciones">' + accionesRealHtml(sel) + '</div></div>';
+          '<div class="hilo-acciones">' + (cfg.accionesConv ? cfg.accionesConv(sel) : accionesRealHtml(sel)) + '</div></div>';
       }
       return cabecera('Conversaciones', estado.cfg.sinAgentes || estado.sinTecno ? '¿Qué hemos hablado con cada uno?' : '¿Qué está haciendo el sistema?', estado.sinTecno ? 'WhatsApp, correo y llamadas en un solo sitio, con la ficha al lado.' : estado.cfg.sinAgentes ? 'WhatsApp, correo y llamadas en un solo sitio, con la ficha al lado. Todo lo escribe una persona del equipo.' : 'WhatsApp, correo y llamadas en un solo sitio. El agente escribe con el contexto de cada ' + T.contacto + ' y se aparta cuando hace falta una persona.') +
         (cfg.convBarra ? cfg.convBarra() : '') +

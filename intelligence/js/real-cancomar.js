@@ -237,19 +237,25 @@
       },
       responderHtml: function (c) {
         if (!c.ghl) return '';
-        const ag = c.agente || 'activo';
-        const btn = function (txt, attr, prim) { return '<button class="btn btn-mini' + (prim ? ' btn-primario' : '') + '" type="button" ' + attr + '>' + txt + '</button>'; };
-        const est = {
-          auto: ['🤖 <b>Noa responde sola</b> a esta persona · contesta a cada mensaje en unos minutos', '#e9f8f0', btn('Desactivar', 'data-cc-noa="' + esc(c.id) + '" data-auto="0"')],
-          activo: ['<b>Noa:</b> solo propone respuestas (fase 1) · no escribe sola', '#eef5fc', btn('🤖 Activar: que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true) + btn('Pausar', 'data-cc-agente="' + esc(c.id) + '" data-activo="0"')],
-          pausado: ['<b>Noa:</b> pausada con esta persona · la lleváis vosotras', 'var(--fondo,#f4f5f7)', btn('Reactivar', 'data-cc-agente="' + esc(c.id) + '" data-activo="1"') + btn('🤖 Que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true)],
-          excluido: ['<b>Noa:</b> nunca escribe a este número (excluido)', 'var(--fondo,#f4f5f7)', '']
-        }[ag];
-        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + est[1] + '">' +
-          '<span style="font-size:13px">' + est[0] + '</span><span style="display:flex;gap:6px">' + est[2] + '</span></div>';
-        return interruptor + '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="Escribe a ' + esc(c.n.split(' ')[0]) + '…" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Noa propone, vosotras revisáis y enviáis. Sale por el WhatsApp del centro.</span>' +
-          '<span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-cc-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button><button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
+        return interruptorNoa(c) + cajaRespuesta(c);
+      },
+      // Reunión 18-dic: conversación tipo WhatsApp: escribir arriba; etapa, propietario, curso y Noa, plegados
+      accionesConv: function (c) {
+        if (!c.ghl) return '';
+        const g = d.noaGeneral && d.noaGeneral.on, ag = c.agente || 'activo';
+        const noa = ag === 'excluido' ? 'Noa nunca le escribe' : ag === 'pausado' ? 'Noa pausada' : ag === 'auto' || g ? '🤖 Noa responde sola' : 'Noa solo propone';
+        const cfg2 = QV.estado.cfg;
+        return cajaRespuesta(c) +
+          '<details class="cc-mas"' + (masAbierto ? ' open' : '') + '><summary>Más opciones <span class="gris">· ' + esc(c.etapaId || 'sin etapa') + ' · ' + esc(c.propietarioTxt || 'sin asignar') + ' · ' + esc(noa) + '</span></summary>' +
+          '<div style="padding-top:6px">' + (cfg2.selectorEtapa ? cfg2.selectorEtapa(c) : '') + interruptorNoa(c) + '</div></details>';
+      },
+      // Lista de conversaciones: solo cómo llegó (icono), el curso y de quién es
+      convPills: function (c) {
+        const ico2 = String(c.origen || '').match(/^\S+/);
+        const curso = c.prod && c.prod !== 'Curso sin indicar' ? c.prod : '';
+        return (ico2 ? '<span title="' + esc(c.origen) + '">' + esc(ico2[0]) + '</span>' : '') +
+          (curso ? '<span class="pill t-gris">' + esc(curso.length > 34 ? curso.slice(0, 32) + '…' : curso) + '</span>' : '') +
+          (c.propietarioTxt ? '<span class="pill" style="background:#f3eefc;color:#5b3a99">👤 ' + esc(c.propietarioTxt.split(' ')[0]) + '</span>' : '');
       },
       moverEtapa: moverEtapa,
       selectorEtapa: function (c) {
@@ -309,6 +315,28 @@
         QV.pintarTodo();
         QV.aviso('No se ha podido mover: ' + err.message, 'alerta');
       });
+  }
+  // ---- Conversación: interruptor de Noa con una persona y caja para responder ----
+  let masAbierto = false;
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.classList && e.target.classList.contains('cc-mas')) masAbierto = e.target.open; }, true);
+  function interruptorNoa(c) {
+        const ag = c.agente || 'activo';
+        const btn = function (txt, attr, prim) { return '<button class="btn btn-mini' + (prim ? ' btn-primario' : '') + '" type="button" ' + attr + '>' + txt + '</button>'; };
+        const est = {
+          auto: ['🤖 <b>Noa responde sola</b> a esta persona · contesta a cada mensaje en unos minutos', '#e9f8f0', btn('Desactivar', 'data-cc-noa="' + esc(c.id) + '" data-auto="0"')],
+          activo: ['<b>Noa:</b> solo propone respuestas (fase 1) · no escribe sola', '#eef5fc', btn('🤖 Activar: que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true) + btn('Pausar', 'data-cc-agente="' + esc(c.id) + '" data-activo="0"')],
+          pausado: ['<b>Noa:</b> pausada con esta persona · la lleváis vosotras', 'var(--fondo,#f4f5f7)', btn('Reactivar', 'data-cc-agente="' + esc(c.id) + '" data-activo="1"') + btn('🤖 Que responda sola', 'data-cc-noa="' + esc(c.id) + '" data-auto="1"', true)],
+          excluido: ['<b>Noa:</b> nunca escribe a este número (excluido)', 'var(--fondo,#f4f5f7)', '']
+        }[ag];
+        const interruptor = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border:1px solid var(--borde);border-radius:10px;background:' + est[1] + '">' +
+          '<span style="font-size:13px">' + est[0] + '</span><span style="display:flex;gap:6px">' + est[2] + '</span></div>';
+        return interruptor;
+  }
+  function cajaRespuesta(c) {
+        return '<div class="responder" style="margin-top:8px"><textarea data-cc-texto="' + esc(c.id) + '" rows="3" maxlength="1500" placeholder="' + (/^sin nombre/i.test(c.n) ? 'Escribe tu respuesta…' : 'Escribe a ' + esc(c.n.split(' ')[0]) + '…') + '" style="width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;resize:vertical"></textarea>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="gris" style="font-size:12px">Noa propone, vosotras revisáis y enviáis. Sale por el WhatsApp del centro.</span>' +
+          '<span style="display:flex;gap:6px"><button class="btn btn-mini" type="button" data-cc-sugerir="' + esc(c.id) + '">' + QV.ico('rayo') + 'Sugerir respuesta</button><button class="btn btn-mini btn-primario" type="button" data-cc-enviar="' + esc(c.id) + '">' + QV.ico('whatsapp') + 'Enviar por WhatsApp</button></span></div></div>';
+
   }
   // ---- Reunión 18-dic ----
   let filtroCurso = '', cursosLista = [];
