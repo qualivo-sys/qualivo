@@ -246,7 +246,15 @@ async function main() {
     const mover = op && destino > actual && op.status === 'open';
     const tagsNuevas = p.tags.filter(function (t) { return p.lead.tags.indexOf(t) < 0; });
     const yaCampos = {}; p.lead.campos.forEach(function (c) { yaCampos[c.id] = String(c.value != null ? c.value : ''); });
-    const cf = Object.keys(p.campos).filter(function (k) { return campos[k] && p.campos[k] != null && p.campos[k] !== '' && yaCampos[campos[k]] !== String(p.campos[k]); })
+    // Comparación tolerante: fechas (texto o milisegundos) por día, importes por número
+    const igual = function (ya, nuevo) {
+      if (ya == null || ya === '') return false;
+      const n = String(nuevo), y = String(ya);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(n)) { const d = /^\d{11,13}$/.test(y) ? new Date(Number(y)).toISOString().slice(0, 10) : y.slice(0, 10); return d === n; }
+      if (typeof nuevo === 'number') return Math.abs(Number(y) - nuevo) < 0.005;
+      return y === n;
+    };
+    const cf = Object.keys(p.campos).filter(function (k) { return campos[k] && p.campos[k] != null && p.campos[k] !== '' && !igual(yaCampos[campos[k]], p.campos[k]); })
       .map(function (k) { return { id: campos[k], field_value: p.campos[k] }; });
     if (!mover && !tagsNuevas.length && !cf.length) continue;
     if (!o.silencioso) console.log((o.aplicar ? '+ ' : '· haría: ') + 'contacto ' + p.lead.id + ': ' + p.nota + (mover ? ' → etapa «' + pipe.stages[destino].name + '»' : '') + (tagsNuevas.length ? ' · etiquetas ' + tagsNuevas.join(',') : '') + (cf.length ? ' · ' + cf.length + ' campos' : ''));
@@ -258,6 +266,13 @@ async function main() {
     escritos++;
   }
   console.log(plan.length + ' leads encontrados en Cliniwin · ' + escritos + ' con cambios ' + (o.aplicar ? 'aplicados' : '(vista previa: no se ha escrito nada)') + '.');
+  parte({ ok: true, leads: leads.length, enCliniwin: plan.length, cambios: escritos, aplicado: !!o.aplicar });
 }
-if (require.main === module) main().catch(function (e) { console.error('✘ ' + String(e.message || e).split('\n')[0]); process.exit(1); });
+// Parte de la ejecución (sin datos de pacientes) para revisarlo sin acceso a Actions
+function parte(x) {
+  const f = process.env.PARTE_JSON; if (!f) return;
+  const o = Object.assign({ sede: (process.argv[process.argv.indexOf('--sede') + 1] || ''), cuando: new Date().toISOString() }, x);
+  try { require('fs').writeFileSync(f, JSON.stringify(o, null, 2)); } catch (e) {}
+}
+if (require.main === module) main().catch(function (e) { const m = String(e.message || e).split('\n')[0]; parte({ ok: false, error: m }); console.error('✘ ' + m); process.exit(1); });
 module.exports = { cliniwin: cliniwin, telNorm: telNorm, fechaMs: fechaMs, importe: importe };
