@@ -17,6 +17,22 @@ Objetivo: **cuando recepción da una cita en Cliniwin a un lead de anuncios, el 
 - Mapeado el acceso: selectores de entrada y mosaicos del menú (ver `cliniwin-pasos.json`). «Citas pendientes» es la **lista de espera**; para las citas dadas se usará **Próximas citas**.
 - No se ha abierto ninguna pantalla con pacientes. Falta mapear los filtros y el botón de exportar de «Próximas citas» y «Presupuestos», que ya enseñan pacientes: **con el Anexo I firmado**.
 
+## Sincronización lead a lead: `cliniwin-sync.js` (la buena)
+
+Con el usuario QUALIVO no hace falta bajar listados enteros: para cada lead de anuncios del CRM busca **su móvil** en Cliniwin → Listados → Pacientes y lee solo Código, Fecha alta, F.1.V. y F.U.V.
+
+| En Cliniwin | En el CRM |
+|---|---|
+| Tiene ficha creada desde el día que entró como lead | «Cita agendada» · etiquetas `ficha-cliniwin`, `cita-cliniwin` · `id_clinic` |
+| Ficha anterior al lead | Ya era paciente · etiqueta `ya-paciente` (no se mueve) |
+| F.1.V. desde ese día | «Vino a primera visita» · etiqueta `vino` |
+| Presupuesto (Listados → Presupuestos, últimos 120 días, por Código) | Importe, fecha y estado · «Presupuesto entregado» o «Aceptado» · `presupuesto-pendiente` / `aceptado` |
+
+- Solo avanza tratos, nunca los mueve hacia atrás, y no repite lo que ya está.
+- **No pone la fecha ni la hora de la cita**: Listados → Pacientes no las trae. Para eso haría falta permitir «Parte diario» al nivel de QUALIVO. Como no toca `fecha_cita`, tampoco dispara la confirmación del workflow 2.
+- Probado contra Cliniwin Torrent el 18-dic: entrada, búsqueda por móvil y lectura de 290 presupuestos (sin extraer ninguno que no sea de un lead).
+- `--silencioso` para las tareas programadas (solo totales). Plantilla de GitHub Actions para un repositorio privado: `plantillas/cliniwin-sync.yml`.
+
 ## Antes de encenderlo (bloqueantes)
 
 1. **Anexo I firmado.**

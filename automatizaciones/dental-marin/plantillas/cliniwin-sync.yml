@@ -1,0 +1,32 @@
+# Plantilla de GitHub Actions para un repositorio PRIVADO de robots (no activar en el repo público).
+# Secretos: CLINIWIN_TORRENT_URL, CLINIWIN_TORRENT_USUARIO, CLINIWIN_TORRENT_CLAVE (y los de PATRAIX),
+#           DENTALMARIN_GHL_API_KEY, DENTALMARIN_GHL_LOCATION_ID, DENTALMARIN_TORRENT_GHL_API_KEY, DENTALMARIN_TORRENT_GHL_LOCATION_ID
+name: Marín · Cliniwin → CRM
+on:
+  schedule:
+    - cron: '7 7-20 * * 1-6'   # cada hora de 8:07 a 21:07 (hora de Madrid en invierno), lunes a sábado
+  workflow_dispatch: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 1
+      matrix: { sede: [torrent] }   # añadir patraix cuando tenga su usuario QUALIVO
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i playwright@1 && npx playwright install --with-deps chromium
+      - run: node automatizaciones/dental-marin/cliniwin-sync.js --sede ${{ matrix.sede }} --aplicar --silencioso
+        env:
+          CLINIWIN_TORRENT_URL: ${{ secrets.CLINIWIN_TORRENT_URL }}
+          CLINIWIN_TORRENT_USUARIO: ${{ secrets.CLINIWIN_TORRENT_USUARIO }}
+          CLINIWIN_TORRENT_CLAVE: ${{ secrets.CLINIWIN_TORRENT_CLAVE }}
+          CLINIWIN_PATRAIX_URL: ${{ secrets.CLINIWIN_PATRAIX_URL }}
+          CLINIWIN_PATRAIX_USUARIO: ${{ secrets.CLINIWIN_PATRAIX_USUARIO }}
+          CLINIWIN_PATRAIX_CLAVE: ${{ secrets.CLINIWIN_PATRAIX_CLAVE }}
+          DENTALMARIN_GHL_API_KEY: ${{ secrets.DENTALMARIN_GHL_API_KEY }}
+          DENTALMARIN_GHL_LOCATION_ID: ${{ secrets.DENTALMARIN_GHL_LOCATION_ID }}
+          DENTALMARIN_TORRENT_GHL_API_KEY: ${{ secrets.DENTALMARIN_TORRENT_GHL_API_KEY }}
+          DENTALMARIN_TORRENT_GHL_LOCATION_ID: ${{ secrets.DENTALMARIN_TORRENT_GHL_LOCATION_ID }}
