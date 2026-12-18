@@ -95,8 +95,32 @@ async function agendas(t, usuarios, dry) {
 
 async function ventas(t, usuarios, dry) {
   const P = '🟠 VENTAS';
-  const actual = (await sheets(t, '/values/' + encodeURIComponent(P + '!A:G') + LECTURA)).values || [];
-  const ya = new Set(actual.map(function (f) { return clave(f[4], f[5], fechaCelda(f[0]), f[6]); }));
+  let actual = (await sheets(t, '/values/' + encodeURIComponent(P + '!A:G') + LECTURA)).values || [];
+  // Claves de cada venta: por email y por teléfono (últimos 9 dígitos), con fecha y producto. Si coincide cualquiera, es la misma.
+  const t9 = function (x) { const d = tel(x); return d.length >= 9 ? d.slice(-9) : ''; };
+  const claves = function (email, telefono, fecha, prod) {
+    const L = []; const e = String(email || '').trim().toLowerCase(), p = String(prod || '').trim().toLowerCase();
+    if (e) L.push('e|' + e + '|' + fecha + '|' + p);
+    if (t9(telefono)) L.push('t|' + t9(telefono) + '|' + fecha + '|' + p);
+    return L;
+  };
+  // Limpieza: filas repetidas de la misma venta desde DESDE (p. ej. la que venía del Excel de MindSell y la de la tarea). Se queda la primera.
+  if (!dry) {
+    const vistas = new Set(), borrar = [];
+    actual.forEach(function (f, i) {
+      if (!i) return;
+      const fecha = fechaCelda(f[0]); if (!fecha || fecha < DESDE) return;
+      const K = claves(f[4], f[5], fecha, f[6]);
+      if (K.some(function (k) { return vistas.has(k); })) borrar.push(i); else K.forEach(function (k) { vistas.add(k); });
+    });
+    if (borrar.length) {
+      const meta = await sheets(t, '?fields=sheets.properties');
+      const sid = (meta.sheets || []).map(function (x) { return x.properties; }).find(function (x) { return x.title === P; }).sheetId;
+      await sheets(t, ':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: borrar.sort(function (a, b) { return b - a; }).map(function (i) { return { deleteDimension: { range: { sheetId: sid, dimension: 'ROWS', startIndex: i, endIndex: i + 1 } } }; }) }) });
+      actual = actual.filter(function (f, i) { return borrar.indexOf(i) < 0; });
+    }
+  }
+  const ya = new Set(); actual.forEach(function (f) { claves(f[4], f[5], fechaCelda(f[0]), f[6]).forEach(function (k) { ya.add(k); }); });
   const desdeIso = new Date(Date.now() - DIAS * 86400000).toISOString();
   const fichas = [];
   for (let page = 1; page <= 10; page++) {
@@ -110,9 +134,9 @@ async function ventas(t, usuarios, dry) {
   fichas.forEach(function (c) {
     const fecha = campo(c, CF.fechaVenta).slice(0, 10), prod = campo(c, CF.producto);
     if (!fecha || fecha < DESDE) return;
-    const k = clave(c.email, c.phone, fecha, prod);
-    if (ya.has(k)) return;
-    ya.add(k);
+    const K = claves(c.email, c.phone, fecha, prod);
+    if (K.some(function (k) { return ya.has(k); })) return;
+    K.forEach(function (k) { ya.add(k); });
     filas.push([ddmm(fecha), usuarios[c.assignedTo] || '', campo(c, CF.fuenteVenta), nombre(c), c.email || '', tel(c.phone), prod,
       campo(c, CF.campIni), campo(c, CF.medio), campo(c, CF.contenido), campo(c, CF.fuenteIni), campo(c, CF.termino), campo(c, CF.campFin),
       numero(campo(c, CF.facturacion)), numero(campo(c, CF.cash)), numero(campo(c, CF.cuotas)), campo(c, CF.pago), campo(c, CF.avatar), ddmm(campo(c, CF.cohorte))]);
